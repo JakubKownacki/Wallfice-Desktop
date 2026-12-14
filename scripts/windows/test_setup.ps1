@@ -1,5 +1,10 @@
 # Disposable CI host only. Check the actual installer, GUI, and uninstall.
-param([Parameter(Mandatory)][string]$Installer)
+param(
+    [Parameter(Mandatory)][string]$Installer,
+    [Parameter(Mandatory)][string]$Manifest,
+    [string]$PreviewFolder,
+    [string]$SignedSource
+)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
     throw 'Wyłącznie na jednorazowym komputerze testowym GitHub Actions.'
@@ -19,12 +24,33 @@ $install = Start-Process -FilePath $file -ArgumentList '/S' -Wait -PassThru
 if ($install.ExitCode -ne 0) { throw "Kod błędu instalacji $($install.ExitCode)" }
 if (!(Test-Path $registry) -or !(Test-Path $remove)) { throw 'Brak wpisu deinstalatora' }
 if ((Get-Item $exe).VersionInfo.ProductVersion -ne '1.2.1.0') { throw 'Zła wersja aplikacji' }
+if ($SignedSource) {
+    foreach ($name in @('Wallfice.exe','Odinstaluj.exe')) {
+        $expectedHash = (Get-FileHash -LiteralPath (Join-Path $SignedSource $name) -Algorithm SHA256).Hash
+        if ((Get-FileHash -LiteralPath (Join-Path $root $name) -Algorithm SHA256).Hash -ne $expectedHash) {
+            throw "Zainstalowany plik różni się od podpisanego pliku $name"
+        }
+    }
+}
+& $python -I -B -X utf8 (Join-Path $PSScriptRoot 'inspect_install.py') $root (Resolve-Path $Manifest).Path
+if ($LASTEXITCODE -ne 0) { throw 'Niezgodność zainstalowanych składników' }
 Write-Host 'OK Zainstalowano Wallfice 1.2.1'
 $marker = Join-Path $env:WALLFICE_HOME 'test-user-data.txt'
 New-Item -ItemType Directory -Force $env:WALLFICE_HOME | Out-Null
 Set-Content -Path $marker -Value 'test'
 & $python -B -X utf8 (Join-Path $root 'scripts/windows/test_release.py')
 if ($LASTEXITCODE -ne 0) { throw 'Nieudany test programu na Windows' }
+$env:QT_QPA_PLATFORM = 'offscreen'
+try {
+    & $python -I -B -X utf8 (Join-Path $PSScriptRoot '../../tests/test_wallfice12.py') -v
+    if ($LASTEXITCODE -ne 0) { throw 'Testy regresji nie powiodły się' }
+    if ($PreviewFolder) {
+        & $python -I -B -X utf8 (Join-Path $PSScriptRoot 'preview.py') $PreviewFolder
+        if ($LASTEXITCODE -ne 0) { throw 'Nie udało się przygotować podglądu' }
+    }
+} finally {
+    Remove-Item Env:QT_QPA_PLATFORM -ErrorAction SilentlyContinue
+}
 $start = Start-Process -FilePath $exe -PassThru
 if (-not $start.WaitForExit(20000) -or $start.ExitCode -ne 0) { throw 'Błąd programu startowego' }
 $ready = $false

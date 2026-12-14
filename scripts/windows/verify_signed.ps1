@@ -13,7 +13,7 @@ function Confirm-WallficeSignature([string]$Path) {
     if ($signature.SignerCertificate.Subject -cne $PublisherSubject) { throw "Inny wydawca pliku $Path" }
     if (!$signature.TimeStamperCertificate) { throw "Brak znacznika czasu dla $Path" }
     $version = (Get-Item -LiteralPath $Path).VersionInfo
-    if ($version.ProductVersion -ne '1.2.1.0' -or $version.ProductName -ne 'Wallfice') {
+    if ($version.FileVersion -ne '1.2.1.0' -or $version.ProductVersion -ne '1.2.1.0' -or $version.ProductName -ne 'Wallfice') {
         throw "Niezgodny produkt lub wersja w $Path"
     }
     Write-Host "Poprawny podpis $Path"
@@ -30,7 +30,8 @@ try {
         Confirm-WallficeSignature $items[0].FullName
         if ($name -eq 'Wallfice.exe') { $root = $items[0].Directory.FullName }
     }
-    & (Join-Path $PSScriptRoot 'test_setup.ps1') -Installer $Installer
+    $manifest = Join-Path (Split-Path (Resolve-Path $Installer).Path) 'components.json'
+    & (Join-Path $PSScriptRoot 'test_setup.ps1') -Installer $Installer -Manifest $manifest -SignedSource $root
 } finally {
     Remove-Item -LiteralPath $dir -Recurse -Force
 }

@@ -12,7 +12,7 @@ jobs:
     steps:
       - name: Sprawdź dostęp projektu do usługi podpisu
         env:
-          TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          TOKEN_PRESENT: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
           ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
           PROJECT: ${{ vars.SIGNPATH_PROJECT }}
           POLICY: ${{ vars.SIGNPATH_POLICY }}
@@ -21,13 +21,17 @@ jobs:
           SUBJECT: ${{ vars.SIGNPATH_SUBJECT }}
         run: |
           set -eu
-          for v in TOKEN ORG PROJECT POLICY PARTS PACKAGE SUBJECT; do
+          if [ "$TOKEN_PRESENT" != "true" ]; then
+            echo "::error::Brak konfiguracji podpisu SignPath"
+            exit 1
+          fi
+          for v in ORG PROJECT POLICY PARTS PACKAGE SUBJECT; do
             if [[ -z "${!v}" ]]; then
               echo "::error::Brak konfiguracji podpisu ($v). Najpierw uzyskaj zgodę SignPath."
               exit 1
             fi
           done
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - name: Zbuduj pliki Wallfice ze źródeł i porównaj zawartość instalatora
@@ -42,7 +46,8 @@ jobs:
           export ZIG="$(python -c 'import ziglang, pathlib; print(pathlib.Path(ziglang.__file__).parent/"zig")')"
           python tools/prepare.py
           python tools/build.py
-      - uses: actions/upload-artifact@v7
+          python scripts/windows/test_components.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         id: parts
         with:
           name: niepodpisane-skladniki
@@ -51,7 +56,7 @@ jobs:
             out/Odinstaluj.exe
           if-no-files-found: error
           retention-days: 1
-      - uses: signpath/github-action-submit-signing-request@v3
+      - uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -63,7 +68,7 @@ jobs:
           output-artifact-directory: signed/parts
       - name: Dołącz podpisane pliki i ponownie porównaj zawartość
         run: python3 tools/repack.py
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         id: package
         with:
           name: instalator-przed-podpisem
@@ -71,7 +76,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
-      - uses: signpath/github-action-submit-signing-request@v3
+      - uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -81,10 +86,16 @@ jobs:
           github-artifact-id: ${{ steps.package.outputs.artifact-id }}
           wait-for-completion: true
           output-artifact-directory: signed/package
-      - uses: actions/upload-artifact@v7
+      - name: Include the reference manifest with the installer for the Windows test
+        run: |
+          test -f signed/package/Wallfice-1.2.1-Windows-x64.exe
+          cp out/web/components.json signed/package/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: do-kontroli-windows
-          path: signed/package/Wallfice-1.2.1-Windows-x64.exe
+          path: |
+            signed/package/Wallfice-1.2.1-Windows-x64.exe
+            signed/package/components.json
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -93,10 +104,10 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: do-kontroli-windows
           path: candidate
@@ -110,11 +121,15 @@ jobs:
           $file = 'candidate/Wallfice-1.2.1-Windows-x64.exe'
           ./scripts/windows/verify_signed.ps1 -Installer $file -PublisherSubject $env:SUBJECT
           $digest = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$digest  Wallfice-1.2.1-Windows-x64.exe" | Set-Content -Encoding ascii -Path 'candidate/SHA256SUMS.txt'
-      - uses: actions/upload-artifact@v7
+          $manifestDigest = (Get-FileHash candidate/components.json -Algorithm SHA256).Hash.ToLowerInvariant()
+          @("$digest  Wallfice-1.2.1-Windows-x64.exe", "$manifestDigest  components.json") | Set-Content -Encoding ascii -Path 'candidate/SHA256SUMS.txt'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: Wallfice-1.2.1-zweryfikowany
-          path: candidate/
+          path: |
+            candidate/Wallfice-1.2.1-Windows-x64.exe
+            candidate/components.json
+            candidate/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0
           retention-days: 5
