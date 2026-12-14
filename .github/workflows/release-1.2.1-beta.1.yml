@@ -1,0 +1,41 @@
+name: Publikacja przetestowanej bety 1.2.1
+on:
+  push:
+    branches: [main]
+    paths: ['releases/notes-v1.2.1-beta.1.md']
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && startsWith(github.event.head_commit.message, 'Opublikuj przetestowaną betę 1.2.1 bez podpisu')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Sprawdź dokładną wersję, test na Windows i obie sumy przed publikacją
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILD_SHA: '5e823ff4da7015f4de0b178521d9f836397385fb'
+          TEST_RUN: '49289351153'
+          EXE_HASH: '8d2a180848d53bebc567f4ca2ab4e8b7e829c1caa3c19c86e8904ad632eb6f76'
+          DATA_HASH: '3dc2d79004b0927fec2d99d370dd03a68decb605b20032546d68e073005b140d'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v1.2.1-beta.1
+          file=Wallfice-1.2.1-Windows-x64.exe
+          gh api "repos/$GH_REPO/actions/runs/$TEST_RUN" > run.json
+          jq -e --arg sha "$BUILD_SHA" '.head_sha == $sha and .head_branch == "main" and .event == "push" and .path == ".github/workflows/test-windows.yml" and .conclusion == "success"' run.json
+          gh api "repos/$GH_REPO/actions/runs/$TEST_RUN/jobs" | jq -e '[.jobs[] | select(.conclusion == "success") | .name] | sort == ["package", "windows"]'
+          gh run download "$TEST_RUN" -n Wallfice-1.2.1-test-unsigned -D files
+          cd files
+          printf '%s  %s\n' "$EXE_HASH" "$file" "$DATA_HASH" components.json > expected.txt
+          cmp SHA256SUMS.txt expected.txt
+          sha256sum --strict --check expected.txt
+          gh api "repos/$GH_REPO/contents/releases/notes-$tag.md?ref=$GITHUB_SHA" --jq .content | base64 -d > notes.md
+          test -s notes.md
+          printf '\n[Wyniki testu instalacji na Windows Server 2022](%s/%s/actions/runs/%s)\n\nSHA-256 instalatora `%s`\n' "$GITHUB_SERVER_URL" "$GH_REPO" "$TEST_RUN" "$EXE_HASH" >> notes.md
+          gh release create "$tag" "$file" SHA256SUMS.txt components.json --target "$BUILD_SHA" --prerelease --latest=false --title 'Wallfice 1.2.1 beta 1 · Windows x64 · bez podpisu' --notes-file notes.md
