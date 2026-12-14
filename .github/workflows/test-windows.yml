@@ -1,0 +1,74 @@
+name: Test Wallfice na Windows x64
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/test-windows.yml'
+      - 'src/**'
+      - 'scripts/windows/**'
+      - 'tools/**'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Pobierz i sprawdź zależności
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-Content tools/compiler.txt | Where-Object { $_ -notmatch '^ziglang==' } | Set-Content -Encoding ascii deps-win.txt
+          python -m pip install --only-binary=:all: --require-hashes -r deps-win.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/prepare.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -c "import sys; sys.path.insert(0, 'tools'); import build; build.check_deps()"
+      - name: Zbuduj program startowy do testu przy użyciu Visual Studio
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          rc /nologo /I "src\wallfice\resources" /fo launcher.res "scripts\windows\launcher.rc" || exit /b 1
+          cl /nologo /utf-8 /O2 /MT "scripts\windows\launcher.c" launcher.res user32.lib /Fe:Wallfice.exe /link /SUBSYSTEM:WINDOWS || exit /b 1
+      - name: Złóż pakiet z kodu i sprawdź jego działanie
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python scripts/windows/stage_release.py Runtime-Windows-x64.zip Wallfice.exe stage
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-Item stage/Wallfice.exe).VersionInfo.ProductVersion -ne '1.2.0.0') { throw 'Nieprawidłowa wersja' }
+          $env:WALLFICE_HOME = Join-Path $env:RUNNER_TEMP 'wf-profile'
+          $env:PYTHONIOENCODING = 'utf-8'
+          & .\stage\runtime\python.exe -B -X utf8 .\stage\scripts\windows\test_release.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Potwierdź otwarcie okna po uruchomieniu EXE
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:WALLFICE_HOME = Join-Path $env:RUNNER_TEMP 'wf-window-profile'
+          $app = (Resolve-Path .\stage\runtime\pythonw.exe).Path
+          $start = Start-Process .\stage\Wallfice.exe -PassThru
+          if (-not $start.WaitForExit(20000)) { throw 'Brak odpowiedzi programu startowego' }
+          if ($start.ExitCode -ne 0) { throw 'Błąd programu startowego' }
+          $ready = $false
+          for ($i=0; $i -lt 60; $i++) {
+            Start-Sleep -Seconds 1
+            $process = Get-Process -Name pythonw -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $app -and $_.MainWindowHandle -ne 0 }
+            if ($process -and $process.Responding -and $process.MainWindowTitle -match 'Wallfice' -and $process.MainWindowTitle -notmatch 'uruchomienie') {
+              Write-Output "Otwarto okno $($process.MainWindowTitle)"
+              $ready = $true
+              $null = $process.CloseMainWindow()
+              break
+            }
+          }
+          if (-not $ready) { throw 'Brak potwierdzenia otwarcia okna Wallfice' }
