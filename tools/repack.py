@@ -2,7 +2,7 @@
 Trust is finally checked using Authenticode on Windows, before any app is run.
 """
 from pathlib import Path
-import shutil
+import os, shutil
 import struct
 import sys
 from build import ROOT, OUT, PKG, run, version
@@ -38,7 +38,7 @@ def repack():
         '--installed',OUT/'stage','--final-uninstaller',signed/'Odinstaluj.exe')
     version(installer)
     check = OUT/'verify-candidate'
-    run(shutil.which('7zz') or '7z','x',installer,'-o'+str(check),'-y','-bso0')
+    run(os.environ.get('SEVENZIP') or shutil.which('7zz') or '7z','x',installer,'-o'+str(check),'-y','-bso0')
     run(sys.executable,'scripts/windows/verify_stage.py',stage,check)
     uninstallers = list(check.rglob('Odinstaluj.exe'))
     if len(uninstallers)!=1 or uninstallers[0].read_bytes() != (signed/'Odinstaluj.exe').read_bytes():

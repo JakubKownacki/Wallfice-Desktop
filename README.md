@@ -23,9 +23,11 @@ Oryginalny kod Wallfice jest udostępniany na warunkach [GNU GPL w wersji 3](LIC
 Pobierz kod na własny komputer przeznaczony do prac programistycznych. Duże zależności są pobierane od ich dostawców i sprawdzane na podstawie SHA-256. W katalogu tools znajdują się listy pakietów, sumy kontrolne i archiwum ikon.
 
 - Do pracy ze źródłami na Windows służy Start_dev.cmd i Python 3.12 x64.
-- Na Linuksie x86-64 do zbudowania lokalnej paczki testowej potrzebne są Python 3.12, NSIS 3.08 lub nowszy, binutils i 7-Zip. W świeżym środowisku wirtualnym wykonaj poniższe polecenia z katalogu projektu. Ostatnie polecenie sprawdzi zawartość niepodpisanego instalatora w katalogu out. Użyj świeżej kopii do następnej kompilacji.
+- Na Linuksie x86-64 do zbudowania lokalnej paczki testowej potrzebne są Python 3.12, NSIS 3.11, binutils i 7-Zip 25.01. W świeżym środowisku wirtualnym wykonaj poniższe polecenia z katalogu projektu. Ostatnie polecenie sprawdzi zawartość niepodpisanego instalatora w katalogu out. Użyj świeżej kopii do następnej kompilacji.
 
 ```bash
+set -eu
+source tools/installer-tools.sh
 python -m pip install --only-binary=:all: --require-hashes -r tools/compiler.txt
 export ZIG="$(python -c 'import ziglang, pathlib; print(pathlib.Path(ziglang.__file__).parent/"zig")')"
 python tools/prepare.py

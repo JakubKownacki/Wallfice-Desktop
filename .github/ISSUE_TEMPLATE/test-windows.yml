@@ -1,0 +1,35 @@
+name: Opinia o Wallfice na Windows
+description: Opisz test na swoim komputerze lub problem z aplikacją.
+title: "[Windows] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Zgłoszenie jest publiczne. Pomiń nazwiska, adresy e-mail, ścieżki z nazwą użytkownika, dokumenty i dane logowania. Nie dodawaj zrzutów ekranu z prywatnymi informacjami. Jeśli system zablokował program, wystarczy opisać komunikat. Zostaw ochronę włączoną.
+  - type: input
+    id: version
+    attributes:
+      label: Wersja programu i systemu
+      placeholder: Wallfice 1.2.1 beta 1, Windows 11 x64
+    validations:
+      required: true
+  - type: dropdown
+    id: function
+    attributes:
+      label: Co sprawdzałeś lub sprawdzałaś?
+      options:
+        - Instalacja lub uruchomienie
+        - Dokumenty, arkusze lub prezentacje
+        - Napisy i multimedia
+        - Kopia zapasowa lub odtwarzanie
+        - Odinstalowanie
+        - Inna funkcja
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Co udało się zrobić i co wymaga poprawy?
+      description: Przy błędzie opisz kroki, spodziewany wynik i to, co się stało. Użyj fikcyjnych danych.
+    validations:
+      required: true
