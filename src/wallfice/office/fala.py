@@ -4,7 +4,7 @@ from pathlib import Path
 import math,sys,os,queue,threading,time,shutil,tempfile,hashlib,io
 from . import quick
 AUDIO={'.mp3','.wav','.flac','.m4a','.aac','.ogg','.opus'}
-NAMES=['Słońce na Helu','Nocny autobus','Wakacje 2004']
+NAMES=['Próba 1 – jasny motyw','Próba 2 – spokojny motyw','Próba 3 – wysoki motyw']
 DEMO=Path(__file__).resolve().parents[1]/'resources'/'fala'
 EQ={'Neutralnie':(0,0,0),'Bas':(5,0,-1),'Głos':(-4,4,0),'Wieczór':(-3,1,-2),'Pop':(3,-1,3)}
 def times(n):
@@ -60,7 +60,7 @@ def info(path,cover=False):
         artist,sep,name=p.stem.partition(' - ')
         return dict(path=str(p),title=tags.get('title') or (name if sep else p.stem),artist=tags.get('artist') or (artist if sep else 'Moje pliki'),album=tags.get('album',''),length=max(0,length))
 def demos():
-    return [dict(path=str(DEMO/f'{i}.mp3'),title=n,artist='Wallfice',album='Lato • demo',length=d,demo=i) for i,(n,d) in enumerate(zip(NAMES,[25.71,30,23.23]))]
+    return [dict(path=str(DEMO/f'{i}.wav'),title=n,artist='Wallfice',album='Dźwięki syntetyczne • demo',length=d,demo=i) for i,(n,d) in enumerate(zip(NAMES,[24,27,25]))]
 def playlist(rows):
     if not rows:raise ValueError('Dodaj utwory do kolejki.')
     return ('#EXTM3U\n'+'\n'.join(str(check_file(t['path'])).replace('\n','').replace('\r','') for t in rows)+'\n').encode('utf-8')

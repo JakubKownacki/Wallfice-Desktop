@@ -39,9 +39,14 @@ class Home(QWidget):
         side.addStretch()
         from PySide6.QtWidgets import QMenu
         more=btn('  Więcej',lambda:None,'ChevronDown','nav');menu=QMenu(more);more.setMenu(menu)
-        for t,k in [('Czytelnia','reader'),('Napisz książkę','writer'),('Studio WWW','code'),('Ratunek','rescue'),('Historia działań','history'),('Telefon • QR','phone'),('Dane lokalne','storage')]:
+        for t,k in [('Czytelnia','reader'),('Napisz książkę','writer'),('Studio WWW','code'),('Odzyskaj pliki – Ratunek','rescue'),('Muzyka MP3 – Fala','fala'),('Poczta','mail'),('Historia działań','history'),('Telefon • QR','phone'),('Dane lokalne','storage')]:
             menu.addAction(t,guarded(more,lambda k=k:self.start.run(k)))
         menu.addSeparator();menu.addAction('Lokalne AI',guarded(more,lambda:(comparison.settings(w),self.start.side.refresh())))
+        def privacy():
+            from .guard import settings
+            settings(self,w.office)
+            self.status.setText('Praca lokalna   ·   '+('Tryb offline' if guard.offline else 'Połączenia sieciowe dozwolone'))
+        menu.addAction('Tryb offline i kopie',guarded(more,privacy))
         side.addWidget(more)
         side.addWidget(btn("Przejdź do firmy",lambda:self.change(False),"BriefcaseBusiness"))
         view=QVBoxLayout();view.setSpacing(11);view.setContentsMargins(22,16,22,12);root.addLayout(view,1)

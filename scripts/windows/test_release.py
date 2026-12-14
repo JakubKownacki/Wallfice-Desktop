@@ -71,6 +71,42 @@ def main():
             assert av.Codec("libx264","w") and av.Codec("aac","w")
             assert lameenc.Encoder()
             home=dom.install(w,True)
+            # Exercise the actual installed home shortcuts, not just module imports.
+            from PySide6.QtWidgets import QPushButton
+            from PySide6.QtCore import QCoreApplication,QEvent
+            from unittest.mock import patch
+            from wallfice.ui import launchpad,comparison
+            import time
+            for key,_,_,_ in launchpad.ESSENTIALS:
+                assert home.start.findChild(QPushButton,'essential_'+key) is not None,key
+            def click(key):
+                home.start.findChild(QPushButton,'essential_'+key).click()
+                app.processEvents()
+            click('fala')
+            player=home.start.windows.get('fala')
+            assert player is not None and player.list.count()>=3
+            assert player.item()['length']>20
+            player.close()
+            QCoreApplication.sendPostedEvents(None,QEvent.DeferredDelete)
+            click('rescue')
+            rescue=home.start.windows.get('rescue')
+            assert rescue is not None
+            sample=BytesIO();Image.new('RGB',(42,60),'red').save(sample,'PNG')
+            probe=root/'ratunek-proba.img';raw=b'\0'*512+sample.getvalue()+b'\0'*512
+            probe.write_bytes(raw);rescue.scan(probe)
+            until=time.monotonic()+15
+            while rescue.job is not None and time.monotonic()<until:
+                app.processEvents();time.sleep(.02)
+            assert rescue.job is None and len(rescue.hits)==1,rescue.state.text()
+            assert rescue.hits[0].ext=='png' and probe.read_bytes()==raw
+            assert rescue.table.rowCount()==1
+            rescue.close()
+            QCoreApplication.sendPostedEvents(None,QEvent.DeferredDelete)
+            with patch.object(w.office,'open_inbox') as mail:
+                click('mail');mail.assert_called_once_with()
+            with patch.object(comparison,'settings') as ai:
+                click('local_ai');ai.assert_called_once_with(w)
+            print("OK  Odzyskaj pliki, Fala MP3, Poczta i lokalne AI – skróty z pulpitu")
             home.files.demo()
             raw,_=quick.pdf_bundle(home.files.rows,2000000)
             assert len(pdf.reader(raw).pages)==3

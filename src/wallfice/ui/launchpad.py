@@ -46,7 +46,7 @@ PROFILES={'Na co dzień':['docx','sheet','slides','open','pdf','retouch','reader
  'Zdjęcia i pliki':['retouch','rescue','jpg','pdf','find','cleanup','check','open'],
  'Tworzenie':['code','writer','video','retouch','slides','docx','reader','open']}
 from wallfice.office import assist_home as daily_help
-TOOLS.update(fala=('Fala','Mic','Muzyka i audiobooki','#435da9'),portrait=('Zdjęcie do dokumentu','ContactRound','Dowód i legitymacja','#177762'),casepack=('Moja teczka','Files','Sprawy i załączniki','#1f746a'),devices=('Gwarancje','ClipboardPaste','Sprzęt i serwis','#9a5225'),memories=('Wspomnienia','Image','Album, film i pokaz','#763ba1'),trace=('Wersje','History','Wróć do kopii','#1f6282'),outbox=('Co wysyłam?','Eye','Sprawdź załączniki','#654783'),subs=('Abonamenty','Calendar','Koszty i odnowienia','#117d74'))
+TOOLS.update(fala=('Fala – muzyka MP3','Mic','Muzyka i audiobooki offline','#435da9'),portrait=('Zdjęcie do dokumentu','ContactRound','Dowód i legitymacja','#177762'),casepack=('Moja teczka','Files','Sprawy i załączniki','#1f746a'),devices=('Gwarancje','ClipboardPaste','Sprzęt i serwis','#9a5225'),memories=('Wspomnienia','Image','Album, film i pokaz','#763ba1'),trace=('Wersje','History','Wróć do kopii','#1f6282'),outbox=('Co wysyłam?','Eye','Sprawdź załączniki','#654783'),subs=('Abonamenty','Calendar','Koszty i odnowienia','#117d74'))
 PROFILES['Dom i hobby']=['fala','portrait','memories','casepack','devices','subs','outbox','trace']
 TOOLS.update(brief=('Z dokumentów','FolderOpen','Prezentacja i umowy','#146f73'),service=('Umowa B2B','FilePenLine','Usługi i rozliczenia','#4052a0'),licence=('Licencja B2B','ListChecks','Zakres korzystania','#8b4934'))
 TOOLS['law']=('Sprawdź umowę','ListChecks','Prawo i treść • PL','#076b62')
@@ -57,7 +57,25 @@ MORE.pop('timeline',None)
 PROFILES['Na co dzień']=['docx','sheet','slides','open','pdf','timeline','reader','code']
 PROFILES['Tworzenie']=['timeline','captions','video','retouch','writer','slides','docx','code']
 MORE.update(daily_help.NAMES)
+TOOLS.update(mail=('Poczta','MailCheck','Lokalne wiadomości i odpowiedzi','#246a87'),
+ local_ai=('Lokalne AI','Braces','Model Qwen i analiza dokumentów','#156b6a'))
 ALL={k:v[0] for k,v in TOOLS.items()}|MORE
+AUDIO_PLAYLISTS={'.m3u8','.m3u'}
+DISK_IMAGES={'.img','.dd','.bin','.raw','.ima'}
+ESSENTIALS=(
+ ('rescue','Odzyskaj pliki','History','Ratunek: skan obrazu dysku i odzysk kopii na innym nośniku'),
+ ('fala','Muzyka MP3 / Fala','Mic','Lokalny odtwarzacz MP3, WAV, FLAC i audiobooków'),
+ ('mail','Poczta','MailCheck','Czytaj lokalną pocztę i przygotuj odpowiedź; synchronizacja wymaga sieci'),
+ ('local_ai','Lokalne AI','Braces','Wybierz lub sprawdź model i ustaw analizę lokalną'),
+)
+ALIASES={'rescue':'Ratunek usunięte pliki pendrive dysk USB odzyskiwanie',
+ 'fala':'odtwarzacz muzyki mp3 wav flac m4a audiobook playlista słuchanie',
+ 'mail':'email e-mail gmail korespondencja skrzynka wiadomości',
+ 'local_ai':'sztuczna inteligencja offline Qwen model konfiguracja GGUF'}
+def tool_matches(key,query):
+    if key not in ALL:return False
+    haystack=intent.clean(' '.join((ALL[key],TOOLS.get(key,('','','',''))[2],ALIASES.get(key,''))))
+    return all(word in haystack for word in intent.clean(query).split())
 
 class Sky(QFrame):
     def paintEvent(self,ev):
@@ -133,6 +151,14 @@ class Start(QWidget):
         lower=row(self.files,self.folder_btn,self.clear,btn("Wklej",self.paste),self.voice,None)
         self.hint=label('Możesz też przeciągnąć plik');lower.addWidget(self.hint)
         area.addLayout(lower)
+        # Always visible, independent of the selected shortcut profile and width.
+        essentials=QGridLayout();essentials.setHorizontalSpacing(9);essentials.setVerticalSpacing(6)
+        for i,(k,title,art,tip) in enumerate(ESSENTIALS):
+            b=btn(title,lambda k=k:self.run(k),art)
+            b.setObjectName('essential_'+k);b.setAccessibleName(title);b.setToolTip(tip)
+            essentials.addWidget(b,i//2,i%2)
+        for i in range(2):essentials.setColumnStretch(i,1)
+        box.addLayout(essentials)
         from .side_desk import Side
         self.split=QHBoxLayout();box.addLayout(self.split)
         main=QVBoxLayout();self.split.addLayout(main,1)
@@ -159,7 +185,7 @@ class Start(QWidget):
         main.addWidget(self.quick);self.quick.hide()
         self.example=QWidget();ex=QHBoxLayout(self.example);ex.setContentsMargins(0,6,0,2)
         ex.addWidget(label("Skróty","accent"))
-        for k,t in [('portrait','Zdjęcie do dokumentu'),('brief','Z folderu do prezentacji'),('casepack','Teczka'),('fala','♫  Muzyka')]:
+        for k,t in [('portrait','Zdjęcie do dokumentu'),('brief','Z folderu do prezentacji'),('casepack','Teczka'),('agenda','Kalendarz')]:
             ex.addWidget(btn(t,lambda k=k:self.run(k)))
         ex.addStretch();main.addWidget(self.example);main.addStretch();box.addStretch()
         self.ctrl=QShortcut(QKeySequence('Ctrl+K'),h);self.ctrl.setContext(Qt.WidgetWithChildrenShortcut)
@@ -202,8 +228,12 @@ class Start(QWidget):
         if len(paths)>500:raise ValueError("Dodaj najwyżej 500 plików.")
         if any(not p.is_file() for p in paths):raise ValueError("Do wyszukiwania w folderze wybierz Znajdź plik.")
         self.paths=list(dict.fromkeys(paths))
-        if self.paths and all(p.suffix.lower() in quick.MEDIA for p in self.paths):
-            self.input.setPlaceholderText("Np. zmontuj film i dodaj napisy PL i EN")
+        if self.paths:
+            from ..office.fala import AUDIO
+            kinds={p.suffix.lower() for p in self.paths}
+            if kinds<=AUDIO|AUDIO_PLAYLISTS:self.input.setPlaceholderText('Np. odtwórz MP3')
+            elif kinds<=DISK_IMAGES:self.input.setPlaceholderText('Np. odzyskaj pliki z obrazu')
+            elif kinds<=quick.MEDIA:self.input.setPlaceholderText("Np. zmontuj film i dodaj napisy PL i EN")
         self.files.setText(f"Dodane pliki · {len(self.paths)}" if self.paths else "Dodaj pliki")
         self.files.setToolTip('\n'.join(p.name for p in self.paths[:24]) or "Wybierz pliki na komputerze")
         self.clear.setVisible(bool(self.paths))
@@ -250,7 +280,7 @@ class Start(QWidget):
         def refresh():
             ls.clear()
             for k in (keys if keys is not None else sorted(ALL,key=lambda a:intent.clean(ALL[a]))):
-                if k not in ALL or not all(v in intent.clean(ALL[k]) for v in intent.clean(q.text()).split()):continue
+                if not tool_matches(k,q.text()):continue
                 ic=TOOLS.get(k,('','ChevronRight'))[1]
                 item=QListWidgetItem(glyph(ic,'#117968'),ALL[k]);item.setData(Qt.UserRole,k);ls.addItem(item)
             ls.setCurrentRow(0)
@@ -276,6 +306,8 @@ class Start(QWidget):
         if self.paths and all(p.suffix.lower() in quick.MEDIA for p in self.paths):
             if intent.understand(text,self.paths)=='timeline':return self.run("timeline",text)
             if intent.video_action(text)=='words':return self.run("captions",text)
+        action=daily_help.route(q)
+        if action in ('rescue','fala','mail','local_ai'):return self.run(action,text)
         mode=briefs.route(text,self.paths)
         if mode is not None:return self.run(('brief','service','licence','law')[mode],text)
         if len(self.paths)==1 and self.paths[0].is_dir():
@@ -284,9 +316,7 @@ class Start(QWidget):
             folder=self.paths[0];self.assign([]);return everyday.folder(self,folder)
         if len(self.paths)==1 and self.paths[0].suffix.lower() in quick.PHOTOS and re.search(r'dowod|legitymac|biometryczn|zdjecie do dokument',q):
             return self.run('portrait',text)
-        action=daily_help.route(q)
         if action:return self.run(action,text)
-        if re.search(r'odzysk\w*|sformatow\w*|usuniet\w* plik|ratunek',q) and not re.search('tekst|uszkodzon',q):return self.run('rescue',text)
         if re.search('usun tlo|wytnij tlo|edytor zdjec|do ogloszenia|obrob zdjec|popraw zdjec|kadruj|retusz',q):return self.run('retouch',text)
         k=intent.understand(text,self.paths)
         if k:return self.run(k,text)
@@ -314,9 +344,11 @@ class Start(QWidget):
 
 def actions(paths):
     kinds={p.suffix.lower() for p in paths}
-    if not kinds:return ['open','tools','docx','sheet','slides','blank_pdf','reader','writer','agenda','code']
+    if not kinds:return ['open','tools','docx','sheet','slides','blank_pdf','reader','writer','agenda','code','rescue','fala','mail','local_ai']
     from ..office.fala import AUDIO
+    if kinds<=DISK_IMAGES:return ['rescue','check']
     if kinds<=AUDIO:return ['fala','captions','mp3','zip']
+    if kinds<=AUDIO|AUDIO_PLAYLISTS:return ['fala','zip']
     if kinds<=quick.PHOTOS:return ['pdf','portrait','memories','jpg','png','webp','scan','improve','cut','mask','ocr','picture_table','bill','agenda','names','zip']
     if kinds=={'.pdf'}:return ['open','reader','pdf','compare','law','brief','pages','check','merge','ocr','mask','bill','agenda','zip']
     if kinds<=quick.MEDIA:return ['timeline','captions','mp4','mp3','video','zip']

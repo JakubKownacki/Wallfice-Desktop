@@ -45,6 +45,8 @@ $env:QT_QPA_PLATFORM = 'windows'
 try {
     & $python -I -B -X utf8 (Join-Path $PSScriptRoot '../../tests/test_wallfice12.py') -v
     if ($LASTEXITCODE -ne 0) { throw 'Testy regresji nie powiodły się' }
+    & $python -I -B -X utf8 (Join-Path $PSScriptRoot '../../tests/test_final_candidate.py') -v
+    if ($LASTEXITCODE -ne 0) { throw 'Testy Ratunku i Fali nie powiodły się' }
     if ($PreviewFolder) {
         & $python -I -B -X utf8 (Join-Path $PSScriptRoot 'preview.py') $PreviewFolder
         if ($LASTEXITCODE -ne 0) { throw 'Nie udało się przygotować podglądu' }

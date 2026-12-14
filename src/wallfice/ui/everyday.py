@@ -5,7 +5,7 @@ from PySide6.QtWidgets import QApplication,QFileDialog,QInputDialog,QMessageBox,
 from PySide6.QtCore import Qt
 from wallfice.office import hub,intent,personal,quick as q
 from .dom_widgets import confirm,label,btn,save,row,guarded,notice
-from .launchpad import actions,ALL
+from .launchpad import actions,ALL,DISK_IMAGES,AUDIO_PLAYLISTS
 from . import comparison,dom_tools
 
 def folder(start,p):
@@ -66,10 +66,21 @@ def read_for(s,paths,done):
 
 def run(s,k,text=''):
     h=s.h;paths=list(s.paths)
+    # These applets can be opened without replacing or consuming other attachments.
+    if k=='mail':
+        recent(s,k);return h.w.office.open_inbox()
+    if k=='local_ai':
+        recent(s,k);comparison.settings(h.w);s.side.refresh();return
+    if k=='rescue':
+        from .rescue import Rescue
+        recent(s,k);win=s.open_window(k,lambda:Rescue(h.w))
+        if len(paths)==1 and paths[0].suffix.lower() in DISK_IMAGES and paths[0].is_file() and not win.job:
+            win.scan(paths[0]);s.assign([])
+        s.input.clear();return win
     if k in ('brief','service','licence','law'):
         from .briefs import launch
         return launch(s,paths,text,('brief','service','licence','law').index(k))
-    if len(paths)==1 and paths[0].is_dir() and k not in ('find','all','actions','memories'):
+    if len(paths)==1 and paths[0].is_dir() and k not in ('find','all','actions','memories','fala'):
         raise ValueError('Dodałeś folder. Wybierz „Z folderu do prezentacji” lub usuń folder z listy przed inną czynnością.')
     if k=='memories' and len(paths)==1 and paths[0].is_dir():
         paths=sorted(p for p in paths[0].iterdir() if p.suffix.lower() in q.PHOTOS and not p.is_symlink() and p.is_file())
@@ -84,7 +95,10 @@ def run(s,k,text=''):
     if k=='fala':
         from .fala import Player
         win=s.open_window(k,lambda:Player(s))
-        if paths:win.add(paths,True);s.assign([])
+        if paths:
+            supported=all(p.suffix.lower() in AUDIO|AUDIO_PLAYLISTS for p in paths) or (len(paths)==1 and paths[0].is_dir())
+            if supported:win.add(paths,True);s.assign([])
+            else:win.status.setText('Dodane materiały pozostają na pulpicie. Wybierz lokalne pliki muzyczne w Fali.')
         s.input.clear();return win
     if k=='record' and 'fala' in s.windows:
         pl=s.windows['fala'];pl.engine.halt();pl.buttons()
@@ -99,9 +113,6 @@ def run(s,k,text=''):
     if k in ('casepack','devices','subs','memories','trace','outbox'):
         from .life import open_tool
         return open_tool(s,k,text,paths)
-    if k=='rescue':
-        from .rescue import Rescue
-        return s.open_window(k,lambda:Rescue(s.h.w))
     if k=='retouch':
         from .retouch import Retouch
         win=s.open_window(k,lambda:Retouch(s.h.w))
