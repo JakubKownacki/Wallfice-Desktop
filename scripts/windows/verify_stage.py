@@ -22,7 +22,10 @@ def verify(payload,folder):
     print("Zgodne pliki instalatora",len(required))
     for f in ("Wallfice.exe","runtime/pythonw.exe","components.json","src/wallfice/ui/studio.py",
               "components.py","LICENSE","PRIVACY.md","runtime/LICENSE.txt",
-              "scripts/windows/test_release.py","Sprawdz-Wallfice.cmd"):
+              "src/wallfice/ui/tool_catalog.py","src/wallfice/ui/project_tools.py"):
         assert Path(f) in required,f
+    for f in ("scripts/windows/test_release.py","Sprawdz-Wallfice.cmd"):
+        assert Path(f) not in required, f
+    assert not any(p.parts[0] in ('tests','qa') for p in required)
 
 if __name__=="__main__":verify(*(Path(arg).resolve() for arg in sys.argv[1:]))

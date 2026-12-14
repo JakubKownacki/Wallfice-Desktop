@@ -36,6 +36,7 @@ class Home(QWidget):
         side.addWidget(btn("  Dokumenty",lambda:choose(self,w,lambda:self.change(False,False)),"FolderOpen","nav"))
         side.addWidget(btn('  Umowy i slajdy',lambda:self.start.run('brief'),'ListChecks','nav'))
         side.addWidget(btn('  Znajdź plik',lambda:self.start.run('find'),'Search','nav'))
+        side.addWidget(btn('  Wszystkie narzędzia',lambda:self.start.show_catalog(),'Grid2X2','nav'))
         side.addStretch()
         from PySide6.QtWidgets import QMenu
         more=btn('  Więcej',lambda:None,'ChevronDown','nav');menu=QMenu(more);more.setMenu(menu)
@@ -230,6 +231,7 @@ def install(w,initial):
     home=w.dom=Home(w);w.mode_stack.addWidget(home)
     shortcut=btn("Dom",lambda:home.change(True),"Files")
     header.insertWidget(1,shortcut)
+    header.insertWidget(2,btn('Narzędzia',lambda:(home.change(True),home.start.show_catalog()),'Grid2X2'))
     home.change(initial,False)
     return home
 

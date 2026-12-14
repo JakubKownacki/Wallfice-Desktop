@@ -55,7 +55,7 @@ jobs:
           path: out/files/
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 30
   windows:
     needs: package
     runs-on: windows-2022
@@ -85,5 +85,5 @@ jobs:
         with:
           name: Wallfice-UI
           path: ${{ runner.temp }}/preview/*.png
-          retention-days: 7
+          retention-days: 30
           if-no-files-found: error

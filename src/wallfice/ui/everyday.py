@@ -67,6 +67,10 @@ def read_for(s,paths,done):
 def run(s,k,text=''):
     h=s.h;paths=list(s.paths)
     # These applets can be opened without replacing or consuming other attachments.
+    from .tool_catalog import PROJECT_TOOLS
+    if k in PROJECT_TOOLS:
+        from .project_tools import run as project_run
+        recent(s,k);return project_run(s,k,text)
     if k=='mail':
         recent(s,k);return h.w.office.open_inbox()
     if k=='local_ai':

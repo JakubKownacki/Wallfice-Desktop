@@ -38,7 +38,8 @@ Write-Host 'OK Zainstalowano Wallfice 1.2.1'
 $marker = Join-Path $env:WALLFICE_HOME 'test-user-data.txt'
 New-Item -ItemType Directory -Force $env:WALLFICE_HOME | Out-Null
 Set-Content -Path $marker -Value 'test'
-& $python -B -X utf8 (Join-Path $root 'scripts/windows/test_release.py')
+if ((Test-Path (Join-Path $root 'Sprawdz-Wallfice.cmd')) -or (Test-Path (Join-Path $root 'scripts/windows/test_release.py'))) { throw 'Pakiet użytkownika zawiera testy' }
+& $python -I -B -X utf8 (Join-Path $PSScriptRoot 'test_release.py')
 if ($LASTEXITCODE -ne 0) { throw 'Nieudany test programu na Windows' }
 # Use the native Windows font backend for searchable PDF text and UI rendering.
 $env:QT_QPA_PLATFORM = 'windows'

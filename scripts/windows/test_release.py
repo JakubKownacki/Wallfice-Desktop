@@ -76,7 +76,20 @@ def main():
             from PySide6.QtCore import QCoreApplication,QEvent
             from unittest.mock import patch
             from wallfice.ui import launchpad,comparison
+            from wallfice.ui.tool_catalog import groups_for
+            from wallfice.ui import project_tools
             import time
+            assert groups_for(launchpad.ALL)
+            catalog=home.start.catalog
+            assert set(catalog.buttons)==set(launchpad.ALL)
+            with patch.object(home.start,'run') as dispatch:
+                for key,button in catalog.buttons.items():
+                    dispatch.reset_mock();button.click();dispatch.assert_called_once_with(key)
+            for query,key in [('mp3','fala'),('ratunek','rescue'),('Qwen','local_ai'),('kosztorys','project_estimate'),('asystent poczty','project_mail')]:
+                catalog.search.setText(query);assert key in catalog.visible_keys,(query,catalog.visible_keys)
+            catalog.search.clear()
+            assert len(catalog.visible_keys)==len(launchpad.ALL)
+            print('OK  Wszystkie',len(launchpad.ALL),'przyciski katalogu, wyszukiwanie i przekazanie do dyspozytora')
             for key,_,_,_ in launchpad.ESSENTIALS:
                 assert home.start.findChild(QPushButton,'essential_'+key) is not None,key
             def click(key):
@@ -106,6 +119,12 @@ def main():
                 click('mail');mail.assert_called_once_with()
             with patch.object(comparison,'settings') as ai:
                 click('local_ai');ai.assert_called_once_with(w)
+            with patch.object(w.office,'open_desk') as target:
+                home.start.catalog.buttons['project_mail'].click();target.assert_called_once_with()
+            with patch.object(w.office,'open_memory') as target:
+                home.start.catalog.buttons['project_memory'].click();target.assert_called_once_with('')
+            with patch.object(w.office,'open_automation') as target:
+                home.start.catalog.buttons['project_automation'].click();target.assert_called_once_with()
             print("OK  Odzyskaj pliki, Fala MP3, Poczta i lokalne AI – skróty z pulpitu")
             home.files.demo()
             raw,_=quick.pdf_bundle(home.files.rows,2000000)
