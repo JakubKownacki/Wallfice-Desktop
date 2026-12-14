@@ -40,7 +40,8 @@ New-Item -ItemType Directory -Force $env:WALLFICE_HOME | Out-Null
 Set-Content -Path $marker -Value 'test'
 & $python -B -X utf8 (Join-Path $root 'scripts/windows/test_release.py')
 if ($LASTEXITCODE -ne 0) { throw 'Nieudany test programu na Windows' }
-$env:QT_QPA_PLATFORM = 'offscreen'
+# Use the native Windows font backend for searchable PDF text and UI rendering.
+$env:QT_QPA_PLATFORM = 'windows'
 try {
     & $python -I -B -X utf8 (Join-Path $PSScriptRoot '../../tests/test_wallfice12.py') -v
     if ($LASTEXITCODE -ne 0) { throw 'Testy regresji nie powiodły się' }

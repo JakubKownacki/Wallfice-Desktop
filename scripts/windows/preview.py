@@ -9,7 +9,7 @@ def main(folder):
     folder.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as work:
         os.environ['WALLFICE_HOME'] = work
-        os.environ['QT_QPA_PLATFORM'] = 'offscreen'
+        from PySide6.QtCore import Qt
         from PySide6.QtGui import QFont
         from PySide6.QtTest import QTest
         from PySide6.QtWidgets import QApplication
@@ -18,6 +18,7 @@ def main(folder):
         from wallfice.ui import dom, timeline, caption_studio
 
         def picture(widget, name, size):
+            widget.setAttribute(Qt.WA_DontShowOnScreen)
             widget.resize(*size)
             widget.show()
             QTest.qWait(250)
@@ -34,6 +35,7 @@ def main(folder):
         home = dom.install(window, True)
         picture(window, 'home', (1440, 900))
         video = timeline.Movie(home.start, [])
+        video.setAttribute(Qt.WA_DontShowOnScreen)
         video.show()
         video.demonstration()
         items = video.items()
