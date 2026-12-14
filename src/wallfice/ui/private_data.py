@@ -1,0 +1,67 @@
+from pathlib import Path
+from collections import Counter
+import json
+from PySide6.QtWidgets import QDialog,QVBoxLayout,QListWidget,QListWidgetItem,QFileDialog,QPlainTextEdit
+from PySide6.QtCore import Qt
+from wallfice.office import hub,personal,organizer
+from .dom_widgets import row,label,btn,confirm,notice
+from . import comparison
+def volume(root,cancel,progress):
+    folders=Counter();big=[];groups={};sizes=Counter()
+    for i,p in enumerate(personal.files(root,True)):
+        if cancel():raise InterruptedError('Anulowano odczyt.')
+        if i>=30000:raise ValueError('Wybierz folder do 30 tys. plików.')
+        try:size=p.stat().st_size
+        except OSError:continue
+        sizes[size]+=1;big.append((size,p))
+        folders[p.relative_to(root).parts[0] if p.parent!=root else 'Pliki w katalogu głównym']+=size
+    for size,p in big:
+        if size>=1000000 and sizes[size]>1:
+            progress('Porównuję zawartość · '+p.name)
+            try:groups.setdefault((size,personal.digest(p,cancel)),[]).append(str(p))
+            except OSError:pass
+    lines=['Rozmiar folderów','']+[f'{n/1000000:.2f} MB   ·   {k}' for k,n in folders.most_common(50)]
+    lines+=['','Największe pliki','']+[f'{n/1000000:.2f} MB   ·   {p}' for n,p in sorted(big,reverse=True)[:30]]
+    lines+=['','Identyczna zawartość od 1 MB · SHA-256','']
+    for (size,digest),paths in groups.items():
+        if len(paths)>1:lines.extend([f'{len(paths)} × {size/1e6:.2f} MB',*paths,''])
+    return '\n'.join(lines)
+def dashboard(s):
+    d=QDialog(s);d.setWindowTitle('Dane lokalne');d.resize(790,600);v=QVBoxLayout(d)
+    v.addWidget(label('Co zajmuje miejsce?','heading'));db=s.store.db
+    v.addWidget(label('Rozmiary dotyczą zawartości wpisów. Wyczyszczenie listy nie usuwa dokumentów źródłowych. Operacje na rękopisach i projektach są trwałe.','mini',True))
+    ls=QListWidget();v.addWidget(ls);text=QPlainTextEdit();text.setReadOnly(True);v.addWidget(text)
+    defs=[('Wyszukiwarka','local_find','fragments','find'),('Rękopisy z historią','manuscripts','payload','writer'),('Zapisane wersje stron','web_versions','content','code'),('Notatki i pozycje czytania','reading','notes','reader')]
+    fields=[('Szkic WWW','site_scratch','code'),('Ostatnie pliki','recent_v9',''),('Ostatnie narzędzia','local_actions','')]
+    def refresh():
+        ls.clear()
+        for name,table,col,tool in defs:
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE name=?",(table,)).fetchone():continue
+            n,size=db.execute(f'SELECT count(*),sum(length(cast({col} as blob))) FROM {table}').fetchone()
+            item=QListWidgetItem(f'{name}   ·   {n} wpisów   ·   {(size or 0)/1000:.1f} kB');item.setData(Qt.UserRole,(name,table,tool));ls.addItem(item)
+        for name,k,tool in fields:
+            item=QListWidgetItem(f'{name}   ·   {len(hub.get(s.store,0,k).encode())/1000:.1f} kB');item.setData(Qt.UserRole,(name,k,tool));ls.addItem(item)
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='find_prefs'").fetchone():
+            text.setPlainText('\n'.join(f'{stamp}  ·  {root}\nPominięte  ·  {", ".join(json.loads(skip)) or "brak"}' for root,skip,stamp in db.execute("SELECT * FROM find_prefs WHERE stamp<>''")))
+        else:text.setPlainText('Nie ma zindeksowanych folderów. Wybierz Znajdź plik, aby dodać pierwszy folder.')
+    def clear():
+        if not ls.currentItem():return
+        name,table,tool=ls.currentItem().data(Qt.UserRole)
+        if tool and (tool in s.windows or getattr(s.h.w,'ai_worker',None)):raise ValueError('Zamknij narzędzie i zakończ zadania przed czyszczeniem.')
+        if not confirm(d,'Trwale usunąć wszystkie wpisy z kategorii „'+name+'”? Nie można tego cofnąć.'):return
+        if table in [t[1] for t in defs]:
+            with db:
+                db.execute(f'DELETE FROM {table}')
+                if table=='local_find' and db.execute("SELECT 1 FROM sqlite_master WHERE name='find_prefs'").fetchone():db.execute("UPDATE find_prefs SET stamp=''")
+        else:hub.put(s.store,0,table,'' if table=='site_scratch' else '[]')
+        s.side.refresh();refresh()
+    def scan():
+        root=QFileDialog.getExistingDirectory(d,'Analiza rozmiarów i duplikatów. Bez zmian na dysku.')
+        if not root:return
+        folder=organizer.check_root(s.store,Path(root))
+        comparison.run_job(s.h.w,d,'Miejsce na dysku',lambda c,p:volume(folder,c.is_set,p),lambda r:text.setPlainText(r) if d.isVisible() else None)
+    from .side_desk import report
+    v.addLayout(row(btn('Wyczyść wybraną kategorię',clear),btn('Sprawdź program',lambda:report(s)),btn('Analizuj folder',scan,'Search','go'),None,btn('Zamknij',d.accept)))
+    refresh();d.exec()
+    if not getattr(s.h.w,'ai_worker',None):d.deleteLater()
+

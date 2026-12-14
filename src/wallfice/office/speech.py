@@ -1,0 +1,302 @@
+"""Local speech recognition and subtitle translation. All times are source milliseconds."""
+from pathlib import Path
+import hashlib
+import html
+import os
+import re
+from functools import lru_cache
+
+ROOT = Path(__file__).resolve().parents[3] / "speech"
+WHISPER = ROOT / "ggml-small-q5_1.bin"
+CHECKSUM = "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb"
+RATE = 16000
+THREADS = min(6, max(1, (os.cpu_count() or 2) - 1))
+
+
+class SilentClip(ValueError):
+    pass
+
+
+def check(stop):
+    if stop():
+        raise InterruptedError("Anulowano. Projekt pozostał bez zmian.")
+
+
+def audio_blocks(path, start, end, stop, seconds=60):
+    """16 kHz, mono. Keep stream offsets and timestamp gaps. Bound memory per block."""
+    import av
+    import numpy as np
+    if not 0 <= start < end <= 14400:
+        raise ValueError("Sprawdź zakres nagrania (maksymalnie 4 godziny).")
+    first = round(start * RATE)
+    limit = round(end * RATE)
+    pos = first
+    capacity = seconds * RATE
+    buf = np.zeros(capacity, dtype=np.float32)
+    count = 0
+
+    def append(samples, n):
+        nonlocal pos, count
+        index = 0
+        while index < n:
+            check(stop)
+            amount = min(n - index, capacity - count)
+            if samples is not None:
+                buf[count:count + amount] = samples[index:index + amount]
+            count += amount
+            pos += amount
+            index += amount
+            if count == capacity:
+                yield (pos - count) / RATE, buf.copy()
+                buf.fill(0)
+                count = 0
+
+    with Path(path).open("rb") as f, av.open(f, options={"protocol_whitelist": "none"}) as src:
+        if not src.streams.audio:
+            raise ValueError("Ten plik nie zawiera ścieżki audio.")
+        base = (src.start_time or 0) / av.time_base
+        if start > 1:
+            try:
+                src.seek(int((base + start - 1) * av.time_base), backward=True)
+            except Exception:
+                pass
+        sampler = av.AudioResampler(format="flt", layout="mono", rate=RATE)
+
+        def frames():
+            for packet in src.decode(audio=0):
+                check(stop)
+                yield from sampler.resample(packet)
+                if pos >= limit:
+                    return
+            yield from sampler.resample(None)
+
+        for frame in frames():
+            offset = round((frame.time - base) * RATE) if frame.pts is not None else pos
+            if offset >= limit:
+                break
+            if offset > pos:
+                yield from append(None, offset - pos)
+            skip = max(0, pos - offset)
+            n = min(frame.samples - skip, limit - pos)
+            if n > 0:
+                data = np.frombuffer(frame.planes[0], dtype=np.float32, count=frame.samples)
+                yield from append(data[skip:], n)
+    if count:
+        yield (pos - count) / RATE, buf[:count].copy()
+
+
+def voice_ranges(path, start, end, stop, progress):
+    """Keep 220 ms around audible material. Only shorten gaps longer than 1.2 s."""
+    import numpy as np
+    groups = []
+    step = RATE // 25
+    for offset, samples in audio_blocks(path, start, end, stop):
+        progress(f"Szukanie przerw · {int(offset)} s")
+        frames = samples[:len(samples)//step*step].reshape(-1, step)
+        levels = np.mean(frames * frames, axis=1)
+        for i in np.flatnonzero(levels > .008**2):
+            t = offset + int(i)/25
+            if not groups or t - groups[-1][1] > 1.2:
+                groups.append([t, t + .04])
+            else:
+                groups[-1][1] = t + .04
+    if not groups:
+        return [(start, end)]
+    return [(round(max(start, a-.22), 3), round(min(end, b+.22), 3)) for a,b in groups]
+
+
+class EnglishBPE:
+    """OPUS English vocabulary, subword-nmt 0.2 word endings."""
+    def __init__(self, path):
+        lines = path.read_text("utf8").splitlines()[1:]
+        self.pieces = lru_cache(maxsize=4096)(self.pieces)
+        self.ranks = {tuple(line.split()): i for i, line in enumerate(lines)}
+
+    def pieces(self, word):
+        parts = list(word)
+        parts[-1] += "</w>"
+        while len(parts) > 1:
+            pairs = zip(parts, parts[1:])
+            best = min(pairs, key=lambda x: self.ranks.get(x, 10**9))
+            if best not in self.ranks:
+                break
+            result = []
+            j = 0
+            while j < len(parts):
+                if j+1 < len(parts) and (parts[j],parts[j+1]) == best:
+                    result.append("".join(best))
+                    j += 2
+                else:
+                    result.append(parts[j])
+                    j += 1
+            parts = result
+        parts[-1] = parts[-1].removesuffix("</w>")
+        return tuple(v+"@@" if i+1 < len(parts) else v for i,v in enumerate(parts))
+
+    def encode(self, text):
+        tokens = re.findall(r"\d+(?:[.,]\d+)*|\w+|'\w+|[^\s]", text.replace("’", "'"))
+        return [v for word in tokens for v in self.pieces(html.escape(word).replace("&#x27;", "&apos;"))]
+
+    @staticmethod
+    def decode(tokens):
+        text = html.unescape(" ".join(tokens).replace("@@ ", ""))
+        return re.sub(r"\s+([.,!?%:;)…])", r"\1", text).replace("( ", "(")
+
+
+def translate(texts, source, stop=lambda: False, progress=lambda s: None):
+    import ctranslate2
+    if source not in ("en", "pl"):
+        raise ValueError("Wybierz język polski albo angielski.")
+    check(stop)
+    pair = "pl_en" if source == "pl" else "en_pl"
+    root = ROOT / f"translate-{pair}-1_9"
+    if source == "pl":
+        import sentencepiece
+        sp = sentencepiece.SentencePieceProcessor(model_proto=(root/"sentencepiece.model").read_bytes())
+        encode = lambda t: sp.encode(t, out_type=str)
+        decode = lambda tokens: "".join(tokens).replace("▁", " ").strip()
+    else:
+        codec = EnglishBPE(root/"bpe.model")
+        encode, decode = codec.encode, codec.decode
+    # In-memory files also support Windows profiles with non-ASCII names.
+    data = {p.name:p.read_bytes() for p in (root/"model").iterdir()
+            if p.name in ("config.json", "model.bin", "shared_vocabulary.json")}
+    translator = ctranslate2.Translator("opus", device="cpu", compute_type="auto",
+                                      intra_threads=THREADS, files=data)
+    del data
+    result = []
+    for i in range(0, len(texts), 8):
+        check(stop)
+        batch = [encode(t.strip()) for t in texts[i:i+8]]
+        if any(not x or len(x) > 400 for x in batch):
+            raise ValueError("Sprawdź puste lub zbyt długie napisy.")
+        progress(f"Tłumaczenie {pair.upper().replace('_',' → ')} · {i+1} z {len(texts)}")
+        for item in translator.translate_batch(batch, beam_size=4, max_decoding_length=420,
+                                               replace_unknowns=True, no_repeat_ngram_size=4):
+            text = decode(item.hypotheses[0]).strip()
+            if not text:
+                raise ValueError("Brak tłumaczenia jednego z wierszy. Sprawdź jego treść.")
+            result.append(text)
+    check(stop)
+    return result
+
+
+def detect(w, ctx, samples):
+    import numpy as np
+    if w.whisper_pcm_to_mel(ctx, samples, len(samples), THREADS):
+        raise ValueError("Nie można przygotować dźwięku.")
+    scores = np.zeros(w.whisper_lang_max_id()+1, dtype=np.float32)
+    if w.whisper_lang_auto_detect(ctx, 0, THREADS, scores) < 0:
+        raise ValueError("Wybierz język ręcznie.")
+    return max(("pl","en"), key=lambda lang: scores[w.whisper_lang_id(lang)])
+
+
+def recognize(path, start, end, language="auto", stop=lambda: False, progress=lambda s: None):
+    import numpy as np
+    import _pywhispercpp as w
+    check(stop)
+    if language not in ("auto", "pl", "en"):
+        raise ValueError("Wybierz język polski, angielski lub wykrywanie automatyczne.")
+    progress("Uruchamiam lokalne rozpoznawanie mowy…")
+    with WHISPER.open("rb") as src:
+        if hashlib.file_digest(src, "sha256").hexdigest() != CHECKSUM:
+            raise ValueError("Uszkodzony model mowy. Zainstaluj Wallfice ponownie.")
+    options = w.whisper_context_default_params()
+    options.use_gpu = False
+    ctx = w.whisper_init_from_file_with_params(str(WHISPER), options)
+    if ctx is None:
+        raise ValueError("Nie można uruchomić modelu mowy.")
+    rows = []
+    params = w.whisper_full_default_params(w.WHISPER_SAMPLING_GREEDY)
+    try:
+        params.n_threads = THREADS
+        params.print_progress = params.print_realtime = params.print_timestamps = False
+        params.no_context = True
+        params.split_on_word = True
+        params.token_timestamps = True
+        params.max_len = 64
+        params.temperature_inc = 0
+        params.suppress_nst = True
+        w.assign_abort_callback(params, stop)
+        for offset, samples in audio_blocks(path, start, end, stop):
+            check(stop)
+            progress(f"Rozpoznawanie · {offset-start:.0f} z {end-start:.0f} s")
+            if np.max(np.abs(samples)) < .003:
+                continue
+            until = min(round(end*1000), round((offset + len(samples)/RATE)*1000))
+            if len(samples) < RATE*2:
+                samples = np.pad(samples, (0, RATE*2-len(samples)))
+            if language == "auto":
+                language = detect(w, ctx, samples)
+            params.language = language
+            code = w.whisper_full(ctx, params, samples, len(samples))
+            check(stop)
+            if code:
+                raise ValueError("Nie udało się rozpoznać mowy. Spróbuj krótszego nagrania.")
+            for i in range(w.whisper_full_n_segments(ctx)):
+                text = w.whisper_full_get_segment_text(ctx, i).decode("utf8", "replace").strip()
+                a = round(offset*1000) + w.whisper_full_get_segment_t0(ctx,i)*10
+                b = round(offset*1000) + w.whisper_full_get_segment_t1(ctx,i)*10
+                a = max(a, rows[-1]["b"] if rows else round(start*1000))
+                b = min(until, max(b, a+120))
+                if text and b > a:
+                    rows.append(dict(a=a,b=b,pl="",en=""))
+                    rows[-1][language] = text
+    finally:
+        w.clear_abort_callback(params)
+        w.whisper_free(ctx)
+    if not rows:
+        raise SilentClip("Nie rozpoznano mowy w tym zakresie. Sprawdź dźwięk i język.")
+    return language, sentences(rows, language)
+
+
+def bilingual(path, start, end, language, stop, progress):
+    lang, rows = recognize(path, start, end, language, stop, progress)
+    target = "en" if lang == "pl" else "pl"
+    translations = translate([r[lang] for r in rows], lang, stop, progress)
+    for row,text in zip(rows, translations, strict=True):
+        row[target] = text
+    return lang, short_cues(rows)
+
+
+def sentences(rows, lang):
+    """Repair cuts mid-sentence before translating. Keep time anchors at pauses."""
+    result = []
+    for row in rows:
+        text = row[lang]
+        parts = re.split(r"(?<=[.!?…])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])", text)
+        if row["b"]-row["a"] < 300*len(parts):
+            parts = [text]
+        start = row["a"]
+        consumed = 0
+        for i,part in enumerate(parts):
+            consumed += len(part)
+            end = row["b"] if i+1 == len(parts) else row["a"]+round((row["b"]-row["a"])*consumed/len(text))
+            if (result and 0 <= start-result[-1]["b"] < 450
+                    and result[-1][lang][-1] not in ".!?…"
+                    and len(result[-1][lang])+len(part)<220):
+                result[-1][lang] += " "+part
+                result[-1]["b"] = end
+            else:
+                result.append({**row, lang:part, "a":start, "b":end})
+            start = end
+            consumed += 1
+    return result
+
+
+def short_cues(rows):
+    """Balance long translated sentences across common, non-overlapping intervals."""
+    import math
+    result = []
+    for row in rows:
+        words = {lang:row[lang].split() for lang in ("pl","en")}
+        count = min(max(math.ceil(max(len(row[k]) for k in words)/76),1),
+                    max(1,(row["b"]-row["a"])//500), *(len(v) for v in words.values()))
+        def at(i):
+            return row["a"]+round(i*(row["b"]-row["a"])/count)
+        for i in range(count):
+            cue = {"a":at(i), "b":at(i+1)}
+            for lang,v in words.items():
+                cue[lang] = " ".join(v[round(i*len(v)/count):round((i+1)*len(v)/count)])
+            result.append(cue)
+    return result

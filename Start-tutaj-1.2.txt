@@ -1,0 +1,56 @@
+Wallfice 1.2    /    Studio filmu i narzędzia biurowe
+Windows 10 i 11 x64    •    14 grudnia 2026 r.
+
+Przed aktualizacją zamknij wszystkie okna Wallfice i poprzednią wersję w zasobniku. Zrób kopię profilu z menu Dane lokalne i zachowaj kopie oryginalnych dokumentów. Wydania korzystają z tych samych danych. Uruchamiaj jedną wersję naraz. Przed instalacją zweryfikuj podpis wydawcy i pochodzenie pliku.
+
+PIERWSZA MINUTA
+
+W widoku Dom kliknij Studio filmu, a następnie Przykład PL + EN. Program otworzy dwa krótkie klipy, wyszuka głośniejsze fragmenty, rozpozna polski i angielski, przygotuje tłumaczenia i zaproponuje montaż. Na słabszym komputerze operacja może potrwać. Możesz ją anulować.
+
+Wszystkie modele do napisów są już w zestawie. W kreatorze lokalnego AI można wybrać „Przejdź do edytorów bez zmian”. Opcjonalny Qwen3 (około 2,50 GB) służy do innych czynności, między innymi pracy z tekstem. Polecenia montażu działają według polskich reguł. Filmy pozostają na komputerze.
+
+WŁASNY FILM
+
+1. Na pulpicie Dom przeciągnij film albo kliknij Dodaj pliki. Wpisz „Zmontuj film, dodaj efekt kinowy i napisy po polsku i angielsku”. Naciśnij Enter. Możesz też zacząć od „Daj angielskie napisy”, „Przygotuj pionowy film z efektem kinowym od 2 do 8 s” lub „Zmontuj film bez efektów, zostaw ciszę”. Zakres czasu w poleceniu dotyczy każdego klipu.
+2. Przejrzyj kolejność klipów, przeciągnij je lub zmień zakres. Polecenie „zmontuj” domyślnie skraca przerwy dłuższe niż 1,2 s i włącza łagodne wejście oraz wyjście obrazu. Przyciskiem Cofnij montaż przywrócisz poprzedni układ. Sprawdź ciche wypowiedzi, muzykę i cięcia. Automatyczny montaż analizuje poziom dźwięku. Wybór najciekawszych scen, rytmu oraz sprawdzenie sensu wypowiedzi należą do Ciebie.
+3. Kliknij klip i wybierz Napisy PL / EN. W razie pomyłki ustaw język nagrania ręcznie i ponów rozpoznawanie. Dwuklik pozwala poprawić oba teksty lub czas. Przyciski PL → EN i EN → PL proponują ponowne tłumaczenie wybranego wiersza. Dopilnuj, żeby czasy się nie nakładały. Wybierz napisy polskie, angielskie, oba języki lub Bez wtapiania. Kliknij Zastosuj.
+4. W głównym oknie montażu wybierz Zapisz jako, żeby wyeksportować zmontowaną ścieżkę napisów AI. W oknie pojedynczego klipu ten sam przycisk zapisuje czasy filmu źródłowego. Dostępne są SRT, WebVTT, DOCX, PDF, XLSX z czasami i PPTX z osobnym slajdem dla każdego wiersza. Możesz też wkleić własny pojedynczy SRT do wtopienia.
+5. Ustaw kolor, kadr, głośność i opcjonalny tekst. Przycisk Odtwórz pokazuje bieżący klip. Podgląd jest uproszczony, może pomijać klatki i odtwarza dźwięk do 100% głośności. Rozmycie ma stałą pozycję. Przy kilku klipach wynik przyjmuje proporcje pierwszego klipu. Wybierz „Zastosuj wygląd do wszystkich”, jeśli potrzebujesz jednolitego kadru.
+6. Zapisz projekt jako .wfvideo, żeby wrócić do korekt. Projekt zawiera ścieżki do plików i treść napisów. Zachowaj źródła w tych samych miejscach. Eksportuj MP4 tworzy oddzielny plik H.264. Przed zamknięciem sprawdź wynik. Aplikacja nie nadpisuje istniejącego filmu.
+
+OGRANICZENIA
+
+Do 16 klipów w projekcie, do 4 godzin na źródło. Rozpoznawanie działa na CPU, po jednym języku na klip. Przy zmianie języka przetnij film i wybierz język dla każdego fragmentu. Długie nagrania są analizowane w blokach do 60 sekund. W hałasie, przy muzyce, kilku rozmówcach lub na granicy bloku możliwe są błędy. Zweryfikuj liczby, nazwy własne, tłumaczenie i synchronizację. Zachowaj miejsce na kopie robocze i plik końcowy. Dla PPTX obowiązuje limit 500 slajdów. Projekt .wfvideo mieści do 32 MB.
+
+DOKUMENTY I WYSZUKIWANIE
+
+Otwórz dokument w odpowiednim edytorze i naciśnij Ctrl+Shift+F. Wpisz fragment bez polskich znaków albo włącz dokładne dopasowanie. Dwuklik przenosi do akapitu DOCX, strony PDF, obiektu PPTX albo komórki widocznego arkusza XLSX. Możesz zapisać lokalizacje i fragmenty w XLSX. W PDF można też wyodrębnić pasujące strony do nowego pliku bez pól formularza. Sprawdź treść przed udostępnieniem. Skany bez warstwy tekstowej wymagają OCR. Wyszukiwanie nie obejmuje wszystkich rodzajów obiektów osadzonych. Rozbudowane pliki Office mogą wyglądać inaczej. Przy istotnych materiałach porównaj kopię z oryginałem.
+
+DIAGNOSTYKA
+
+Po instalacji Sprawdz-Wallfice.cmd w folderze programu uruchamia lokalny test na tymczasowym profilu. Obejmuje także rozpoznanie nagrania przykładowego. Zachowaj raport, jeśli chcesz zgłosić problem.
+
+UMOWY I KSIĄŻKI Z WERSJI 1.1
+
+1. Na pulpicie Dom wpisz „Sprawdź umowę” albo wybierz profil „Dokumenty i umowy” i narzędzie „Sprawdź umowę”.
+2. Kliknij „Dodaj dwie wersje przykładowe”, potem „Odczytaj zaznaczone”. Są to materiały fikcyjne. Własne pliki możesz przeciągnąć. Dla skanów wybierz wcześniej OCR.
+3. Po odczycie przejrzyj uwagi. Zaznacz „Duży dłużnik i wierzyciel MŚP” i sprawdź, jak zmienia się ostrzeżenie o terminie 90 dni. Wyszukaj „4 800” z odstępem albo wpisz „wynagrodzenie”. Sprawdź obie kwoty i datę w oryginale. Przycisk „Pokaż w tekście” prowadzi do wiersza lub pola.
+4. Wybierz „Sprawdź powierzenie danych”, jeśli analizujesz umowę lub załącznik dotyczący powierzenia. Program wskaże obszary art. 28 RODO do ręcznej oceny. Role i podstawy prawne wymagają ustalenia przez człowieka.
+5. „Zapisz raport” tworzy osobny lokalny plik HTML. Obejmuje wszystkie uwagi, również odfiltrowane, i może zawierać dane osobowe, kwoty oraz inne informacje poufne. Nie dołączaj go do umowy dla kontrahenta bez sprawdzenia.
+
+TWORZENIE I SPRAWDZANIE DOKUMENTÓW
+
+Kreator tworzy robocze projekty usług B2B i licencji na korzystanie z utworu. Wybierz rodzaj u góry. Sprawdź, co odczytano automatycznie, uzupełnij puste pola, w tym datę i miejsce w dokumencie, i wyjaśnij różne wartości. Sprawdź też warunki poza formularzem. Program nie przenosi całej treści źródeł. Przed utworzeniem dokumentu otwiera kontrolę. Po wygenerowaniu DOCX ponownie odczytuje każdą etykietę i zawartość pól przed przekazaniem pliku. Własne późniejsze zmiany w edytorze sprawdź w zakładce „Recenzja” przez „Sprawdź umowę”. Raport pozostaje niezależny od umowy. Opcjonalna karta w DOCX przeznaczona jest do użytku wewnętrznego.
+
+Przegląd działa lokalnie przy użyciu reguł. Obsługuje wybrane polskie sformułowania i pokazuje pierwszy przykład danej reguły w każdym pliku. Nie ocenia zgodności z całym prawem. Wskazanie może być nietrafne. Przy dwóch wczytanych materiałach porównuje także rozpoznane kwoty, procenty, okresy i daty. Nie ustala, który plik jest nowszy. Sprawdź kompletność odczytu, przeczenia, umiejscowienie liczb, tabele, zmiany śledzone, podpisy i załączniki. Suma SHA-256 w raporcie identyfikuje zawartość wczytanego pliku, nie potwierdza jego autentyczności.
+
+Reguły PL 1.1 opracowano 13.12.2026. Nie aktualizują się automatycznie. Przyciski źródeł otwierają oficjalne akty w przeglądarce. Przed decyzją sprawdź nowelizacje i przepisy obowiązujące w dacie sprawy. Wynik nie zastępuje indywidualnej oceny prawnej. Nie stosuj wzoru B2B w ciemno do konsumentów, stosunków pracy, oprogramowania i przeniesienia praw.
+
+PRACOWNIA KSIĄŻEK
+
+Wybierz „Napisz książkę”, potem „Książki przykładowe” i „Próbny nakład”. Otrzymasz własny, edytowalny egzemplarz. Poprzedni rękopis pozostaje w „Moich książkach”. Dodatkowo komplet PDF i EPUB znajdziesz w folderze Ksiazki przy programie.
+
+Ctrl+F otwiera mapę i wyszukiwanie w treści rozdziałów. Bez hasła widać długości i wskazówki redakcyjne. Dwuklik przenosi do odpowiedniego miejsca. F11 ukrywa boczne panele i przywraca je. Czas lektury jest szacowany przy 200 słowach na minutę. W kartotece numeracja podąża za dodanymi lub przeniesionymi rozdziałami. Znak zapytania oznacza odwołanie do usuniętego rozdziału. Sprawdź je ręcznie.
+
+Eksport PDF w edytorze służy do korekty tekstu w formacie A5. Nie dodaje okładki graficznej. Aby zachować własną ilustrację, wybierz EPUB lub DOCX. Kartoteka, uwagi i prywatny finał nie wchodzą do treści eksportu.
+

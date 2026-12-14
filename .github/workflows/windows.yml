@@ -1,0 +1,118 @@
+name: Wallfice 1.2 · podpis i test Windows
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Sprawdź dostęp projektu do usługi podpisu
+        env:
+          TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          PROJECT: ${{ vars.SIGNPATH_PROJECT }}
+          POLICY: ${{ vars.SIGNPATH_POLICY }}
+          PARTS: ${{ vars.SIGNPATH_PARTS }}
+          PACKAGE: ${{ vars.SIGNPATH_INSTALLER }}
+          SUBJECT: ${{ vars.SIGNPATH_SUBJECT }}
+        run: |
+          set -eu
+          for v in TOKEN ORG PROJECT POLICY PARTS PACKAGE SUBJECT; do
+            if [[ -z "${!v}" ]]; then
+              echo "::error::Brak konfiguracji podpisu ($v). Najpierw uzyskaj zgodę SignPath."
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Zbuduj pliki Wallfice ze źródeł i porównaj zawartość instalatora
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nsis p7zip-full binutils python3-venv
+          python3 -m venv "$RUNNER_TEMP/toolenv"
+          source "$RUNNER_TEMP/toolenv/bin/activate"
+          python -m pip install --only-binary=:all: --require-hashes -r tools/compiler.txt
+          export ZIG="$(python -c 'import ziglang, pathlib; print(pathlib.Path(ziglang.__file__).parent/"zig")')"
+          python tools/prepare.py
+          python tools/build.py
+      - uses: actions/upload-artifact@v7
+        id: parts
+        with:
+          name: niepodpisane-skladniki
+          path: |
+            out/Wallfice.exe
+            out/Odinstaluj.exe
+          if-no-files-found: error
+          retention-days: 1
+      - uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_PARTS }}
+          github-artifact-id: ${{ steps.parts.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed/parts
+      - name: Dołącz podpisane pliki i ponownie porównaj zawartość
+        run: python3 tools/repack.py
+      - uses: actions/upload-artifact@v7
+        id: package
+        with:
+          name: instalator-przed-podpisem
+          path: out/candidate/Wallfice-1.2-Windows-x64.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+      - uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_INSTALLER }}
+          github-artifact-id: ${{ steps.package.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed/package
+      - uses: actions/upload-artifact@v7
+        with:
+          name: do-kontroli-windows
+          path: signed/package/Wallfice-1.2-Windows-x64.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+  windows:
+    needs: sign
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: do-kontroli-windows
+          path: candidate
+      - name: Potwierdź wydawcę, trzy podpisy i działanie aplikacji
+        shell: pwsh
+        env:
+          SUBJECT: ${{ vars.SIGNPATH_SUBJECT }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $file = 'candidate/Wallfice-1.2-Windows-x64.exe'
+          ./scripts/windows/verify_signed.ps1 -Installer $file -PublisherSubject $env:SUBJECT
+          $digest = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$digest  Wallfice-1.2-Windows-x64.exe" | Set-Content -Encoding ascii -Path 'candidate/SHA256SUMS.txt'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Wallfice-1.2-zweryfikowany
+          path: candidate/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5

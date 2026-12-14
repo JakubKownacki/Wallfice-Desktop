@@ -1,0 +1,13 @@
+ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb  ./ggml-small-q5_1.bin
+18d83503e5817c519e800a0b5e35df89d694c35ac8940674c2d1e16576793976  ./translate-en_pl-1_9/README.md
+26fa6f59acb8bca662a10795d29a15ac9a8aeb3802c32f35536a3b9cde7d7cf4  ./translate-en_pl-1_9/bpe.model
+6ed2629c065b585f4b65273e803c883a22630ef1e46445099a78f716bfc2ec88  ./translate-en_pl-1_9/metadata.json
+b28e3136fc7a103e29585c10c8124849fb01d649531f58e00cbe240111560cd7  ./translate-en_pl-1_9/model/config.json
+081739a4f4bfb89d99276002f84a6bd706d41c8c6c7eac16b377ff8001ab1cef  ./translate-en_pl-1_9/model/model.bin
+f2bf81991b868adf4acbbe03f71cc2a568fe8e9864ded60e097eb1278a53af8d  ./translate-en_pl-1_9/model/shared_vocabulary.json
+c877082ff124b6de8c708991e3f5256ade020815d4e18da3dac63192ec145cc2  ./translate-pl_en-1_9/README.md
+2b5608006b836f9fe927b8be29710879553396416da5f487f6c15fa48a9f8aee  ./translate-pl_en-1_9/metadata.json
+b28e3136fc7a103e29585c10c8124849fb01d649531f58e00cbe240111560cd7  ./translate-pl_en-1_9/model/config.json
+d447297f3dbe0e514ccc8d0fa826c866c55fae32f54a9ec3e26d101f7af6ea9d  ./translate-pl_en-1_9/model/model.bin
+8b3cf89dfae37147d7860fbe4a717ccf4ea777c2d5e28399d017fc2f614378f0  ./translate-pl_en-1_9/model/shared_vocabulary.json
+8167435a7836eccf0d043e4c0f30b7701b2b661618326a29c6243ae209f5d835  ./translate-pl_en-1_9/sentencepiece.model

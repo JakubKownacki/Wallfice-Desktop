@@ -1,0 +1,21 @@
+[
+  {
+    "offer": "A-17",
+    "net_annual_pln": "1080.00",
+    "source": "Korekta_A.eml",
+    "before_correction": "1200.00"
+  },
+  {
+    "offer": "B-17",
+    "net_annual_pln": "1320.00",
+    "source": "Oferta_B.pdf",
+    "page": 2
+  },
+  {
+    "offer": "C-17",
+    "net_annual_pln": null,
+    "reason": "brak okresu",
+    "source": "Oferta_C.pdf",
+    "page": 1
+  }
+]

@@ -1,0 +1,56 @@
+"""Pack a staged end-user distribution with NSIS 3."""
+import argparse
+from pathlib import Path
+import struct
+import subprocess
+from tempfile import TemporaryDirectory
+
+def removal_commands(payload):
+    entries = sorted(payload.rglob("*"))
+    def dest(path):
+        item = str(path.relative_to(payload)).replace("/", "\\").replace("$", "$$")
+        return '"$0\\' + item + '"'
+    files = ["Delete " + dest(p) for p in entries if p.is_file()]
+    dirs = sorted((p for p in entries if p.is_dir()), key=lambda p: -len(p.parts))
+    return "\n".join(files + ["RMDir " + dest(p) for p in dirs])
+
+def validate_launcher(file):
+    data = file.read_bytes()
+    if data[:2] == b"MZ" and len(data) >= 64:
+        offset, = struct.unpack_from("<I", data, 60)
+        if offset + 94 <= len(data) and data[offset:offset+4] == b"PE\0\0":
+            machine, = struct.unpack_from("<H", data, offset+4)
+            magic, = struct.unpack_from("<H", data, offset+24)
+            subsystem, = struct.unpack_from("<H", data, offset+24+68)
+            if (machine, magic, subsystem) == (0x8664, 0x20b, 2):
+                return
+    raise ValueError("Wallfice.exe musi być programem okienkowym dla Windows x64.")
+
+
+def build(payload, output, export_uninstaller=None, final_uninstaller=None):
+    for name in ("Wallfice.exe", "start.py", "runtime/pythonw.exe", "engine/llama-server.exe"):
+        if not (payload/name).is_file():
+            raise ValueError(f"Brak pliku w wydaniu: {name}")
+    validate_launcher(payload/"Wallfice.exe")
+    with TemporaryDirectory() as temp:
+        manifest = Path(temp)/"uninstall.nsh"
+        manifest.write_text(removal_commands(payload), encoding="utf-8-sig")
+        options = []
+        if export_uninstaller:
+            options.append(f"-DEXPORT_UNINSTALLER={export_uninstaller.resolve()}")
+        if final_uninstaller:
+            if not final_uninstaller.is_file():
+                raise FileNotFoundError(final_uninstaller)
+            options.append(f"-DFINAL_UNINSTALLER={final_uninstaller.resolve()}")
+        subprocess.run(["makensis", "-V2", *options, f"-DPAYLOAD={payload}", f"-DOUTPUT={output}",
+                        f"-DMANIFEST={manifest}", str(Path(__file__).with_name("Wallfice.nsi"))], check=True)
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("payload",type=Path)
+    cli.add_argument("output",type=Path)
+    group = cli.add_mutually_exclusive_group()
+    group.add_argument("--export-uninstaller", type=Path)
+    group.add_argument("--final-uninstaller", type=Path)
+    args = cli.parse_args()
+    build(args.payload.resolve(),args.output.resolve(), args.export_uninstaller, args.final_uninstaller)

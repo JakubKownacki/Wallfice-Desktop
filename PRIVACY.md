@@ -1,0 +1,21 @@
+# Prywatność w Wallfice 1.2
+
+## Na tym komputerze
+
+Program przetwarza otwarte dokumenty, obrazy, nagrania i treści dodane do projektów. Rozpoznawanie tekstu, tworzenie napisów PL i EN oraz analiza za pomocą zainstalowanego modelu lokalnego odbywają się na komputerze. Program może zapisywać kopie danych, treść wiadomości, załączniki, wyniki analizy, ścieżki do plików, indeks wyszukiwania i ustawienia. Automatyczny import może dalej działać po włączeniu go przez użytkownika.
+
+Domyślny katalog danych w Windows to `%LOCALAPPDATA%\Wallfice`. Zmienna WALLFICE_HOME pozwala użyć innej lokalizacji. Eksporty, kopie zapasowe i pliki w folderach synchronizowanych mogą pozostawać poza tym katalogiem. Kto ma dostęp do odblokowanego konta systemowego, może mieć też dostęp do danych programu.
+
+## Kiedy dane mogą trafić poza komputer
+
+- **Gmail.** Po podłączeniu skrzynki program komunikuje się z Google za pomocą interfejsu Gmail lub IMAP przez TLS. Pobiera wiadomości do analizy na komputerze. Połączenie OAuth korzysta z uprawnienia odczytu. Opcjonalne rozszerzenie przeglądarki łączy się z usługą Wallfice na tym samym komputerze. Wyłączenie synchronizacji nie kasuje zaimportowanych kopii. Uprawnieniami można zarządzać na [koncie Google](https://myaccount.google.com/connections).
+- **Pobieranie AI.** Wybranie pobierania dodatkowego modelu tekstowego łączy program z Hugging Face i jego dostawcami plików. Dostawca może otrzymać adres IP i informacje o pobieranym pliku. Zamiast pobierania można wybrać lokalny model lub pominąć tę funkcję.
+- **Przeglądarka.** Wybranie wyszukiwania w Google przekazuje wpisaną frazę do Google. Otwarcie linku lub podglądu strony może połączyć przeglądarkę z serwerami wskazanymi w treści. Nie umieszczaj poufnych danych w wyszukiwanej frazie.
+- **Urządzenia w tej samej sieci.** Skaner, odbiór dostawy i przesyłanie plików mogą uruchomić tymczasową usługę sieciową. Skaner oraz formularz dostawy korzystają z HTTP bez szyfrowania transportu. Używaj ich w zaufanej sieci. Udostępniaj kody QR i odnośniki sesji wyłącznie właściwemu odbiorcy. Zamknij sesję po zakończeniu.
+- **Usługi zewnętrzne.** Obowiązują zasady [Google](https://policies.google.com/privacy), [Hugging Face](https://huggingface.co/privacy) i operatorów odwiedzanych stron. Pobieranie kodu lub zgłoszenie problemu na GitHubie podlega [zasadom GitHuba](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+
+## Kontrola nad danymi
+
+Aby przerwać import, wyłącz powiązane źródła i synchronizację w programie. Unieważnij zbędne uprawnienia lub hasła aplikacji u dostawcy. Usunięcie programu nie usuwa automatycznie profilu i wszystkich kopii. Przed usunięciem danych zamknij program, ustal lokalizację właściwego profilu i zachowaj potrzebne pliki. Na współdzielonym komputerze używaj tylko własnego konta i danych, do których masz uprawnienia.
+
+Nie umieszczaj dokumentów, wiadomości, profili, tokenów ani danych osobowych w publicznych zgłoszeniach. Do opisania problemu użyj sztucznych danych.

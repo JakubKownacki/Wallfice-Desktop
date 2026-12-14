@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Wallfice dla Gmaila",
+  "version": "0.12.0",
+  "description": "Porównaj szkic i załączniki z prywatną sprawą w Wallfice.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqA4mN7HRrQ2HvQC8UwzOhq6Yif8lKgb8cUu47KjQHTQrVJs5w1YN4KPCKRwlCnTCf/J00OH18QKUW+qEhWaEWNzMsyVCVjICd+zb86FGrYwiypAUnMeoBkYxFQeUvgJi1qKxLBV//sIhWIzER+Ze+ELnE0YHo/aUnePOjs/xqP+nOTEaccJ9Yid8SfFMu4fLR9Yyy+zagDRg475oAK0sgT6P7U1qILSQTrkYbPhneZhKC3qtJJfINx80Hlt+HrpVKI9+E/u9iRzttEg77vGBs+iGNZ4dWF9ALhfu/hB5Kdz4QaXuo2xtU6E+BfVYof7QfWsPAS+RyJWrlFRYl4s94wIDAQAB",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "options_page": "ustawienia.html",
+  "action": {
+    "default_title": "Połącz z Wallfice",
+    "default_popup": "ustawienia.html",
+    "default_icon": {
+      "16": "icons/wallfice-16.png",
+      "32": "icons/wallfice-32.png",
+      "48": "icons/wallfice-48.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.google.com/*"
+      ],
+      "js": [
+        "gmail.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/wallfice-16.png",
+    "32": "icons/wallfice-32.png",
+    "48": "icons/wallfice-48.png",
+    "128": "icons/wallfice-128.png"
+  }
+}
