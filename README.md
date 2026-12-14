@@ -1,5 +1,7 @@
 # Wallfice 1.2 dla Windows x64
 
+[![Test na Windows](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/test-windows.yml/badge.svg)](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/test-windows.yml)
+
 Polskojęzyczny program do pracy z dokumentami, pocztą i multimediami. Otwiera DOCX, PDF, XLSX i PPTX. W widoku **Dom → Studio filmu → Przykład PL + EN** można przygotować napisy z lokalnego nagrania. [Instrukcja aplikacji](Start-tutaj-1.2.txt)
 
 **Stan wydania**  
@@ -11,7 +13,7 @@ Oryginalny kod Wallfice jest udostępniany na warunkach [GNU GPL w wersji 3](LIC
 
 ## Code signing policy
 
-[Plan podpisywania](docs/WYDANIE.md) obejmuje program startowy, deinstalator i na końcu cały instalator. Projekt wymaga przyjęcia przez dostawcę podpisu i konfiguracji poświadczeń. Kontrola Windows sprawdza podpisy Authenticode, wydawcę, wersje i znaczniki czasu, po czym uruchamia test programu na tymczasowym profilu. Proces nie publikuje wydania. Właściciel repozytorium odpowiada za zmiany, ich przegląd i decyzje o zgłoszeniu do podpisu. Nie ma jeszcze aktywnego podpisu fundacji.
+[Plan podpisywania](docs/WYDANIE.md) obejmuje program startowy, deinstalator i na końcu cały instalator. Projekt wymaga przyjęcia przez dostawcę podpisu i konfiguracji poświadczeń. Kontrola Windows sprawdza podpisy Authenticode, wydawcę, wersje i znaczniki czasu, po czym uruchamia test programu na tymczasowym profilu. Proces nie publikuje wydania. Za zmiany, przeglądy i zatwierdzenie próśb o podpis odpowiada właściciel repozytorium [@JakubKownacki](https://github.com/JakubKownacki). Nie ma jeszcze aktywnego podpisu fundacji.
 
 ## Dla programistów
 
@@ -30,5 +32,7 @@ python tools/build.py
 Skrypt przygotowujący sprawdza 1438 plików środowiska Windows, modele, pakiety i grafiki. Ponowne użycie istniejącej pamięci pobrań umożliwia opcja `--offline`. Archiwa z prywatnymi profilami, skany i dawne dokumenty przykładowe pominięto. Skrypt scripts/windows/demo_data.py generuje fikcyjne materiały instruktażowe. Przykładową książkę można otworzyć w Pracowni książek.
 
 ## Testy
+
+[Raport z testu na Windows Server 2022](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49264225646/job/151565669266) potwierdza przygotowanie pakietu i otwarcie okna „Wallfice 1.2 · Dom” z pliku EXE. Test używa Visual Studio do kompilacji programu startowego. Nie obejmuje instalacji przez NSIS, podpisu ani zasad Smart App Control w Windows 11. [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues) bez udostępniania prywatnych danych.
 
 Na Windows skrypt scripts/windows/test_release.py sprawdza gotowy pakiet na jednorazowym profilu. Zestaw archiwalnych testów w tests zawiera również scenariusze wymagające starych materiałów testowych. Pełny wynik wcześniejszych testów nie jest wynikiem z tej kopii. Nie dodawaj do repozytorium prywatnych profili, dokumentów, certyfikatów ani kluczy.
