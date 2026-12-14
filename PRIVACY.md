@@ -1,4 +1,10 @@
-# Prywatność w Wallfice 1.2
+# Prywatność w Wallfice 1.2.1
+
+## Pobieranie przy instalacji
+
+Instalator internetowy pobiera około 562 MB z serwerów PyPI (files.pythonhosted.org), GitHub, Hugging Face i Argos Translate oraz ich sieci dostarczania plików. Operatorzy otrzymują m.in. adres IP, nazwę żądanego pakietu i identyfikator instalatora. Instalator nie wysyła dokumentów ani profilu użytkownika. Pobieranie jest konieczne do instalacji. Aby z niego zrezygnować, zamknij kreator przed kliknięciem Zainstaluj. Po instalacji edytory i tworzenie napisów działają lokalnie.
+
+Zasady dostawców można sprawdzić w serwisach [PyPI](https://policies.python.org/pypi.org/Privacy-Notice/), [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement), [Hugging Face](https://huggingface.co/privacy) i [Argos Translate](https://argosopentech.com/).
 
 ## Na tym komputerze
 

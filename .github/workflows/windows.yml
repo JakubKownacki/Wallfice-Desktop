@@ -1,4 +1,4 @@
-name: Wallfice 1.2 · podpis i test Windows
+name: Wallfice 1.2.1 · podpis i test Windows
 on:
   workflow_dispatch:
 permissions:
@@ -18,6 +18,7 @@ jobs:
           POLICY: ${{ vars.SIGNPATH_POLICY }}
           PARTS: ${{ vars.SIGNPATH_PARTS }}
           PACKAGE: ${{ vars.SIGNPATH_INSTALLER }}
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
           SUBJECT: ${{ vars.SIGNPATH_SUBJECT }}
         run: |
           set -eu
@@ -66,7 +67,7 @@ jobs:
         id: package
         with:
           name: instalator-przed-podpisem
-          path: out/candidate/Wallfice-1.2-Windows-x64.exe
+          path: out/candidate/Wallfice-1.2.1-Windows-x64.exe
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -83,7 +84,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: do-kontroli-windows
-          path: signed/package/Wallfice-1.2-Windows-x64.exe
+          path: signed/package/Wallfice-1.2.1-Windows-x64.exe
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -102,16 +103,17 @@ jobs:
       - name: Potwierdź wydawcę, trzy podpisy i działanie aplikacji
         shell: pwsh
         env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
           SUBJECT: ${{ vars.SIGNPATH_SUBJECT }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $file = 'candidate/Wallfice-1.2-Windows-x64.exe'
+          $file = 'candidate/Wallfice-1.2.1-Windows-x64.exe'
           ./scripts/windows/verify_signed.ps1 -Installer $file -PublisherSubject $env:SUBJECT
           $digest = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$digest  Wallfice-1.2-Windows-x64.exe" | Set-Content -Encoding ascii -Path 'candidate/SHA256SUMS.txt'
+          "$digest  Wallfice-1.2.1-Windows-x64.exe" | Set-Content -Encoding ascii -Path 'candidate/SHA256SUMS.txt'
       - uses: actions/upload-artifact@v7
         with:
-          name: Wallfice-1.2-zweryfikowany
+          name: Wallfice-1.2.1-zweryfikowany
           path: candidate/
           if-no-files-found: error
           compression-level: 0

@@ -1,0 +1,48 @@
+# Disposable CI host only. Check the actual installer, GUI, and uninstall.
+param([Parameter(Mandatory)][string]$Installer)
+$ErrorActionPreference = 'Stop'
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
+    throw 'Wyłącznie na jednorazowym komputerze testowym GitHub Actions.'
+}
+$root = Join-Path $env:LOCALAPPDATA 'Programs/Wallfice/1.2.1'
+$registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Wallfice-1.2.1'
+if ((Test-Path $root) -or (Test-Path $registry)) { throw 'Wymagany czysty profil' }
+$file = (Resolve-Path $Installer).Path
+if ((Get-Item $file).VersionInfo.ProductVersion -ne '1.2.1.0') { throw 'Zła wersja instalatora' }
+$env:WALLFICE_HOME = Join-Path $env:RUNNER_TEMP 'wf-window-profile'
+$env:PYTHONIOENCODING = 'utf-8'
+$python = Join-Path $root 'runtime/python.exe'
+$pythonw = Join-Path $root 'runtime/pythonw.exe'
+$exe = Join-Path $root 'Wallfice.exe'
+$remove = Join-Path $root 'Odinstaluj.exe'
+$install = Start-Process -FilePath $file -ArgumentList '/S' -Wait -PassThru
+if ($install.ExitCode -ne 0) { throw "Kod błędu instalacji $($install.ExitCode)" }
+if (!(Test-Path $registry) -or !(Test-Path $remove)) { throw 'Brak wpisu deinstalatora' }
+if ((Get-Item $exe).VersionInfo.ProductVersion -ne '1.2.1.0') { throw 'Zła wersja aplikacji' }
+Write-Host 'OK Zainstalowano Wallfice 1.2.1'
+$marker = Join-Path $env:WALLFICE_HOME 'test-user-data.txt'
+New-Item -ItemType Directory -Force $env:WALLFICE_HOME | Out-Null
+Set-Content -Path $marker -Value 'test'
+& $python -B -X utf8 (Join-Path $root 'scripts/windows/test_release.py')
+if ($LASTEXITCODE -ne 0) { throw 'Nieudany test programu na Windows' }
+$start = Start-Process -FilePath $exe -PassThru
+if (-not $start.WaitForExit(20000) -or $start.ExitCode -ne 0) { throw 'Błąd programu startowego' }
+$ready = $false
+for ($i=0; $i -lt 60; $i++) {
+    Start-Sleep -Seconds 1
+    $app = Get-Process -Name pythonw -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $pythonw -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+    if ($app -and $app.Responding -and $app.MainWindowTitle -like 'Wallfice 1.2.1*Dom*') {
+        Write-Host "Otwarto okno $($app.MainWindowTitle)"
+        $ready = $true
+        $null = $app.CloseMainWindow()
+        if (-not $app.WaitForExit(15000)) { throw 'Program nie zamknął się po teście' }
+        break
+    }
+}
+if (-not $ready) { throw 'Brak potwierdzenia otwarcia okna Wallfice' }
+$uninstall = Start-Process -FilePath $remove -ArgumentList '/S' -Wait -PassThru
+if ($uninstall.ExitCode -ne 0) { throw 'Błąd odinstalowania' }
+for ($i=0; $i -lt 30 -and (Test-Path $remove); $i++) { Start-Sleep -Seconds 1 }
+if ((Test-Path $exe) -or (Test-Path $remove) -or (Test-Path $registry) -or (Test-Path $python)) { throw 'Niepełna deinstalacja' }
+if (!(Test-Path $marker) -or (Get-Content $marker) -ne 'test') { throw 'Zmiana danych użytkownika' }
+Write-Host 'OK Odinstalowano program i zachowano profil testowy'

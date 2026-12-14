@@ -1,11 +1,14 @@
-# Wallfice 1.2 dla Windows x64
+# Wallfice 1.2.1 dla Windows x64
 
 [![Test na Windows](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/test-windows.yml/badge.svg)](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/test-windows.yml)
 
 Polskojęzyczny program do pracy z dokumentami, pocztą i multimediami. Otwiera DOCX, PDF, XLSX i PPTX. W widoku **Dom → Studio filmu → Przykład PL + EN** można przygotować napisy z lokalnego nagrania. [Instrukcja aplikacji](Start-tutaj-1.2.txt)
 
-**Stan wydania**  
-Brak potwierdzonego podpisu Windows. Na tym etapie nie udostępniamy podpisanego instalatora. Pozostaw ochronę systemu włączoną. Przeczytaj [informacje o prywatności](PRIVACY.md).
+## Instalator Windows 10 i 11 x64
+
+[Wydania testowe i sumy SHA-256](https://github.com/JakubKownacki/Wallfice-Desktop/releases). Wersja 1.2.1 beta 1 jest **bez podpisu cyfrowego**. Windows może odmówić uruchomienia. Zostaw ochronę włączoną. Na komputerze zarządzanym przez szkołę uzgodnij instalację z administratorem.
+
+Pobierz plik EXE z sekcji Assets. Instalator pobiera około 562 MB dodatkowych danych od dostawców i sprawdza każdą sumę SHA-256. Po instalacji otwórz Wallfice z menu Start. Zapoznaj się z [informacjami o prywatności](PRIVACY.md).
 
 ## Licencja
 
@@ -33,6 +36,6 @@ Skrypt przygotowujący sprawdza 1438 plików środowiska Windows, modele, pakiet
 
 ## Testy
 
-[Raport z testu na Windows Server 2022](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49264225646/job/151565669266) potwierdza przygotowanie pakietu i otwarcie okna „Wallfice 1.2 · Dom” z pliku EXE. Test używa Visual Studio do kompilacji programu startowego. Nie obejmuje instalacji przez NSIS, podpisu ani zasad Smart App Control w Windows 11. [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues) bez udostępniania prywatnych danych.
+[Test wydania na Windows Server 2022](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/test-windows.yml) obejmuje instalację na pustym profilu, sprawdzenie pakietu, otwarcie okna Dom, zamknięcie programu i sprawdzenie zachowania danych po odinstalowaniu. Nie sprawdza zasad Smart App Control w Windows 11 ani polityk szkolnych. [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues) bez udostępniania prywatnych danych.
 
 Na Windows skrypt scripts/windows/test_release.py sprawdza gotowy pakiet na jednorazowym profilu. Zestaw archiwalnych testów w tests zawiera również scenariusze wymagające starych materiałów testowych. Pełny wynik wcześniejszych testów nie jest wynikiem z tej kopii. Nie dodawaj do repozytorium prywatnych profili, dokumentów, certyfikatów ani kluczy.

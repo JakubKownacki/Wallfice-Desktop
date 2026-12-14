@@ -1,13 +1,17 @@
-Wallfice 1.2    /    Studio filmu i narzędzia biurowe
+Wallfice 1.2.1    /    Studio filmu i narzędzia biurowe
 Windows 10 i 11 x64    •    14 grudnia 2026 r.
 
 Przed aktualizacją zamknij wszystkie okna Wallfice i poprzednią wersję w zasobniku. Zrób kopię profilu z menu Dane lokalne i zachowaj kopie oryginalnych dokumentów. Wydania korzystają z tych samych danych. Uruchamiaj jedną wersję naraz. Przed instalacją zweryfikuj podpis wydawcy i pochodzenie pliku.
+
+INSTALACJA
+
+Instalator internetowy potrzebuje 1,5 GB wolnego miejsca i pobiera około 562 MB. Działa na koncie użytkownika. Pełne informacje o połączeniach są w PRIVACY.md. Na ostatniej stronie kreatora możesz uruchomić program i utworzyć skrót. Aby odinstalować, otwórz Ustawienia systemu Windows, Aplikacje, Zainstalowane aplikacje, Wallfice 1.2.1 i wybierz Odinstaluj. Profil i własne pliki pozostaną na dysku.
 
 PIERWSZA MINUTA
 
 W widoku Dom kliknij Studio filmu, a następnie Przykład PL + EN. Program otworzy dwa krótkie klipy, wyszuka głośniejsze fragmenty, rozpozna polski i angielski, przygotuje tłumaczenia i zaproponuje montaż. Na słabszym komputerze operacja może potrwać. Możesz ją anulować.
 
-Wszystkie modele do napisów są już w zestawie. W kreatorze lokalnego AI można wybrać „Przejdź do edytorów bez zmian”. Opcjonalny Qwen3 (około 2,50 GB) służy do innych czynności, między innymi pracy z tekstem. Polecenia montażu działają według polskich reguł. Filmy pozostają na komputerze.
+Po instalacji modele napisów PL i EN są dostępne na dysku. W kreatorze lokalnego AI można wybrać „Przejdź do edytorów bez zmian”. Opcjonalny Qwen3 (około 2,50 GB) służy do innych czynności, między innymi pracy z tekstem. Polecenia montażu działają według polskich reguł. Filmy pozostają na komputerze.
 
 WŁASNY FILM
 

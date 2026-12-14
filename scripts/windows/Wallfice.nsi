@@ -4,15 +4,16 @@ RequestExecutionLevel user
 !include "LogicLib.nsh"
 !include "x64.nsh"
 !include "WinVer.nsh"
-!define VERSION "1.2.0"
+!define VERSION "1.2.1"
 !define BASE "$LOCALAPPDATA\Programs\Wallfice"
 !define REMOVEKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Wallfice-${VERSION}"
 Name "Wallfice"
 OutFile "${OUTPUT}"
 InstallDir "${BASE}\${VERSION}"
 SetCompressor /SOLID zlib
+ShowInstDetails show
 BrandingText "Wallfice ${VERSION}"
-VIProductVersion "1.2.0.0"
+VIProductVersion "1.2.1.0"
 VIAddVersionKey "ProductName" "Wallfice"
 VIAddVersionKey "ProductVersion" "${VERSION}.0"
 VIAddVersionKey "FileDescription" "Instalator Wallfice dla Windows x64"
@@ -22,9 +23,13 @@ Var ModelSetup
 !define MUI_ICON "${PAYLOAD}/src/wallfice/resources/wallfice.ico"
 !define MUI_UNICON "${PAYLOAD}/src/wallfice/resources/wallfice.ico"
 !define MUI_WELCOMEPAGE_TITLE "Zainstaluj Wallfice"
-!define MUI_WELCOMEPAGE_TEXT "Montuj filmy, twórz napisy PL i EN oraz pracuj z dokumentami, slajdami, arkuszami i plikami PDF.$\r$\n$\r$\nProgram zostanie zainstalowany na Twoim koncie. Jeśli Wallfice jest już otwarty, zamknij go przed kontynuowaniem."
+!define MUI_WELCOMEPAGE_TEXT "Instalacja wymaga internetu i 1,5 GB wolnego miejsca. Pobierzemy około 562 MB z PyPI, GitHub, Hugging Face i Argos. Dostawcy zobaczą adres IP. Instalator sprawdzi sumy SHA-256 pobranych składników.$\r$\n$\r$\nProgram zostanie zainstalowany na Twoim koncie. Jeśli Wallfice jest już otwarty, zamknij go przed kontynuowaniem."
 !insertmacro MUI_PAGE_WELCOME
-!define MUI_COMPONENTSPAGE_TEXT_TOP "Modele napisów są w zestawie. Do analizy tekstu można osobno dodać Qwen3 z dysku lub z huggingface.co (2,50 GB)."
+!define MUI_COMPONENTSPAGE_TEXT_TOP "Modele napisów pobiorą się automatycznie. Integracja z Eksploratorem jest opcjonalna. Do analizy tekstu można osobno dodać Qwen3 z dysku lub z huggingface.co (2,50 GB)."
+!define MUI_LICENSEPAGE_TEXT_TOP "Prywatność i informacje o połączeniach sieciowych"
+!define MUI_LICENSEPAGE_TEXT_BOTTOM "Zapoznaj się z opisem przed instalacją. Kliknij Dalej, aby wybrać składniki."
+!define MUI_LICENSEPAGE_BUTTON "Dalej >"
+!insertmacro MUI_PAGE_LICENSE "${PAYLOAD}/PRIVACY.md"
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Wallfice.exe"
@@ -69,6 +74,14 @@ Section "Wallfice • Dom i Firma" Main
   ClearErrors
   File /r "${PAYLOAD}/*"
   IfErrors failed
+  DetailPrint "Pobieranie i sprawdzanie składników Wallfice. Poczekaj na zakończenie."
+  nsExec::ExecToLog '"$Stage\runtime\python.exe" -I -B -X utf8 -u "$Stage\components.py"'
+  Pop $0
+  StrCmp $0 "0" components_ok
+  MessageBox MB_OK "Nie udało się potwierdzić składników. Sprawdź internet i miejsce na dysku. Poprzednia wersja pozostaje bez zmian." /SD IDOK
+  Goto cleanup
+  components_ok:
+  ClearErrors
   !ifdef FINAL_UNINSTALLER
     File /oname=Odinstaluj.exe "${FINAL_UNINSTALLER}"
   !else
@@ -106,7 +119,7 @@ Section "Wallfice • Dom i Firma" Main
   CreateShortCut "$SMPROGRAMS\Wallfice\Wallfice - Zdjęcie do dokumentu.lnk" "$INSTDIR\Wallfice.exe" "--portrait" "$INSTDIR\Wallfice.exe" 0
   CreateShortCut "$SMPROGRAMS\Wallfice\Wallfice - Pracownia książek.lnk" "$INSTDIR\Wallfice.exe" "--write" "$INSTDIR\Wallfice.exe" 0
   CreateShortCut "$SMPROGRAMS\Wallfice\Instrukcja.lnk" "$INSTDIR\Pierwsze-kroki.txt"
-  WriteRegStr HKCU "${REMOVEKEY}" "DisplayName" "Wallfice 1.2"
+  WriteRegStr HKCU "${REMOVEKEY}" "DisplayName" "Wallfice 1.2.1"
   WriteRegStr HKCU "${REMOVEKEY}" "Publisher" "Wallfice"
   WriteRegStr HKCU "${REMOVEKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${REMOVEKEY}" "InstallLocation" "$INSTDIR"
@@ -120,11 +133,12 @@ Section "Wallfice • Dom i Firma" Main
     Rename "$Previous" "$INSTDIR"
   ${EndIf}
   failed:
+  MessageBox MB_OK "Nie udało się zainstalować Wallfice. Zamknij aplikację i sprawdź wolne miejsce." /SD IDOK
+  cleanup:
   SetOutPath "${BASE}"
   ${If} $Stage != ""
     RMDir /r "$Stage"
   ${EndIf}
-  MessageBox MB_OK "Nie udało się dokończyć instalacji. Zamknij Wallfice i sprawdź wolne miejsce na dysku."
   SetErrorLevel 1
   Abort
   done:
@@ -151,7 +165,7 @@ SectionEnd
 !endif
 !ifndef FINAL_UNINSTALLER
 Section "Uninstall"
-  nsExec::ExecToLog '"$SYSDIR\schtasks.exe" /Delete /TN Wallfice-1.2-Calendar /F'
+  nsExec::ExecToLog '"$SYSDIR\schtasks.exe" /Delete /TN Wallfice-1.2.1-Calendar /F'
   Pop $0
   SetShellVarContext current
   StrCpy $0 "$INSTDIR"

@@ -114,7 +114,7 @@ class Window(QMainWindow):
         self.jobs = set()
         self.busy = False
         self.last_note = ""
-        self.setWindowTitle("Wallfice 1.2 · Obszar roboczy")
+        self.setWindowTitle("Wallfice 1.2.1 · Obszar roboczy")
         self.setWindowIcon(icon("brand"))
         self.tabbed=tabbed
         self.scale_text()

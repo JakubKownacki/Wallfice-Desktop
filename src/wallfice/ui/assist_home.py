@@ -73,14 +73,14 @@ def kit(s):
     from ..ai import engine
     p=comparison.model_path(s.store.home)
     if not p.is_file():return comparison.settings(s.h.w)
-    exe=QFileDialog.getOpenFileName(s,'Wybierz własny instalator Wallfice 1.2','','Instalator (Wallfice-1.2-Windows-x64.exe)')[0]
+    exe=QFileDialog.getOpenFileName(s,'Wybierz własny instalator Wallfice 1.2.1','','Instalator (Wallfice-1.2.1-Windows-x64.exe)')[0]
     if not exe:return
     folder=QFileDialog.getExistingDirectory(s,'Gdzie umieścić instalator i model?')
     if not folder:return
     def job(c,msg):
         from ..office.rescue import digest,check
         engine.verify(p,c,msg)
-        dest=Path(tempfile.mkdtemp(prefix='Wallfice-offline-',dir=folder))
+        dest=Path(tempfile.mkdtemp(prefix='Wallfice-model-',dir=folder))
         manifest=[]
         for src,name in [(p,engine.MODEL),(Path(exe),Path(exe).name)]:
             check(c);msg('Kopiuję '+name)
@@ -91,8 +91,8 @@ def kit(s):
             here.rename(dest/name);manifest.append(h+'  '+name)
         quick.write_new(dest/'SHA256.txt',('\n'.join(manifest)+'\n').encode())
         return dest
-    if confirm(s,'Użyj zaufanego instalatora po sprawdzeniu jego sumy. Program zweryfikuje model oraz zgodność kopii. Pakiet lokalny zajmie około 2,6 GB.'):
-        comparison.run_job(s.h.w,s.h,'Przygotuj instalację offline',job,lambda dest:guarded(s,lambda:reveal(dest))())
+    if confirm(s,'Użyj zaufanego instalatora po sprawdzeniu jego sumy. Program zweryfikuje model oraz zgodność kopii. Instalacja pozostałych składników wymaga internetu. Pakiet lokalny zajmie około 2,6 GB.'):
+        comparison.run_job(s.h.w,s.h,'Przygotuj instalator i model AI',job,lambda dest:guarded(s,lambda:reveal(dest))())
 
 def tomorrow(s):
     w=s.h.w

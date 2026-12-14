@@ -5,10 +5,10 @@ if not exist ".venv\Scripts\python.exe" (
   py -3.12 -m venv .venv
   if errorlevel 1 goto :pythonerror
 )
-if not exist ".venv\wallfice-1.2.0.ready" (
+if not exist ".venv\wallfice-1.2.1.ready" (
   ".venv\Scripts\python.exe" -m pip install -e .
   if errorlevel 1 goto :installerror
-  type nul > ".venv\wallfice-1.2.0.ready"
+  type nul > ".venv\wallfice-1.2.1.ready"
 )
 echo Przygotowuje grafiki i modele napisow PL i EN. Pierwsze pobranie modeli to ok. 329 MB.
 ".venv\Scripts\python.exe" tools\prepare.py --models-only

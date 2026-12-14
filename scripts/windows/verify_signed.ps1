@@ -1,4 +1,4 @@
-# Validate a private candidate on a disposable Windows runner. No installation.
+# Validate a private candidate on a disposable Windows runner. Install only after verifying all signed parts.
 param(
     [Parameter(Mandatory)][string]$Installer,
     [Parameter(Mandatory)][string]$PublisherSubject
@@ -13,7 +13,7 @@ function Confirm-WallficeSignature([string]$Path) {
     if ($signature.SignerCertificate.Subject -cne $PublisherSubject) { throw "Inny wydawca pliku $Path" }
     if (!$signature.TimeStamperCertificate) { throw "Brak znacznika czasu dla $Path" }
     $version = (Get-Item -LiteralPath $Path).VersionInfo
-    if ($version.ProductVersion -ne '1.2.0.0' -or $version.ProductName -ne 'Wallfice') {
+    if ($version.ProductVersion -ne '1.2.1.0' -or $version.ProductName -ne 'Wallfice') {
         throw "Niezgodny produkt lub wersja w $Path"
     }
     Write-Host "Poprawny podpis $Path"
@@ -30,10 +30,7 @@ try {
         Confirm-WallficeSignature $items[0].FullName
         if ($name -eq 'Wallfice.exe') { $root = $items[0].Directory.FullName }
     }
-    $env:WALLFICE_HOME = Join-Path $dir 'test-profile'
-    $env:PYTHONIOENCODING = 'utf-8'
-    & (Join-Path $root 'runtime/python.exe') -B -X utf8 (Join-Path $root 'scripts/windows/test_release.py')
-    if ($LASTEXITCODE -ne 0) { throw 'Nieudany test programu na Windows' }
+    & (Join-Path $PSScriptRoot 'test_setup.ps1') -Installer $Installer
 } finally {
     Remove-Item -LiteralPath $dir -Recurse -Force
 }

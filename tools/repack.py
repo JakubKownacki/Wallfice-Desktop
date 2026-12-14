@@ -29,13 +29,13 @@ def repack():
     signed = ROOT/'signed'/'parts'
     for name in ('Wallfice.exe','Odinstaluj.exe'):
         require_certificate(signed/name)
-    stage = OUT/'stage'
+    stage = OUT/'web'
     shutil.copyfile(signed/'Wallfice.exe',stage/'Wallfice.exe')
     result = OUT/'candidate'
     result.mkdir()
     installer = result/PKG
     run(sys.executable,'scripts/windows/build_installer.py',stage,installer,
-        '--final-uninstaller',signed/'Odinstaluj.exe')
+        '--installed',OUT/'stage','--final-uninstaller',signed/'Odinstaluj.exe')
     version(installer)
     check = OUT/'verify-candidate'
     run(shutil.which('7zz') or '7z','x',installer,'-o'+str(check),'-y','-bso0')

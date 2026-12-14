@@ -3,8 +3,8 @@ from pathlib import Path
 import os,sys,hashlib,subprocess,shutil,re,struct,ast,zipfile
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'out'
-VER='1.2.0.0'
-PKG='Wallfice-1.2-Windows-x64.exe'
+VER='1.2.1.0'
+PKG='Wallfice-1.2.1-Windows-x64.exe'
 def check_deps():
     paths=set()
     for entry in (ROOT/'tools/deps.sha256').read_text('utf8').splitlines():
@@ -52,10 +52,13 @@ def build():
     version(starter)
     task('stage_release',ROOT/'Runtime-Windows-x64.zip',starter,stage)
     run(sys.executable,'scripts/qa12/native.py',stage)
-    task('build_installer',stage,installer,'--export-uninstaller',OUT/'Odinstaluj.exe')
+    from websetup import make
+    web=OUT/'web'
+    make(stage,web,ROOT/'.build-cache')
+    task('build_installer',web,installer,'--installed',stage,'--export-uninstaller',OUT/'Odinstaluj.exe')
     version(installer)
     run(unzip,'x',installer,'-o'+str(check),'-y','-bso0')
-    task('verify_stage',stage,check)
+    task('verify_stage',web,check)
     with installer.open('rb') as f:
         digest=hashlib.file_digest(f,'sha256').hexdigest()
     print('SHA-256',digest,installer.name,flush=True)

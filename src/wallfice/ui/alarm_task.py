@@ -5,7 +5,7 @@ from PySide6.QtWidgets import QSystemTrayIcon
 from PySide6.QtCore import QTimer
 from .dom_widgets import confirm,notice
 from wallfice.office import planner
-TASK='Wallfice-1.2-Calendar'
+TASK='Wallfice-1.2.1-Calendar'
 def scheduled(args):
     tool=Path(os.environ['SystemRoot'])/'System32'/'schtasks.exe'
     return subprocess.run([str(tool),*args,'/TN',TASK],capture_output=True,timeout=12,creationflags=subprocess.CREATE_NO_WINDOW)

@@ -13,7 +13,7 @@ from zipfile import ZipFile, ZIP_STORED
 from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[2]
-VERSION="1.2.0.0"
+VERSION="1.2.1.0"
 BASE="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
 UAP="http://schemas.microsoft.com/appx/manifest/uap/windows10"
 UAP10=UAP+"/10"

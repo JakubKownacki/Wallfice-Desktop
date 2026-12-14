@@ -27,14 +27,14 @@ def validate_launcher(file):
     raise ValueError("Wallfice.exe musi być programem okienkowym dla Windows x64.")
 
 
-def build(payload, output, export_uninstaller=None, final_uninstaller=None):
-    for name in ("Wallfice.exe", "start.py", "runtime/pythonw.exe", "engine/llama-server.exe"):
+def build(payload, output, export_uninstaller=None, final_uninstaller=None, installed=None):
+    for name in ("Wallfice.exe", "start.py", "runtime/pythonw.exe", "runtime/LICENSE.txt", "components.json", "components.py", "LICENSE", "PRIVACY.md"):
         if not (payload/name).is_file():
             raise ValueError(f"Brak pliku w wydaniu: {name}")
     validate_launcher(payload/"Wallfice.exe")
     with TemporaryDirectory() as temp:
         manifest = Path(temp)/"uninstall.nsh"
-        manifest.write_text(removal_commands(payload), encoding="utf-8-sig")
+        manifest.write_text(removal_commands(installed or payload), encoding="utf-8-sig")
         options = []
         if export_uninstaller:
             options.append(f"-DEXPORT_UNINSTALLER={export_uninstaller.resolve()}")
@@ -49,8 +49,9 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("payload",type=Path)
     cli.add_argument("output",type=Path)
+    cli.add_argument("--installed",type=Path,required=True)
     group = cli.add_mutually_exclusive_group()
     group.add_argument("--export-uninstaller", type=Path)
     group.add_argument("--final-uninstaller", type=Path)
     args = cli.parse_args()
-    build(args.payload.resolve(),args.output.resolve(), args.export_uninstaller, args.final_uninstaller)
+    build(args.payload.resolve(),args.output.resolve(), args.export_uninstaller, args.final_uninstaller, args.installed.resolve())

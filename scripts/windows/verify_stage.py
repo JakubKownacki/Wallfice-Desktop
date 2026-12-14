@@ -20,8 +20,8 @@ def verify(payload,folder):
         if p.suffix==".py" and p.parts[0]=="src":ast.parse((extracted/p).read_text("utf-8-sig"))
     assert not any(p.suffix in (".sqlite",".pyc",".wfs",".gguf") for p in required)
     print("Zgodne pliki instalatora",len(required))
-    for f in ("Wallfice.exe","runtime/pythonw.exe","engine/llama-server.exe","src/wallfice/ui/studio.py",
-              "runtime/Lib/site-packages/pptx/__init__.py","runtime/Lib/site-packages/PySide6/plugins/platforms/qwindows.dll",
+    for f in ("Wallfice.exe","runtime/pythonw.exe","components.json","src/wallfice/ui/studio.py",
+              "components.py","LICENSE","PRIVACY.md","runtime/LICENSE.txt",
               "scripts/windows/test_release.py","Sprawdz-Wallfice.cmd"):
         assert Path(f) in required,f
 

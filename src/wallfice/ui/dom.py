@@ -87,7 +87,7 @@ class Home(QWidget):
     def change(self,home,remember=True):
         if remember:hub.put(self.w.store,0,"desktop_mode","home" if home else "office")
         self.w.mode_stack.setCurrentIndex(1 if home else 0)
-        self.w.setWindowTitle("Wallfice 1.2   ·   "+("Dom" if home else "Firma"))
+        self.w.setWindowTitle("Wallfice 1.2.1   ·   "+("Dom" if home else "Firma"))
         if home:self.deadlines()
         else:self.stop_history()
 

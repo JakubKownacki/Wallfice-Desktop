@@ -4,7 +4,7 @@ from pathlib import Path
 from . import quick,personal,backup,intent
 from .rescue import check,digest,fingerprint
 
-NAMES={'send_pack':'Zmniejsz załączniki','migrate':'Przenieś dane na nowy komputer','tomorrow':'Dokończ jutro','visit':'Przygotuj teczkę na wizytę','returns':'Zakupy i terminy zwrotów','explain':'Wyjaśnij komunikat błędu','space':'Sprawdź duże pliki i duplikaty','appearance':'Wygląd i kontrast','offline_kit':'Przygotuj instalację offline'}
+NAMES={'send_pack':'Zmniejsz załączniki','migrate':'Przenieś dane na nowy komputer','tomorrow':'Dokończ jutro','visit':'Przygotuj teczkę na wizytę','returns':'Zakupy i terminy zwrotów','explain':'Wyjaśnij komunikat błędu','space':'Sprawdź duże pliki i duplikaty','appearance':'Wygląd i kontrast','offline_kit':'Przygotuj instalator i model AI'}
 def route(q):
     if re.search(r'\b(legitymac\w*|dowod\w* osobist\w*|do dowodu|do dokumentow|do dokumentu|zdjecie biometryczne)\b',q) and ('zdj' in q or 'fot' in q or 'legitymac' in q):return 'portrait'
     if re.search(r'\b(fala|sluchaj|muzyk\w*|audiobook\w*|odtwarzacz|playlista|skladank\w*)\b',q) and not re.search('konwertuj|wyciagnij|wspomnien|pokaz zdjec|album ze|film',q) or q in ('mp3','odtworz mp3'):return 'fala'
