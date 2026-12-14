@@ -1,5 +1,7 @@
 # Prywatność w Wallfice 1.2.1
 
+[English privacy notice](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.en.md) · [Bezpieczeństwo](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/SECURITY.md)
+
 ## Pobieranie przy instalacji
 
 Instalator internetowy pobiera około 562 MB z serwerów PyPI (files.pythonhosted.org), GitHub, Hugging Face i Argos Translate oraz ich sieci dostarczania plików. Operatorzy otrzymują m.in. adres IP, nazwę żądanego pakietu i identyfikator instalatora. Instalator nie wysyła dokumentów ani profilu użytkownika. Pobieranie jest konieczne do instalacji. Aby z niego zrezygnować, zamknij kreator przed kliknięciem Zainstaluj. Po instalacji edytory i tworzenie napisów działają lokalnie.
@@ -19,6 +21,10 @@ Domyślny katalog danych w Windows to `%LOCALAPPDATA%\Wallfice`. Zmienna WALLFIC
 - **Przeglądarka.** Wybranie wyszukiwania w Google przekazuje wpisaną frazę do Google. Otwarcie linku lub podglądu strony może połączyć przeglądarkę z serwerami wskazanymi w treści. Nie umieszczaj poufnych danych w wyszukiwanej frazie.
 - **Urządzenia w tej samej sieci.** Skaner, odbiór dostawy i przesyłanie plików mogą uruchomić tymczasową usługę sieciową. Skaner oraz formularz dostawy korzystają z HTTP bez szyfrowania transportu. Używaj ich w zaufanej sieci. Udostępniaj kody QR i odnośniki sesji wyłącznie właściwemu odbiorcy. Zamknij sesję po zakończeniu.
 - **Usługi zewnętrzne.** Obowiązują zasady [Google](https://policies.google.com/privacy), [Hugging Face](https://huggingface.co/privacy) i operatorów odwiedzanych stron. Pobieranie kodu lub zgłoszenie problemu na GitHubie podlega [zasadom GitHuba](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+
+## Zmiany w systemie
+
+Instalator zapisuje program w katalogu użytkownika, dodaje skróty w menu Start i rejestruje deinstalator. Integracja z Eksploratorem, skrót na pulpicie i kreator modelu tekstowego są opcjonalne. Włączenie przypomnień poza otwartym programem wymaga osobnego potwierdzenia. [Zadanie w Harmonogramie Windows](src/wallfice/ui/alarm_task.py) może wtedy sprawdzać terminy co pięć minut po zalogowaniu. Możesz je usunąć za pomocą tego samego ustawienia.
 
 ## Kontrola nad danymi
 

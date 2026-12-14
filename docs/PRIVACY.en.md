@@ -1,0 +1,36 @@
+# Privacy and system changes
+
+[Polski](../PRIVACY.md) · [Release record](RELEASE.md) · [Report a concern](../SECURITY.md)
+
+This summary describes Wallfice 1.2.1 beta 1 for Windows x64. The installer displays the [Polish notice shipped in this release](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.2.1-beta.1/PRIVACY.md) before installation.
+
+## Installation
+
+The desktop app installs for the current Windows user. The installer downloads 32 required packages (561,971,839 bytes in total) over HTTPS. The [manifest](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.1-beta.1/components.json) records the source URLs and file hashes. These requests disclose the client's IP address, requested file and installer user agent to the providers and their delivery networks. They do not upload documents or the local profile. Close the setup wizard before choosing Install if you do not want those downloads.
+
+| Provider | Purpose |
+| --- | --- |
+| [Python Package Index](https://policies.python.org/pypi.org/Privacy-Notice/) | Windows packages from files.pythonhosted.org |
+| [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) | Installer, release files and llama.cpp runtime |
+| [Hugging Face](https://huggingface.co/privacy) | Speech model and an optional text model |
+| [Argos Translate](https://argosopentech.com/) | Polish and English translation packages from argos-net.com |
+
+The installer writes to the user’s Programs directory, adds Start menu shortcuts and registers the uninstaller under the current user. Explorer integration and the text model wizard are optional. A desktop shortcut can be created on the last page. [Installer source](../scripts/windows/Wallfice.nsi)
+
+## What stays on the computer
+
+Document editors, OCR, transcription, subtitle translation and local model inference process content on the computer. The local profile may contain document copies, mail and attachments, analysis, file paths, indexes and settings. The default profile is `%LOCALAPPDATA%\Wallfice`. A custom WALLFICE_HOME or a relocated workspace may change the location. Exported files, backups and synchronized folders can exist elsewhere. Anyone with access to an unlocked account may be able to read local data.
+
+## Optional features
+
+- **Mail.** Connecting a mailbox uses the configured provider, including [Google](https://policies.google.com/privacy) for Gmail via its read-only OAuth scope or IMAP over TLS. Mail and attachments can be stored locally. Disable automatic import and revoke unwanted [account connections](https://myaccount.google.com/connections) or app passwords to stop access. Imported data remains. The optional [Gmail extension](../rozszerzenie-gmail/manifest.json) runs on Gmail pages and connects to the app on the same computer.
+- **AI.** The text assistant can download an additional model of about 2.5 GB with consent. A local file may be used instead. The [local inference server](../src/wallfice/ai/engine.py) uses 127.0.0.1. You can skip the text model and still use document editors and subtitles.
+- **Browser.** Choosing Google search sends the query to Google. Following links and previewing web pages can contact other sites. Their privacy policies apply.
+- **Local sharing.** Phone scanning, delivery forms and transfers can open temporary services on the local network. Scanning and delivery forms use unencrypted HTTP. Use a trusted network, share session links only with the intended device and close the session after use.
+- **Reminders.** Enabling [scheduled reminders](../src/wallfice/ui/alarm_task.py) requires a confirmation. This creates a Windows task that can check deadlines every five minutes after sign-in, even after the main window closes. Use the same control to remove it.
+
+## Uninstalling and deleting data
+
+Close Wallfice. In Windows Settings, find Wallfice 1.2.1 under Apps and choose Uninstall. The uninstaller removes known application files and integration entries for this installation. It preserves the user profile. Before removing personal data, identify all active profile locations, exports, backups and cloud copies. Other Wallfice versions may share the same profile. Keep needed backups first and manage external account permissions separately.
+
+GitHub issues are public. Use synthetic data for reports. Do not share mail, profiles, credentials, personal information or screenshots containing them.
