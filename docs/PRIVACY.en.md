@@ -2,11 +2,11 @@
 
 [Polski](../PRIVACY.md) · [Release record](RELEASE.md) · [Report a concern](../SECURITY.md)
 
-This summary describes Wallfice 1.2.1 for Windows x64. The installer displays the [Polish notice shipped in this release](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.2.1/PRIVACY.md) before installation.
+This summary describes Wallfice 3.0.0 for Windows x64. The installer displays the [Polish notice shipped in this release](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v3.0.0/PRIVACY.md) before installation.
 
 ## Installation
 
-The desktop app installs for the current Windows user. The installer downloads 32 required packages (561,971,839 bytes in total) over HTTPS. The [manifest](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.1/components.json) records the source URLs and file hashes. These requests disclose the client's IP address, requested file and installer user agent to the providers and their delivery networks. They do not upload documents or the local profile. Close the setup wizard before choosing Install if you do not want those downloads.
+The desktop app installs for the current Windows user. The installer downloads 32 required packages (561,971,839 bytes in total) over HTTPS. The [manifest](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0/components.json) records the source URLs and file hashes. These requests disclose the client's IP address, requested file and installer user agent to the providers and their delivery networks. They do not upload documents or the local profile. Close the setup wizard before choosing Install if you do not want those downloads.
 
 | Provider | Purpose |
 | --- | --- |
@@ -31,6 +31,10 @@ Document editors, OCR, transcription, subtitle translation and local model infer
 
 ## Uninstalling and deleting data
 
-Close Wallfice. In Windows Settings, find Wallfice 1.2.1 under Apps and choose Uninstall. The uninstaller removes known application files and integration entries for this installation. It preserves the user profile. Before removing personal data, identify all active profile locations, exports, backups and cloud copies. Other Wallfice versions may share the same profile. Keep needed backups first and manage external account permissions separately.
+Close Wallfice. In Windows Settings, find Wallfice 3.0.0 under Apps and choose Uninstall. The uninstaller removes known application files and integration entries for this installation. It preserves the user profile. Before removing personal data, identify all active profile locations, exports, backups and cloud copies. Other Wallfice versions may share the same profile. Keep needed backups first and manage external account permissions separately.
 
 GitHub issues are public. Use synthetic data for reports. Do not share mail, profiles, credentials, personal information or screenshots containing them.
+
+### Offline installation
+
+Only the Online installer requires a download. Offline verifies bundled files locally. Full also verifies a local GGUF or five parts. The Python network guard does not sandbox native code or child processes.

@@ -27,7 +27,7 @@ python scripts/windows/test_release.py
 python tests/scenariusz_desktop.py "$RUNNER_TEMP/desktop.png"
 python tests/scenariusz_dostawy12.py "$RUNNER_TEMP/delivery"
 python scripts/qa11/roundtrip.py
-for scale in 1 1.25 1.5 2; do
+for scale in 1 1.25 1.5 1.75 2; do
     QT_SCALE_FACTOR=$scale python scripts/review/layout.py "$RUNNER_TEMP/display"
 done
 python scripts/review/suite.py "$RUNNER_TEMP/results"

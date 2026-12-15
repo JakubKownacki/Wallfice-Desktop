@@ -3,8 +3,8 @@ from pathlib import Path
 import os,sys,hashlib,subprocess,shutil,re,struct,ast,zipfile
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'out'
-VER='1.2.1.0'
-PKG='Wallfice-1.2.1-Windows-x64.exe'
+VER='3.0.0.0'
+PKG='Wallfice-3.0.0-Windows-x64.exe'
 def check_deps():
     paths=set()
     for entry in (ROOT/'tools/deps.sha256').read_text('utf8').splitlines():

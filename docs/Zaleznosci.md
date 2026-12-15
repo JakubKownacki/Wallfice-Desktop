@@ -1,14 +1,14 @@
 # Skład paczki Windows x64
 
-## Instalator internetowy 1.2.1
+## Instalator internetowy 3.0.0
 
-Publiczny EXE zawiera kod Wallfice na GPLv3, program startowy, instrukcje, zasoby, licencje oraz oficjalną dystrybucję osadzoną CPython 3.13.17 dla Windows x64. W pakiecie zachowano runtime/LICENSE.txt i warunki dostawców. Zmieniono konfigurację ścieżek Pythona i dodano qt.conf. Instalator powstaje przy użyciu [NSIS](https://nsis.sourceforge.io/License). Kody i skrypty wydania znajdują się w [repozytorium](https://github.com/JakubKownacki/Wallfice-Desktop).
+Instalator Online zawiera kod Wallfice na GPLv3, program startowy, instrukcje, zasoby, licencje oraz oficjalną dystrybucję osadzoną CPython 3.13.17 dla Windows x64. W pakiecie zachowano runtime/LICENSE.txt i warunki dostawców. Zmieniono konfigurację ścieżek Pythona i dodano qt.conf. Instalator powstaje przy użyciu [NSIS](https://nsis.sourceforge.io/License). Kody i skrypty wydania znajdują się w [repozytorium](https://github.com/JakubKownacki/Wallfice-Desktop).
 
 Oprogramowanie zawiera interpreter objęty licencją Python Software Foundation. Wiążące informacje dostawcy są w runtime/LICENSE.txt. Microsoft Distributable Code podlega osobnym ograniczeniom wskazanym w tym pliku. Nie wolno zmieniać jego oznaczeń prawnych, sugerować poparcia Microsoft, dystrybuować tego kodu do działania poza platformami Microsoft ani używać go w oprogramowaniu złośliwym, wprowadzającym w błąd lub niezgodnym z prawem.
 
 ## Składniki instalowane od dostawców
 
-Instalator pobiera 28 pakietów z PyPI, silnik llama.cpp oraz trzy pakiety modeli. Składniki są weryfikowane przed rozpakowaniem. Dokładne adresy, sumy SHA-256 i listę pobranych plików zawiera components.json. Qt i PySide6 (LGPLv3), FFmpeg oraz biblioteki x264 i x265 pobierają się podczas instalacji. EXE ich nie zawiera. Program korzysta z osobnych bibliotek, które można wymieniać. W katalogu docs/licencje znajdują się teksty licencji. Szczegóły pozostałych licencji zawierają katalogi dist-info. Wydanie nie wprowadza ograniczeń wykonywania prawa do modyfikacji i debugowania bibliotek na zasadach ich licencji.
+Instalator Online pobiera 28 pakietów z PyPI, silnik llama.cpp oraz trzy pakiety modeli. Składniki są weryfikowane przed rozpakowaniem. Dokładne adresy, sumy SHA-256 i listę pobranych plików zawiera components.json. Qt i PySide6 (LGPLv3), FFmpeg oraz biblioteki x264 i x265 pobierają się podczas instalacji. EXE ich nie zawiera. Program korzysta z osobnych bibliotek, które można wymieniać. W katalogu docs/licencje znajdują się teksty licencji. Szczegóły pozostałych licencji zawierają katalogi dist-info. Wydanie nie wprowadza ograniczeń wykonywania prawa do modyfikacji i debugowania bibliotek na zasadach ich licencji.
 
  Interpreter oraz biblioteki Qt są osobnymi, wymiennymi plikami w folderze runtime. Źródła aplikacji ładowane są z src. Skrypt tools/prepare.py pobiera składniki od dostawców i sprawdza ich sumy SHA-256.
 
@@ -72,3 +72,7 @@ Modele są pobierane przez instalator i wykorzystywane lokalnie. Podczas budowan
 - Tłumaczenia OPUS-MT. Autorzy Jörg Tiedemann i Santhosh Thottingal, „OPUS-MT — Building open translation services for the World”, EAMT 2020. Paczki Argos Translate 1.9 z https://argos-net.com/v1/translate-pl_en-1_9.argosmodel oraz https://argos-net.com/v1/translate-en_pl-1_9.argosmodel. Zachowane wagi, konfiguracja, słownik i informacje autorów. Pominięto katalogi stanza, podział zdań i tokenizację BPE obsługuje aplikacja. Oryginalny model na licencji CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Źródłowe informacje są w każdym folderze translate w speech.
 - CTranslate2 4.9.3 (MIT), SentencePiece 0.2.3 (Apache 2.0), NumPy 2.3.5 i PyYAML 6.0.4. Podczas budowy pakiety Windows x64 dla Pythona 3.13 trafiają do scripts/windows/wheels. Wersje i informacje dostawców znajdują się w plikach dist-info. Plik msvcp140.dll w runtime to kopia biblioteki uruchomieniowej z PySide6.
 - Próbki mowy wygenerowano lokalnie za pomocą eSpeak NG 1.52.0. Wersja programu dla użytkownika nie uruchamia eSpeak NG ani zewnętrznego ffmpeg.
+
+## Zestawy testowe 3.0.0
+
+Pakiet Offline zawiera rozpakowane składniki tych samych wersji. Manifest offline-sha256.json opisuje ich bajty, a components.json wskazuje źródła archiwów. Full dołącza powyższy model Qwen w pięciu częściach albo w całości. Wagi są opcjonalne dla edytorów. Niniejszy spis nie oznacza zatwierdzenia redystrybucji. Wymaga wyjaśnienia m.in. różnica między metadanymi spylls a jego plikiem licencji.

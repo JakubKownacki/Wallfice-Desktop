@@ -4,7 +4,7 @@ RequestExecutionLevel user
 !include "LogicLib.nsh"
 !include "x64.nsh"
 !include "WinVer.nsh"
-!define VERSION "1.2.1"
+!define VERSION "3.0.0"
 !define BASE "$LOCALAPPDATA\Programs\Wallfice"
 !define REMOVEKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Wallfice-${VERSION}"
 Name "Wallfice"
@@ -13,8 +13,8 @@ InstallDir "${BASE}\${VERSION}"
 ; Keep files independently decompressible for the 7-Zip verification gate.
 SetCompressor zlib
 ShowInstDetails show
-BrandingText "Wallfice ${VERSION}"
-VIProductVersion "1.2.1.0"
+BrandingText "Wallfice ${VERSION} • wersja testowa"
+VIProductVersion "3.0.0.0"
 VIAddVersionKey "ProductName" "Wallfice"
 VIAddVersionKey "ProductVersion" "${VERSION}.0"
 VIAddVersionKey "FileDescription" "Instalator Wallfice dla Windows x64"
@@ -24,9 +24,14 @@ Var ModelSetup
 !define MUI_ICON "${PAYLOAD}/src/wallfice/resources/wallfice.ico"
 !define MUI_UNICON "${PAYLOAD}/src/wallfice/resources/wallfice.ico"
 !define MUI_WELCOMEPAGE_TITLE "Zainstaluj Wallfice"
-!define MUI_WELCOMEPAGE_TEXT "Instalacja wymaga internetu i 1,5 GB wolnego miejsca. Pobierzemy około 562 MB z PyPI, GitHub, Hugging Face i Argos. Dostawcy zobaczą adres IP. Instalator sprawdzi sumy SHA-256 pobranych składników.$\r$\n$\r$\nProgram zostanie zainstalowany na Twoim koncie. Jeśli Wallfice jest już otwarty, zamknij go przed kontynuowaniem."
-!insertmacro MUI_PAGE_WELCOME
+!ifdef OFFLINE
+!define MUI_WELCOMEPAGE_TEXT "Wersja testowa bez podpisu. Instalacja lokalna nie pobiera plików. Przygotuj 2 GB wolnego miejsca lub 5 GB z modelem Qwen. Zamknij Wallfice. Sprawdź kopię danych i sumy kontrolne instalatora."
+!define MUI_COMPONENTSPAGE_TEXT_TOP "Biblioteki, modele mowy i tłumaczenia są w pakiecie. Model Qwen z tego samego folderu zostanie sprawdzony i skopiowany. Wersja Full wymaga całego modelu."
+!else
+!define MUI_WELCOMEPAGE_TEXT "Wersja testowa bez podpisu. Instalacja wymaga internetu i 1,5 GB wolnego miejsca. Pobierzemy około 562 MB z PyPI, GitHub, Hugging Face i Argos. Dostawcy zobaczą adres IP. Instalator sprawdzi sumy SHA-256 pobranych składników.$\r$\n$\r$\nProgram zostanie zainstalowany na Twoim koncie. Jeśli Wallfice jest już otwarty, zamknij go przed kontynuowaniem."
 !define MUI_COMPONENTSPAGE_TEXT_TOP "Modele napisów pobiorą się automatycznie. Integracja z Eksploratorem jest opcjonalna. Do analizy tekstu można osobno dodać Qwen3 z dysku lub z huggingface.co (2,50 GB)."
+!endif
+!insertmacro MUI_PAGE_WELCOME
 !define MUI_LICENSEPAGE_TEXT_TOP "Prywatność i informacje o połączeniach sieciowych"
 !define MUI_LICENSEPAGE_TEXT_BOTTOM "Zapoznaj się z opisem przed instalacją. Kliknij Dalej, aby wybrać składniki."
 !define MUI_LICENSEPAGE_BUTTON "Dalej >"
@@ -63,7 +68,7 @@ Function DesktopShortcut
   CreateShortCut "$DESKTOP\Wallfice.lnk" "$INSTDIR\Wallfice.exe"
 FunctionEnd
 
-Section "Wallfice • Dom i Firma" Main
+Section "Wallfice • Centrum pracy" Main
   SectionIn RO
   SetShellVarContext current
   SetOutPath "${BASE}"
@@ -75,11 +80,16 @@ Section "Wallfice • Dom i Firma" Main
   ClearErrors
   File /r "${PAYLOAD}/*"
   IfErrors failed
+  !ifdef OFFLINE
+    DetailPrint "Sprawdzanie sum SHA-256 lokalnych składników."
+    nsExec::ExecToLog '"$Stage\runtime\python.exe" -I -B -X utf8 -u "$Stage\components.py" "$EXEPATH"'
+  !else
   DetailPrint "Pobieranie i sprawdzanie składników Wallfice. Poczekaj na zakończenie."
   nsExec::ExecToLog '"$Stage\runtime\python.exe" -I -B -X utf8 -u "$Stage\components.py"'
+  !endif
   Pop $0
   StrCmp $0 "0" components_ok
-  MessageBox MB_OK "Nie udało się potwierdzić składników. Sprawdź internet i miejsce na dysku. Poprzednia wersja pozostaje bez zmian." /SD IDOK
+  MessageBox MB_OK "Nie udało się potwierdzić składników. Sprawdź komplet plików i wolne miejsce. Wersja internetowa wymaga sieci. Poprzednia wersja pozostaje bez zmian." /SD IDOK
   Goto cleanup
   components_ok:
   ClearErrors
@@ -120,7 +130,7 @@ Section "Wallfice • Dom i Firma" Main
   CreateShortCut "$SMPROGRAMS\Wallfice\Wallfice - Zdjęcie do dokumentu.lnk" "$INSTDIR\Wallfice.exe" "--portrait" "$INSTDIR\Wallfice.exe" 0
   CreateShortCut "$SMPROGRAMS\Wallfice\Wallfice - Pracownia książek.lnk" "$INSTDIR\Wallfice.exe" "--write" "$INSTDIR\Wallfice.exe" 0
   CreateShortCut "$SMPROGRAMS\Wallfice\Instrukcja.lnk" "$INSTDIR\Pierwsze-kroki.txt"
-  WriteRegStr HKCU "${REMOVEKEY}" "DisplayName" "Wallfice 1.2.1"
+  WriteRegStr HKCU "${REMOVEKEY}" "DisplayName" "Wallfice 3.0.0"
   WriteRegStr HKCU "${REMOVEKEY}" "Publisher" "Wallfice"
   WriteRegStr HKCU "${REMOVEKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${REMOVEKEY}" "InstallLocation" "$INSTDIR"
@@ -166,7 +176,7 @@ SectionEnd
 !endif
 !ifndef FINAL_UNINSTALLER
 Section "Uninstall"
-  nsExec::ExecToLog '"$SYSDIR\schtasks.exe" /Delete /TN Wallfice-1.2.1-Calendar /F'
+  nsExec::ExecToLog '"$SYSDIR\schtasks.exe" /Delete /TN Wallfice-3.0.0-Calendar /F'
   Pop $0
   SetShellVarContext current
   StrCpy $0 "$INSTDIR"

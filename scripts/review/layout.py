@@ -30,7 +30,7 @@ def run(folder):
         cat=home.start.catalog
         scale=window.devicePixelRatioF()
         print('start',round(time.monotonic()-start,3),flush=True)
-        for width,height in [(1366,768),(1920,1080),(2560,1440)]:
+        for width,height in [(1366,768),(1920,1080),(2560,1440),(3840,2160)]:
             w,h=int(width/scale),int(height/scale)
             window.resize(w,h)
             home.select(6)

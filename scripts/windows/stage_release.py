@@ -31,7 +31,7 @@ def stage(portable, launcher, dest):
         for name in ("LICENSE", "NOTICE", "THIRD-PARTY-NOTICES.md", "PRIVACY.md", "start.py", "docs/Zaleznosci.md", "scripts/windows/Aktualizuj.ps1"):
             (work/name).parent.mkdir(parents=True, exist_ok=True)
             copy2(ROOT/name, work/name)
-        copy2(ROOT/"Start-tutaj-1.2.txt", work/"Pierwsze-kroki.txt")
+        copy2(ROOT/"Start-tutaj-3.0.txt", work/"Pierwsze-kroki.txt")
         copy2(launcher, work/"Wallfice.exe")
         site = work/"runtime/Lib/site-packages"
         for wheel in sorted((ROOT/"scripts/windows/wheels").glob("*")):

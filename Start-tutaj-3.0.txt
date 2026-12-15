@@ -1,0 +1,12 @@
+Wallfice 3.0.0 • wydanie do testów • Windows x64
+
+Zachowaj kopię profilu przed testami. Pracuj na kopiach dokumentów.
+Pulpit pozwala utworzyć dokument, arkusz, prezentację lub PDF. Użyj Ctrl+O,
+aby otworzyć plik i Ctrl+S, aby zapisać pracę. W Plikach znajdziesz szkice.
+Ctrl+K wyszukuje narzędzia i zapisane materiały. Strzałkami wybierz wynik,
+Enter go uruchamia. Esc zamyka wyniki. Wygląd zmienisz w Ustawieniach.
+
+Kopia projektów jest dostępna w katalogu narzędzi. Zapisz ją na innym dysku.
+Oryginały plików powiązanych z projektami skopiuj również osobno.
+AI jest opcjonalne. Wyszukaj „Lokalne AI” i sprawdź model przed użyciem.
+Poczta Gmail wymaga sieci. Nie wysyłaj niczego przed sprawdzeniem adresatów.

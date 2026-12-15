@@ -1,4 +1,4 @@
-name: Wallfice 1.2.1 · podpis i test Windows
+name: Wallfice 3.0.0 · podpis i test Windows
 on:
   workflow_dispatch:
 permissions:
@@ -99,7 +99,7 @@ jobs:
         id: package
         with:
           name: instalator-przed-podpisem
-          path: out/candidate/Wallfice-1.2.1-Windows-x64.exe
+          path: out/candidate/Wallfice-3.0.0-Windows-x64.exe
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -115,13 +115,13 @@ jobs:
           output-artifact-directory: signed/package
       - name: Include the reference manifest with the installer for the Windows test
         run: |
-          test -f signed/package/Wallfice-1.2.1-Windows-x64.exe
+          test -f signed/package/Wallfice-3.0.0-Windows-x64.exe
           cp out/web/components.json signed/package/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: do-kontroli-windows
           path: |
-            signed/package/Wallfice-1.2.1-Windows-x64.exe
+            signed/package/Wallfice-3.0.0-Windows-x64.exe
             signed/package/components.json
           if-no-files-found: error
           compression-level: 0
@@ -145,16 +145,16 @@ jobs:
           SUBJECT: ${{ vars.SIGNPATH_SUBJECT }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $file = 'candidate/Wallfice-1.2.1-Windows-x64.exe'
+          $file = 'candidate/Wallfice-3.0.0-Windows-x64.exe'
           ./scripts/windows/verify_signed.ps1 -Installer $file -PublisherSubject $env:SUBJECT
           $digest = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
           $manifestDigest = (Get-FileHash candidate/components.json -Algorithm SHA256).Hash.ToLowerInvariant()
-          @("$digest  Wallfice-1.2.1-Windows-x64.exe", "$manifestDigest  components.json") | Set-Content -Encoding ascii -Path 'candidate/SHA256SUMS.txt'
+          @("$digest  Wallfice-3.0.0-Windows-x64.exe", "$manifestDigest  components.json") | Set-Content -Encoding ascii -Path 'candidate/SHA256SUMS.txt'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: Wallfice-1.2.1-zweryfikowany
+          name: Wallfice-3.0.0-zweryfikowany
           path: |
-            candidate/Wallfice-1.2.1-Windows-x64.exe
+            candidate/Wallfice-3.0.0-Windows-x64.exe
             candidate/components.json
             candidate/SHA256SUMS.txt
           if-no-files-found: error

@@ -12,6 +12,7 @@ def removal_commands(payload):
         return '"$0\\' + item + '"'
     files = ["Delete " + dest(p) for p in entries if p.is_file()]
     dirs = sorted((p for p in entries if p.is_dir()), key=lambda p: -len(p.parts))
+    files.extend([r'Delete "$0\models\Qwen3-4B-Instruct-2507-Q4_K_M.gguf"', r'RMDir "$0\models"'])
     return "\n".join(files + ["RMDir " + dest(p) for p in dirs])
 
 def validate_launcher(file):
@@ -27,7 +28,7 @@ def validate_launcher(file):
     raise ValueError("Wallfice.exe musi być programem okienkowym dla Windows x64.")
 
 
-def build(payload, output, export_uninstaller=None, final_uninstaller=None, installed=None):
+def build(payload, output, export_uninstaller=None, final_uninstaller=None, installed=None, offline=False):
     for name in ("Wallfice.exe", "start.py", "runtime/pythonw.exe", "runtime/LICENSE.txt", "components.json", "components.py", "LICENSE", "PRIVACY.md"):
         if not (payload/name).is_file():
             raise ValueError(f"Brak pliku w wydaniu: {name}")
@@ -36,6 +37,10 @@ def build(payload, output, export_uninstaller=None, final_uninstaller=None, inst
         manifest = Path(temp)/"uninstall.nsh"
         manifest.write_text(removal_commands(installed or payload), encoding="utf-8-sig")
         options = []
+        if offline:
+            if not (payload/"offline-sha256.json").is_file():
+                raise ValueError("Brak manifestu wersji offline")
+            options.append("-DOFFLINE")
         if export_uninstaller:
             options.append(f"-DEXPORT_UNINSTALLER={export_uninstaller.resolve()}")
         if final_uninstaller:
@@ -50,8 +55,9 @@ if __name__ == "__main__":
     cli.add_argument("payload",type=Path)
     cli.add_argument("output",type=Path)
     cli.add_argument("--installed",type=Path,required=True)
+    cli.add_argument("--offline",action="store_true")
     group = cli.add_mutually_exclusive_group()
     group.add_argument("--export-uninstaller", type=Path)
     group.add_argument("--final-uninstaller", type=Path)
     args = cli.parse_args()
-    build(args.payload.resolve(),args.output.resolve(), args.export_uninstaller, args.final_uninstaller, args.installed.resolve())
+    build(args.payload.resolve(),args.output.resolve(), args.export_uninstaller, args.final_uninstaller, args.installed.resolve(),args.offline)

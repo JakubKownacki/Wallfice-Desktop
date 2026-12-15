@@ -1,4 +1,4 @@
-# Prywatność w Wallfice 1.2.1
+# Prywatność w Wallfice 3.0.0
 
 [English privacy notice](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.en.md) · [Bezpieczeństwo](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/SECURITY.md)
 
@@ -31,3 +31,7 @@ Instalator zapisuje program w katalogu użytkownika, dodaje skróty w menu Start
 Aby przerwać import, wyłącz powiązane źródła i synchronizację w programie. Unieważnij zbędne uprawnienia lub hasła aplikacji u dostawcy. Usunięcie programu nie usuwa automatycznie profilu i wszystkich kopii. Przed usunięciem danych zamknij program, ustal lokalizację właściwego profilu i zachowaj potrzebne pliki. Na współdzielonym komputerze używaj tylko własnego konta i danych, do których masz uprawnienia.
 
 Nie umieszczaj dokumentów, wiadomości, profili, tokenów ani danych osobowych w publicznych zgłoszeniach. Do opisania problemu użyj sztucznych danych.
+
+## Instalacja z nośnika w 3.0.0
+
+Wariant Offline ma własny weryfikator i kompletny lokalny zestaw zależności. Full wymaga ponadto pliku GGUF lub jego pięciu części obok instalatora. Weryfikator nie pobiera brakujących danych. Ochrona operacji Pythona nie zastępuje zapory systemowej i nie izoluje wszystkich bibliotek natywnych ani procesów potomnych.

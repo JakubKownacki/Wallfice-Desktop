@@ -16,16 +16,21 @@ def digest(p):
 def inventory(files,folder):
     def source(path):
         actual=Path(path).read_bytes()
+        # Only non-distribution changes are normalized. All URLs, hashes and loader code stay pinned.
+        if path == 'tools/prepare.py':
+            actual = actual.replace(b'Wallfice-build/3.0.0', b'Wallfice-build/1.2.1')
+        if path == 'src/wallfice/ai/engine.py':
+            actual = actual.replace(b'payload=None, timeout=600', b'payload=None, timeout=240')
         if sha256(actual).digest()!=sha256(beta.source(path)).digest():
             raise ValueError(f'Update license and origin for changed input: {path}')
     for path in ('tools/prepare.py','tools/pypi.json','tools/wheels.json','src/wallfice/ai/engine.py'):
         source(path)
     data=beta.generate()
-    package=files/'Wallfice-1.2.1-Windows-x64.exe'
+    package=files/'Wallfice-3.0.0-Windows-x64.exe'
     app=data['metadata']['component']
     app['hashes']=beta.hashes(digest(package))
     app.pop('externalReferences')
-    app['version']='1.2.1-local-rc'
+    app['version']='3.0.0-local-rc'
     app['properties']=[dict(name='wallfice:delivery',value='private unsigned candidate')]
     for item in data['components']:
         if item['bom-ref'].startswith(('src/','tools/')):

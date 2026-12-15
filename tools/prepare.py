@@ -53,7 +53,7 @@ def get_archive(cache, name, offline):
             try:
                 with TemporaryDirectory(dir=cache) as tmp:
                     dest = Path(tmp)/name
-                    with urlopen(Request(url,headers={'User-Agent':'Wallfice-build/1.2.1'}), timeout=180) as source, dest.open('wb') as out:
+                    with urlopen(Request(url,headers={'User-Agent':'Wallfice-build/3.0.0'}), timeout=180) as source, dest.open('wb') as out:
                         shutil.copyfileobj(source,out)
                     validate(dest, digest)
                     dest.replace(target)

@@ -9,11 +9,11 @@ $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
     throw 'Wyłącznie na jednorazowym komputerze testowym GitHub Actions.'
 }
-$root = Join-Path $env:LOCALAPPDATA 'Programs/Wallfice/1.2.1'
-$registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Wallfice-1.2.1'
+$root = Join-Path $env:LOCALAPPDATA 'Programs/Wallfice/3.0.0'
+$registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Wallfice-3.0.0'
 if ((Test-Path $root) -or (Test-Path $registry)) { throw 'Wymagany czysty profil' }
 $file = (Resolve-Path $Installer).Path
-if ((Get-Item $file).VersionInfo.ProductVersion -ne '1.2.1.0') { throw 'Zła wersja instalatora' }
+if ((Get-Item $file).VersionInfo.ProductVersion -ne '3.0.0.0') { throw 'Zła wersja instalatora' }
 $env:WALLFICE_HOME = Join-Path $env:RUNNER_TEMP 'wf-window-profile'
 $env:PYTHONIOENCODING = 'utf-8'
 $python = Join-Path $root 'runtime/python.exe'
@@ -23,7 +23,7 @@ $remove = Join-Path $root 'Odinstaluj.exe'
 $install = Start-Process -FilePath $file -ArgumentList '/S' -Wait -PassThru
 if ($install.ExitCode -ne 0) { throw "Kod błędu instalacji $($install.ExitCode)" }
 if (!(Test-Path $registry) -or !(Test-Path $remove)) { throw 'Brak wpisu deinstalatora' }
-if ((Get-Item $exe).VersionInfo.ProductVersion -ne '1.2.1.0') { throw 'Zła wersja aplikacji' }
+if ((Get-Item $exe).VersionInfo.ProductVersion -ne '3.0.0.0') { throw 'Zła wersja aplikacji' }
 if ($SignedSource) {
     foreach ($name in @('Wallfice.exe','Odinstaluj.exe')) {
         $expectedHash = (Get-FileHash -LiteralPath (Join-Path $SignedSource $name) -Algorithm SHA256).Hash
@@ -34,7 +34,7 @@ if ($SignedSource) {
 }
 & $python -I -B -X utf8 (Join-Path $PSScriptRoot 'inspect_install.py') $root (Resolve-Path $Manifest).Path
 if ($LASTEXITCODE -ne 0) { throw 'Niezgodność zainstalowanych składników' }
-Write-Host 'OK Zainstalowano Wallfice 1.2.1'
+Write-Host 'OK Zainstalowano Wallfice 3.0.0'
 $marker = Join-Path $env:WALLFICE_HOME 'test-user-data.txt'
 New-Item -ItemType Directory -Force $env:WALLFICE_HOME | Out-Null
 Set-Content -Path $marker -Value 'test'
@@ -66,7 +66,7 @@ $ready = $false
 for ($i=0; $i -lt 60; $i++) {
     Start-Sleep -Seconds 1
     $app = Get-Process -Name pythonw -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $pythonw -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
-    if ($app -and $app.Responding -and $app.MainWindowTitle -like 'Wallfice 1.2.1*Dom*') {
+    if ($app -and $app.Responding -and $app.MainWindowTitle -like 'Wallfice 3.0.0*Wersja testowa*') {
         Write-Host "Otwarto okno $($app.MainWindowTitle)"
         $ready = $true
         $null = $app.CloseMainWindow()

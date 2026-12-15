@@ -13,7 +13,7 @@ from zipfile import ZipFile, ZIP_STORED
 from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[2]
-VERSION="1.2.1.0"
+VERSION="3.0.0.0"
 BASE="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
 UAP="http://schemas.microsoft.com/appx/manifest/uap/windows10"
 UAP10=UAP+"/10"
@@ -96,7 +96,7 @@ def package(portable,output,identity,publisher,publisher_name,google_client=None
                 name=info.filename.partition("/")[2]
                 if info.is_dir(): continue
                 if name.startswith(("src/","runtime/","engine/","speech/","Ksiazki/","examples/","docs/licencje/","rozszerzenie-gmail/")) or name in (
-                    "Pierwsze-kroki.txt","Start-tutaj-1.2.txt","docs/Zaleznosci.md","README.md","Uruchomienie-i-Gmail.txt","Start-tutaj-0.23.txt","Start-tutaj-0.22.txt","Start-tutaj-0.21.txt","Start-tutaj-0.20.txt","Start-tutaj-0.19.txt","Start-tutaj-0.18.txt","Start-tutaj-0.17.txt","Start-tutaj-0.14.txt"):
+                    "Pierwsze-kroki.txt","Start-tutaj-3.0.txt","docs/Zaleznosci.md","README.md","Uruchomienie-i-Gmail.txt","Start-tutaj-0.23.txt","Start-tutaj-0.22.txt","Start-tutaj-0.21.txt","Start-tutaj-0.20.txt","Start-tutaj-0.19.txt","Start-tutaj-0.18.txt","Start-tutaj-0.17.txt","Start-tutaj-0.14.txt"):
                     if google_client and name==CLIENT: continue
                     write(out,name,src.read(info))
             if google_client:

@@ -42,13 +42,14 @@ def session(step, screenshot):
             next(
                 b
                 for b in widget.findChildren(QPushButton)
-                if b.isVisible() and b.text() == name
+                if b.isVisible() and b.text().strip() == name
             ).click()
 
         def exercise():
             # Since the unified launcher the detailed dashboard is two clicks away.
             if w.mode_stack.currentIndex()==1:
-                press("Przejdź do firmy")
+                press("Projekty")
+                assert w.mode_stack.currentIndex()==0
             if w.office.pages.currentIndex()==0:
                 press("Więcej narzędzi")
             QApplication.processEvents()

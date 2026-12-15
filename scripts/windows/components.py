@@ -29,7 +29,7 @@ def download(meta, dest):
         raise ValueError("Nieznany dostawca")
     for attempt in range(3):
         try:
-            request = Request(url, headers={'User-Agent':'Wallfice-Setup/1.2.1'})
+            request = Request(url, headers={'User-Agent':'Wallfice-Setup/3.0.0'})
             with build_opener(TLSOnly).open(request, timeout=120) as response, dest.open('wb') as out:
                 size = 0
                 next_mark = 32 << 20
