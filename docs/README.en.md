@@ -4,7 +4,7 @@
 
 Create documents, compare offers and keep your files and deadlines together in a Polish desktop workspace. You can edit local documents without registering, installing a language model or connecting a mailbox.
 
-[Get the Windows x64 test installers](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49645266152) · [Polski](../README.md) · [Tool catalog](rc3/KATALOG.md)
+[Get the Windows x64 test installers](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49654814532) · [Polski](../README.md) · [Tool catalog](rc3/KATALOG.md)
 
 ![Wallfice desktop with sample documents and calendar entries in Qt on Linux](site/desk.webp)
 

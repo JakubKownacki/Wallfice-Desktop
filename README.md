@@ -6,7 +6,7 @@
 
 Edytuj dokumenty, układaj kosztorysy i wracaj do materiałów projektu w jednym polskim programie. Edytory działają bez konta, modelu językowego i pakietu Microsoft Office.
 
-[Pobierz testowe instalatory Windows x64 z GitHub Actions](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49645266152) · [Katalog](docs/rc3/KATALOG.md) · [Instrukcja](Start-tutaj-3.0.txt) · [English](docs/README.en.md)
+[Pobierz testowe instalatory Windows x64 z GitHub Actions](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49654814532) · [Katalog](docs/rc3/KATALOG.md) · [Instrukcja](Start-tutaj-3.0.txt) · [English](docs/README.en.md)
 
 ![Pulpit Wallfice na testowym profilu Qt](docs/site/desk.webp)
 

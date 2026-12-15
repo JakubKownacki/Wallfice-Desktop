@@ -4,6 +4,27 @@
 
 [Pulpit jasny](../site/desk.webp) · [Pulpit ciemny](../site/night.webp) · [Wydajność](Wydajnosc.md) · [Katalog](KATALOG.md) · [Macierz 119 narzędzi](macierz.csv) · [Wyniki testów](testy.csv) · [Przeniesienie na USB](../USB.md)
 
+## Aktualizacja kandydata a41a003
+
+[Kod](https://github.com/JakubKownacki/Wallfice-Desktop/commit/a41a0038c88a9d1b19784c062a6f38b5ccbd4be5) · [Kompilacja i testy Windows](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49654814532) · [Kontrole repozytorium](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49654825110)
+
+Po wybraniu konfiguracji kosztorysu w katalogu otwiera się właściwy panel. Przed poprawką test widoczności nie przechodził. Po zmianie sprawdzono wskazanie folderu, przeliczenie kosztorysu i 1645 zł w zapisanym XLSX. Z osobnej próby po ponownym otwarciu bazy wynika, że raport trzech ofert zachował informację o brakującym okresie. Wykonano 542 testy w 47 izolowanych modułach na Linuksie. Wszystkie przeszły. Lista uwzględnia sześć prób kontroli pakowania. Zmiana procesu podpisywania wymaga zatwierdzenia konfiguracji w SignPath i odrębnego przebiegu na main.
+
+Poniższe sumy dotyczą niepodpisanego zestawu z GitHub Actions. Full Offline używa identycznego pliku jak Offline pod nazwą wymagającą modelu. Pliki modelu są osobne. Nie zatwierdzono publikacji.
+
+```text
+045888c245acde15842ba74c019477d01f89eec0f1525df0f17d79b7cd3fb016  Wallfice-3.0.0-Offline-x64.exe
+7861bd365af6a70d565aa545b6f68057a57555035a5f197c7e6c4f156a54a4d1  Wallfice-3.0.0-Windows-x64.exe
+3dc2d79004b0927fec2d99d370dd03a68decb605b20032546d68e073005b140d  components.json
+fe78b2532763b6b334d85271b53ec208b4be55a331bc7955b6a67f7e96a3eb3e  offline-sha256.json
+```
+
+---
+
+## Poprzedni kandydat b70c0f4
+
+Poniższy zapis dotyczy poprzedniej kompilacji, w tym jej instalatorów i sum. Macierz i lista testów podlinkowane na górze dotyczą aktualizacji a41a003.
+
 ## Zakres i odtwarzalność
 
 - Punktem odniesienia jest 9c84e14f2499fb37d5abe3d2f2065c6cb15e2d40, 486 plików, 118 modułów Python w UI, siedem kategorii i 119 identyfikatorów. Audyt 1.2.1 pozostaje historyczny.

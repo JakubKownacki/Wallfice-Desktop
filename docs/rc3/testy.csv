@@ -363,6 +363,12 @@ tests.test_rc9.Rc9.test_unknown_amount,OK,OK
 tests.test_rc9.Rc9.test_volume,OK,OK
 tests.test_release24.Release.test_installer_rejects_console_or_invalid_launcher,OK,OK
 tests.test_release24.Release.test_new_profile_and_existing_project,OK,OK
+tests.test_release_assembly.Assembly.test_corrupt_part,nowy,OK
+tests.test_release_assembly.Assembly.test_exact_delivery,nowy,OK
+tests.test_release_assembly.Assembly.test_missing_proof,nowy,OK
+tests.test_release_assembly.Assembly.test_swapped_installer,nowy,OK
+tests.test_release_assembly.Assembly.test_unexpected_content,nowy,OK
+tests.test_release_assembly.Assembly.test_wrong_whole_model,nowy,OK
 tests.test_sheet14.EditorTests.test_cost_sources_missing_and_edit_roundtrip,OK,OK
 tests.test_sheet14.EditorTests.test_desktop_command_edit_copy_undo_download_and_reopen,OK,OK
 tests.test_sheet14.EditorTests.test_draft_recovery_parallel_edits_and_archive,OK,OK
@@ -518,7 +524,9 @@ tests.test_workbench3.test_offline_parts,nowy,OK
 tests.test_workbench3.test_polish_aliases_and_icons,nowy,OK
 tests.test_workbench3.test_project_search_keyboard_and_themes,nowy,OK
 tests.test_workbench3.test_real_file_jobs,nowy,OK
+tests.test_workbench3.test_reopen_comparison_from_catalog,nowy,OK
 tests.test_workbench3.test_service,nowy,OK
+tests.test_workbench3.test_setup_from_catalog,nowy,OK
 tests.test_workbench3.test_team_and_help,nowy,OK
 tests.test_workbench3.test_trace,nowy,OK
 tests.test_workbench3.test_update_missing_reference,nowy,OK
