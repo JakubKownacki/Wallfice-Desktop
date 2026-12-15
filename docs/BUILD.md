@@ -1,5 +1,29 @@
 # Build and verify Wallfice for Windows x64
 
+## Wallfice 3.0.0 test candidate
+
+Use a fresh checkout of the [tested source](https://github.com/JakubKownacki/Wallfice-Desktop/commit/99ab986cbbc551c27ac9ee627caec801b2e03ef6) with full Git history. The [build and Windows tests](../.github/workflows/test-windows.yml) specify the pinned tools, platform and environment. In an isolated Ubuntu 24.04 worker with binutils, Python 3.12 and venv, set RUNNER_TEMP to a private, empty absolute directory. Use a fresh shell in the project root.
+
+```bash
+set -eu
+source tools/installer-tools.sh
+python3 -m venv "$RUNNER_TEMP/build"
+source "$RUNNER_TEMP/build/bin/activate"
+python -m pip install --only-binary=:all: --require-hashes -r tools/compiler.txt
+export ZIG="$(python -c 'import ziglang, pathlib; print(pathlib.Path(ziglang.__file__).parent/"zig")')"
+python tools/prepare.py
+python tools/build.py
+python scripts/windows/test_components.py
+python tools/offline.py
+mkdir -p "$RUNNER_TEMP/inventory"
+python scripts/review/candidate_inventory.py out/files "$RUNNER_TEMP/inventory"
+(cd out/files && sha256sum --check SHA256SUMS.txt)
+```
+
+The build machine needs internet access to obtain dependencies. To prepare the optional Full kit, run `python tools/offline.py --model /absolute/path/to/Qwen3-4B-Instruct-2507-Q4_K_M.gguf` after the previous steps. Check the files in out/full, including licenses. The model must match the pinned size and hash. Never add weights, runtime caches or executables to Git.
+
+A new build needs its own tests. The recorded installer checksums only identify the [original CI artifact](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49631749091). Publication requires the release evidence in the manual workflow and verified signed bytes. Prior release instructions follow.
+
 [Release record](RELEASE.md) · [Contributing](../CONTRIBUTING.md) · [Signing procedure in Polish](WYDANIE.md)
 
 ## Wallfice 1.2.1 RC1 on release/final-candidate

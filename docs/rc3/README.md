@@ -1,0 +1,62 @@
+# Wallfice 3.0.0 • raport z 15 grudnia 2026 r.
+
+**Decyzja o wydaniu — wyłącznie testy na osobnym profilu.** Brak podpisu i prób na czystych klientach Windows 10 oraz 11. Gałąź robocza pozostawia main, publiczne wydanie 1.2.1 i GitHub Pages bez zmian.
+
+[Pulpit jasny](../site/desk.webp) · [Pulpit ciemny](../site/night.webp) · [Wydajność](Wydajnosc.md) · [Katalog](KATALOG.md) · [Macierz 119 narzędzi](macierz.csv) · [Wyniki testów](testy.csv) · [Przeniesienie na USB](../USB.md)
+
+## Zakres i odtwarzalność
+
+- Punktem odniesienia jest 9c84e14f2499fb37d5abe3d2f2065c6cb15e2d40, 486 plików, 118 modułów Python w UI, siedem kategorii i 119 identyfikatorów. Audyt 1.2.1 pozostaje historyczny.
+- [Kod aplikacji użyty do budowy instalatorów](https://github.com/JakubKownacki/Wallfice-Desktop/commit/99ab986cbbc551c27ac9ee627caec801b2e03ef6) zawiera poprawki wyboru sekcji ustawień, sortowania rozmiarów plików i obsługi widoku katalogu. [Kontrole repozytorium](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49631762559) przeszły, w tym audyt przypiętych wersji bibliotek i kontrola konfiguracji podpisu.
+- W osobnych procesach wykonano 519 testów w 45 modułach przed zmianą i 533 w 46 modułach po zmianie. Wszystkie przeszły. Po wznowieniu pracy i ponownym przygotowaniu zależności oraz pytest powtórzono oba zestawy. Wyniki XML pochodzą z powtórki. Skrypty scripts/review/suite.py i scripts/review/workbench_evidence.py generują wyniki i ich zestawienie. Test startu po zmianie nawigacji używa pozycji „Projekty” i weryfikuje faktyczną zmianę widoku. Pierwsza próba ze starym selektorem zgłosiła błąd.
+- Test przekazania identyfikatorów sprawdził 119 przycisków. **W 52 pozycjach potwierdzono opisany zakres. Dla pozostałych 67 wyniki są częściowe.** Część dowodów pochodzi z testu modułu powiązanego z narzędziem. Odrębne przejście przez wszystkie podfunkcje w obu motywach pozostaje otwarte.
+
+## Instalacja i tożsamość plików
+
+[Przebieg Windows, pięć części](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49631749091) · [Archiwum CI](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49631749091/artifacts/16922448164) · [Wcześniejsza próba z całym GGUF](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49627740986)
+
+Po pobraniu archiwum z GitHub Actions zweryfikowano jego SHA-256 i wszystkie cztery wpisy z SHA256SUMS.txt. Archiwum ma 522 019 236 bajtów. Dostęp do artefaktu jest ograniczony czasowo. Po zapisaniu prywatnych paczek ponownie pobrano pliki. Ich instalatory EXE i manifesty zgadzają się z oryginałami z GitHub Actions. Pełny model sprawdzono strumieniowo w kolejności .001–.005. Każda część ma również własny skrót w scripts/review/check-usb.ps1. Wydane do prób ZIP-y z instrukcjami mają osobne sumy.
+
+| Obiekt | SHA-256 |
+| --- | --- |
+| Archiwum CI | `96c1b6dada90230ae0282ee475fb2db6eb8a8b84c421656a9aae8e4b9649bfd0` |
+| Online | `46162a4659095c7753d801357eb2f44879fb6daaf221e0a3d34feb9310b4e590` |
+| Offline i Full Offline | `f96ae229cce9eb0adc9a0c77346e8aa78e2eb6b050d1685ba71363ad536ce9da` |
+| Qwen3-4B-Instruct-2507 Q4_K_M | `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597` |
+
+| Próba | Wynik i zakres |
+| --- | --- |
+| Online | Windows Server 2022, instalacja z pobraniem zależności, uruchomienie, 43 testy, zamknięcie i odinstalowanie z zachowaniem profilu. |
+| Offline | Windows Server 2022, te same kontrole oraz ponowna instalacja tej samej wersji i kontrola profilu. Weryfikator sprawdza pliki przed aktywacją. |
+| Full Offline | Ten sam EXE pod nazwą wymagającą modelu. Przygotowano pięć części o sprawdzonych sumach i usunięto pełny plik wejściowy. Instalator złożył model, a uruchomiony z instalacji silnik CPU zwrócił 37 dla 12 + 25. Przeszły też 43 testy oraz deinstalacja z zachowaniem profilu. |
+| Testy negatywne | Brak składnika, nadmiarowy plik, uszkodzenie manifestu lub fragmentu modelu i czyszczenie pliku tymczasowego. Testy jednostkowe z małym podzielonym plikiem są oddzielne od pełnej próby Qwen. |
+| Windows 10 i 11 x64 | Nie wykonano. Maszyna serwerowa ma internet i narzędzia deweloperskie. Przygotowanie plików wymagało sieci. Nie potwierdzono czystej instalacji na odłączonym komputerze bez Pythona, Office i wcześniejszych modeli ani przywracania po utracie zasilania. |
+
+## Dane i prywatność
+
+Próba na Linuksie użyła 1.2.1 do utworzenia profilu z dwoma projektami, trzema źródłami, szkicem DOCX oraz terminem 4 maja 2027 o 12.35. W 3.0.0 otwarto kopię profilu, a osobno odtworzono archiwum do nowego profilu. W obu przypadkach nazwy projektów i źródeł, ceny 1200, 110 i 920 zł, data i czas oraz SHA-256 szkicu były identyczne. SQLite przeszedł kontrole integralności i kluczy obcych. Drugi projekt nie miał dostępu do dokumentu ani cen.
+
+Regresja obejmuje też migrację profilu 0.10, wycofanie uprawnień, błędy zapisu, anulowanie OCR, przerwanie zapisu XLSX, kolizje nazw i odtwarzanie bez danych logowania. Aktualizacja EXE z 1.2.1 na 3.0.0 na Windows pozostaje do wykonania. Przy braku referencyjnego instalatora aktualizacja zatrzymuje się. Nie sprawdzono pobrania podpisanego wydania. Przed zmianą wersji wykonaj niezależną kopię profilu i plików zewnętrznych. Starszą wersję otwieraj na jej własnej kopii danych.
+
+Audyt operacji gniazd Pythona nie wykrył prób łączności podczas uruchamiania, wyszukiwania, przeglądania katalogu i sprawdzania informacji o aktualizacji. Kontrolne zapytanie DNS zostało odrzucone. Wynik nie obejmuje wszystkich bibliotek natywnych ani procesów potomnych. Pozostają testy pełnego ruchu systemowego, powiadomień po uśpieniu oraz integracji z telefonem i kontem Gmail. Nie wysyłano wiadomości.
+
+## Kontrole wyników
+
+- Z panelu plików sprawdzono zmianę kolejności i połączenie stron PDF, przeniesienie tekstu dwóch źródeł do DOCX, ZIP i rozpakowanie, konwersje do JPG, PNG i WebP oraz zachowanie wejścia. Wyniki odczytano z plików.
+- 120 prób zapisu i odczytu obejmowało po 30 plików DOCX, XLSX, PPTX i PDF, ich strukturę, wybrane treści i kopie poprzednich wersji. Pozostają zaawansowane formaty, wierność układu i druk sprzętowy. Próba PDF sprawdzała usunięcie załącznika, oznaczonego tekstu i danych tytułu w kontrolowanym materiale. Nie daje gwarancji pełnej anonimizacji dowolnego dokumentu.
+- W kontrolowanych ofertach A-17 koszt roczny to 1200 zł, B-17 to 110 zł × 12 = 1320 zł. Przy C-17 brakuje okresu dla 920 zł. Ranking pozostał niedostępny również po otwarciu projektu. Sprawdzono eksport arkusza i jego wartości. Osobna próba kosztorysu dała 1645 zł. Po uzupełnieniu warunków sprawdzono DOCX, PDF i szkic EML.
+- Na rzeczywistym Qwen pierwsza analiza trzech PDF zwróciła wiarygodne dane jednej oferty. Wydłużenie limitu nie wystarczyło. Dla prostych ofert z jedną stawką program pobiera wartości z cytatów i żąda potwierdzenia rodzaju, numeru i jawnie wskazanego okresu. W ostatnim pomiarze zweryfikowano odpowiednio 8, 8 i 7 pól. Brak okresu C-17 i warunków rezygnacji nadal wymaga uzupełnienia. Tryb ogólny dłuższych plików i skanów pozostaje częściowo sprawdzony. Po wznowieniu pracy nie zachowały się surowe odpowiedzi z tej próby. Niezależnym dowodem uruchomienia modelu jest [próba Full Offline](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49631749091/job/152856559578). Porównanie regułowe i odczyt XLSX powtórzono osobno.
+- Po przekroczeniu limitu pierwszej próby montaż powtórzono i otwarto wyeksportowany MP4. Zdekodowano 295 klatek H.264 i 528 ramek AAC, czas 12,246667 s. Dla PL, EN i wariantu dwujęzycznego porównano po pięć wpisów SRT i VTT. Zgadzały się treść i kolejność, czas końcowy 12,060 s mieścił się w filmie. Rozpoznano nagranie i przetłumaczono dwa krótkie zdania. Brak próby z rzeczywistym mikrofonem i odsłuchem sprzętowym.
+- Raport z narzędzi obejmuje m.in. generator umowy usługowej, znalezienie źródła pomocy w projekcie, zapis zmian tablicy, termin gwarancji i przywrócenie osobnej kopii wersji. Ocena prawna, jednoczesna praca na udziale sieciowym i pełne ścieżki interfejsu pozostają poza potwierdzonym zakresem.
+
+## Ekrany i dostępność
+
+Dla każdego ze 119 przycisków włączono oba motywy w osobnych profilach kategorii. Zarejestrowano 238 wejść do funkcji i 168 obrazów pierwszego widoku bez przechwyconych wyjątków Pythona. W 70 przypadkach anulowano systemowe okno pliku lub folderu bez wykonywania zdjęcia. W pierwszej próbie skrypt pomijał zapis motywu profilu. Po powtórzeniu przez przełącznik pulpitu okna projektowe przyjęły tryb ciemny. Samo otwarcie lub pytanie o dane nie stanowi dowodu wykonania funkcji.
+
+Wykonano 20 prób Qt dla pulpitu i katalogu przy 1366 × 768, 1920 × 1080, 2560 × 1440 i 3840 × 2160 oraz skali 100, 125, 150, 175 i 200%. Sprawdzono rozmiar okna, brak przewijania w poziomie i szerokości przycisków. Zweryfikowano sumy 178 zasobów i 105 masek ikon. Przetestowano dopasowanie skrótów wyszukiwania, Enter, Esc i przełączanie motywów. W edytorze tekstu hiperłącze ma Ctrl+Shift+K, a wyszukiwanie główne Ctrl+K.
+
+Wspólna paleta i elementy UI obejmują pulpit i wiele narzędzi. Pozostają starsze układy okien, wstążki, częściowo jasne powierzchnie w studiu filmu oraz formularze. Nie zakończono pełnej przebudowy paneli kontekstowych, wszystkich widoków projektu, przeglądu kontrastu i systemowego DPI Windows. Testy własne nie zastępują badania z niezależnymi użytkownikami. W Chromium sprawdzono szerokości 320, 390 i 1366 px, dekodowanie zdjęć i filtrowanie 119 pozycji w siedmiu kategoriach. Nie wykonano testu na fizycznym telefonie.
+
+## Licencje i dopuszczenie do wydania
+
+Częściowy spis CycloneDX obejmuje 43 wpisy. Porównano wszystkie 32 pobierane składniki z wykazem. [Uwagi o prawach](../../THIRD-PARTY-NOTICES.md) i [wykaz źródeł](../Zaleznosci.md) wskazują dalsze kontrole. W szczególności pozostają sprzeczne dane spylls oraz warunki rozpowszechniania konkretnych bibliotek natywnych i kodeków. Brak potwierdzonej akceptacji SignPath. Samo sprawdzenie skrótu nie uwierzytelnia wydawcy. Wydanie, tag i promocja strony wymagają zamknięcia warunków odbioru oraz ponownej kontroli dokładnych podpisanych plików.

@@ -1,3 +1,9 @@
+# Wallfice 3.0.0 · kandydat do testów
+
+[Wyniki i sumy](rc3/README.md) · [Instalacja z USB](USB.md) · [Katalog](rc3/KATALOG.md) · [Zakres prób](rc3/macierz.csv)
+
+Trzy warianty sprawdzono na Windows Server 2022. Brakuje m.in. prób na Windows 10 i 11, potwierdzenia instalacji bez łączności, pełnego przeglądu licencji i podpisu wydawcy. Wydanie stabilne pozostaje zablokowane. Poniżej znajduje się zapis historyczny.
+
 # Wallfice 1.2.1 · informacje techniczne
 
 [Instalator x64](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.1/Wallfice-1.2.1-Windows-x64.exe) · [Suma SHA-256](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.1/SHA256SUMS.txt) · [Manifest pobrań](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.1/components.json) · [Kod aplikacji](https://github.com/JakubKownacki/Wallfice-Desktop/tree/02e550268aab924435b36e14c7ee9956dabae398) · [Kompilacja](BUILD.md)
