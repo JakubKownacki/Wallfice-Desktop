@@ -6,7 +6,15 @@
 
 Edytuj dokumenty, układaj kosztorysy i wracaj do materiałów projektu w jednym polskim programie. Edytory działają bez konta, modelu językowego i pakietu Microsoft Office.
 
-[Pobierz testowe instalatory Windows x64 z GitHub Actions](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49654814532) · [Katalog](docs/rc3/KATALOG.md) · [Instrukcja](Start-tutaj-3.0.txt) · [English](docs/README.en.md)
+<a href="https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49657766838/artifacts/16936280052"><img src="docs/site/pobierz.svg" width="276" height="48" alt="Instaluj Wallfice 3.0 na Windows x64"></a>
+
+**Wersja testowa bez podpisu.** GitHub wymaga zalogowania, aby pobrać tymczasowe archiwum. Sam Wallfice działa bez konta. [Przebieg kompilacji](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49657766838)
+
+1. Rozpakuj ZIP i otwórz **Wallfice-3.0.0-Windows-x64.exe**.
+2. Kliknij **Instaluj**. Przy domyślnych ustawieniach program pobierze około 3,06 GB, sprawdzi sumy plików i otworzy pulpit. Zostaw 5 GB wolnego miejsca.
+3. Jeżeli nie potrzebujesz lokalnego AI, odznacz model Qwen3 przed instalacją. Wtedy pobierzesz około 562 MB. Synchronizacja Gmail wymaga osobnego połączenia i zgody.
+
+[Wszystkie 119 narzędzi](docs/rc3/KATALOG.md) · [Instrukcja](Start-tutaj-3.0.txt) · [English](docs/README.en.md)
 
 ![Pulpit Wallfice na testowym profilu Qt](docs/site/desk.webp)
 
@@ -25,10 +33,14 @@ Docelowe systemy to Windows 10 i 11 x64. Na Windows Server 2022 przetestowano On
 
 | Zestaw | Co zawiera |
 | --- | --- |
-| Online | Pobiera około 562 MB składników i sprawdza ich sumy. |
+| Online | Pobiera składniki, w tym domyślnie zaznaczony model Qwen3. |
 | Offline | Zawiera środowisko Windows, biblioteki, OCR, mowę i tłumaczenia. Przeznacz 2 GB wolnego miejsca. |
 | Full Offline | Wymaga również wskazanego modelu Qwen w całości lub pięciu częściach. Zarezerwuj 5 GB. |
 
-W sekcji **Artifacts** otwórz **Wallfice-3.0.0-test-unsigned**. Archiwum wymaga zalogowania do GitHuba i ma ograniczony czas dostępności. Zawiera Online i Offline. Wagi modelu nie wchodzą do repozytorium. Gmail wymaga zgody i internetu. Połączenie z telefonem wymaga sieci lokalnej. Odpowiedzi AI i wyniki OCR wymagają sprawdzenia.
+W archiwum z GitHuba znajdziesz również instalator Offline. Części modelu do instalacji z pendrive’a przygotowuje się osobno. Połączenie z telefonem wymaga sieci lokalnej. Odpowiedzi AI i wyniki OCR wymagają sprawdzenia.
+
+## Code signing policy
+
+Wersja testowa nie ma podpisu cyfrowego. Publikacja stabilna wymaga podpisania plików, weryfikacji wydawcy oraz ponownych testów podpisanego zestawu. [Procedura wydania](docs/BUILD.md)
 
 [Przygotowanie pendrive’a](docs/USB.md) · [Raport testów](docs/rc3/README.md) · [Budowanie](docs/BUILD.md) · [Prywatność](PRIVACY.md) · [Bezpieczeństwo](SECURITY.md) · [Licencja](LICENSE) · [Składniki](THIRD-PARTY-NOTICES.md) · [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues)

@@ -4,7 +4,26 @@
 
 [Pulpit jasny](../site/desk.webp) · [Pulpit ciemny](../site/night.webp) · [Wydajność](Wydajnosc.md) · [Katalog](KATALOG.md) · [Macierz 119 narzędzi](macierz.csv) · [Wyniki testów](testy.csv) · [Przeniesienie na USB](../USB.md)
 
-## Aktualizacja kandydata a41a003
+## Instalacja z jednego ekranu • 8febd3f
+
+[Kod](https://github.com/JakubKownacki/Wallfice-Desktop/commit/8febd3ffbd8acb8dd3b6810edab8e848a19a4f1f) · [Próby instalacji na Windows Server 2022](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49657766838) · [Testy](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49657780774) · [Tymczasowy pakiet GitHub Actions](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49657766838/artifacts/16936280052)
+
+W wariancie Online zaznaczony model Qwen3 pobiera się wraz ze składnikami po kliknięciu „Instaluj”. Wybór można zmienić przed rozpoczęciem pobierania. Cicha instalacja /S nie inicjuje dodatkowego pobrania modelu i nie otwiera okna programu. Warianty offline korzystają z lokalnych plików. Ustawienia Gmail i uprawnienia do folderów pozostają osobnymi decyzjami.
+
+Test Online otwiera program instalacyjny, identyfikuje przycisk „Instaluj” i aktywuje go bez dalszych wyborów. Sprawdza automatyczny start okna głównego, odczyt modelu i odpowiedź procesu na CPU. Dla Offline i Full Offline używany jest tryb cichy. Zakres weryfikacji 119 pozycji pozostaje taki sam jak w macierzy. Potwierdzenie podpisu i testy na docelowych systemach pozostają otwarte.
+
+SHA-256 archiwum z GitHub Actions `925fb63cba8b4b66d368c2a7518f01fa5189d3b00026a7f372fa404dcdd27213`
+
+```text
+c47800ed600daebc397bb6862ed3492c5b9e91367d3eb78d2a41c751d7140fa6  Wallfice-3.0.0-Offline-x64.exe
+050161a9cec1369fdaf569817114b2d12fe68bdd63a8b20560cd538692149a92  Wallfice-3.0.0-Windows-x64.exe
+3dc2d79004b0927fec2d99d370dd03a68decb605b20032546d68e073005b140d  components.json
+ea03e0fd9ffb36a741fe073fe829ca1abb17914e4a90aad2d6a48be931df3e53  offline-sha256.json
+```
+
+---
+
+## Poprzedni kandydat a41a003
 
 [Kod](https://github.com/JakubKownacki/Wallfice-Desktop/commit/a41a0038c88a9d1b19784c062a6f38b5ccbd4be5) · [Kompilacja i testy Windows](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49654814532) · [Kontrole repozytorium](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49654825110)
 

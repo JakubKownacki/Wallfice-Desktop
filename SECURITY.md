@@ -10,7 +10,7 @@ Privately include the affected version, Windows version, expected and observed b
 
 ## Supported scope
 
-Reports are welcome for the current source on main and the [public 1.2.1 beta 1](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/v1.2.1-beta.1). Beta 1 is unsigned. Older private prototypes are outside the public release process. There is no guaranteed response time.
+Reports are welcome for the current source on main and the [public 1.2.1 prerelease](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/v1.2.1). The prerelease is unsigned. Older private prototypes are outside the public release process. There is no guaranteed response time.
 
 ## Verifying a download
 
@@ -23,4 +23,4 @@ See [Code signing policy](README.md#code-signing-policy) and [privacy and data f
 
 ## Candidate verification
 
-Run the [local security checks](docs/audit/PROCEDURA.md) before considering a candidate. The migration archive belongs in an isolated test directory. Never attach profiles, mail, raw crash dumps, access tokens or account information to a public issue. The [candidate report](docs/audit/README.md) distinguishes exercised controls from unverified areas. The local installer has no confirmed publisher signature.
+Run the [local security checks](docs/audit/PROCEDURA.md) before considering a candidate. The migration archive belongs in an isolated test directory. Never attach profiles, mail, raw crash dumps, access tokens or account information to a public issue. The [candidate report](docs/rc3/README.md) distinguishes exercised controls from unverified areas. The local installer has no confirmed publisher signature.

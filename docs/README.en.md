@@ -4,7 +4,7 @@
 
 Create documents, compare offers and keep your files and deadlines together in a Polish desktop workspace. You can edit local documents without registering, installing a language model or connecting a mailbox.
 
-[Get the Windows x64 test installers](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49654814532) · [Polski](../README.md) · [Tool catalog](rc3/KATALOG.md)
+[Get the Windows x64 test installers](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49657766838/artifacts/16936280052) · [Polski](../README.md) · [Tool catalog](rc3/KATALOG.md)
 
 ![Wallfice desktop with sample documents and calendar entries in Qt on Linux](site/desk.webp)
 
@@ -14,7 +14,7 @@ Open a file with Ctrl+O. Save with Ctrl+S. Use Ctrl+K to find a tool or a docume
 
 ## Installation and privacy
 
-Open **Artifacts** and select **Wallfice-3.0.0-test-unsigned**. GitHub requires sign-in for these temporary downloads. Online fetches about 562 MB. Offline includes local OCR, speech and translation components. Allow 2 GB for Offline or 5 GB for Full plus space for your work. Full uses the same Offline executable named **Wallfice-3.0.0-Full-Offline-x64.exe**, with all five verified Wallfice-Qwen.001 through .005 parts beside it. Keep their original names. Run only the executable. Model weights are separate from the GitHub archive. Gmail sync needs an internet connection.
+GitHub requires sign-in for this temporary download. Extract the archive, run **Wallfice-3.0.0-Windows-x64.exe** and click **Instaluj**. Online setup downloads about 3.06 GB with Qwen3 selected or 562 MB without it. It checks files and opens the app automatically. Offline includes local OCR, speech and translation components. Allow 2 GB for Offline or 5 GB for Full plus space for your work. Full uses the same Offline executable named **Wallfice-3.0.0-Full-Offline-x64.exe**, with all five verified Wallfice-Qwen.001 through .005 parts beside it. Keep their original names. Run only the executable. Model weights are separate from the GitHub archive. Gmail sync needs an internet connection.
 
 The packages are unsigned. Keep system protections enabled. Use a disposable profile and separate backups of your files. Complex document elements may change during editing. Check AI and OCR output against the original. Installation was tested on Windows Server 2022. Clean Windows 10 and 11 x64 tests and fully disconnected installation are still pending.
 
