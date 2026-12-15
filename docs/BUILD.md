@@ -65,3 +65,11 @@ Two independent builds can differ at the byte level. The generated sample spread
 ## Review a change
 
 [Quick checks](../CONTRIBUTING.md#quick-checks) run without installing the application. Review downloaded origins, changes to privileges and requests for data access. For the Windows integration test, use GitHub-hosted CI. The script installs and uninstalls software and expects a disposable user profile. The separate [signing workflow](../.github/workflows/windows.yml) requires provider approval and configuration. It never publishes an EXE automatically.
+
+## Przygotowanie podpisanego kompletu 3.0.0
+
+Zaktualizowana konfiguracja docs/signpath/installer.xml wymaga zatwierdzenia po stronie SignPath. Obejmuje pliki Windows i Offline. Full Offline jest kopią podpisanego Offline pod nazwą wymagającą modelu. Pliki aplikacji i deinstalatora przechodzą odrębne podpisywanie. Nie przechowuj tokenu w repozytorium.
+
+Po potwierdzeniu praw do dystrybucji zestawu ustaw zmienną repozytorium WALLFICE_REDISTRIBUTION_COMMIT na pełny SHA zatwierdzonego kodu z main. Brak zgodności blokuje utworzenie archiwum z wagami. Ręczny przebieg windows.yml sprawdza trzy warianty na osobnych maszynach. Zadanie assemble porównuje pliki z sumami z prób Windows i składa komplet z pięcioma częściami Qwen. Nie przebudowuje instalatorów. Pobierz archiwum wraz z SHA256SUMS.txt i sprawdź na czystych Windows 10 i 11 x64. Powiąż dowody z SHA-256 tego manifestu zgodnie z publish-wallfice.yml. Po zmianie podpisu, pliku lub kodu powtórz proces.
+
+Lokalne testy kontraktu uruchom poleceniem python -m unittest discover -s tests -p test_release_assembly.py. Używają małych danych i nie potwierdzają podpisu. Próbne pakowanie rzeczywistych niepodpisanych plików z b70c0f4 i modelu 2 497 281 120 B dało 15 zgodnych pozycji SHA-256. Ten wynik nie jest zgodą na publikację.

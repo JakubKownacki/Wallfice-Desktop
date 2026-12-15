@@ -16,7 +16,7 @@ class Review(unittest.TestCase):
     def test_exact_signing_scope(self):
         for config, expected in {
             'parts': ['Wallfice.exe', 'Odinstaluj.exe'],
-            'installer': [f'Wallfice-{VERSION}-Windows-x64.exe']
+            'installer': [f'Wallfice-{VERSION}-Windows-x64.exe', f'Wallfice-{VERSION}-Offline-x64.exe']
         }.items():
             root = ET.parse(ROOT / 'docs/signpath' / (config + '.xml')).getroot()
             self.assertEqual(root.tag, NS + 'artifact-configuration')

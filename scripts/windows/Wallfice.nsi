@@ -25,10 +25,10 @@ Var ModelSetup
 !define MUI_UNICON "${PAYLOAD}/src/wallfice/resources/wallfice.ico"
 !define MUI_WELCOMEPAGE_TITLE "Zainstaluj Wallfice"
 !ifdef OFFLINE
-!define MUI_WELCOMEPAGE_TEXT "Wersja testowa bez podpisu. Instalacja lokalna nie pobiera plików. Przygotuj 2 GB wolnego miejsca lub 5 GB z modelem Qwen. Zamknij Wallfice. Sprawdź kopię danych i sumy kontrolne instalatora."
+!define MUI_WELCOMEPAGE_TEXT "Wersja testowa. Sprawdź podpis wydawcy przed instalacją. Instalacja lokalna nie pobiera plików. Przygotuj 2 GB wolnego miejsca lub 5 GB z modelem Qwen. Zamknij Wallfice. Sprawdź kopię danych i sumy kontrolne instalatora."
 !define MUI_COMPONENTSPAGE_TEXT_TOP "Biblioteki, modele mowy i tłumaczenia są w pakiecie. Model Qwen z tego samego folderu zostanie sprawdzony i skopiowany. Wersja Full wymaga całego modelu."
 !else
-!define MUI_WELCOMEPAGE_TEXT "Wersja testowa bez podpisu. Instalacja wymaga internetu i 1,5 GB wolnego miejsca. Pobierzemy około 562 MB z PyPI, GitHub, Hugging Face i Argos. Dostawcy zobaczą adres IP. Instalator sprawdzi sumy SHA-256 pobranych składników.$\r$\n$\r$\nProgram zostanie zainstalowany na Twoim koncie. Jeśli Wallfice jest już otwarty, zamknij go przed kontynuowaniem."
+!define MUI_WELCOMEPAGE_TEXT "Wersja testowa. Sprawdź podpis wydawcy przed instalacją. Instalacja wymaga internetu i 1,5 GB wolnego miejsca. Pobierzemy około 562 MB z PyPI, GitHub, Hugging Face i Argos. Dostawcy zobaczą adres IP. Instalator sprawdzi sumy SHA-256 pobranych składników.$\r$\n$\r$\nProgram zostanie zainstalowany na Twoim koncie. Jeśli Wallfice jest już otwarty, zamknij go przed kontynuowaniem."
 !define MUI_COMPONENTSPAGE_TEXT_TOP "Modele napisów pobiorą się automatycznie. Integracja z Eksploratorem jest opcjonalna. Do analizy tekstu można osobno dodać Qwen3 z dysku lub z huggingface.co (2,50 GB)."
 !endif
 !insertmacro MUI_PAGE_WELCOME
@@ -181,6 +181,7 @@ Section "Uninstall"
   SetShellVarContext current
   StrCpy $0 "$INSTDIR"
   !include "${MANIFEST}"
+  Delete "$INSTDIR\offline-sha256.json"
   Delete "$INSTDIR\Odinstaluj.exe"
   RMDir "$INSTDIR"
   ReadRegStr $1 HKCU "Software\Wallfice" "ActiveDirectory"

@@ -43,5 +43,9 @@ def repack():
     uninstallers = list(check.rglob('Odinstaluj.exe'))
     if len(uninstallers)!=1 or uninstallers[0].read_bytes() != (signed/'Odinstaluj.exe').read_bytes():
         raise ValueError('Niezgodny deinstalator')
+    from offline import BASIC, distribution
+    distribution(signed)
+    shutil.copyfile(OUT / "files" / BASIC, result / BASIC)
+
 if __name__ == '__main__':
     repack()

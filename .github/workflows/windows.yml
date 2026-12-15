@@ -99,7 +99,9 @@ jobs:
         id: package
         with:
           name: instalator-przed-podpisem
-          path: out/candidate/Wallfice-3.0.0-Windows-x64.exe
+          path: |
+            out/candidate/Wallfice-3.0.0-Windows-x64.exe
+            out/candidate/Wallfice-3.0.0-Offline-x64.exe
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -116,18 +118,29 @@ jobs:
       - name: Include the reference manifest with the installer for the Windows test
         run: |
           test -f signed/package/Wallfice-3.0.0-Windows-x64.exe
-          cp out/web/components.json signed/package/
+          test -f signed/package/Wallfice-3.0.0-Offline-x64.exe
+          cmp out/web/components.json out/files/components.json
+          cp out/web/components.json out/files/offline-sha256.json signed/package/
+          cd signed/package
+          sha256sum Wallfice-*.exe components.json offline-sha256.json > SHA256SUMS.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: do-kontroli-windows
           path: |
             signed/package/Wallfice-3.0.0-Windows-x64.exe
+            signed/package/Wallfice-3.0.0-Offline-x64.exe
             signed/package/components.json
+            signed/package/offline-sha256.json
+            signed/package/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
   windows:
     needs: sign
+    strategy:
+      fail-fast: false
+      matrix:
+        setup: [Windows, Offline, Full-Offline]
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
@@ -145,18 +158,66 @@ jobs:
           SUBJECT: ${{ vars.SIGNPATH_SUBJECT }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $file = 'candidate/Wallfice-3.0.0-Windows-x64.exe'
+          $file = 'candidate/Wallfice-3.0.0-${{ matrix.setup }}-x64.exe'
+          foreach ($line in Get-Content candidate/SHA256SUMS.txt) {
+            if ($line -notmatch '^([0-9a-f]{64})  ([a-z0-9.-]+)$') { throw 'Malformed checksum entry' }
+            $name = $Matches[2]
+            if ((Get-FileHash -LiteralPath "candidate/$name" -Algorithm SHA256).Hash -ne $Matches[1]) { throw "Checksum mismatch $name" }
+          }
+          if ('${{ matrix.setup }}' -eq 'Full-Offline') {
+            # Prepare an isolated USB folder before launching NSIS. Only digests leave this test job.
+            Copy-Item -LiteralPath 'candidate/Wallfice-3.0.0-Offline-x64.exe' -Destination $file
+            $model = 'candidate/Qwen3-4B-Instruct-2507-Q4_K_M.gguf'
+            $url = 'https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/1e1094e82febb22ad75c2802fc1cbc94c74f8481/Qwen3-4B-Instruct-2507-Q4_K_M.gguf?download=true'
+            curl.exe --retry 2 --max-time 540 --fail --location --silent --show-error --output $model $url
+            if ($LASTEXITCODE -ne 0) { throw 'Unable to prepare full local input' }
+            if ((Get-FileHash $model -Algorithm SHA256).Hash -ne '3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597') { throw 'Model digest mismatch' }
+            ./scripts/review/check-usb.ps1 -Model $model
+          }
           ./scripts/windows/verify_signed.ps1 -Installer $file -PublisherSubject $env:SUBJECT
-          $digest = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
-          $manifestDigest = (Get-FileHash candidate/components.json -Algorithm SHA256).Hash.ToLowerInvariant()
-          @("$digest  Wallfice-3.0.0-Windows-x64.exe", "$manifestDigest  components.json") | Set-Content -Encoding ascii -Path 'candidate/SHA256SUMS.txt'
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+          # Each isolated job attests the exact bytes it installed.
+          (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content -Encoding ascii digest.txt
+          if ('${{ matrix.setup }}' -eq 'Full-Offline') {
+            Get-ChildItem candidate/Wallfice-Qwen.??? | Sort-Object Name | ForEach-Object {
+              (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            } | Add-Content -Encoding ascii digest.txt
+          }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: proof-${{ matrix.setup }}
+          path: digest.txt
+          if-no-files-found: error
+  assemble:
+    needs: windows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: do-kontroli-windows
+          path: candidate
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: proof-*
+          path: checks
+      - name: Require redistribution approval and match the tested model and installers
+        env:
+          APPROVAL: ${{ vars.WALLFICE_REDISTRIBUTION_COMMIT }}
+        run: |
+          set -euo pipefail
+          test "$APPROVAL" = "$GITHUB_SHA"
+          (cd candidate && sha256sum --strict -c SHA256SUMS.txt)
+          curl -fsSL --retry 2 -o "$RUNNER_TEMP/model" 'https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/1e1094e82febb22ad75c2802fc1cbc94c74f8481/Qwen3-4B-Instruct-2507-Q4_K_M.gguf?download=true'
+          python3 tools/assemble_verified.py candidate checks "$RUNNER_TEMP/model"
+          cd candidate
+          sha256sum --strict -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Wallfice-3.0.0-zweryfikowany
-          path: |
-            candidate/Wallfice-3.0.0-Windows-x64.exe
-            candidate/components.json
-            candidate/SHA256SUMS.txt
+          path: candidate/
           if-no-files-found: error
           compression-level: 0
-          retention-days: 5
+          retention-days: 14

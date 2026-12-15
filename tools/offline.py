@@ -21,9 +21,16 @@ BASIC = f"Wallfice-{V}-Offline-x64.exe"
 FULL = f"Wallfice-{V}-Full-Offline-x64.exe"
 
 
-def distribution():
+def distribution(signed=None):
     dest = OUT / "offline"
     shutil.copytree(OUT / "stage", dest)
+    uninstaller = None
+    if signed is not None:
+        from repack import require_certificate
+        uninstaller = signed / "Odinstaluj.exe"
+        require_certificate(uninstaller)
+        require_certificate(signed / "Wallfice.exe")
+        shutil.copyfile(signed / "Wallfice.exe", dest / "Wallfice.exe")
     shutil.copy2(ROOT / "scripts/windows/offline_verify.py", dest / "components.py")
     (dest / usb.MANIFEST).write_text(
         json.dumps(usb.inspect(dest), indent=1) + "\n", "utf8"
@@ -31,7 +38,7 @@ def distribution():
     usb.verify(dest)
     folder = OUT / "files"
     installer = folder / BASIC
-    build(dest, installer, installed=dest, offline=True)
+    build(dest, installer, installed=dest, offline=True, final_uninstaller=uninstaller)
     version(installer)
     check = OUT / "check-offline"
     unzip = os.environ.get("SEVENZIP") or shutil.which("7zz") or "7z"
@@ -40,6 +47,12 @@ def distribution():
     )
     verify(dest, check)
     copied = next(p.parent for p in check.rglob(usb.MANIFEST))
+    if uninstaller is not None:
+        # NSIS writes this only after checking the payload. Match that order.
+        embedded, = check.rglob("Odinstaluj.exe")
+        if usb.digest(embedded) != usb.digest(uninstaller):
+            raise ValueError("Niezgodny podpisany deinstalator")
+        embedded.unlink()
     subprocess.run(
         [sys.executable, "-I", "-B", copied / "components.py", installer], check=True
     )
