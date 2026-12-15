@@ -143,9 +143,14 @@ def planner(office,prompt=""):
         if not comparison.model_path(store.home).is_file():
             note.setPlainText("Wskaż model GGUF w ustawieniach AI lub użyj planu z reguł.")
             return
+        def apply_plan(items):
+            if w.project==p and field.toPlainText().strip()==text:
+                fill(items)
+            else:
+                note.setPlainText("Zmieniono polecenie lub projekt. Poprzedni plan odrzucono.")
         def job(cancel,progress):
             with comparison.server(store.home,cancel,progress) as engine:return list(dict.fromkeys(op.steps(text,engine)+op.steps(text)))
-        comparison.run_job(w,dlg,"Plan lokalnego AI",job,fill)
+        comparison.run_job(w,dlg,"Plan lokalnego AI",job,apply_plan)
     tools.addWidget(btn("Rozpisz kroki",plan))
     tools.addWidget(btn("Zaplanuj z AI",lambda:plan(True)))
     choice=QComboBox()
@@ -174,9 +179,15 @@ def planner(office,prompt=""):
                 if op.constraints(text)[1] and key not in ("report","presentation"):
                     raise ValueError("Przy ograniczeniu cen użyj tylko raportu lub prezentacji.")
                 if key in ("compare","report","estimate","bundle","presentation"):
-                    request=op.request(text,key)
+                    if key=="bundle" and "bundle" in op.steps(text) and not getattr(desk.plan(text),"quantity",0):
+                        if not office.simple.offer_wizard():
+                            note.appendPlainText("Wstrzymano przygotowanie pakietu. Brak zatwierdzonej wyceny.")
+                            return
+                        request=None
+                    else:
+                        request=op.request(text,key)
                     if key=="bundle":
-                        if not quote.prepare_quote(office,text,request):
+                        if request is not None and not quote.prepare_quote(office,text,request):
                             note.appendPlainText("Wstrzymano przygotowanie pakietu.")
                             return
                     else:

@@ -32,7 +32,7 @@ Otwórz dokument w odpowiednim edytorze i naciśnij Ctrl+Shift+F. Wpisz fragment
 
 DIAGNOSTYKA
 
-Po instalacji Sprawdz-Wallfice.cmd w folderze programu uruchamia lokalny test na tymczasowym profilu. Obejmuje także rozpoznanie nagrania przykładowego. Zachowaj raport, jeśli chcesz zgłosić problem.
+Na pulpicie Dom znajdziesz pełny katalog narzędzi z wyszukiwaniem i kategoriami. Opcja „Dobierz narzędzie AI” proponuje jedną funkcję do zatwierdzenia po przygotowaniu lokalnego modelu. Narzędzia do edycji pozostają także w swoich edytorach. Przy problemach wybierz „Na dziś” i stan programu albo ustawienia lokalnego AI.
 
 UMOWY I KSIĄŻKI Z WERSJI 1.1
 

@@ -38,13 +38,21 @@ Write-Host 'OK Zainstalowano Wallfice 1.2.1'
 $marker = Join-Path $env:WALLFICE_HOME 'test-user-data.txt'
 New-Item -ItemType Directory -Force $env:WALLFICE_HOME | Out-Null
 Set-Content -Path $marker -Value 'test'
-& $python -B -X utf8 (Join-Path $root 'scripts/windows/test_release.py')
+if ((Test-Path (Join-Path $root 'Sprawdz-Wallfice.cmd')) -or (Test-Path (Join-Path $root 'scripts/windows/test_release.py'))) { throw 'Pakiet użytkownika zawiera testy' }
+& $python -I -B -X utf8 (Join-Path $PSScriptRoot 'test_release.py')
 if ($LASTEXITCODE -ne 0) { throw 'Nieudany test programu na Windows' }
+& $python -I -B -X utf8 (Join-Path $PSScriptRoot '../review/resources.py') $root
+if ($LASTEXITCODE -ne 0) { throw 'Błędny zasób po instalacji' }
+$env:QT_QPA_PLATFORM = 'offscreen'
+& $python -I -B -X utf8 (Join-Path $PSScriptRoot '../../tests/test_candidate_integrity.py') -v
+if ($LASTEXITCODE -ne 0) { throw 'Nieudane testy kandydata po instalacji' }
 # Use the native Windows font backend for searchable PDF text and UI rendering.
 $env:QT_QPA_PLATFORM = 'windows'
 try {
     & $python -I -B -X utf8 (Join-Path $PSScriptRoot '../../tests/test_wallfice12.py') -v
     if ($LASTEXITCODE -ne 0) { throw 'Testy regresji nie powiodły się' }
+    & $python -I -B -X utf8 (Join-Path $PSScriptRoot '../../tests/test_final_candidate.py') -v
+    if ($LASTEXITCODE -ne 0) { throw 'Testy Ratunku i Fali nie powiodły się' }
     if ($PreviewFolder) {
         & $python -I -B -X utf8 (Join-Path $PSScriptRoot 'preview.py') $PreviewFolder
         if ($LASTEXITCODE -ne 0) { throw 'Nie udało się przygotować podglądu' }

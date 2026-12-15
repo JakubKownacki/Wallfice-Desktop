@@ -47,7 +47,20 @@ class Review(unittest.TestCase):
             text = workflow.read_text('utf8')
             with self.subTest(path=workflow.name):
                 self.assertNotIn('pull_request_target', text)
-                self.assertNotRegex(text, r'(?m)^\s*[\w-]+:\s*write(?:-all)?\s*$')
+                writes = re.findall(r'(?m)^\s*([\w-]+):\s*(write(?:-all)?)\s*$', text)
+                if workflow.name == 'publish-wallfice.yml':
+                    # Owner-approved one-release job. Its entire content is pinned,
+                    # including artifact, commit, release notes, gates and digests.
+                    import hashlib
+                    self.assertEqual(hashlib.sha256(workflow.read_bytes()).hexdigest(),
+                                     'adf54fd7bece574ac419c42d6de05f878c1bff5354b9f1d4edbcfe5f26ed45fb')
+                    self.assertEqual(writes, [('contents', 'write')])
+                    self.assertNotIn('uses:', text)
+                    self.assertNotIn('pull_request', text)
+                    self.assertIn("needs: verify", text)
+                    self.assertEqual(text.count("github.ref == 'refs/heads/main'"), 2)
+                else:
+                    self.assertEqual(writes, [])
                 self.assertRegex(text, r'(?m)^  contents: read$')
                 for action in re.findall(r'(?m)^\s*(?:- )?uses:\s*(\S+)', text):
                     self.assertRegex(action, r'^[\w.-]+/[\w.-]+@[a-f0-9]{40}$')

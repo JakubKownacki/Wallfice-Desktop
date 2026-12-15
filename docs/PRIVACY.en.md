@@ -2,11 +2,11 @@
 
 [Polski](../PRIVACY.md) · [Release record](RELEASE.md) · [Report a concern](../SECURITY.md)
 
-This summary describes Wallfice 1.2.1 beta 1 for Windows x64. The installer displays the [Polish notice shipped in this release](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.2.1-beta.1/PRIVACY.md) before installation.
+This summary describes Wallfice 1.2.1 for Windows x64. The installer displays the [Polish notice shipped in this release](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.2.1/PRIVACY.md) before installation.
 
 ## Installation
 
-The desktop app installs for the current Windows user. The installer downloads 32 required packages (561,971,839 bytes in total) over HTTPS. The [manifest](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.1-beta.1/components.json) records the source URLs and file hashes. These requests disclose the client's IP address, requested file and installer user agent to the providers and their delivery networks. They do not upload documents or the local profile. Close the setup wizard before choosing Install if you do not want those downloads.
+The desktop app installs for the current Windows user. The installer downloads 32 required packages (561,971,839 bytes in total) over HTTPS. The [manifest](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.1/components.json) records the source URLs and file hashes. These requests disclose the client's IP address, requested file and installer user agent to the providers and their delivery networks. They do not upload documents or the local profile. Close the setup wizard before choosing Install if you do not want those downloads.
 
 | Provider | Purpose |
 | --- | --- |

@@ -3,6 +3,7 @@ from PySide6.QtCore import Qt,QSize,QTimer
 from PySide6.QtGui import QKeySequence,QShortcut,QIcon
 from PySide6.QtWidgets import (QFrame,QWidget,QLabel,QHBoxLayout,QVBoxLayout,QToolButton,QMenu,
     QTabBar,QStackedWidget,QScrollArea,QListWidget,QListWidgetItem,QAbstractItemView,QSizePolicy)
+import logging
 from .word_icons import glyph
 
 class Strip(QFrame):
@@ -102,9 +103,13 @@ class Thumbnails(QListWidget):
             item.setSizeHint(QSize(size.width()+32,size.height()+14))
             self.addItem(item)
         self.schedule()
-    def schedule(self,*_):self.timer.start(15)
+    def schedule(self,*_):
+        # Resize and scrolling must not continually postpone the first visible tile.
+        if not self.timer.isActive():
+            self.timer.start(0)
     def showEvent(self,event):
-        super().showEvent(event);self.schedule()
+        super().showEvent(event)
+        self.pump()
     def resizeEvent(self,event):
         super().resizeEvent(event);self.schedule()
     def pump(self):
@@ -114,6 +119,8 @@ class Thumbnails(QListWidget):
             if it.data(Qt.UserRole+7) or not self.visualItemRect(it).intersects(self.viewport().rect().adjusted(0,-100,0,100)):continue
             it.setData(Qt.UserRole+7,True)
             try:it.setIcon(QIcon(self.render_thumb(i)))
-            except Exception:it.setIcon(glyph("FileText","#7793a9"))
+            except Exception as error:
+                logging.getLogger(__name__).warning("Miniatura %d niedostępna (%s)",i+1,type(error).__name__)
+                it.setIcon(glyph("FileText","#7793a9"))
             self.timer.start(8);break
 

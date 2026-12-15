@@ -2,13 +2,16 @@ name: Test Wallfice na Windows x64
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'release/final-candidate']
     paths:
       - '.github/workflows/test-windows.yml'
       - 'src/**'
       - 'scripts/windows/**'
+      - 'scripts/review/**'
+      - 'NOTICE'
+      - 'THIRD-PARTY-NOTICES.md'
       - 'tools/**'
-      - 'tests/test_wallfice12.py'
+      - 'tests/**'
       - 'scripts/qa12/native.py'
       - 'start.py'
       - 'pyproject.toml'
@@ -31,6 +34,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Zbuduj instalator, sprawdź źródła i porównaj wszystkie pliki
         run: |
           set -eu
@@ -45,6 +49,8 @@ jobs:
           python tools/build.py
           python scripts/windows/test_components.py
           cp out/web/components.json out/files/
+          mkdir -p "$RUNNER_TEMP/candidate-review"
+          python scripts/review/candidate_inventory.py out/files "$RUNNER_TEMP/candidate-review"
           cd out/files
           sha256sum Wallfice-1.2.1-Windows-x64.exe components.json > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
@@ -55,7 +61,7 @@ jobs:
           path: out/files/
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 30
   windows:
     needs: package
     runs-on: windows-2022
@@ -85,5 +91,5 @@ jobs:
         with:
           name: Wallfice-UI
           path: ${{ runner.temp }}/preview/*.png
-          retention-days: 7
+          retention-days: 30
           if-no-files-found: error

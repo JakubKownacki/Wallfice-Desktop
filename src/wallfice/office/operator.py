@@ -43,7 +43,12 @@ def steps(prompt,model=None):
                             (r"prezentac|slajd|pptx","presentation"),
                             (r"kalendarz|terminy|przenies (?:termin|dostaw|spotkan)","event" if re.search(r"\b(?:dodaj|wpisz|zapisz|zaplanuj|ustaw|przenies)\b",text) else "calendar")):
             if re.search(pattern,text):choices.append(key)
-        if task and task.kind=="estimate":choices.append("bundle" if quotes.bundle_requested(text) else "estimate")
+        if task and task.kind=="estimate":
+            choices.append("bundle" if quotes.bundle_requested(text) else "estimate")
+        elif re.search(r"\bkosztorys\w*\b",text):
+            choices.append("estimate")
+        elif re.search(r"\bofert\w* handlow",text) and re.search(r"\b(?:docx|pdf|mail)",text):
+            choices.append("bundle")
     if model and choices:
         permitted=steps(prompt)
         choices=[key for key in choices if key in permitted] or permitted
@@ -60,6 +65,9 @@ def request(prompt,action):
     if private and action not in ("report","presentation"):raise ValueError("Ten wynik zawierałby kwoty. Wybierz raport lub prezentację bez cen.")
     task=desk.plan(cleaned)
     _,folder=scope.split_folder(cleaned.rstrip(" ,.!?"))
+    if action=="estimate" and re.search(r"\bkosztorys\w*\b",cleaned) and (not task or task.kind not in ("estimate","ambiguous")):
+        topic,_=scope.split_folder(cleaned.rstrip(" ,.!?"))
+        return desk.Plan("project_estimate",topic,folder=folder)
     if action in ("estimate","bundle"):
         if not task or task.kind!="estimate":raise ValueError("Dodaj konkretną ilość i jednostkę, np. 10 palet. Plan nie będzie zgadywał.")
         return task

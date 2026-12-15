@@ -1,9 +1,9 @@
 name: Repository checks
 on:
   push:
-    branches: [main]
+    branches: [main, 'release/final-candidate']
   pull_request:
-    branches: [main]
+    branches: [main, 'release/final-candidate']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,3 +22,30 @@ jobs:
       - run: python3 scripts/windows/test_components.py -v
       - name: Test installed-file verification on synthetic data
         run: python3 scripts/review/test_installation.py -v
+
+  regression:
+    name: Offline application, editors, AI guards and Qt
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core libegl1 libgl1 libxkbcommon0 python3-venv
+      - run: bash scripts/review/quality.sh
+  dependencies:
+    name: Audit locked Python runtime versions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/audit"
+          source "$RUNNER_TEMP/audit/bin/activate"
+          python -m pip install pip-audit
+          cut -d' ' -f1 tools/wheels.txt > "$RUNNER_TEMP/locks"
+          pip-audit --disable-pip --no-deps --strict -r "$RUNNER_TEMP/locks"

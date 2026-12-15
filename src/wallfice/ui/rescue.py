@@ -70,6 +70,7 @@ class Rescue(QWidget):
         p=QFileDialog.getOpenFileName(self,'Obraz sektorowy','','Obraz (*.img *.dd *.bin *.raw *.ima)')[0]
         if p:self.scan(Path(p))
     def scan(self,p):
+        if self.job:return
         stamp=core.fingerprint(p);self.table.setRowCount(0);self.hits=[]
         def ready(hits):
             if stamp!=core.fingerprint(p):raise ValueError('Obraz uległ zmianie.')

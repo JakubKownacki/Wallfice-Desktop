@@ -41,6 +41,10 @@ class Workspace:
         self.files.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.home / "workspace.sqlite", timeout=10)
         self.db.row_factory = sqlite3.Row
+        version = self.db.execute("PRAGMA user_version").fetchone()[0]
+        if version > SCHEMA_VERSION:
+            self.db.close()
+            raise ValueError("Baza wymaga nowszej wersji Wallfice.")
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.executescript("""
         CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY,name TEXT NOT NULL,unit INTEGER DEFAULT 0);
@@ -58,9 +62,6 @@ class Workspace:
         from wallfice.office.goals import SCHEMA as GOAL_SCHEMA
 
         self.db.executescript(SCHEMA + CASE_SCHEMA + DESK_SCHEMA + GOAL_SCHEMA + project_facts.SCHEMA)
-        version = self.db.execute("PRAGMA user_version").fetchone()[0]
-        if version > SCHEMA_VERSION:
-            raise ValueError("Baza wymaga nowszej wersji Wallfice.")
         if version < 3:
             with self.db:
                 self.db.execute(

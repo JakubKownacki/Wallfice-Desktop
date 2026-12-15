@@ -14,6 +14,17 @@ TABS=[("Szybkie pliki","Files","Przygotuj pliki do wysłania"),("Tekst i nauka",
       ("Wzory pism","FilePenLine","Przygotuj dokument"),("Archiwum","Calendar","Dokumenty, wydatki i terminy"),
       ("Porządki","FileSearch","Znajdź i uporządkuj pliki"),("Schowek","ClipboardPaste","Historia schowka"),("Start","Grid2X2","Twój pulpit")]
 
+class PageStack(QStackedWidget):
+    """Inactive desktop pages must not determine scroll limits for the active page."""
+    def minimumSizeHint(self):
+        page=self.currentWidget()
+        return page.minimumSizeHint() if page else super().minimumSizeHint()
+
+    def sizeHint(self):
+        page=self.currentWidget()
+        return page.sizeHint() if page else super().sizeHint()
+
+
 class Home(QWidget):
     def __init__(self,w):
         super().__init__();self.w=w;self.db=w.store.db;personal.init(self.db)
@@ -23,7 +34,12 @@ class Home(QWidget):
         self.setObjectName("dom");self.setStyleSheet(STYLE);self.setAttribute(Qt.WA_StyledBackground)
         self.setAcceptDrops(True)
         root=QHBoxLayout(self);root.setSpacing(0);root.setContentsMargins(0,0,0,0)
-        rail,side=card('rail',14);rail.setFixedWidth(196);side.setSpacing(5);root.addWidget(rail)
+        rail,side=card('rail',12);side.setSpacing(5)
+        self.rail=QScrollArea()
+        self.rail.setWidgetResizable(True)
+        self.rail.setFrameShape(QFrame.NoFrame)
+        self.rail.setWidget(rail)
+        root.addWidget(self.rail)
         logo=QLabel();logo.setPixmap(QPixmap(str(Path(__file__).parents[1]/'resources'/'wallfice-logo.png')).scaled(150,39,Qt.KeepAspectRatio,Qt.SmoothTransformation))
         side.addWidget(logo);side.addSpacing(14);side.addWidget(label("   MOJE BIURO","accent"))
         self.nav=[None]*len(TABS)
@@ -36,15 +52,27 @@ class Home(QWidget):
         side.addWidget(btn("  Dokumenty",lambda:choose(self,w,lambda:self.change(False,False)),"FolderOpen","nav"))
         side.addWidget(btn('  Umowy i slajdy',lambda:self.start.run('brief'),'ListChecks','nav'))
         side.addWidget(btn('  Znajdź plik',lambda:self.start.run('find'),'Search','nav'))
+        side.addWidget(btn('  Wszystkie narzędzia',lambda:self.start.show_catalog(),'Grid2X2','nav'))
         side.addStretch()
         from PySide6.QtWidgets import QMenu
         more=btn('  Więcej',lambda:None,'ChevronDown','nav');menu=QMenu(more);more.setMenu(menu)
-        for t,k in [('Czytelnia','reader'),('Napisz książkę','writer'),('Studio WWW','code'),('Ratunek','rescue'),('Historia działań','history'),('Telefon • QR','phone'),('Dane lokalne','storage')]:
+        for t,k in [('Czytelnia','reader'),('Napisz książkę','writer'),('Studio WWW','code'),('Odzyskaj pliki – Ratunek','rescue'),('Muzyka MP3 – Fala','fala'),('Poczta','mail'),('Historia działań','history'),('Telefon • QR','phone'),('Dane lokalne','storage')]:
             menu.addAction(t,guarded(more,lambda k=k:self.start.run(k)))
         menu.addSeparator();menu.addAction('Lokalne AI',guarded(more,lambda:(comparison.settings(w),self.start.side.refresh())))
+        def privacy():
+            from .guard import settings
+            settings(self,w.office)
+            self.status.setText('Praca lokalna   ·   '+('Tryb offline' if guard.offline else 'Połączenia sieciowe dozwolone'))
+        menu.addAction('Tryb offline i kopie',guarded(more,privacy))
         side.addWidget(more)
         side.addWidget(btn("Przejdź do firmy",lambda:self.change(False),"BriefcaseBusiness"))
-        view=QVBoxLayout();view.setSpacing(11);view.setContentsMargins(22,16,22,12);root.addLayout(view,1)
+        self.nav_names={b:b.text().strip() for b in rail.findChildren(QPushButton)}
+        for b,name in self.nav_names.items():
+            b.setAccessibleName(name)
+            b.setToolTip(name)
+        self.nav_labels=rail.findChildren(QLabel)
+        self.compact=None
+        view=self.view=QVBoxLayout();view.setSpacing(11);view.setContentsMargins(22,16,22,12);root.addLayout(view,1)
         self.title=label('','heading',True)
         self.due=btn("Kalendarz",lambda:self.start.run("agenda"),"Calendar","tag")
         self.look=btn('Wygląd',lambda:self.start.run('appearance'),'Palette','tag')
@@ -57,7 +85,7 @@ class Home(QWidget):
         self.status=label("Pliki są przetwarzane na tym komputerze.","mini",True)
         self.scroll=QScrollArea();self.scroll.setObjectName("domScroll");self.scroll.setWidgetResizable(True)
         view.addWidget(self.scroll,1);view.addWidget(self.status)
-        self.tabs=QStackedWidget();self.tabs.setObjectName('domPage');self.scroll.setWidget(self.tabs)
+        self.tabs=PageStack();self.tabs.setObjectName('domPage');self.scroll.setWidget(self.tabs)
         self.files=Files(self)
         self.tabs.addWidget(self.files)
         for fn in (tools.text_page,tools.forms_page,tools.archive_page,tools.cleanup_page,tools.clipboard_page):
@@ -70,6 +98,20 @@ class Home(QWidget):
         self.timer=QTimer(self);self.timer.timeout.connect(self.deadlines);self.timer.start(60000)
         QApplication.instance().installEventFilter(self)
 
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        compact=self.width()<1040
+        if compact==self.compact:
+            return
+        self.compact=compact
+        for label_widget in self.nav_labels:
+            label_widget.setVisible(not compact)
+        for button,name in self.nav_names.items():
+            button.setText('' if compact else name)
+        gutter=self.style().pixelMetric(self.style().PixelMetric.PM_ScrollBarExtent)
+        self.rail.setFixedWidth(max(b.sizeHint().width() for b in self.nav_names)+28+gutter)
+        self.view.setContentsMargins(*((10,8,10,8) if compact else (22,16,22,12)))
+
     def eventFilter(self,obj,e):
         if e.type()==QEvent.KeyPress and self.isVisible() and self.w.isActiveWindow() and e.matches(QKeySequence.Paste):
             if not isinstance(QApplication.focusWidget(),(QLineEdit,QAbstractSpinBox,QPlainTextEdit,QTextEdit)):
@@ -78,7 +120,7 @@ class Home(QWidget):
 
     def select(self,i):
         if i==6:self.start.input.setFocus();self.start.side.refresh()
-        self.tabs.setCurrentIndex(i);self.title.setText(TABS[i][2]);self.shortcuts.setVisible(i==0)
+        self.tabs.setCurrentIndex(i);self.tabs.updateGeometry();self.title.setText(TABS[i][2]);self.shortcuts.setVisible(i==0)
         for n,b in enumerate(self.nav):b.setChecked(n==i)
         if i==3:self.reload_archive()
         self.scroll.verticalScrollBar().setValue(0)
@@ -221,10 +263,19 @@ class Home(QWidget):
 def install(w,initial):
     workspace=w.takeCentralWidget()
     header=workspace.findChild(QFrame,'brandBar').layout()
-    w.mode_stack=QStackedWidget();w.mode_stack.addWidget(workspace);w.setCentralWidget(w.mode_stack)
+    # Allow scrolling the full office workspace on small high-DPI displays.
+    office=QScrollArea()
+    office.setFrameShape(QFrame.NoFrame)
+    office.setWidgetResizable(True)
+    office.setWidget(workspace)
+    w.mode_stack=QStackedWidget();w.mode_stack.addWidget(office);w.setCentralWidget(w.mode_stack)
+    w.setMinimumSize(620,320)
+    screen=w.screen().availableGeometry()
+    w.resize(min(w.width(),screen.width()),min(w.height(),max(320,screen.height()-50)))
     home=w.dom=Home(w);w.mode_stack.addWidget(home)
     shortcut=btn("Dom",lambda:home.change(True),"Files")
     header.insertWidget(1,shortcut)
+    header.insertWidget(2,btn('Narzędzia',lambda:(home.change(True),home.start.show_catalog()),'Grid2X2'))
     home.change(initial,False)
     return home
 

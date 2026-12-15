@@ -29,6 +29,11 @@ def save(e,choose=False):
     suffix='.xlsm' if e.book.macro else '.xlsx'
     name=''.join(c if c not in '<>:"/\\|?*' else '_' for c in e.draft.title)
     path=Path(link['path']) if link else Path.home()/(name+suffix)
+    if link and path.suffix.casefold()!=suffix:
+        # Never put a macro-enabled package under an XLSX extension or silently
+        # convert a user-supplied XLSM into an XLSX under the original name.
+        choose=True
+        path=path.with_suffix(suffix)
     if link and not choose and path.exists() and sha256(read_file(path)).hexdigest()!=link['digest']:
         QMessageBox.information(e,'Zmieniony plik','Plik na dysku został zmieniony. Wybierz nazwę swojej wersji.')
         choose=True

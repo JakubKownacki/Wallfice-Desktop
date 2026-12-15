@@ -19,3 +19,8 @@ The [release record](docs/RELEASE.md) identifies the source commit, installer, S
 The maintainer checks the report on an isolated profile, reviews the affected build and dependencies, and coordinates a fix or withdrawal when warranted. A corrected binary needs a new release, checksums and test evidence. For an incident involving signed software, the maintainer must also coordinate with the signing provider.
 
 See [Code signing policy](README.md#code-signing-policy) and [privacy and data flows](docs/PRIVACY.en.md).
+
+
+## Candidate verification
+
+Run the [local security checks](docs/audit/PROCEDURA.md) before considering a candidate. The migration archive belongs in an isolated test directory. Never attach profiles, mail, raw crash dumps, access tokens or account information to a public issue. The [candidate report](docs/audit/README.md) distinguishes exercised controls from unverified areas. The local installer has no confirmed publisher signature.

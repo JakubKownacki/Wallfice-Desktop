@@ -1,0 +1,120 @@
+name: Wallfice 1.2.1 · sprawdzony instalator
+on:
+  push:
+    branches: [main]
+    paths:
+      - releases/wallfice-1.2.1.md
+      - .github/workflows/publish-wallfice.yml
+permissions:
+  contents: read
+  actions: read
+concurrency: wallfice-approved-1-2-1
+jobs:
+  verify:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - name: Confirm source, approved build and both checks on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess, time
+          repo = os.environ['GITHUB_REPOSITORY']
+          head = os.environ['GITHUB_SHA']
+          approved = '02e550268aab924435b36e14c7ee9956dabae398'
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api','repos/'+repo+'/'+path]))
+          def tree(ref):
+              result = api('git/trees/'+ref+'?recursive=1')
+              if result['truncated']:
+                  raise SystemExit('Incomplete source tree')
+              return {f['path']:(f['mode'],f['sha']) for f in result['tree'] if f['type']!='tree'}
+          a,b = tree(approved),tree(head)
+          changes = {p for p in set(a)|set(b) if a.get(p)!=b.get(p)}
+          allowed = {'README.md','docs/README.en.md','docs/PRIVACY.en.md','docs/RELEASE.md',
+                     'docs/audit/README.md','docs/.nojekyll','docs/index.html','docs/site/wallfice.png',
+                     'docs/site/pobierz.svg','docs/site/wallfice.css','docs/site/wallfice.js',
+                     '.github/workflows/publish-wallfice.yml','scripts/review/check.py',
+                     'releases/wallfice-1.2.1.md'}
+          if changes - allowed:
+              raise SystemExit('Unreviewed source differences')
+          for run_id in (49542478041,49542478035):
+              run = api('actions/runs/'+str(run_id))
+              if (run['head_sha'],run['conclusion'],run['event']) != (approved,'success','push'):
+                  raise SystemExit('Missing approved checks')
+          for attempt in range(180):
+              pending = []
+              for workflow in ('review.yml','test-windows.yml'):
+                  runs = api('actions/workflows/'+workflow+'/runs?event=push&head_sha='+head)['workflow_runs']
+                  valid = [r for r in runs if r['head_sha']==head and r['head_branch']=='main']
+                  if not valid or valid[0]['status']!='completed':
+                      pending.append(workflow)
+                  elif valid[0]['conclusion']!='success':
+                      raise SystemExit(workflow+' failed')
+              if not pending:
+                  print('All checks passed for',head)
+                  break
+              print('Waiting for',pending,flush=True)
+              time.sleep(20)
+          else:
+              raise SystemExit('Checks timed out')
+          PY
+  publish:
+    needs: verify
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Publish only the previously tested binary, then archive the earlier listing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          api="repos/$repo"
+          tag=v1.2.1
+          exe=Wallfice-1.2.1-Windows-x64.exe
+          test "$(gh api "$api/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh api "$api/actions/artifacts/16880447869" > artifact.json
+          jq -e '.expired==false and .name=="Wallfice-1.2.1-test-unsigned" and .workflow_run.id==49542478041 and .workflow_run.head_sha=="02e550268aab924435b36e14c7ee9956dabae398" and .digest=="sha256:47cda0be9ecc4fc7b13e8f5625cfc3e75326d5d36220fc3a93a7f93ca369806e"' artifact.json
+          gh api "$api/actions/artifacts/16880447869/zip" > package.zip
+          echo '47cda0be9ecc4fc7b13e8f5625cfc3e75326d5d36220fc3a93a7f93ca369806e  package.zip' | sha256sum -c -
+          for name in "$exe" components.json SHA256SUMS.txt; do
+            unzip -p package.zip "$name" > "$name"
+          done
+          echo '80f1445e316a275d2904f01cb2c3cefabccab30ac4c3c9eeae38cad4651b9cb5  Wallfice-1.2.1-Windows-x64.exe' > expected
+          echo '3dc2d79004b0927fec2d99d370dd03a68decb605b20032546d68e073005b140d  components.json' >> expected
+          cmp expected SHA256SUMS.txt
+          sha256sum -c expected
+          gh api "$api/contents/releases/wallfice-1.2.1.md?ref=$GITHUB_SHA" --jq .content | base64 -d > notes.md
+          echo '980f03c7be83d5e27089eb6bf163d59a8186efa77430ea1f9f9209497f2c9357  notes.md' | sha256sum -c -
+          gh api "$api/releases?per_page=100" > existing.json
+          if jq -e 'any(.[]; .tag_name=="v1.2.1")' existing.json >/dev/null; then
+            echo 'Release already exists. Refusing to overwrite.'
+            exit 1
+          fi
+          gh api "$api/releases/481636635" | jq -e '.tag_name=="v1.2.1-beta.1" and .draft==false and .prerelease==true'
+          test "$(gh api "$api/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          jq -n --rawfile body notes.md --arg sha "$GITHUB_SHA" '{tag_name:"v1.2.1",target_commitish:$sha,name:"Wallfice 1.2.1 dla Windows",body:$body,draft:true,prerelease:true,make_latest:"false"}' > release.json
+          id=$(gh api --method POST "$api/releases" --input release.json --jq .id)
+          test -n "$id"
+          gh release upload "$tag" "$exe" components.json SHA256SUMS.txt --repo "$repo"
+          gh api "$api/releases/$id" > draft.json
+          jq -e '.draft==true and (.assets|length)==3' draft.json
+          for name in "$exe" components.json SHA256SUMS.txt; do
+            hash=$(sha256sum "$name" | cut -d' ' -f1)
+            jq -e --arg hash "sha256:$hash" --arg name "$name" 'any(.assets[]; .name==$name and .state=="uploaded" and .digest==$hash)' draft.json
+          done
+          gh api --method PATCH "$api/releases/$id" -F draft=false -F prerelease=true -f make_latest=false | jq -e '.tag_name=="v1.2.1" and .draft==false and .prerelease==true'
+          test "$(gh api "$api/git/ref/tags/$tag" --jq .object.sha)" = "$GITHUB_SHA"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 4 --proto '=https' "https://github.com/$repo/releases/download/$tag/$exe" -o public.exe
+          cmp public.exe "$exe"
+          gh api --method PATCH "$api/releases/481636635" -F draft=true | jq -e '.draft==true and .tag_name=="v1.2.1-beta.1"'
+          gh api "$api/releases?per_page=100" | jq -e '[.[] | select(.draft==false) | .tag_name] == ["v1.2.1"]'
+          echo "Verified public download of Wallfice 1.2.1 and archived the previous listing." >> "$GITHUB_STEP_SUMMARY"

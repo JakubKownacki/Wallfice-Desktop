@@ -416,6 +416,8 @@ class SheetEditor(QDialog):
         self.rebuilding = False
         self.title.setText(draft.title)
         self.setWindowTitle('Arkusz · ' + draft.title)
+        if self.book.macro:
+            note = 'XLSM · Makra nie są uruchamiane. Zachowaj oryginał. ' + (note or '')
         self.status.setText(note or ('Skoroszyt z obiektami osadzonymi.' if self.book.extended else 'Kopia robocza zapisana w projekcie.'))
         self.update_bar()
 

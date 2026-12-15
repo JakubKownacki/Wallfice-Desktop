@@ -241,7 +241,10 @@ def unpack(source,dest,sort=True,cancel=lambda:False):
                 if str(target).casefold() in seen or not target.resolve().is_relative_to(dest.resolve()):raise ValueError("Kolizja ścieżek w ZIP.")
                 seen.add(str(target).casefold())
                 target.parent.mkdir(parents=True,exist_ok=True)
-                with z.open(item) as src,target.open('xb') as out:shutil.copyfileobj(src,out)
+                with z.open(item) as src,target.open('xb') as out:
+                    while chunk:=src.read(1024*1024):
+                        if cancel():raise InterruptedError("Anulowano.")
+                        out.write(chunk)
         if not seen:raise ValueError("Puste archiwum.")
         return len(seen)
     except BaseException:
@@ -250,13 +253,29 @@ def unpack(source,dest,sort=True,cancel=lambda:False):
 
 def pack(files,output,prefix='',cancel=lambda:False):
     used=set()
-    with zipfile.ZipFile(output,'x',zipfile.ZIP_DEFLATED,compresslevel=3) as z:
-        for i,path in enumerate(files,1):
-            if cancel():raise InterruptedError("Anulowano.")
-            key=clean(prefix)+f"_{i:02}"+path.suffix if prefix else path.name
-            if key.casefold() in used:raise ValueError("Powtarzają się nazwy. Wybierz numerowanie.")
-            used.add(key.casefold())
-            z.write(path,key)
+    output=Path(output)
+    with output.open('xb') as stream:
+        try:
+            with zipfile.ZipFile(stream,'w',zipfile.ZIP_DEFLATED,compresslevel=3) as z:
+                for i,path in enumerate(files,1):
+                    if cancel():raise InterruptedError("Anulowano.")
+                    key=clean(prefix)+f"_{i:02}"+path.suffix if prefix else path.name
+                    if key.casefold() in used:raise ValueError("Powtarzają się nazwy. Wybierz numerowanie.")
+                    if FORBIDDEN.search(key) or DEVICE.match(key) or key!=key.rstrip('. '):
+                        raise ValueError("Nazwa pliku nie jest zgodna z systemem Windows.")
+                    used.add(key.casefold())
+                    info=zipfile.ZipInfo.from_file(path,key)
+                    info.compress_type=zipfile.ZIP_DEFLATED
+                    with path.open('rb') as src,z.open(info,'w') as dst:
+                        while chunk:=src.read(1024*1024):
+                            if cancel():raise InterruptedError("Anulowano.")
+                            dst.write(chunk)
+            stream.flush()
+            os.fsync(stream.fileno())
+        except BaseException:
+            stream.close()
+            output.unlink(missing_ok=True)
+            raise
 
 if __name__=='__main__':
     root=Path(sys.argv[1])

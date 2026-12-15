@@ -71,6 +71,61 @@ def main():
             assert av.Codec("libx264","w") and av.Codec("aac","w")
             assert lameenc.Encoder()
             home=dom.install(w,True)
+            # Exercise the actual installed home shortcuts, not just module imports.
+            from PySide6.QtWidgets import QPushButton
+            from PySide6.QtCore import QCoreApplication,QEvent
+            from unittest.mock import patch
+            from wallfice.ui import launchpad,comparison
+            from wallfice.ui.tool_catalog import groups_for
+            from wallfice.ui import project_tools
+            import time
+            assert groups_for(launchpad.ALL)
+            catalog=home.start.catalog
+            assert set(catalog.buttons)==set(launchpad.ALL)
+            with patch.object(home.start,'run') as dispatch:
+                for key,button in catalog.buttons.items():
+                    dispatch.reset_mock();button.click();dispatch.assert_called_once_with(key)
+            for query,key in [('mp3','fala'),('ratunek','rescue'),('Qwen','local_ai'),('kosztorys','project_estimate'),('asystent poczty','project_mail')]:
+                catalog.search.setText(query);assert key in catalog.visible_keys,(query,catalog.visible_keys)
+            catalog.search.clear()
+            assert len(catalog.visible_keys)==len(launchpad.ALL)
+            print('OK  Wszystkie',len(launchpad.ALL),'przyciski katalogu, wyszukiwanie i przekazanie do dyspozytora')
+            for key,_,_,_ in launchpad.ESSENTIALS:
+                assert home.start.findChild(QPushButton,'essential_'+key) is not None,key
+            def click(key):
+                home.start.findChild(QPushButton,'essential_'+key).click()
+                app.processEvents()
+            click('fala')
+            player=home.start.windows.get('fala')
+            assert player is not None and player.list.count()>=3
+            assert player.item()['length']>20
+            player.close()
+            QCoreApplication.sendPostedEvents(None,QEvent.DeferredDelete)
+            click('rescue')
+            rescue=home.start.windows.get('rescue')
+            assert rescue is not None
+            sample=BytesIO();Image.new('RGB',(42,60),'red').save(sample,'PNG')
+            probe=root/'ratunek-proba.img';raw=b'\0'*512+sample.getvalue()+b'\0'*512
+            probe.write_bytes(raw);rescue.scan(probe)
+            until=time.monotonic()+15
+            while rescue.job is not None and time.monotonic()<until:
+                app.processEvents();time.sleep(.02)
+            assert rescue.job is None and len(rescue.hits)==1,rescue.state.text()
+            assert rescue.hits[0].ext=='png' and probe.read_bytes()==raw
+            assert rescue.table.rowCount()==1
+            rescue.close()
+            QCoreApplication.sendPostedEvents(None,QEvent.DeferredDelete)
+            with patch.object(w.office,'open_inbox') as mail:
+                click('mail');mail.assert_called_once_with()
+            with patch.object(comparison,'settings') as ai:
+                click('local_ai');ai.assert_called_once_with(w)
+            with patch.object(w.office,'open_desk') as target:
+                home.start.catalog.buttons['project_mail'].click();target.assert_called_once_with()
+            with patch.object(w.office,'open_memory') as target:
+                home.start.catalog.buttons['project_memory'].click();target.assert_called_once_with('')
+            with patch.object(w.office,'open_automation') as target:
+                home.start.catalog.buttons['project_automation'].click();target.assert_called_once_with()
+            print("OK  Odzyskaj pliki, Fala MP3, Poczta i lokalne AI – skróty z pulpitu")
             home.files.demo()
             raw,_=quick.pdf_bundle(home.files.rows,2000000)
             assert len(pdf.reader(raw).pages)==3

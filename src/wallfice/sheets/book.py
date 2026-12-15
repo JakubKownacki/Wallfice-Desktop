@@ -176,6 +176,10 @@ class Book:
             if sum((x.file_size for x in z.infolist())) > 200 * 1024 * 1024:
                 raise ValueError('Skoroszyt przekracza 200 MB po rozpakowaniu.')
             names = set(z.namelist())
+            if len(names)!=len(z.infolist()) or len(names)>20000:
+                raise ValueError("Skoroszyt ma powtórzone części lub zbyt wiele plików.")
+            if any(name.startswith(('/', '\\')) or '..' in name.replace('\\','/').split('/') for name in names):
+                raise ValueError("Niepoprawna ścieżka w skoroszycie.")
             if any(x.startswith('_xmlsignatures/') for x in names):
                 raise ValueError('Wybierz niepodpisaną kopię skoroszytu.')
             self.macro = ('macroEnabled.main+xml' in z.read('[Content_Types].xml').decode('utf-8')

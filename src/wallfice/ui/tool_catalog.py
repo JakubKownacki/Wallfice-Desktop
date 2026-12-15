@@ -1,0 +1,172 @@
+"""The complete launcher catalog; one key, one existing operation.
+
+The catalog presents applets and editor families. Individual editing commands
+stay in their editors; opening a tool never grants AI permission to run it.
+"""
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,
+    QComboBox,QLineEdit,QScrollArea,QPushButton,QSizePolicy)
+from .dom_widgets import label,btn
+
+PROJECT_TOOLS={
+ 'project_question':('Zapytaj AI o projekt','MessageSquarePlus','Pytania i praca z dokumentami projektu'),
+ 'project_plan':('Plan AI','ListChecks','Zaplanuj zadanie z podglądem i zatwierdzeniem'),
+ 'project_memory':('Pamięć komputera','Search','Wyszukiwanie w lokalnych materiałach'),
+ 'project_mail':('Asystent poczty','MailCheck','Szkice odpowiedzi, terminy i analiza wiadomości'),
+ 'project_connections':('Foldery i poczta','FolderOpen','Dodaj lub odłącz foldery i konta. Synchronizacja poczty wymaga internetu'),
+ 'project_folder':('Dodaj folder do projektu','FolderOpen','Indeksuj wybrany folder'),
+ 'project_connect_mail':('Podłącz Gmail','MailCheck','Połączenie z kontem wymaga internetu i zgody'),
+ 'project_library':('Moje zapisane pliki','Files','Biblioteka dokumentów projektu'),
+ 'project_manage':('Projekty','FolderOpen','Wybierz lub utwórz projekt'),
+ 'project_calendar':('Kalendarz projektu','Calendar','Terminy i zdarzenia projektu'),
+ 'project_resume':('Wznów pracę','Repeat2','Ostatnia sesja i zapisane karty'),
+ 'project_cases':('Sprawy projektu','ListChecks','Zadania, źródła i decyzje'),
+ 'project_delivery':('Dostawy','ClipboardPaste','Kontrola dostaw i dokumentów'),
+ 'project_changes':('Historia zmian projektu','History','Historia źródeł i decyzji'),
+ 'project_automation':('Automatyzacje','Repeat2','Zadania cykliczne i zestawienia'),
+ 'project_roster':('Grafik pracy','Calendar','Zmiany i plan zespołu'),
+ 'project_rules':('Reguły automatyczne','Repeat2','Ustaw i sprawdź reguły'),
+ 'project_studio':('Studio dokumentów AI','FilePenLine','Narzędzia tworzenia i analizy'),
+ 'project_clients':('Kontrahenci','ContactRound','Kontakty i powiązania'),
+ 'project_finance':('Finanse i raport roczny','ChartNoAxesColumn','Zestawienia roku'),
+ 'project_offers':('Aktualizuj oferty','BriefcaseBusiness','Ceny, źródła i porównania'),
+ 'project_orders':('Koszyki zakupowe','ChartNoAxesColumn','Pełne koszty zakupu'),
+ 'project_quote':('Przygotuj pakiet oferty','FileText','Wycena i dokumenty dla klienta'),
+ 'project_estimate':('Kosztorys','Table2','Obliczenia na podstawie ofert'),
+ 'project_compare':('Porównaj oferty','Table2','Porównanie źródeł i warunków'),
+ 'project_result':('Wynik porównania ofert','FileText','Otwórz zapisany wynik'),
+ 'project_reports':('Raporty miesięczne','ChartNoAxesColumn','Raporty projektu'),
+ 'project_team':('Zespół','ContactRound','Tablica zadań i spraw'),
+ 'project_waiting':('Czekam na odpowiedź','Clock','Sprawy bez odpowiedzi'),
+ 'project_backup':('Kopia projektów','Save','Zapisz kopię lokalną'),
+ 'project_restore':('Przywróć kopię projektów','History','Otwórz kopię w osobnym profilu'),
+ 'project_profile':('Profil danych','Settings2','Wybierz profil przy następnym starcie'),
+ 'project_privacy':('Prywatność i tryb offline','Settings2','Ochrona, uprawnienia AI, szyfrowane kopie'),
+ 'project_update':('Aktualizacja Wallfice','RefreshCw','Informacja o bezpiecznej aktualizacji'),
+ 'project_help':('Znajdź rozwiązanie','Search','Szukaj odpowiedzi w materiałach'),
+ 'project_sort':('Porządkowanie folderu projektu','Files','Podgląd, przenoszenie i cofanie'),
+ 'project_setup':('Konfiguracja kosztorysu','Table2','Wybór źródeł i ustawień kosztorysu'),
+ 'project_text_size':('Rozmiar tekstu w projekcie','Settings2','Zwiększ lub zmniejsz tekst'),
+}
+# Every registered operation belongs to exactly one category. New operations
+# must be explicitly classified instead of disappearing behind a hidden menu.
+GROUPS=(
+ ('Dokumenty i biuro',('docx','sheet','slides','blank_pdf','open','letter','cv','letters','versions_doc','merge','text_pdf','gift','project_library','project_studio')),
+ ('PDF, zdjęcia i OCR',('pdf','doc','compare','pages','ocr','scan','mask','jpg','png','webp','portrait','retouch','cut','improve','picture_table')),
+ ('Film, dźwięk i muzyka',('timeline','captions','video','mp4','mp3','fala','record','meeting','memories')),
+ ('AI, nauka i tworzenie',('local_ai','project_question','project_plan','project_memory','project_help','learn','translate','quiz','reader','writer','code','explain')),
+ ('Poczta i sprawy',('mail','project_mail','project_connections','project_connect_mail','project_folder','project_waiting','project_cases','project_delivery','project_team','project_changes','project_calendar','project_automation','project_rules','project_roster','project_manage','project_resume')),
+ ('Finanse, umowy i zakupy',('brief','service','licence','law','archive','bill','receipts','expense','subs','returns','devices','project_clients','project_finance','project_offers','project_orders','project_quote','project_estimate','project_compare','project_result','project_reports','project_setup')),
+ ('Pliki, bezpieczeństwo i system',('rescue','recover','trace','storage','find','cleanup','space','project_sort','names','zip','unzip','check','outbox','send_pack','clip','phone','casepack','visit','agenda','migrate','tomorrow','offline_kit','appearance','project_privacy','project_backup','project_restore','project_profile','project_update','project_text_size','actions','tools','history')),
+)
+def groups_for(all_tools):
+    keys=[key for _,keys in GROUPS for key in keys]
+    if len(keys)!=len(set(keys)):
+        raise ValueError('Powtórzony klucz narzędzia')
+    missing=set(all_tools)-set(keys)
+    extra=set(keys)-set(all_tools)
+    if missing or extra:
+        raise ValueError(f'Niezgodny katalog narzędzi: brak {sorted(missing)}, nadmiar {sorted(extra)}')
+    return GROUPS
+
+EXTRA_ICONS = {
+    'blank_pdf':'FilePlus2', 'letters':'MailCheck', 'versions_doc':'Files',
+    'merge':'FileText', 'text_pdf':'FileOutput', 'gift':'PanelsTopLeft',
+    'doc':'FileOutput', 'compare':'FileSearch', 'pages':'FileStack', 'ocr':'Scan',
+    'scan':'Scan', 'mask':'Square', 'png':'Image', 'webp':'Image', 'cut':'Scissors',
+    'improve':'Paintbrush', 'picture_table':'Table2', 'mp4':'Scissors', 'mp3':'Mic',
+    'record':'Mic', 'meeting':'MessagesSquare', 'learn':'BookOpen',
+    'translate':'CaseSensitive', 'explain':'MessageSquarePlus', 'bill':'Scan',
+    'receipts':'Table2', 'expense':'ChartNoAxesColumn', 'returns':'Calendar',
+    'recover':'History', 'storage':'Save', 'space':'Files', 'names':'FilePenLine',
+    'zip':'Minimize2', 'unzip':'Expand', 'send_pack':'MailCheck', 'clip':'ClipboardPaste',
+    'phone':'Link', 'visit':'BriefcaseBusiness', 'migrate':'Copy', 'tomorrow':'Clock',
+    'offline_kit':'Save', 'appearance':'Palette', 'actions':'ListChecks',
+    'tools':'Grid2X2', 'history':'History',
+}
+
+def metadata(key):
+    from .launchpad import ALL,TOOLS
+    if key in TOOLS:return TOOLS[key][:3]
+    if key in PROJECT_TOOLS:return PROJECT_TOOLS[key]
+    return (ALL[key],EXTRA_ICONS.get(key,'ChevronRight'),ALL[key])
+
+class Catalog(QWidget):
+    def __init__(self,start):
+        super().__init__(start)
+        from .launchpad import ALL
+        self.start=start
+        self.groups=groups_for(ALL)
+        self.buttons={}
+        self.blocks=[]
+        self.columns=2
+        self.setObjectName('completeCatalog')
+        root=QVBoxLayout(self);root.setContentsMargins(0,0,0,0);root.setSpacing(8)
+        head=QHBoxLayout()
+        head.addWidget(label('Wszystkie narzędzia','title'),1)
+        self.total=label('','mini');head.addWidget(self.total);root.addLayout(head)
+        filters=QHBoxLayout()
+        self.search=QLineEdit();self.search.setClearButtonEnabled(True)
+        self.search.setAccessibleName('Szukaj we wszystkich narzędziach')
+        self.search.setPlaceholderText('Szukaj: MP3, OCR, umowy, poczta…')
+        self.category=QComboBox();self.category.setAccessibleName('Kategoria narzędzi')
+        self.category.addItem('Wszystkie kategorie')
+        for title,_ in self.groups:self.category.addItem(title)
+        filters.addWidget(self.search,1);filters.addWidget(self.category);root.addLayout(filters)
+        self.scroll=QScrollArea();self.scroll.setWidgetResizable(True)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.scroll.setMinimumHeight(300);self.scroll.setMaximumHeight(520)
+        self.scroll.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding)
+        content=QWidget();self.scroll.setWidget(content)
+        body=QVBoxLayout(content);body.setContentsMargins(6,5,6,6);body.setSpacing(9)
+        for title,keys in self.groups:
+            section=QWidget();section.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Maximum)
+            stack=QVBoxLayout(section);stack.setContentsMargins(0,0,0,0);stack.setSpacing(5)
+            stack.addWidget(label(title,'accent'))
+            grid=QGridLayout();grid.setSpacing(6)
+            stack.addLayout(grid)
+            for key in keys:
+                name,art,desc=metadata(key)
+                b=btn(name,lambda key=key:start.run(key),art)
+                b.setObjectName('catalog_'+key);b.setAccessibleName(name);b.setAccessibleDescription(desc)
+                b.setToolTip(desc);b.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
+                b.setStyleSheet('text-align:left;padding:7px 9px')
+                self.buttons[key]=b
+            body.addWidget(section);self.blocks.append((section,grid,keys))
+        body.addStretch();root.addWidget(self.scroll)
+        self.empty=label('Nie znaleziono narzędzia. Zmień wyszukiwanie lub kategorię.','mini',True)
+        root.addWidget(self.empty)
+        self.search.textChanged.connect(self.refresh)
+        self.category.currentIndexChanged.connect(self.refresh)
+        self.search.returnPressed.connect(self.activate_first)
+        self.refresh()
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        # Account for the longest translated label, icon, margins and scrollbar.
+        width=max(b.sizeHint().width() for b in self.buttons.values())
+        columns=2 if self.scroll.width() >= 2*width + 48 else 1
+        if columns!=self.columns:
+            self.columns=columns
+            self.refresh()
+    def refresh(self,*_):
+        from .launchpad import ALL,tool_matches
+        query=self.search.text();category=self.category.currentIndex()
+        self.visible_keys=[]
+        for i,(section,grid,keys) in enumerate(self.blocks,1):
+            shown=[key for key in keys if (category==0 or category==i) and tool_matches(key,query)]
+            for key in keys:
+                b=self.buttons[key];grid.removeWidget(b);b.setVisible(key in shown)
+            grid.setColumnStretch(0,1)
+            grid.setColumnStretch(1,int(self.columns==2))
+            for n,key in enumerate(shown):
+                grid.addWidget(self.buttons[key],n//self.columns,n%self.columns)
+            section.setVisible(bool(shown));self.visible_keys.extend(shown)
+        self.total.setText(f'{len(self.visible_keys)} / {len(ALL)}')
+        self.empty.setVisible(not self.visible_keys)
+        self.scroll.verticalScrollBar().setValue(0)
+    def activate_first(self):
+        if len(self.visible_keys)==1:self.buttons[self.visible_keys[0]].click()
+        elif self.visible_keys:
+            b=self.buttons[self.visible_keys[0]];self.scroll.ensureWidgetVisible(b);b.setFocus()
+    def focus(self):
+        self.search.setFocus();self.search.selectAll()
