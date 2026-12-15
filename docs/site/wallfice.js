@@ -1,37 +1,29 @@
 'use strict';
-const all = selector => [...document.querySelectorAll(selector)];
-const tabs = all('.tabs button');
-const shots = all('.screen');
-const viewer = document.querySelector('dialog');
-const large = viewer.querySelector('img');
-tabs.forEach((tab, i) => tab.addEventListener('click', () => {
-  tabs.forEach((item, n) => {
-    item.setAttribute('aria-pressed', String(n === i));
-    shots[n].hidden = n !== i;
-  });
-}));
-shots.forEach(button => button.addEventListener('click', () => {
-  const img = button.querySelector('img');
-  large.alt = img.alt;
-  large.src = img.src;
-  viewer.showModal();
-}));
-viewer.querySelector('button').addEventListener('click', () => viewer.close());
-viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
-const input = document.querySelector('#q');
-const plain = text => text.toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('ł','l');
-const entries = all('#tools li').map(el => [el, plain(el.textContent)]);
-const groups = all('#tools section');
-function filter() {
-  const words = plain(input.value).trim().split(/\s+/);
-  let count = 0;
-  entries.forEach(([el, name]) => {
-    el.hidden = !words.every(w => name.includes(w));
-    if (!el.hidden) count++;
-  });
-  groups.forEach(group => { group.hidden = !group.querySelector('li:not([hidden])'); });
-  document.querySelector('#matches').textContent = count ? count + ' / ' + entries.length : 'Brak wyników. Spróbuj krótszej nazwy.';
+const search=document.querySelector('input[type=search]');
+const category=document.querySelector('select');
+const groups=Array.from(document.querySelectorAll('.group'));
+const count=document.querySelector('output');
+const fold=s=>s.toLocaleLowerCase('pl').normalize('NFD').replace(/\p{M}/gu,'').replaceAll('ł','l');
+for (const group of groups) {
+  const name=group.querySelector('h3').textContent;
+  category.add(new Option(name,name));
 }
-input.addEventListener('input', filter);
+function filter() {
+  const terms=fold(search.value.trim()).split(/\s+/);
+  let total=0;
+  for (const group of groups) {
+    const name=group.querySelector('h3').textContent;
+    let visible=0;
+    for (const item of group.querySelectorAll('li')) {
+      const content=fold([name,item.textContent,item.dataset.alias].join(' '));
+      item.hidden=!!(category.value && category.value!==name)||!terms.every(term=>content.includes(term));
+      if (!item.hidden) visible++;
+    }
+    group.hidden=visible===0;
+    total+=visible;
+  }
+  count.textContent=total?'Znaleziono '+total:'Brak wyników. Zmień filtr lub kategorię.';
+}
+search.addEventListener('input',filter);
+category.addEventListener('change',filter);
 filter();
-document.documentElement.classList.add('js');
