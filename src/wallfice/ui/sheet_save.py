@@ -58,6 +58,8 @@ def save(e,choose=False):
         e.book.export(result,view_state=(e.current()[1],positions))
         checked_write(e,path,result.read_bytes(),link['digest'] if link and path.resolve()==Path(link['path']).resolve() else None)
     bind(e.draft,path,sha256(path.read_bytes()).hexdigest(),True)
+    from .design.library import remember as track_file
+    track_file(e.store,e.project,path)
     e.title.setText(path.name)
     e.setWindowTitle('Arkusz · '+path.name)
     e.status.setText('Zapisano plik · '+str(path))

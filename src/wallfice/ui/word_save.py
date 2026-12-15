@@ -55,6 +55,8 @@ def save(editor,choose=False):
             f"{path}\n\n{exc}\n\nSprawdź, czy plik jest otwarty w innym programie, lub użyj „Zapisz jako”.")
         return
     remember(editor,path,editor.draft.data,rename=True)
+    from .design.library import remember as track_file
+    track_file(editor.store,editor.project,path)
     editor.setWindowTitle(path.stem+" · Wallfice "+("Dokumenty" if editor.kind=="docx" else "PDF"))
     if editor.kind == "docx":
         editor.document_name.setText(path.name+"  ·  Wallfice")

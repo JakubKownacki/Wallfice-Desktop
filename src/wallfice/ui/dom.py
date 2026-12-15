@@ -8,6 +8,7 @@ from PySide6.QtGui import QPixmap,QKeySequence
 from .dom_widgets import *
 from . import dom_tools as tools, comparison
 from .dom_files import Files
+from .design import dashboard,theme,icons
 from wallfice.office import hub,personal,quick,guard
 
 TABS=[("Szybkie pliki","Files","Przygotuj pliki do wysłania"),("Tekst i nauka","BookOpen","Czytaj, tłumacz i powtarzaj"),
@@ -16,6 +17,19 @@ TABS=[("Szybkie pliki","Files","Przygotuj pliki do wysłania"),("Tekst i nauka",
 
 class PageStack(QStackedWidget):
     """Inactive desktop pages must not determine scroll limits for the active page."""
+    def __init__(self):
+        super().__init__()
+        self.currentChanged.connect(self.remeasure)
+
+    def remeasure(self,*_):
+        from PySide6.QtWidgets import QSizePolicy
+        for i in range(self.count()):
+            node=self.widget(i)
+            if not hasattr(node,"active_policy"):node.active_policy=node.sizePolicy()
+            if i==self.currentIndex():node.setSizePolicy(node.active_policy)
+            else:node.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Ignored)
+        self.updateGeometry()
+
     def minimumSizeHint(self):
         page=self.currentWidget()
         return page.minimumSizeHint() if page else super().minimumSizeHint()
@@ -34,56 +48,15 @@ class Home(QWidget):
         self.setObjectName("dom");self.setStyleSheet(STYLE);self.setAttribute(Qt.WA_StyledBackground)
         self.setAcceptDrops(True)
         root=QHBoxLayout(self);root.setSpacing(0);root.setContentsMargins(0,0,0,0)
-        rail,side=card('rail',12);side.setSpacing(5)
-        self.rail=QScrollArea()
-        self.rail.setWidgetResizable(True)
-        self.rail.setFrameShape(QFrame.NoFrame)
-        self.rail.setWidget(rail)
-        root.addWidget(self.rail)
-        logo=QLabel();logo.setPixmap(QPixmap(str(Path(__file__).parents[1]/'resources'/'wallfice-logo.png')).scaled(150,39,Qt.KeepAspectRatio,Qt.SmoothTransformation))
-        side.addWidget(logo);side.addSpacing(14);side.addWidget(label("   MOJE BIURO","accent"))
-        self.nav=[None]*len(TABS)
-        for i in [6,0,1,2,3,4,5]:
-            name,icon,_=TABS[i]
-            b=btn('  '+name,lambda i=i:self.select(i),icon,'nav');b.setCheckable(True)
-            self.nav[i]=b;side.addWidget(b)
-        from .documents import choose
-        side.addSpacing(8)
-        side.addWidget(btn("  Dokumenty",lambda:choose(self,w,lambda:self.change(False,False)),"FolderOpen","nav"))
-        side.addWidget(btn('  Umowy i slajdy',lambda:self.start.run('brief'),'ListChecks','nav'))
-        side.addWidget(btn('  Znajdź plik',lambda:self.start.run('find'),'Search','nav'))
-        side.addWidget(btn('  Wszystkie narzędzia',lambda:self.start.show_catalog(),'Grid2X2','nav'))
-        side.addStretch()
-        from PySide6.QtWidgets import QMenu
-        more=btn('  Więcej',lambda:None,'ChevronDown','nav');menu=QMenu(more);more.setMenu(menu)
-        for t,k in [('Czytelnia','reader'),('Napisz książkę','writer'),('Studio WWW','code'),('Odzyskaj pliki – Ratunek','rescue'),('Muzyka MP3 – Fala','fala'),('Poczta','mail'),('Historia działań','history'),('Telefon • QR','phone'),('Dane lokalne','storage')]:
-            menu.addAction(t,guarded(more,lambda k=k:self.start.run(k)))
-        menu.addSeparator();menu.addAction('Lokalne AI',guarded(more,lambda:(comparison.settings(w),self.start.side.refresh())))
-        def privacy():
-            from .guard import settings
-            settings(self,w.office)
-            self.status.setText('Praca lokalna   ·   '+('Tryb offline' if guard.offline else 'Połączenia sieciowe dozwolone'))
-        menu.addAction('Tryb offline i kopie',guarded(more,privacy))
-        side.addWidget(more)
-        side.addWidget(btn("Przejdź do firmy",lambda:self.change(False),"BriefcaseBusiness"))
-        self.nav_names={b:b.text().strip() for b in rail.findChildren(QPushButton)}
-        for b,name in self.nav_names.items():
-            b.setAccessibleName(name)
-            b.setToolTip(name)
-        self.nav_labels=rail.findChildren(QLabel)
-        self.compact=None
-        view=self.view=QVBoxLayout();view.setSpacing(11);view.setContentsMargins(22,16,22,12);root.addLayout(view,1)
-        self.title=label('','heading',True)
-        self.due=btn("Kalendarz",lambda:self.start.run("agenda"),"Calendar","tag")
-        self.look=btn('Wygląd',lambda:self.start.run('appearance'),'Palette','tag')
-        view.addLayout(row((self.title,1),self.look,self.due,btn("Otwórz dokument",self.openfile,"FolderOpen")))
+        dashboard.navigation(self,root)
+        view=self.view
         self.shortcuts=QWidget();bar=QHBoxLayout(self.shortcuts);bar.setContentsMargins(0,0,0,0)
         for k,name,art in [('pdf','Jeden PDF','FileStack'),('jpg','Zdjęcia','Image'),('rename','Nazwy i ZIP','Files'),('mp4','Film i audio','Scissors')]:
             bar.addWidget(btn(name,lambda k=k:self.files.setmode(k),art))
         bar.addStretch();bar.addWidget(btn('Zasłoń dane',self.redact,'PenLine'))
         view.addWidget(self.shortcuts)
         self.status=label("Pliki są przetwarzane na tym komputerze.","mini",True)
-        self.scroll=QScrollArea();self.scroll.setObjectName("domScroll");self.scroll.setWidgetResizable(True)
+        self.scroll=QScrollArea();self.scroll.setObjectName("domScroll");self.scroll.setWidgetResizable(True);self.scroll.viewport().setObjectName("clearPane")
         view.addWidget(self.scroll,1);view.addWidget(self.status)
         self.tabs=PageStack();self.tabs.setObjectName('domPage');self.scroll.setWidget(self.tabs)
         self.files=Files(self)
@@ -92,50 +65,106 @@ class Home(QWidget):
             self.tabs.addWidget(fn(self))
         from .launchpad import Start
         self.start=Start(self);self.tabs.addWidget(self.start)
+        self.open_shortcut=dashboard.QShortcut(QKeySequence('Ctrl+O'),self)
+        self.open_shortcut.setContext(Qt.WidgetWithChildrenShortcut)
+        self.open_shortcut.activated.connect(guarded(self,self.openfile))
+        self.active=0
         self.select(6)
-        from .assist_home import theme
-        theme(self,hub.get(w.store,0,'theme10','Jasny'))
+        theme.apply(self,hub.get(w.store,0,'theme10','Jasny'))
         self.timer=QTimer(self);self.timer.timeout.connect(self.deadlines);self.timer.start(60000)
         QApplication.instance().installEventFilter(self)
 
-    def resizeEvent(self, event):
+    def paintEvent(self,e):
+        dashboard.backdrop(self)
+
+    def resizeEvent(self,event):
         super().resizeEvent(event)
-        compact=self.width()<1040
-        if compact==self.compact:
-            return
+        self.resize_rail()
+
+    def resize_rail(self):
+        compact=self.w.width()<1150 or self.w.mode_stack.currentIndex()==0
         self.compact=compact
-        for label_widget in self.nav_labels:
-            label_widget.setVisible(not compact)
-        for button,name in self.nav_names.items():
-            button.setText('' if compact else name)
-        gutter=self.style().pixelMetric(self.style().PixelMetric.PM_ScrollBarExtent)
-        self.rail.setFixedWidth(max(b.sizeHint().width() for b in self.nav_names)+28+gutter)
-        self.view.setContentsMargins(*((10,8,10,8) if compact else (22,16,22,12)))
+        self.logo.setVisible(not compact)
+        for b,name,_ in self.routes.values():
+            b.setText('' if compact else '  '+name)
+        self.rail.setFixedWidth(82 if compact else max(230,max(b.sizeHint().width() for b,_,_ in self.routes.values())+37))
+        self.view.setContentsMargins(*((8,5,4,4) if compact else (16,8,7,7)))
+
+    def refresh_theme(self):
+        c=self.colours
+        self.motion=hub.get(self.w.store,0,'motion3','1')=='1'
+        self.show_lake=c!=theme.HIGH and hub.get(self.w.store,0,'lake3','1')=='1'
+        self.logo.setPixmap(icons.brand(c!=theme.LIGHT))
+        for b,_,art in self.routes.values():
+            b.setIcon(dashboard.glyph(art,c.ink))
+        self.rail.setStyleSheet(theme.dashboard(c))
+        for k,b in self.start.catalog.buttons.items():b.setIcon(dashboard.glyph(dashboard.metadata(k)[1],c.accent))
+        self.start.dashboard.shortcuts()
+        self.start.dashboard.refresh()
+        self.sync();self.resize_rail();self.update()
+
+    def system_theme(self,*_):
+        if hub.get(self.w.store,0,'theme10')=='Systemowy':theme.apply(self,'Systemowy')
+
+    def switch_theme(self):
+        mode='Jasny' if self.colours!=theme.LIGHT else 'Nocny'
+        hub.put(self.w.store,0,'theme10',mode);theme.apply(self,mode)
+
+    def project_space(self):
+        self.change(False,False)
+        self.w.views.setCurrentIndex(0)
+        self.w.office.pages.setCurrentIndex(0)
+        self.active=2;self.sync()
+
+    def sync(self):
+        for i,(b,name,_) in self.routes.items():
+            b.setChecked(i==self.active if i!=10 else self.colours!=theme.LIGHT)
+        self.connection.setText('  Praca lokalna  ' if guard.offline else '  Sieć dozwolona  ')
+        self.connection.setIcon(dashboard.glyph('CircleDot','#0fa66a' if guard.offline else '#dd932c'))
 
     def eventFilter(self,obj,e):
+        if e.type()==QEvent.KeyPress and obj in (self.search,self.matches):
+            if e.key()==Qt.Key_Escape:
+                self.search.clear();self.matches.hide();self.search.setFocus();return True
+            if e.key() in (Qt.Key_Down,Qt.Key_Up) and self.matches.isVisible():
+                pos=self.matches.currentRow()+(1 if e.key()==Qt.Key_Down else -1)
+                self.matches.setCurrentRow(max(0,min(self.matches.count()-1,pos)));return True
         if e.type()==QEvent.KeyPress and self.isVisible() and self.w.isActiveWindow() and e.matches(QKeySequence.Paste):
             if not isinstance(QApplication.focusWidget(),(QLineEdit,QAbstractSpinBox,QPlainTextEdit,QTextEdit)):
                 guarded(self,self.start.paste if self.tabs.currentIndex()==6 else self.paste)();return True
         return False
 
     def select(self,i):
-        if i==6:self.start.input.setFocus();self.start.side.refresh()
-        self.tabs.setCurrentIndex(i);self.tabs.updateGeometry();self.title.setText(TABS[i][2]);self.shortcuts.setVisible(i==0)
-        for n,b in enumerate(self.nav):b.setChecked(n==i)
+        self.tabs.setCurrentIndex(i);self.tabs.remeasure();self.start.pages.remeasure();self.tabs.updateGeometry()
+        self.title.setText(TABS[i][2]);self.title.setVisible(i!=6)
+        self.status.setVisible(i!=6);self.shortcuts.setVisible(i==0)
+        self.active=0 if i==6 else 1
+        if i==6:
+            self.start.pages.setCurrentWidget(self.start.dashboard)
+            self.start.side.refresh()
+            self.start.dashboard.refresh()
         if i==3:self.reload_archive()
         self.scroll.verticalScrollBar().setValue(0)
-        self.status.setText("Praca lokalna   ·   "+("Tryb offline" if guard.offline else "Połączenia sieciowe dozwolone"))
+        self.sync();self.update()
 
     def change(self,home,remember=True):
-        if remember:hub.put(self.w.store,0,"desktop_mode","home" if home else "office")
         self.w.mode_stack.setCurrentIndex(1 if home else 0)
-        self.w.setWindowTitle("Wallfice 1.2.1   ·   "+("Dom" if home else "Firma"))
-        if home:self.deadlines()
-        else:self.stop_history()
+        for shortcut in self.w.shell_keys:shortcut.setEnabled(not home and self.w.views.currentIndex()<2)
+        self.open_shortcut.setEnabled(home)
+        self.w.setWindowTitle("Wallfice 3.0.0   ·   Wersja testowa")
+        self.resize_rail()
+        if home:
+            self.deadlines()
+            if remember:self.select(6)
+        else:
+            self.stop_history();self.active=2
+        self.sync()
 
     def deadlines(self):
+        if not hasattr(self,'start'):return
         from .agenda import tick
-        tick(self)
+        tick(self);self.sync()
+        if self.tabs.currentIndex()==6:self.start.dashboard.refresh()
 
     def put_text(self,value):
         if (self.source.toPlainText() or self.output.toPlainText()) and not confirm(self,"Zastąpić tekst i poprzedni wynik?"):return
@@ -174,6 +203,8 @@ class Home(QWidget):
         self.change(False,False)
         self.w.office.simple.open_path(path)
         self.start.side.remember(path)
+        from .design.library import remember
+        remember(self.w.store,self.w.project,path)
         if self.start.paths==[path]:self.start.assign([])
 
     def openfile(self):
@@ -233,9 +264,7 @@ class Home(QWidget):
                 if len(paths)==1 and paths[0].is_dir():
                     return self.start.use_folder(paths[0])
                 self.start.assign(paths)
-                if self.start.input.text().strip():self.start.go()
-                elif len(paths)==1 and paths[0].suffix.lower() in set(quick.DOCUMENTS)|{".epub",".md",".html"}:self.start.run("open")
-                else:self.start.run("actions")
+                self.start.run("actions")
             guarded(self,dropped)()
         else:guarded(self,lambda:self.receive(paths))()
         event.acceptProposedAction()
@@ -268,15 +297,20 @@ def install(w,initial):
     office.setFrameShape(QFrame.NoFrame)
     office.setWidgetResizable(True)
     office.setWidget(workspace)
-    w.mode_stack=QStackedWidget();w.mode_stack.addWidget(office);w.setCentralWidget(w.mode_stack)
+    w.mode_stack=QStackedWidget();w.mode_stack.addWidget(office)
+    outer=QWidget();layout=QHBoxLayout(outer);layout.setContentsMargins(0,0,0,0);layout.setSpacing(0)
+    layout.addWidget(w.mode_stack,1);w.setCentralWidget(outer)
     w.setMinimumSize(620,320)
     screen=w.screen().availableGeometry()
     w.resize(min(w.width(),screen.width()),min(w.height(),max(320,screen.height()-50)))
     home=w.dom=Home(w);w.mode_stack.addWidget(home)
-    shortcut=btn("Dom",lambda:home.change(True),"Files")
+    layout.insertWidget(0,home.rail)
+    w.rail.hide()
+    shortcut=btn("Pulpit",lambda:home.change(True),"Files")
     header.insertWidget(1,shortcut)
     header.insertWidget(2,btn('Narzędzia',lambda:(home.change(True),home.start.show_catalog()),'Grid2X2'))
     home.change(initial,False)
+    QApplication.styleHints().colorSchemeChanged.connect(home.system_theme)
     return home
 
 def pipe_name(root):

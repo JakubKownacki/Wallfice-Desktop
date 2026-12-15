@@ -1,5 +1,6 @@
 from .dom_widgets import *
 from ..office.portrait import Crop
+from .design.theme import bind as bind_theme
 from PySide6.QtCore import QTimer,QRectF,QPointF
 from PySide6.QtGui import QPen,QPainter,QColor
 from PySide6.QtWidgets import QSlider,QCheckBox,QInputDialog
@@ -117,7 +118,7 @@ class Frame(QWidget):
 class Portrait(QWidget):
     def __init__(self,parent):
         super().__init__(parent,Qt.Window);self.setWindowTitle("Wallfice  •  Zdjęcie do dokumentu")
-        self.setObjectName('dom');self.setStyleSheet(STYLE);self.resize(1000,690);self.c=None
+        self.setObjectName('dom');bind_theme(self,STYLE);self.resize(1000,690);self.c=None
         lay=QHBoxLayout(self);lay.setSpacing(14);left,a=card();right,b=card()
         lay.addWidget(left,5);scroll=QScrollArea();scroll.setWidget(right);scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.NoFrame);scroll.setMinimumWidth(420);lay.addWidget(scroll,6)

@@ -73,30 +73,11 @@ ALIASES={'rescue':'Ratunek usunięte pliki pendrive dysk USB odzyskiwanie',
  'fala':'odtwarzacz muzyki mp3 wav flac m4a audiobook playlista słuchanie',
  'mail':'email e-mail gmail korespondencja skrzynka wiadomości',
  'local_ai':'sztuczna inteligencja offline Qwen model konfiguracja GGUF'}
+ALIASES.update(ocr='skan skanowanie odczytaj tekst rozpoznawanie',scan='skan skanuj',mp4='zmniejsz film kompresuj wideo',project_compare='porównaj ceny porównywanie ofert',project_backup='zapisz kopię kopia zapasowa backup',cleanup='porządkuj pliki',appearance='ustawienia wygląd motyw tryb ciemny')
 def tool_matches(key,query):
     if key not in ALL:return False
     haystack=intent.clean(' '.join((ALL[key],TOOLS.get(key,PROJECT_TOOLS.get(key,('','','')))[2],ALIASES.get(key,''))))
     return all(word in haystack for word in intent.clean(query).split())
-
-class Sky(QFrame):
-    def paintEvent(self,ev):
-        p=QPainter(self);p.setRenderHint(QPainter.Antialiasing);p.setPen(Qt.NoPen)
-        w,h=self.width(),self.height()
-        clip=QPainterPath();clip.addRoundedRect(QRectF(0,0,w,h),22,22);p.setClipPath(clip)
-        grad=QLinearGradient(0,0,w,h);grad.setColorAt(0,QColor('#123355'));grad.setColorAt(.5,QColor('#11617a'));grad.setColorAt(1,QColor('#5bb7b3'))
-        p.fillRect(self.rect(),grad)
-        p.translate(w-310,0)
-        def ellipse(x,y,rx,ry,c):
-            p.setBrush(QColor(c));p.drawEllipse(QPointF(x,y),rx,ry)
-        if w>720:
-            ellipse(232,57,51,51,'#30fff2a6');ellipse(232,57,39,39,'#ffde87')
-            for x,y,z in [(101,39,1),(266,78,.68),(175,20,.48)]:
-                for a,b,r in [(0,0,9),(16,-5,14),(33,0,9)]:ellipse(x+a*z,y+b*z,r*z,r*z,'#c7e9e9')
-        for d,c in [(0,'#2d8e94'),(32,'#156675'),(65,'#094c60')]:
-            path=QPainterPath();path.moveTo(-265,h);path.cubicTo(-78,h-45-d,17,50+d,110,86+d)
-            path.cubicTo(210,144+d,246,33+d,340,65+d);path.lineTo(340,h);path.closeSubpath()
-            p.fillPath(path,QColor(c))
-        p.end()
 
 class Tile(QPushButton):
     def __init__(self,k,callback):
@@ -130,21 +111,19 @@ class Start(QWidget):
     def __init__(self,h):
         super().__init__();self.h=h;self.store=h.w.store;self.paths=[];self.windows={}
         self.setObjectName('startPage')
-        box=QVBoxLayout(self);box.setContentsMargins(2,1,2,2);box.setSpacing(14)
-        self.hero=hero=Sky();box.addWidget(hero);area=QVBoxLayout(hero);area.setSpacing(13)
-        area.setContentsMargins(26,21,26,22)
-        hero.setStyleSheet("""QLabel{color:white;background:transparent} QLabel#headline{font-size:30px;font-weight:700}
-         QLineEdit{font-size:17px;border:none;border-radius:10px;padding:12px 14px;background:white;color:#163450}
-         QPushButton{border:1px solid #78afbb;color:#fff;background:#164965;font-size:14px;padding:9px 13px}
-         QPushButton:hover{background:#23677c} QPushButton#submit{font-size:16px;background:#ffe19a;color:#173353;border:0;padding:14px 24px}
-         QPushButton#submit:hover{background:#fff0c8}""")
-        title=label("Co chcesz zrobić?");title.setObjectName("headline");area.addWidget(title)
-        line=QHBoxLayout();line.setSpacing(10);area.addLayout(line)
-        self.input=QLineEdit();self.input.setMaxLength(2000);self.input.setClearButtonEnabled(True)
-        self.input.setPlaceholderText("Wpisz tutaj, np. połącz zdjęcia w PDF do 2 MB")
-        self.input.setAccessibleName("Wpisz, co chcesz zrobić");line.addWidget(self.input,1)
-        self.input.returnPressed.connect(guarded(self,self.go))
-        go=btn("Dalej   →",self.go);go.setObjectName("submit");line.addWidget(go)
+        from .dom import PageStack
+        from .design.dashboard import Dashboard,settings
+        self.pages=PageStack();self.pages.setObjectName('startPages')
+        stack=QVBoxLayout(self);stack.setContentsMargins(0,0,0,0);stack.addWidget(self.pages)
+        self.input=h.search
+        self.dashboard=Dashboard(self);self.pages.addWidget(self.dashboard)
+        self.catalog=Catalog(self);self.pages.addWidget(self.catalog)
+        self.pages.addWidget(settings(self))
+        self.extras=QWidget();self.pages.addWidget(self.extras)
+        box=QVBoxLayout(self.extras);box.setSpacing(12)
+        area=box
+        box.addWidget(label("Polecenia i profile skrótów","title"))
+        box.addWidget(btn("Wykonaj polecenie z wyszukiwarki",self.go,"Check"))
         self.files=btn("Dodaj pliki",self.attach)
         self.clear=btn("Usuń z listy",lambda:self.assign([]));self.clear.hide()
         self.voice=btn("Dyktuj",lambda:self.run('record'))
@@ -154,7 +133,7 @@ class Start(QWidget):
         area.addLayout(lower)
         ai_bar=row(btn('Dobierz narzędzie AI',self.choose_ai),btn('Zapytaj AI o projekt',self.ask_project),None)
         area.addLayout(ai_bar)
-        # Always visible, independent of the selected shortcut profile and width.
+        # Additional shortcuts are kept in the profile view.
         essentials=QGridLayout();essentials.setHorizontalSpacing(9);essentials.setVerticalSpacing(6)
         for i,(k,title,art,tip) in enumerate(ESSENTIALS):
             b=btn(title,lambda k=k:self.run(k),art)
@@ -193,18 +172,23 @@ class Start(QWidget):
         for k,t in [('portrait','Zdjęcie do dokumentu'),('brief','Z folderu do prezentacji'),('casepack','Teczka'),('agenda','Kalendarz')]:
             ex.addWidget(btn(t,lambda k=k:self.run(k)))
         ex.addStretch();main.addWidget(self.example)
-        self.catalog=Catalog(self);box.addWidget(self.catalog)
+
         main.addStretch();box.addStretch()
-        self.ctrl=QShortcut(QKeySequence('Ctrl+K'),h);self.ctrl.setContext(Qt.WidgetWithChildrenShortcut)
-        self.ctrl.activated.connect(self.focus_command)
-        self.profile.setToolTip("Wybierz zestaw skrótów. Możesz go zmienić w każdej chwili.")
-    def show_catalog(self):
-        self.h.select(6);self.catalog.focus()
-        self.h.scroll.verticalScrollBar().setValue(self.catalog.mapTo(self.h.tabs,QPoint()).y())
+        self.profile.setToolTip("Zestaw skrótów dodatkowych")
+    def display(self,page,active):
+        self.h.change(True,False);self.h.select(6)
+        self.pages.setCurrentWidget(page);self.pages.updateGeometry();self.updateGeometry()
+        self.h.active=active;self.h.sync();self.h.update()
+    def advanced(self):
+        self.display(self.extras,9)
+    def show_catalog(self,category=0):
+        self.display(self.catalog,{2:3,3:7,6:6}.get(category,8))
+        self.catalog.category.setCurrentIndex(category);self.catalog.search.clear()
+        self.catalog.focus()
     def example_text(self,t):
         self.input.setText(t);self.input.setFocus()
     def focus_command(self):
-        self.h.select(6);self.input.setFocus();self.input.selectAll()
+        self.h.change(True,False);self.h.select(6);self.input.setFocus();self.input.selectAll()
     def toggle(self):
         self.large=not self.large;hub.put(self.store,0,'start_large','1' if self.large else '0');self.layout_cards()
     def layout_cards(self,*_):
@@ -237,10 +221,11 @@ class Start(QWidget):
         super().resizeEvent(ev);self.reflow()
     def assign(self,paths):
         if len(paths)==1 and paths[0].is_dir():return self.use_folder(paths[0])
-        self.input.setPlaceholderText("Wpisz tutaj, np. połącz zdjęcia w PDF do 2 MB")
+        self.input.setPlaceholderText("Szukaj plików i narzędzi                         Ctrl + K")
         if len(paths)>500:raise ValueError("Dodaj najwyżej 500 plików.")
         if any(not p.is_file() for p in paths):raise ValueError("Do wyszukiwania w folderze wybierz Znajdź plik.")
         self.paths=list(dict.fromkeys(paths))
+        self.h.options.setText("Pliki · "+str(len(paths)) if paths else "•••")
         if self.paths:
             from ..office.fala import AUDIO
             kinds={p.suffix.lower() for p in self.paths}
@@ -370,7 +355,12 @@ class Start(QWidget):
         return dom_tools.ai(self.h,'Dobór narzędzia przez lokalne AI',job,done)
     def run(self,k,text=''):
         from . import everyday
-        return everyday.run(self,k,text)
+        if k not in ALL:raise ValueError('Nieznane narzędzie.')
+        if k!='history':everyday.recent(self,k)
+        try:return everyday.run(self,k,text)
+        finally:
+            self.h.sync()
+            if self.h.isVisible() and self.pages.currentWidget()==self.dashboard:self.dashboard.refresh()
     def open_window(self,key,make):
         old=self.windows.get(key)
         if old is not None:

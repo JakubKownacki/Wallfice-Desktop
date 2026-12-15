@@ -274,7 +274,7 @@ class Server:
         self._stop_process()
         self.log.close()
 
-    def request(self, route, payload=None, timeout=240):
+    def request(self, route, payload=None, timeout=600):
         check(self.cancel)
         client = http.client.HTTPConnection("127.0.0.1", self.port, timeout=timeout)
         body = (

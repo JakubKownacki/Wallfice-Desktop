@@ -47,7 +47,9 @@ def model_path(home):
     try:
         return Path(json.loads((home / "local-ai.json").read_text("utf-8"))["model"])
     except (OSError, ValueError, TypeError, KeyError):
-        return home / "models" / MODEL
+        local = home / "models" / MODEL
+        included = Path(__file__).resolve().parents[3] / "models" / MODEL
+        return included if not local.exists() and included.is_file() else local
 
 
 def save_path(home, path):

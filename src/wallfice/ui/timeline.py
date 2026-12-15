@@ -1,6 +1,7 @@
 """Non-destructive clip list using the same offline media engine as quick export."""
 import tempfile,json
 from pathlib import Path
+from .design.theme import bind as bind_theme
 from PySide6.QtWidgets import QDialog,QVBoxLayout,QHBoxLayout,QFileDialog,QListWidget,QListWidgetItem,QLabel,QSlider,QInputDialog,QAbstractItemView
 from PySide6.QtCore import Qt,QTimer,QElapsedTimer
 from PySide6.QtWidgets import QCheckBox, QSizePolicy
@@ -130,7 +131,7 @@ class Movie(QDialog):
         self.setWindowTitle("Wallfice   /   Montaż filmu")
         self.setWindowFlag(Qt.WindowMaximizeButtonHint)
         self.setObjectName("movie")
-        self.setStyleSheet(STYLE)
+        bind_theme(self,STYLE)
         self.resize(1100,710)
         self.dirty = False
         self.current = None

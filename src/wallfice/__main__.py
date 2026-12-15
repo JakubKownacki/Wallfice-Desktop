@@ -72,7 +72,7 @@ def main():
     preferred=hub.get(store,0,"desktop_mode","home" if new else "office")
     if new:hub.put(store,0,"desktop_mode","home")
     basic=not quick and len(paths)==1 and paths[0].suffix.lower() in dom.quick.DOCUMENTS
-    home=dom.install(w, quick or bool(paths and not basic) or preferred=="home")
+    home=dom.install(w, not (basic and not quick and preferred=="office"))
     dom.listen(home,root)
     w.show()
     from wallfice.ui.resume import start as start_desk

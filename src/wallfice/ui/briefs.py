@@ -1,5 +1,6 @@
 """Guided local work with a selection of source files. No persistent folder grant."""
 from pathlib import Path
+from .design.theme import bind as bind_theme
 from PySide6.QtCore import Qt,QTimer
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QStackedWidget,QListWidget,QListWidgetItem,
     QCheckBox,QFileDialog,QScrollArea,QFormLayout,QPlainTextEdit,QFrame,QSplitter,QInputDialog,QAbstractItemView)
@@ -26,7 +27,7 @@ class Workshop(QWidget):
     def __init__(self,start,kind=0,text=''):
         super().__init__(start.h.w,Qt.Window);self.w=start.h.w;self.start=start;self.project=self.w.project
         self.setWindowTitle('Wallfice   /   Praca z dokumentami');self.setObjectName('dom')
-        self.setStyleSheet(STYLE+"""QListWidget::item{padding:7px} QScrollArea{border:0;background:transparent}
+        bind_theme(self,STYLE+"""QListWidget::item{padding:7px} QScrollArea{border:0;background:transparent}
           QPlainTextEdit{padding:7px;border-radius:6px;border:1px solid #d5e0e8;background:white;color:#163450}""")
         self.setAcceptDrops(True);self.resize(1040,710)
         self.files=[];self.items=[];self.picks=[];self.refs={};self.fields={};self.errors=[];self.pending=False;self.dirty=False

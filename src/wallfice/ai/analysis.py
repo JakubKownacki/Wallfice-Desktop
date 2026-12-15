@@ -306,7 +306,17 @@ def ocr_identifier_quote(raw, pieces, src):
     piece = pieces[pid]
     part = src["parts"][piece["idx"]]
     if part.get("ocr") != "ok":
-        return None
+        # Native text must include the same literal header in both the
+        # cited passage and the selected piece. Never infer a missing ID.
+        quote = raw.get("quote")
+        if not isinstance(quote, str) or not quote or quote not in piece["text"]:
+            return None
+        header = re.fullmatch(CODE, value, re.I)
+        if header:
+            value = header[1]
+        cited = re.findall(CODE, quote, re.I)
+        if len(cited) != 1 or cited[0].casefold() != value.casefold():
+            return None
     group = attachment_group(part)
     identifiers = {
         match[1].casefold()
@@ -571,7 +581,7 @@ def analyze(server, prompt, sources, cancel, progress):
                                 if grounded:
                                     facts.append(grounded)
                                     notes.append(
-                                        "Numer oferty potwierdzono w nagłówku OCR."
+                                        "Numer oferty potwierdzono w nagłówku źródła."
                                     )
                                     continue
                             if (

@@ -1,4 +1,5 @@
 """Read-only local report for the document wizard and the live Word editor."""
+from .design.theme import bind as bind_theme
 from PySide6.QtCore import Qt,QUrl
 from PySide6.QtGui import QDesktopServices,QColor
 from PySide6.QtWidgets import (QCheckBox,QDialog,QListWidget,QListWidgetItem,
@@ -12,7 +13,7 @@ class Review(QDialog):
         self.review=review;self.docs=docs;self.jump=jump;self.rows=[]
         self.setObjectName('dom')
         self.setWindowTitle('Wallfice   /   Kontrola umowy')
-        self.setStyleSheet(STYLE+"""
+        bind_theme(self,STYLE+"""
             QDialog#dom{background:#f1f5f8}
             QPlainTextEdit{border:none;background:white;padding:2px;font-size:15px}
             QListWidget::item{padding:10px 6px}

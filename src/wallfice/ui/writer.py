@@ -1,5 +1,6 @@
 """Independent book editor. Only the GUI thread mutates the user's database."""
 import copy,threading,uuid
+from .design.theme import bind as bind_theme
 from PySide6.QtCore import Qt,QTimer,Signal
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QListWidget,QPlainTextEdit,QInputDialog,QCheckBox,QTabWidget,
     QSplitter,QDialog,QFormLayout,QComboBox,QLineEdit,QMenu,QMessageBox)
@@ -16,7 +17,7 @@ class Writer(QWidget):
         super().__init__(start.h.w,Qt.Window)
         self.s=start;self.db=start.h.db;books.init(self.db);self.i=0;self.block=False;self.busy=False
         self.setWindowTitle('Wallfice   /   Pracownia książek');self.resize(1270,810);self.setObjectName('dom')
-        self.setStyleSheet(STYLE+"""
+        bind_theme(self,STYLE+"""
         QPlainTextEdit#story{background:#fffcf6;color:#302d28;border:1px solid #e5dfd4;padding:20px;font:18px Georgia,serif;selection-background-color:#177460}
         QLineEdit#chapter{font-size:21px;font-weight:650;border:0;background:transparent;padding:5px}
         QLineEdit#book{background:#153348;color:white;font-size:18px;font-weight:650;padding:12px}

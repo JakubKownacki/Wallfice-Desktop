@@ -114,7 +114,7 @@ class Window(QMainWindow):
         self.jobs = set()
         self.busy = False
         self.last_note = ""
-        self.setWindowTitle("Wallfice 1.2.1 · Obszar roboczy")
+        self.setWindowTitle("Wallfice 3.0.0 · Obszar roboczy")
         self.setWindowIcon(icon("brand"))
         self.tabbed=tabbed
         self.scale_text()
@@ -297,7 +297,7 @@ class Window(QMainWindow):
             ("Ctrl+O", self.office.simple.open_existing if tabbed else self.choose_files),
             ("Ctrl+Shift+S", self.export_dialog),
             ("Ctrl+Z", self.undo),
-            ("Ctrl+K", lambda:palette(self)),
+            ("Ctrl+K", lambda:self.dom.start.focus_command() if hasattr(self,"dom") else palette(self)),
         ]:
             s = QShortcut(QKeySequence(key), self)
             s.activated.connect(fun)
@@ -369,6 +369,8 @@ class Window(QMainWindow):
             self.office.prompt.clear()
             self.views.setCurrentIndex(0)
         self.visible_project=self.project
+        if previous!=self.project and hasattr(self,'dom'):
+            self.dom.search.clear();self.dom.start.assign([])
         p = next(x for x in self.store.projects() if x["id"] == self.project)
         self.crumb.setText("Pulpit  /  " + p["name"])
         from wallfice.domain.scenario import view_rows
@@ -907,11 +909,13 @@ class Window(QMainWindow):
         from .desktop import SHELL,DARK
         from wallfice.office.hub import get
         extra=SHELL+(DARK if get(self.store,0,"dark")=="1" else "") if self.tabbed else ""
+        from .design import theme
+        palette=theme.colors(get(self.store,0,'theme10','Jasny'))
         self.setStyleSheet(
             re.sub(
                 r"font-size:(\d+)px",
                 lambda m: f"font-size:{round(int(m[1]) * scale / 100)}px",
-                STYLE+extra,
+                STYLE+extra+theme.common(palette),
             )
         )
 

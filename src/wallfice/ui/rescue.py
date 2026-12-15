@@ -1,5 +1,6 @@
 import os,sys,subprocess,base64,json,threading,ctypes
 from pathlib import Path
+from .design.theme import bind as bind_theme
 from PySide6.QtCore import Qt,Signal,QThread
 from PySide6.QtWidgets import (QWidget,QDialog,QLabel,QLineEdit,QComboBox,QTableWidget,QTableWidgetItem,
     QHeaderView,QMessageBox,QVBoxLayout,QAbstractItemView,QFileDialog,QApplication,QPlainTextEdit)
@@ -22,7 +23,7 @@ class Task(QThread):
 class Rescue(QWidget):
     def __init__(self,parent=None):
         super().__init__(parent,Qt.Window);self.setObjectName('dom')
-        self.setStyleSheet(STYLE+'QTableWidget{background:white;border:1px solid #dfe7ed;border-radius:8px}QHeaderView::section{padding:9px;background:#e6edf2;border:none;color:#213e55;font-weight:bold}')
+        bind_theme(self,STYLE+'QTableWidget{background:white;border:1px solid #dfe7ed;border-radius:8px}QHeaderView::section{padding:9px;background:#e6edf2;border:none;color:#213e55;font-weight:bold}')
         self.setWindowTitle('Wallfice   /   Ratunek');self.resize(1040,712);self.hits=[];self.job=None
         v=QVBoxLayout(self);v.setContentsMargins(23,21,23,20);v.setSpacing(12)
         top=label('Wallfice    /    Ratunek','heading');v.addLayout(row(top,None,label('LOKALNIE    •    BEZ OPŁAT','accent')))

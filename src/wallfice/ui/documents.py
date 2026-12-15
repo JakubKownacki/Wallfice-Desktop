@@ -1,5 +1,6 @@
 """A shared, project-scoped document chooser for both desktops."""
 import json
+from .design.theme import bind as bind_theme
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence,QShortcut
 from PySide6.QtWidgets import (QDialog,QLabel,QLineEdit,QComboBox,QTreeWidget,QTreeWidgetItem,
@@ -17,7 +18,7 @@ class Documents(QDialog):
         super().__init__(parent)
         self.store=w.store;self.project=w.project
         self.setWindowTitle("Moje dokumenty");self.resize(750,520)
-        self.setStyleSheet("""
+        bind_theme(self,"""
         QDialog{background:#f4f7f9} QLabel{color:#19374c;background:transparent}
         QLineEdit,QComboBox,QPushButton,QTreeWidget{background:white;color:#1b3c53;border:1px solid #cddbe3;border-radius:7px;padding:8px}
         QPushButton:disabled{color:#8096a2;background:#e6edf2}

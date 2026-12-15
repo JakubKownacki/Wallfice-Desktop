@@ -1,5 +1,6 @@
 """One bilingual cue sheet shared by the timeline and independent audio files."""
 from pathlib import Path
+from .design.theme import bind as bind_theme
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QAbstractItemView, QDialog, QFileDialog, QVBoxLayout, QHeaderView,
     QTableWidget, QTableWidgetItem, QProgressDialog, QPushButton, QMenu)
@@ -81,7 +82,7 @@ class CaptionStudio(QDialog):
         super().__init__(parent)
         self.item = item
         self.setObjectName("captionStudio")
-        self.setStyleSheet(STYLE)
+        bind_theme(self,STYLE)
         self.setWindowTitle("Wallfice   /   Napisy")
         self.resize(1060,620)
         self.setWindowFlag(Qt.WindowMaximizeButtonHint)

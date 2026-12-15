@@ -2,6 +2,7 @@
 from pathlib import Path
 import json,re,datetime
 from collections import Counter
+from .design.theme import bind as bind_theme
 from PySide6.QtCore import Qt,QTimer
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QComboBox,QLineEdit,QListWidget,QListWidgetItem,
     QCheckBox,QFileDialog,QSplitter,QTextBrowser,QPlainTextEdit)
@@ -89,7 +90,7 @@ def matches(rows,query,mode):
 
 class Finder(QWidget):
     def __init__(self,start):
-        super().__init__(start.h.w,Qt.Window);self.setObjectName('dom');self.setStyleSheet(STYLE)
+        super().__init__(start.h.w,Qt.Window);self.setObjectName('dom');bind_theme(self,STYLE)
         self.s=start;self.db=start.h.db;self.root=None;self.data=[];self.rev=0
         with self.db:self.db.execute("CREATE TABLE IF NOT EXISTS find_prefs(root TEXT PRIMARY KEY, excluded TEXT, stamp TEXT)")
         with self.db:self.db.execute('''CREATE TABLE IF NOT EXISTS local_find(root TEXT,path TEXT,size INTEGER,

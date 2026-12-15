@@ -571,7 +571,7 @@ class Home(QScrollArea):
         elif action == "schedule":
             self.office.open_automation(2)
         elif action == "estimate":
-            sheet_editor.show(self.office, "Zrób kosztorys z ofert projektu", require_rows=True)
+            sheet_editor.show(self.office, "Zrób kosztorys z ofert projektu", require_rows=False)
 
 
 class PdfText(QDialog):

@@ -1,4 +1,5 @@
 """Compact command strip and lazy page previews shared by the document editors."""
+from .design.theme import bind as bind_theme, mark
 from PySide6.QtCore import Qt,QSize,QTimer
 from PySide6.QtGui import QKeySequence,QShortcut,QIcon
 from PySide6.QtWidgets import (QFrame,QWidget,QLabel,QHBoxLayout,QVBoxLayout,QToolButton,QMenu,
@@ -10,7 +11,7 @@ class Strip(QFrame):
     def __init__(self,editor,accent):
         super().__init__()
         self.e=editor;self.color=accent;self.setObjectName('editStrip')
-        self.setStyleSheet("""
+        bind_theme(self,"""
         QFrame#editStrip{background:#f5f7fa;border:1px solid #dfe4eb;border-radius:8px;}
         QTabBar::tab{padding:7px 12px;color:#294058;background:transparent;border-bottom:3px solid transparent;font-size:13px;}
         QTabBar::tab:selected{color:ACCENT;border-bottom:3px solid ACCENT;font-weight:600;}
@@ -24,7 +25,7 @@ class Strip(QFrame):
         QComboBox,QSpinBox,QLineEdit{background:white;border:1px solid #cdd7e0;border-radius:5px;color:#173451;padding:5px}
         QWidget#stripPage{background:white}
         QScrollArea{border:0;background:white}
-        """.replace('ACCENT',accent))
+        """.replace('ACCENT',accent),True)
         root=QVBoxLayout(self);root.setSpacing(0);root.setContentsMargins(2,1,2,1)
         self.top=QHBoxLayout();self.top.setSpacing(2);root.addLayout(self.top)
         self.tabs=QTabBar();self.tabs.setExpanding(False);self.tabs.setDrawBase(False)
@@ -64,7 +65,9 @@ class Strip(QFrame):
         b.setToolButtonStyle(Qt.ToolButtonIconOnly if tiny else Qt.ToolButtonTextBesideIcon)
         b.setFocusPolicy(Qt.NoFocus);b.setAutoRaise(True)
         if primary:b.setObjectName('saveButton')
-        b.setIcon(glyph(icon,'white' if primary else self.color));b.setIconSize(QSize(18,18))
+        if primary:b.setIcon(glyph(icon,'white'))
+        else:mark(b,icon)
+        b.setIconSize(QSize(18,18))
         if fn:b.clicked.connect(lambda _:self.e.safe(fn))
         if key:self.hot(key,fn)
         if menu:
@@ -80,10 +83,10 @@ class Thumbnails(QListWidget):
         self.setMinimumWidth(128);self.setMaximumWidth(228)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
-        self.setStyleSheet("""QListWidget#thumbNav{background:#f1f4f8;border:1px solid #dfe5ec;border-radius:7px}
+        bind_theme(self,"""QListWidget#thumbNav{background:#f1f4f8;border:1px solid #dfe5ec;border-radius:7px}
             QListWidget#thumbNav::item{border-radius:6px;border:2px solid transparent;padding:4px;color:#52667c}
             QListWidget#thumbNav::item:selected{background:#e1effa;border-color:#2678bb;color:#143f65}
-            QListWidget#thumbNav::item:hover{border-color:#b1ccdf}""")
+            QListWidget#thumbNav::item:hover{border-color:#b1ccdf}""",True)
         self.timer=QTimer(self);self.timer.setSingleShot(True);self.timer.timeout.connect(self.pump)
         self.verticalScrollBar().valueChanged.connect(self.schedule)
         self.move_entry=move

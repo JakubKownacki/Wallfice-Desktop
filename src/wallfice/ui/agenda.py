@@ -1,5 +1,6 @@
 from datetime import date,datetime,timedelta
 from pathlib import Path
+from .design.theme import bind as bind_theme
 from PySide6.QtCore import QDate,QTime,QTimer,Qt,QLocale
 from PySide6.QtGui import QTextCharFormat,QColor
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QListWidget,QListWidgetItem,QCalendarWidget,
@@ -12,7 +13,7 @@ def tick(home):
     if not hasattr(home,'start'):return
     rows=plan.entries(home.db)
     n=sum(not r['done'] and r['day']<=(date.today()+timedelta(days=7)).isoformat() for r in rows)
-    home.due.setText(f'Kalendarz  ·  {n}' if n else 'Kalendarz')
+    home.due.setAccessibleDescription(f'Kalendarz · {n} terminów w najbliższym tygodniu lub zaległych')
     home.due.setToolTip('Zaległe oraz w ciągu 7 dni')
     if hub.get(home.w.store,0,'personal_alerts','1')!='1':return
     arr=plan.claim(home.db)
@@ -32,14 +33,14 @@ def tick(home):
 class Agenda(QWidget):
     def __init__(self,s):
         super().__init__(s.h.w,Qt.Window);self.setObjectName('dom')
-        self.s=s;self.db=s.h.db;self.setWindowTitle('Wallfice   /   Kalendarz domowy');self.resize(1120,700)
-        self.setStyleSheet(STYLE+"""
+        self.s=s;self.db=s.h.db;self.setWindowTitle('Wallfice   /   Kalendarz');self.resize(1120,700)
+        bind_theme(self,STYLE+"""
             QCalendarWidget QWidget#qt_calendar_navigationbar{background:#12354c;border-radius:8px;padding:5px}
             QCalendarWidget QToolButton{background:#12354c;color:white;padding:7px;border:0}
             QCalendarWidget QAbstractItemView{font:15px 'Segoe UI';selection-background-color:#087568;selection-color:white;outline:none}
             QTimeEdit{border:1px solid #d6e0e9;background:white;border-radius:6px;padding:7px;color:#163247}""")
         root=QVBoxLayout(self);root.setContentsMargins(18,16,18,16)
-        root.addLayout(row(label('Kalendarz domowy','heading'),None,btn('Folder terminów',self.inbox,'FolderOpen'),btn('Zapisz ICS',self.ics,'Save'),btn('Odczytaj plik',self.choose,'Scan'),btn('Dodaj termin',lambda:self.form(),'Calendar','go')))
+        root.addLayout(row(label('Kalendarz','heading'),None,btn('Folder terminów',self.inbox,'FolderOpen'),btn('Zapisz ICS',self.ics,'Save'),btn('Odczytaj plik',self.choose,'Scan'),btn('Dodaj termin',lambda:self.form(),'Calendar','go')))
         self.info=label('','accent',True);root.addWidget(self.info)
         left,a=card('card',14);right,b=card('card',14);root.addLayout(row((left,5),(right,6)),1)
         self.cal=QCalendarWidget();self.cal.setLocale(QLocale('pl_PL'));self.cal.setVerticalHeaderFormat(QCalendarWidget.NoVerticalHeader)

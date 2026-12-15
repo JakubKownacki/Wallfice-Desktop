@@ -1,6 +1,7 @@
 """Tools built on the project, calendar and draft stores of Wallfice."""
 import json,uuid
 from pathlib import Path
+from .design.theme import bind as bind_theme
 from PySide6.QtWidgets import (QPlainTextEdit,QListWidgetItem,QAbstractItemView,QInputDialog,
                                 QSplitter,QTabWidget,QCheckBox)
 from PySide6.QtGui import QIcon
@@ -24,7 +25,7 @@ class Tool(QWidget):
         super().__init__(start.h.w,Qt.Window);self.s=start;self.k=k;self.w=start.h.w
         self.project=self.w.project;self.store=start.store
         self.setWindowTitle('Wallfice   /   '+NAMES[k]);self.resize(1040,680)
-        self.setObjectName('dom');self.setStyleSheet(STYLE);lay=QVBoxLayout(self)
+        self.setObjectName('dom');bind_theme(self,STYLE);lay=QVBoxLayout(self)
         self.top=row(label(NAMES[k],'heading'),None);lay.addLayout(self.top)
         body=QSplitter();lay.addWidget(body,1)
         for key in ('left','right'):

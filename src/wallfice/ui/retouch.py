@@ -1,5 +1,6 @@
 from pathlib import Path
 from copy import deepcopy
+from .design.theme import bind as bind_theme
 from PySide6.QtWidgets import (QWidget,QScrollArea,QListWidget,QFileDialog,QLabel,QHBoxLayout,QVBoxLayout,
     QSlider,QComboBox,QSpinBox,QFormLayout,QFrame,QProgressDialog,QApplication,QPushButton,QMessageBox)
 from PySide6.QtCore import Qt,QTimer,QPoint
@@ -53,7 +54,7 @@ class Surface(QLabel):
 class Retouch(QWidget):
     def __init__(self,parent):
         super().__init__(parent,Qt.Window);self.setObjectName('dom');self.setWindowTitle('Wallfice   /   Zdjęcia')
-        self.resize(1170,790);self.setStyleSheet(STYLE);self.setAcceptDrops(True)
+        self.resize(1170,790);bind_theme(self,STYLE);self.setAcceptDrops(True)
         self.states={};self.path=None;self.job=None;self.redo=[];self.display=None
         body=QVBoxLayout(self);body.setContentsMargins(18,16,18,16)
         body.addLayout(row(label('Zdjęcia','heading'),btn('Dodaj…',self.choose,'FolderOpen'),btn('Cofnij',self.undo,'Undo2'),btn('Ponów',self.again,'Redo2'),None,btn('Wczytaj projekt',self.load),btn('Projekt',self.store),btn('Do dokumentu',self.portrait),btn('Zapisz kopię',self.export,'Save','go')))

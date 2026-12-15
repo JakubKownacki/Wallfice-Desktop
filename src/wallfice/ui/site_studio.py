@@ -2,6 +2,7 @@
 import re,html,json
 from pathlib import Path
 from lxml import html as lhtml
+from .design.theme import bind as bind_theme
 from PySide6.QtCore import Qt,QTimer,QUrl
 from PySide6.QtGui import QSyntaxHighlighter,QColor,QFont,QShortcut,QKeySequence,QTextCursor,QDesktopServices
 from PySide6.QtWidgets import (QWidget,QPlainTextEdit,QTextBrowser,QTabWidget,QSplitter,QComboBox,QLineEdit,
@@ -40,7 +41,7 @@ class LocalView(QTextBrowser):
 class Studio(QWidget):
     def __init__(self,start):
         super().__init__(start.h.w,Qt.Window);self.setWindowTitle("Wallfice   /   Studio WWW");self.resize(1270,810)
-        self.s=start;self.setObjectName("dom");self.setStyleSheet(STYLE+"""
+        self.s=start;self.setObjectName("dom");bind_theme(self,STYLE+"""
             QTabBar::tab{padding:10px 16px;background:#dfe9f0;color:#31506a}
             QTabBar::tab:selected{background:#122335;color:white} QTabWidget::pane{border:none}
             QLabel[role="heading"]{font-size:21px}""")

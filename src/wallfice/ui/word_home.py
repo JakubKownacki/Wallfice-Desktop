@@ -7,14 +7,16 @@ from PySide6.QtWidgets import (QCheckBox,QColorDialog,QComboBox,QDialog,QDialogB
 from docx.image.image import Image
 from docx.oxml.ns import qn
 from . import word_paragraph_ui as para,word_commands as command,word_tools
-from .word_icons import glyph,label_icon
+from .word_icons import glyph,label_icon,LABELS
+from .design.theme import mark
 from wallfice.editors.word_paragraph import BULLETS,FORMATS
 
 
 def tool(e,group,caption,run,row,*,items=(),checkable=False,tint="#e8eef5"):
     b=QToolButton()
     b.setObjectName("homeCommand")
-    b.setIcon(label_icon(caption,tint))
+    if tint=="#e8eef5":mark(b,LABELS.get(caption.rstrip("…")))
+    else:b.setIcon(label_icon(caption,tint))
     b.setAccessibleName(caption)
     b.setToolTip(caption)
     b.setFocusPolicy(Qt.NoFocus)
@@ -25,9 +27,7 @@ def tool(e,group,caption,run,row,*,items=(),checkable=False,tint="#e8eef5"):
         menu=QMenu(b)
         for label,action in items:
             a=menu.addAction(label)
-            ico=label_icon(label)
-            if not ico.isNull():
-                a.setIcon(ico)
+            mark(a,LABELS.get(label.rstrip("…")))
             a.triggered.connect(lambda _,fn=action:e.safe(fn))
         b.setMenu(menu)
         b.setPopupMode(QToolButton.MenuButtonPopup)

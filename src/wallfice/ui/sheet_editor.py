@@ -12,6 +12,7 @@ from zipfile import BadZipFile
 from lxml.etree import XMLSyntaxError
 from openpyxl.formula.translate import Translator, TranslatorError
 from openpyxl.utils import get_column_letter
+from .design.theme import bind as bind_theme
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QKeySequence
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QDialog, QFileDialog, QHBoxLayout,
@@ -262,7 +263,7 @@ class SheetEditor(QDialog):
         self.excel_files = {}
         self.rebuilding = True
         self.setObjectName('sheetOffice')
-        self.setStyleSheet(sheet_ribbon.STYLE)
+        bind_theme(self,sheet_ribbon.STYLE,True)
         self.setWindowFlags(self.windowFlags() | Qt.WindowMaximizeButtonHint)
         self.resize(1160, 740)
         outer = QVBoxLayout(self)

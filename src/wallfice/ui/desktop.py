@@ -152,7 +152,8 @@ class Tabs(QTabWidget):
         e.setMinimumSize(0,0)
         e.tabhost=self
         color={"pptx":"#bd5e24","docx":"#235caa","pdf":"#b94727","xlsx":"#0d7952"}[getattr(e,"kind","xlsx")]
-        i=self.addTab(e,glyph("FileText",color),e.draft.title[:28])
+        from .design.icons import paper
+        i=self.addTab(e,paper(getattr(e,"kind","xlsx")),e.draft.title[:28])
         close=QToolButton(self.tabBar())
         close.setText("×")
         close.setToolTip("Zamknij kartę · Ctrl+W")
@@ -214,6 +215,7 @@ def present(office,editor):
 
 
 def palette(w):
+    if hasattr(w,"dom"):return w.dom.start.focus_command()
     from .simple_home import source_view
     p=w.project
     dlg=QDialog(w)
@@ -424,7 +426,7 @@ def install(w,shell,header):
     def theme():
         hub.put(w.store,0,"dark",int(hub.get(w.store,0,"dark")!="1"))
         w.scale_text()
-    header.addWidget(btn("Motyw",theme))
+    header.addWidget(btn("Motyw",lambda:w.dom.switch_theme() if hasattr(w,"dom") else theme()))
     header.addWidget(btn("Widok",lambda:customize(w)))
     w.views.tabBarDoubleClicked.connect(lambda i:w.views.move_editor(i,None) if i>=2 else None)
     QShortcut(QKeySequence("Ctrl+W"),w,activated=lambda:w.views.close_at(w.views.currentIndex()))
@@ -435,7 +437,7 @@ def install(w,shell,header):
 def config(w):
     home=w.office.simple
     for name,obj in [("rail",w.rail),("today",home.today),("recent",home.recent_box)]:
-        obj.setVisible(hub.get(w.store,0,name,"1")=="1")
+        obj.setVisible(not (name=="rail" and hasattr(w,"dom")) and hub.get(w.store,0,name,"1")=="1")
     w.side.setVisible(hub.get(w.store,0,"side","0")=="1")
     home.activity_box.setVisible(hub.get(w.store,0,"activity","1")=="1")
 

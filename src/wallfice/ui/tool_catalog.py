@@ -91,6 +91,19 @@ def metadata(key):
     if key in PROJECT_TOOLS:return PROJECT_TOOLS[key]
     return (ALL[key],EXTRA_ICONS.get(key,'ChevronRight'),ALL[key])
 
+def requirements(key):
+    if key=='offline_kit':return 'Instalator Offline i zweryfikowany model GGUF'
+    if key=='project_compare':return 'Dokumenty projektu i lokalny model Qwen'
+    if key=='project_connect_mail':return 'Gmail • internet i zgoda'
+    if key in ('phone',):return 'Zaufana sieć lokalna i zgoda'
+    if key in ('mail','project_mail','project_connections'):return 'Lokalne kopie • synchronizacja wymaga sieci'
+    if key in ('project_question','local_ai'):return 'Lokalny model Qwen i silnik llama.cpp'
+    if key in ('project_plan','project_studio'):return 'Projekt • część działań wymaga modelu'
+    if key in ('translate','captions','record','timeline','meeting'):return 'Modele lokalne • nagrywanie wymaga mikrofonu'
+    if key in ('pdf','compare','pages','ocr','scan','mask'):return 'Dokumenty PDF lub obrazy zależnie od operacji'
+    if key.startswith('project_'):return 'Aktywny projekt lokalny'
+    return 'Na komputerze'
+
 class Catalog(QWidget):
     def __init__(self,start):
         super().__init__(start)
@@ -112,13 +125,14 @@ class Catalog(QWidget):
         self.category=QComboBox();self.category.setAccessibleName('Kategoria narzędzi')
         self.category.addItem('Wszystkie kategorie')
         for title,_ in self.groups:self.category.addItem(title)
+        self.category.addItems(['Ulubione','Ostatnio używane'])
         filters.addWidget(self.search,1);filters.addWidget(self.category);root.addLayout(filters)
         self.scroll=QScrollArea();self.scroll.setWidgetResizable(True)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.scroll.setMinimumHeight(300);self.scroll.setMaximumHeight(520)
+        self.scroll.setMinimumHeight(300);self.scroll.setMaximumHeight(16777215)
         self.scroll.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding)
         content=QWidget();self.scroll.setWidget(content)
-        body=QVBoxLayout(content);body.setContentsMargins(6,5,6,6);body.setSpacing(9)
+        content.setObjectName('surface');body=QVBoxLayout(content);body.setContentsMargins(6,5,6,6);body.setSpacing(9)
         for title,keys in self.groups:
             section=QWidget();section.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Maximum)
             stack=QVBoxLayout(section);stack.setContentsMargins(0,0,0,0);stack.setSpacing(5)
@@ -129,17 +143,44 @@ class Catalog(QWidget):
                 name,art,desc=metadata(key)
                 b=btn(name,lambda key=key:start.run(key),art)
                 b.setObjectName('catalog_'+key);b.setAccessibleName(name);b.setAccessibleDescription(desc)
-                b.setToolTip(desc);b.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
+                b.setToolTip(desc+' · '+requirements(key)+'\nPrawy przycisk myszy — ulubione')
+                b.setContextMenuPolicy(Qt.CustomContextMenu)
+                b.customContextMenuRequested.connect(lambda pt,k=key:self.favorite(k,pt))
+                b.installEventFilter(self)
+                b.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
                 b.setStyleSheet('text-align:left;padding:7px 9px')
                 self.buttons[key]=b
             body.addWidget(section);self.blocks.append((section,grid,keys))
         body.addStretch();root.addWidget(self.scroll)
         self.empty=label('Nie znaleziono narzędzia. Zmień wyszukiwanie lub kategorię.','mini',True)
         root.addWidget(self.empty)
+        self.info=label('Wskaż narzędzie, aby sprawdzić wymagania. Prawy przycisk myszy zmienia ulubione.','mini',True)
+        root.addWidget(self.info)
         self.search.textChanged.connect(self.refresh)
         self.category.currentIndexChanged.connect(self.refresh)
         self.search.returnPressed.connect(self.activate_first)
         self.refresh()
+    def eventFilter(self,obj,event):
+        from PySide6.QtCore import QEvent
+        if event.type() in (QEvent.Enter,QEvent.FocusIn) and hasattr(self,'info'):
+            k=obj.objectName()[8:]
+            if k in self.buttons:self.info.setText(metadata(k)[2]+'   ·   '+requirements(k))
+        return False
+
+    def favorite(self,key,pos):
+        from PySide6.QtWidgets import QMenu
+        from wallfice.office import hub
+        from .design.library import read_list
+        import json
+        store=self.start.store
+        pins=read_list(store,0,'favorite3')
+        m=QMenu(self);a=m.addAction('Usuń z ulubionych' if key in pins else 'Dodaj do ulubionych')
+        if m.exec(self.buttons[key].mapToGlobal(pos))==a:
+            if key in pins:pins.remove(key)
+            else:pins.append(key)
+            hub.put(store,0,'favorite3',json.dumps(pins));self.refresh()
+        m.deleteLater()
+
     def resizeEvent(self, event):
         super().resizeEvent(event)
         # Account for the longest translated label, icon, margins and scrollbar.
@@ -152,8 +193,12 @@ class Catalog(QWidget):
         from .launchpad import ALL,tool_matches
         query=self.search.text();category=self.category.currentIndex()
         self.visible_keys=[]
+        special=None
+        if category>len(self.groups):
+            from .design.library import read_list
+            special=read_list(self.start.store,0,'favorite3' if category==len(self.groups)+1 else 'local_actions')
         for i,(section,grid,keys) in enumerate(self.blocks,1):
-            shown=[key for key in keys if (category==0 or category==i) and tool_matches(key,query)]
+            shown=[key for key in keys if (category==0 or category==i or (special is not None and key in special)) and tool_matches(key,query)]
             for key in keys:
                 b=self.buttons[key];grid.removeWidget(b);b.setVisible(key in shown)
             grid.setColumnStretch(0,1)

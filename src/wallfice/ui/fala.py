@@ -1,6 +1,7 @@
 """Fala, an optional native music player. Local playlists only."""
 from pathlib import Path
 import math,json,random,time,queue,os
+from .design.theme import bind as bind_theme
 from PySide6.QtWidgets import (QApplication,QWidget,QVBoxLayout,QHBoxLayout,QFrame,QSlider,
     QListWidget,QListWidgetItem,QFileDialog,QAbstractItemView,QInputDialog,QCheckBox,QSizePolicy)
 from PySide6.QtCore import Qt,QTimer,QRectF,QPointF,QEvent,QSize
@@ -100,7 +101,7 @@ class Deck(QWidget):
 class Player(QWidget):
     def __init__(self,start):
         super().__init__(start.h.w,Qt.Window);self.setObjectName('dom')
-        self.setWindowTitle('Wallfice   /   Fala');self.setStyleSheet(STYLE);self.resize(994,708)
+        self.setWindowTitle('Wallfice   /   Fala');bind_theme(self,STYLE);self.resize(994,708)
         self.start=start;self.project=start.h.w.project;self.engine=core.Stream()
         self.index=0;self.stop_at=None;self.broken=0;self.last=0;self.cover=artwork(0)
         self.setAcceptDrops(True)

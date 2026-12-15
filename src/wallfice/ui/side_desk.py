@@ -12,7 +12,7 @@ def state(home):
     from .setup_ai import state as status
     return status(home,model_path(home))
 def diagnostic(home):
-    lines=['Wallfice 1.2.1   ·   '+platform.system()+' '+platform.release(), 'Python '+platform.python_version()]
+    lines=['Wallfice 3.0.0   ·   '+platform.system()+' '+platform.release(), 'Python '+platform.python_version()]
     try:
         with tempfile.TemporaryDirectory(dir=home) as tmp:
             p=Path(tmp)/'próba.tmp';p.write_bytes(b'Wallfice');p.replace(p.with_suffix('.txt'))

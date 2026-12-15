@@ -5,6 +5,7 @@ from urllib.parse import unquote
 from lxml import etree
 import pypdfium2 as pdfium
 from contextlib import closing
+from .design.theme import bind as bind_theme
 from PySide6.QtCore import Qt,QTimer,QUrl
 from PySide6.QtGui import QKeySequence,QShortcut,QPixmap,QTextCursor,QFont
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QLabel,QLineEdit,QTextBrowser,QListWidget,
@@ -91,7 +92,7 @@ class Reader(QWidget):
         super().__init__(start.h.w,Qt.Window)
         self.s=start;self.store=start.store;self.db=self.store.db
         self.setWindowTitle("Wallfice   /   Czytelnia");self.resize(1120,778)
-        self.setStyleSheet(STYLE+" QWidget#reading{background:#edf1f3} QListWidget::item{padding:9px} QTextBrowser{border:none}")
+        bind_theme(self,STYLE+" QWidget#reading{background:#edf1f3} QListWidget::item{padding:9px} QTextBrowser{border:none}")
         self.setObjectName('reading')
         with self.db:
             self.db.execute('CREATE TABLE IF NOT EXISTS reading(id TEXT PRIMARY KEY,path TEXT,page INTEGER,scroll INTEGER,notes TEXT,stamp INTEGER)')

@@ -8,7 +8,8 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QCompleter, QFrame, QHBoxLa
 from docx.shared import Cm
 from wallfice.editors import word, word_features as features
 from . import word_commands as command, word_tools
-from .word_icons import label_icon, glyph
+from .word_icons import LABELS
+from .design.theme import mark
 from . import word_home
 from .word_paper import print_doc
 
@@ -64,7 +65,8 @@ QDialog#wordWindow QMenu::item:selected {background:#48647e;}
 
 def quickbar(e, bar):
     e.setObjectName("wordWindow")
-    e.setStyleSheet(STYLE)
+    from .design.theme import bind
+    bind(e,STYLE,True)
     panel = QFrame()
     panel.setObjectName("wordTitle")
     bar.addWidget(panel)
@@ -75,7 +77,7 @@ def quickbar(e, bar):
     row.addWidget(badge)
     for title, action in [("Zapisz", e.save_file), ("Cofnij", lambda:e.history(False)), ("Ponów",lambda:e.history(True))]:
         b = e.button(row, title, action)
-        b.setIcon(label_icon(title))
+        mark(b,LABELS.get((title).rstrip("…")))
         b.setIconSize(QSize(16,16))
     from . import file_search
     find=e.button(row,"Szukaj w pliku",lambda:file_search.open_search(e,"docx"))
@@ -125,17 +127,17 @@ class Group:
         b.setFocusPolicy(Qt.NoFocus)
         b.setToolTip(tip or text)
         b.setAccessibleName(tip or text)
-        b.setIcon(label_icon(tip or text))
+        mark(b,LABELS.get((tip or text).rstrip("…")))
         b.setIconSize(QSize(17,17))
         return b
 
     def menu(self, text, items, row=0):
         b = word_tools.menu(self.editor,self.rows[row],text,items)
         b.setAccessibleName(text)
-        b.setIcon(label_icon(text))
+        mark(b,LABELS.get((text).rstrip("…")))
         b.setIconSize(QSize(17,17))
         for action in b.menu().actions():
-            action.setIcon(label_icon(action.text()))
+            mark(action,LABELS.get((action.text()).rstrip("…")))
         b.setFocusPolicy(Qt.NoFocus)
         return b
 
@@ -320,7 +322,7 @@ def build(e):
     e.shortcuts=[]
     for key,fn in [("Alt+Q",e.command_search.setFocus),("Ctrl+B",lambda:e.format_range("bold")),("Ctrl+I",lambda:e.format_range("italic")),
         ("Ctrl+U",lambda:e.format_range("underline")),("Ctrl+S",e.save_file),("F12",e.export),
-        ("Ctrl+O",e.open_file),("Ctrl+N",e.new),("Ctrl+P",lambda:print_doc(e)),("Ctrl+K",lambda:command.add_link(e)),
+        ("Ctrl+O",e.open_file),("Ctrl+N",e.new),("Ctrl+P",lambda:print_doc(e)),("Ctrl+Shift+K",lambda:command.add_link(e)),
         ("Ctrl+F",lambda:word_tools.search(e,False)),("Ctrl+H",lambda:word_tools.search(e,True)),
         ("Ctrl+Return",lambda:command.add_break(e,"page")),("Ctrl+Shift+Return",lambda:command.add_break(e,"column")),
         ("F7",lambda:check(e)),("Ctrl+Alt+M",lambda:word_tools.add_comment(e)),("Ctrl+L",lambda:word_tools.align(e,Qt.AlignLeft)),

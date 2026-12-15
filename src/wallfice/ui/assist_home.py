@@ -73,25 +73,34 @@ def kit(s):
     from ..ai import engine
     p=comparison.model_path(s.store.home)
     if not p.is_file():return comparison.settings(s.h.w)
-    exe=QFileDialog.getOpenFileName(s,'Wybierz własny instalator Wallfice 1.2.1','','Instalator (Wallfice-1.2.1-Windows-x64.exe)')[0]
+    exe=QFileDialog.getOpenFileName(s,'Wybierz instalator offline Wallfice 3.0.0','','Instalator (Wallfice-3.0.0-Offline-x64.exe)')[0]
     if not exe:return
+    if Path(exe).name.casefold()!='wallfice-3.0.0-offline-x64.exe':
+        from PySide6.QtWidgets import QMessageBox
+        QMessageBox.warning(s,'Instalator offline','Wybierz Wallfice-3.0.0-Offline-x64.exe. Instalator internetowy nie zawiera wszystkich bibliotek.')
+        return
     folder=QFileDialog.getExistingDirectory(s,'Gdzie umieścić instalator i model?')
     if not folder:return
     def job(c,msg):
         from ..office.rescue import digest,check
         engine.verify(p,c,msg)
         dest=Path(tempfile.mkdtemp(prefix='Wallfice-model-',dir=folder))
-        manifest=[]
-        for src,name in [(p,engine.MODEL),(Path(exe),Path(exe).name)]:
-            check(c);msg('Kopiuję '+name)
-            with src.open('rb') as f,(dest/(name+'.part')).open('xb') as out:
-                while data:=f.read(4<<20):check(c);out.write(data)
-            here=dest/(name+'.part');h=digest(here,c.is_set)
-            if h!=(engine.SHA if src==p else digest(src,c.is_set)):raise ValueError('Nie potwierdzono poprawności kopii.')
-            here.rename(dest/name);manifest.append(h+'  '+name)
-        quick.write_new(dest/'SHA256.txt',('\n'.join(manifest)+'\n').encode())
-        return dest
-    if confirm(s,'Użyj zaufanego instalatora po sprawdzeniu jego sumy. Program zweryfikuje model oraz zgodność kopii. Instalacja pozostałych składników wymaga internetu. Pakiet lokalny zajmie około 2,6 GB.'):
+        try:
+            manifest=[]
+            for src,name in [(p,engine.MODEL),(Path(exe),'Wallfice-3.0.0-Full-Offline-x64.exe')]:
+                check(c);msg('Kopiuję '+name)
+                with src.open('rb') as f,(dest/(name+'.part')).open('xb') as out:
+                    while data:=f.read(4<<20):check(c);out.write(data)
+                here=dest/(name+'.part');h=digest(here,c.is_set)
+                if h!=(engine.SHA if src==p else digest(src,c.is_set)):raise ValueError('Nie potwierdzono poprawności kopii.')
+                here.rename(dest/name);manifest.append(h+'  '+name)
+            quick.write_new(dest/'SHA256.txt',('\n'.join(manifest)+'\n').encode())
+            return dest
+        except BaseException:
+            import shutil
+            shutil.rmtree(dest,ignore_errors=True)
+            raise
+    if confirm(s,'Użyj zaufanego instalatora po sprawdzeniu jego sumy. Program zweryfikuje model oraz zgodność kopii. Użyj wydania Offline. Pełny zestaw z modelem zajmie około 3,2 GB.'):
         comparison.run_job(s.h.w,s.h,'Przygotuj instalator i model AI',job,lambda dest:guarded(s,lambda:reveal(dest))())
 
 def tomorrow(s):
@@ -175,23 +184,8 @@ def explain(s):
     v.addLayout(row(btn('Odczytaj zrzut',read),btn('Wyjaśnij z AI',ai),None,btn('Rozpoznaj błąd',lambda:answer.setPlainText(ah.explain(txt.toPlainText())),'Search','go')));dlg.exec()
 
 def theme(home,mode):
-    if mode=='Systemowy':
-        mode='Nocny' if QApplication.styleHints().colorScheme()==Qt.ColorScheme.Dark else 'Jasny'
-    dark=mode!='Jasny';high=mode=='Wysoki kontrast'
-    sheet=STYLE
-    if dark:
-        panel='#000000' if high else '#17283a'
-        base='#000000' if high else '#0d1926'
-        accent='#ffed47' if high else '#82e1c4'
-        sheet+=f'''
-        QWidget#dom,QScrollArea,QStackedWidget{{background:{base};color:white}}
-        QFrame#rail,QFrame#card,QLabel,QCheckBox,QRadioButton{{background:{panel};color:#f3f8fd}}
-        QLabel[role="heading"],QLabel[role="title"],QLabel[role="accent"],QLabel[role="mini"]{{color:{accent}}}
-        QPushButton,QPushButton[role="nav"],QComboBox,QLineEdit,QPlainTextEdit,QTextEdit,QListWidget,QTreeWidget,QTableWidget,QSpinBox,QDateEdit{{background:{panel};color:white;border:1px solid #708694;selection-background-color:#175c75;selection-color:white}}
-        QPushButton:hover,QPushButton[role="nav"]:checked,QPushButton:focus{{border:1px solid {accent};background:#215478;color:white}}
-        QToolTip,QComboBox QAbstractItemView{{background:{base};color:white}}
-        '''
-    home.setStyleSheet(sheet)
+    from .design.theme import apply
+    apply(home,mode)
 def choose_theme(s):
     labels=['Jasny','Systemowy','Nocny','Wysoki kontrast'];mode=hub.get(s.store,0,'theme10','Jasny')
     chosen,ok=QInputDialog.getItem(s,'Wygląd pulpitu','Motyw pulpitu i paneli domowych. Kolory dokumentów i wydruku pozostaną bez zmian.',labels,labels.index(mode) if mode in labels else 0,False)

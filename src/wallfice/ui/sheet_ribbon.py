@@ -313,20 +313,20 @@ class Ribbon(QTabWidget):
         return action()
 
     def button(self,title,action,tip=None,icon=None,compact=False):
-        from .word_icons import glyph
+        from .design.theme import mark
         from PySide6.QtCore import QSize
         b=self.e.button(self.row,'' if compact else title,lambda:self.execute(action))
         b.setToolTip(tip or title);b.setAccessibleName(title);b.setFocusPolicy(Qt.NoFocus)
-        if icon:b.setIcon(glyph(icon,'#196c4c'));b.setIconSize(QSize(17,17))
+        if icon:mark(b,icon,True);b.setIconSize(QSize(17,17))
         return b
 
     def choice(self,title,items,icon):
-        from .word_icons import glyph
+        from .design.theme import mark
         from PySide6.QtWidgets import QMenu
         button=QPushButton(title);menu=QMenu(button)
         for text,action in items:
             menu.addAction(text,lambda checked=False,fn=action:self.e.perform(lambda:self.execute(fn)))
-        button.setIcon(glyph(icon,'#196c4c'))
+        mark(button,icon,True)
         button.setAccessibleName(title);button.setFocusPolicy(Qt.NoFocus)
         button.setMenu(menu);button.setAutoDefault(False);self.row.addWidget(button)
         return button
