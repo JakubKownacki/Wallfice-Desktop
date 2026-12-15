@@ -113,7 +113,7 @@ def entries(w, limit=500):
         SELECT d.* FROM docs d LEFT JOIN recent_work r ON r.kind=d.kind AND r.draft=d.id AND r.project=?
         ORDER BY r.seq DESC,d.id DESC LIMIT ?"""
     for ident, kind, name, size in store.db.execute(sql, (p, p, p, limit)):
-        rows.append((f"{kind}:{ident}", name, kind, "Szkic projektu", None, ""))
+        rows.append((f"{kind}:{ident}", name, kind, "Szkic projektu", size, ""))
     return sorted(rows, key=lambda item: item[0] not in pinned)
 
 
@@ -142,6 +142,19 @@ def open_entry(s, p, entry):
         return
     s.assign([path])
     s.run("open")
+
+
+class FileRow(QTreeWidgetItem):
+    def __lt__(self, other):
+        table = self.treeWidget()
+        if table and table.sortColumn() == 2:
+
+            def size(item):
+                value = item.data(0, Qt.UserRole)[4]
+                return -1 if value is None else value
+
+            return size(self) < size(other)
+        return super().__lt__(other)
 
 
 class Recent(QTreeWidget):
@@ -194,10 +207,12 @@ class Recent(QTreeWidget):
                 else (
                     f"{size / 1048576:.1f} MB".replace(".", ",")
                     if size >= 1048576
-                    else f"{max(1, (size + 1023) // 1024)} KB"
+                    else f"{size} B"
+                    if size < 1024
+                    else f"{(size + 1023) // 1024} KB"
                 )
             )
-            it = QTreeWidgetItem(
+            it = FileRow(
                 [("★  " if key in pins else "") + title, status or when, pretty, ""]
             )
             it.setData(0, Qt.UserRole, e)
@@ -268,7 +283,9 @@ def library(s):
     v.addWidget(label("Pliki", "heading"))
     query = QLineEdit()
     query.setPlaceholderText("Filtruj po nazwie lub formacie")
+    query.setAccessibleName("Filtruj pliki i szkice")
     mode = QComboBox()
+    mode.setAccessibleName("Pokaż pliki")
     mode.addItems(["Wszystkie", "Pliki na dysku", "Szkice projektu", "Przypięte"])
     v.addLayout(row((query, 1), mode))
     t = Recent(s, True)

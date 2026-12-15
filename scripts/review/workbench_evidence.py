@@ -154,6 +154,30 @@ def run(baseline, after):
             status = "Częściowy"
         if status == "Brak testu wyniku":
             result = "Nie wykonano próby do wyniku."
+        if k in {"merge", "pdf", "zip", "unzip", "jpg", "png", "webp"}:
+            proof += " | " + next(
+                name
+                for name in data
+                if name.endswith("test_workbench3.test_real_file_jobs")
+            )
+            if k == "merge":
+                result = "Połączenie dwóch plików TXT i potwierdzenie kolejności polskich akapitów w ponownie otwartym DOCX."
+                note = "Tekst bez oryginalnego układu."
+                status = "Sprawdzony opisany zakres"
+            elif k == "pdf":
+                result = "Dwa PDF, miniatury, zmiana kolejności w panelu, zapis i odczyt treści obu stron. Oryginały bez zmian."
+            elif k in {"jpg", "png", "webp"}:
+                result += (
+                    " Odczyt formatu i wymiarów wyjścia po konwersji z panelu plików."
+                )
+        if k == "project_library":
+            proof += " | " + next(
+                name
+                for name in data
+                if name.endswith("test_workbench3.test_library_sizes_and_sorting")
+            )
+        if k == "project_question":
+            note = "Próba trzech PDF dotyczy porównania ofert. Nie pokrywa dowolnych pytań o projekt."
         if k == "project_compare":
             note = "Tryb regułowy i kontrola danych. Analiza LLM osobno w raporcie."
         offline = (
@@ -176,7 +200,9 @@ def run(baseline, after):
                 CHANGES.get(k, "Wspólny katalog i motywy."),
                 status,
                 result,
-                "Przekazanie klucza OK. Dalsza obsługa tylko w zakresie dowodu.",
+                "Przekazanie klucza OK. W panelu plików uruchomiono rzeczywistą operację i otwarto wynik."
+                if k in {"merge", "pdf", "zip", "unzip", "jpg", "png", "webp"}
+                else "Przekazanie klucza OK. Dalsza obsługa tylko w zakresie dowodu.",
                 offline,
                 note,
                 proof,

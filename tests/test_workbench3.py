@@ -302,3 +302,128 @@ def test_update_missing_reference(profile):
     QTimer.singleShot(100, dismiss)
     profile.h.start.run("project_update")
     assert len(info) == 1 and "nowszego wydania" in info[0]
+
+
+def test_catalog_filters_and_setting_target(profile):
+    h = profile.h
+    start = h.start
+    catalog = start.catalog
+    start.show_catalog()
+    app = QApplication.instance()
+    for keyword, category in [
+        ("OCR", 0),
+        ("", 2),
+        ("BrakTakiegoNarzędzia", 0),
+        ("", 0),
+        ("OCR", 2),
+        ("", 0),
+    ]:
+        catalog.category.setCurrentIndex(category)
+        catalog.search.setText(keyword)
+        catalog.refresh()
+        app.processEvents()
+        expected = [
+            key
+            for i, (_, keys) in enumerate(groups_for(ALL), 1)
+            for key in keys
+            if category in (0, i) and tool_matches(key, keyword)
+        ]
+        assert catalog.visible_keys == expected
+        assert {
+            key for key, b in catalog.buttons.items() if b.isVisibleTo(catalog)
+        } == set(expected)
+    h.search.setText("ustawienia dostępność")
+    QTest.qWait(240)
+    row = next(
+        i for i in range(h.matches.count()) if "Dostępność" in h.matches.item(i).text()
+    )
+    h.matches.setCurrentRow(row)
+    QTest.keyClick(h.search, Qt.Key_Return)
+    QTest.qWait(80)
+    assert start.pages.currentWidget() == start.prefs
+    assert start.preference_targets["Dostępność"].hasFocus()
+
+
+def test_library_sizes_and_sorting(profile, tmp_path):
+    for size in [0, 40000, 2150000, 1400]:
+        path = tmp_path / f"{size}.docx"
+        path.write_bytes(b"x" * size)
+        library.remember(profile.store, profile.p, path)
+    table = library.Recent(profile.h.start, True)
+    table.refresh(mode=1)
+    table.sortItems(2, Qt.AscendingOrder)
+    assert [table.topLevelItem(i).data(0, Qt.UserRole)[4] for i in range(4)] == [
+        0,
+        1400,
+        40000,
+        2150000,
+    ]
+    assert table.topLevelItem(0).text(2) == "0 B"
+
+
+def test_real_file_jobs(profile, tmp_path):
+    """Run the actual threaded file actions from the visible panel."""
+    from pypdf import PdfReader
+    from PIL import Image
+    from wallfice.editors import pdf
+    from zipfile import ZipFile
+    from time import monotonic
+
+    h, w = profile.h, profile.w
+    h.select(0)
+    f = h.files
+    f.destination = tmp_path / "kopie"
+
+    def prepare(key, paths):
+        f.clear()
+        f.setmode(key)
+        f.add(paths)
+        assert f.setmode(key)
+        assert f.key == key
+
+    def output():
+        assert f.go.isEnabled()
+        f.go.click()
+        until = monotonic() + 20
+        while w.ai_worker is not None and monotonic() < until:
+            QTest.qWait(30)
+        assert w.ai_worker is None and len(f.outputs) == 1
+        return f.outputs[0]
+
+    sources = [tmp_path / f"strona-{i}.pdf" for i in range(2)]
+    for i, path in enumerate(sources):
+        path.write_bytes(pdf.insert_text(pdf.blank(), 0, f"WP-{i}", 25, 30, 13))
+    original = [p.read_bytes() for p in sources]
+    prepare("pdf", sources)
+    assert f.items.count() == 2 and not f.items.item(0).icon().isNull()
+    f.items.setCurrentRow(1)
+    f.controls[0].click()
+    result = PdfReader(output())
+    assert [p.extract_text().strip() for p in result.pages] == ["WP-1", "WP-0"]
+    assert original == [p.read_bytes() for p in sources]
+    lines = ["Żółć i źródła", "Kwota 123,45 zł"]
+    files = [tmp_path / f"część{i}.txt" for i in range(2)]
+    for path, line in zip(files, lines):
+        path.write_text(line, encoding="utf-8")
+    prepare("merge", files)
+    doc = Document(output())
+    text = "\n".join(p.text for p in doc.paragraphs)
+    assert text.index(lines[0]) < text.index(lines[1])
+    prepare("zip", files)
+    packed = output()
+    with ZipFile(packed) as z:
+        assert z.testzip() is None
+        assert all(z.read(p.name) == p.read_bytes() for p in files)
+    prepare("unzip", [packed])
+    f.sorted.setChecked(False)
+    folder = output()
+    assert all((folder / p.name).read_bytes() == p.read_bytes() for p in files)
+    photo = tmp_path / "barwa.png"
+    Image.new("RGB", (100, 60), "#007f87").save(photo)
+    before = photo.read_bytes()
+    for kind, fmt in [("jpg", "JPEG"), ("webp", "WEBP"), ("png", "PNG")]:
+        prepare(kind, [photo])
+        with Image.open(output()) as image:
+            image.load()
+            assert image.format == fmt and image.size == (100, 60)
+    assert photo.read_bytes() == before

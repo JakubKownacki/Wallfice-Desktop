@@ -179,7 +179,7 @@ class Start(QWidget):
         main.addStretch();box.addStretch()
         self.profile.setToolTip("Zestaw skrótów dodatkowych")
     def display(self,page,active):
-        self.h.change(True,False)
+        if self.h.w.mode_stack.currentIndex()!=1:self.h.change(True,False)
         if self.h.tabs.currentIndex()!=6:self.h.select(6)
         if page==self.extras:self.side.refresh()
         self.pages.setCurrentWidget(page);self.pages.updateGeometry();self.updateGeometry()
@@ -188,7 +188,12 @@ class Start(QWidget):
         self.display(self.extras,9)
     def show_catalog(self,category=0):
         self.display(self.catalog,{2:3,3:7,6:6}.get(category,8))
-        self.catalog.category.setCurrentIndex(category);self.catalog.search.clear()
+        from PySide6.QtCore import QSignalBlocker
+        with QSignalBlocker(self.catalog.category), QSignalBlocker(self.catalog.search):
+            self.catalog.category.setCurrentIndex(category)
+            self.catalog.search.clear()
+        self.catalog.refresh()
+        self.h.scroll.verticalScrollBar().setValue(0)
         self.catalog.focus()
     def example_text(self,t):
         self.input.setText(t);self.input.setFocus()

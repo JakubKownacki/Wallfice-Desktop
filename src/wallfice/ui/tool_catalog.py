@@ -99,7 +99,9 @@ def requirements(key):
     if key in ('mail','project_mail','project_connections'):return 'Lokalne kopie • synchronizacja wymaga sieci'
     if key in ('project_question','local_ai'):return 'Lokalny model Qwen i silnik llama.cpp'
     if key in ('project_plan','project_studio'):return 'Projekt • część działań wymaga modelu'
-    if key in ('translate','captions','record','timeline','meeting'):return 'Modele lokalne • nagrywanie wymaga mikrofonu'
+    if key in ('record','meeting'):return 'Nagrywanie wymaga mikrofonu • rozpoznawanie mowy lokalnie'
+    if key in ('captions','timeline'):return 'Plik filmu lub dźwięku • automatyczne napisy z modeli lokalnych'
+    if key=='translate':return 'Tłumaczenie PL i EN • modele lokalne'
     if key in ('pdf','compare','pages','ocr','scan','mask'):return 'Dokumenty PDF lub obrazy zależnie od operacji'
     if key.startswith('project_'):return 'Aktywny projekt lokalny'
     return 'Na komputerze'
@@ -192,23 +194,42 @@ class Catalog(QWidget):
     def refresh(self,*_):
         from .launchpad import ALL,tool_matches
         query=self.search.text();category=self.category.currentIndex()
-        self.visible_keys=[]
         special=None
         if category>len(self.groups):
             from .design.library import read_list
             special=read_list(self.start.store,0,'favorite3' if category==len(self.groups)+1 else 'local_actions')
         state=(query,category,self.columns,tuple(special or ()))
-        if getattr(self,'last_filter',None)==state and self.visible_keys:return
+        if getattr(self,'last_filter',None)==state:
+            return
         self.last_filter=state
+        self.visible_keys=[]
+        # Retain the grid when a whole group is filtered out. Hiding the parent
+        # is enough. Reflow individual buttons only if their positions change.
         for i,(section,grid,keys) in enumerate(self.blocks,1):
-            shown=[key for key in keys if (category==0 or category==i or (special is not None and key in special)) and tool_matches(key,query)]
-            for key in keys:
-                b=self.buttons[key];grid.removeWidget(b);b.setVisible(key in shown)
+            if category and special is None and category!=i:
+                section.hide()
+                continue
+            shown=tuple(k for k in keys if (special is None or k in special) and tool_matches(k,query))
+            if not shown:
+                section.hide()
+                continue
+            previous=getattr(section,'positions',{})
+            current={k:divmod(n,self.columns) for n,k in enumerate(shown)}
+            for k,pos in previous.items():
+                if current.get(k)!=pos:
+                    grid.removeWidget(self.buttons[k])
+                    if k not in current:self.buttons[k].hide()
+            if not previous:
+                for k in set(keys).difference(current):self.buttons[k].hide()
             grid.setColumnStretch(0,1)
             grid.setColumnStretch(1,int(self.columns==2))
-            for n,key in enumerate(shown):
-                grid.addWidget(self.buttons[key],n//self.columns,n%self.columns)
-            section.setVisible(bool(shown));self.visible_keys.extend(shown)
+            for k,pos in current.items():
+                if previous.get(k)!=pos:
+                    grid.addWidget(self.buttons[k],*pos)
+                    self.buttons[k].show()
+            section.positions=current
+            section.show()
+            self.visible_keys.extend(shown)
         self.total.setText(f'{len(self.visible_keys)} / {len(ALL)}')
         self.empty.setVisible(not self.visible_keys)
         self.scroll.verticalScrollBar().setValue(0)

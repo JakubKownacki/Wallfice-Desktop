@@ -411,6 +411,7 @@ class Dashboard(QWidget):
 def settings(s):
     page, v = frame()
     s.prefs = page
+    s.preference_targets = {}
     v.addWidget(title("Ustawienia"))
     controls = QHBoxLayout()
     for name, key, default in [
@@ -430,16 +431,36 @@ def settings(s):
     v.addWidget(btn("Profile skrótów i polecenia", s.advanced, "Grid2X2"))
     for name, *keys in SETTINGS:
         if name == "Informacje o programie":
-            v.addWidget(
-                label("Wallfice 3.0.0 · wydanie testowe x64   /   GPL-3.0-only", "mini")
+            info = label(
+                "Wallfice 3.0.0 · wydanie testowe x64   /   GPL-3.0-only", "mini"
             )
+            s.preference_targets[name] = info
+            v.addWidget(info)
             continue
         v.addWidget(label(name, "accent"))
         for key in keys:
-            v.addWidget(
-                btn(metadata(key)[0], lambda k=key: s.run(k), metadata(key)[1], "item")
+            control = btn(
+                metadata(key)[0], lambda k=key: s.run(k), metadata(key)[1], "item"
             )
+            control.setToolTip(metadata(key)[2])
+            s.preference_targets.setdefault(name, control)
+            v.addWidget(control)
     return page
+
+
+def show_settings(s, section=None):
+    s.display(s.prefs, 9)
+    s.h.scroll.verticalScrollBar().setValue(0)
+    target = s.preference_targets.get(section)
+    if target:
+
+        def reveal():
+            if s.pages.currentWidget() == s.prefs:
+                if isinstance(target, QPushButton):
+                    target.setFocus(Qt.ShortcutFocusReason)
+                s.h.scroll.ensureWidgetVisible(target, 0, 68)
+
+        QTimer.singleShot(0, s, reveal)
 
 
 def navigation(h, root):
@@ -479,7 +500,7 @@ def navigation(h, root):
                 "Grid2X2",
                 lambda: h.start.show_catalog(),
             ),
-            ("Ustawienia", "Settings2", lambda: h.start.display(h.start.prefs, 9)),
+            ("Ustawienia", "Settings2", lambda: show_settings(h.start)),
             ("Tryb ciemny", "CircleDot", lambda: h.switch_theme()),
         )
     ):
@@ -589,8 +610,8 @@ def suggest(h):
             lambda k=key: s.run(k),
         )
     for name, *keys in SETTINGS:
-        if needle in intent.clean(name + " ustawienia"):
-            add("Ustawienia", name, lambda: s.display(s.prefs, 9))
+        if all(word in intent.clean(name + " ustawienia") for word in needle.split()):
+            add("Ustawienia", name, lambda name=name: show_settings(s, name))
     for pr in w.store.projects():
         if needle in intent.clean(pr["name"]):
 

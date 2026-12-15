@@ -83,6 +83,7 @@ class Home(QWidget):
 
     def resize_rail(self):
         compact=self.w.width()<1150 or self.w.mode_stack.currentIndex()==0
+        if self.compact==compact:return
         self.compact=compact
         self.logo.setVisible(not compact)
         for b,name,_ in self.routes.values():
@@ -101,6 +102,7 @@ class Home(QWidget):
         for k,b in self.start.catalog.buttons.items():b.setIcon(dashboard.glyph(dashboard.metadata(k)[1],c.accent))
         self.start.dashboard.shortcuts()
         self.start.dashboard.refresh()
+        self.compact=None
         self.sync();self.resize_rail();self.update()
 
     def system_theme(self,*_):
@@ -119,6 +121,8 @@ class Home(QWidget):
     def sync(self):
         for i,(b,name,_) in self.routes.items():
             b.setChecked(i==self.active if i!=10 else self.colours!=theme.LIGHT)
+        if getattr(self,'_offline',None)==guard.offline:return
+        self._offline=guard.offline
         self.connection.setText('  Praca lokalna  ' if guard.offline else '  Sieć dozwolona  ')
         self.connection.setIcon(dashboard.glyph('CircleDot','#0fa66a' if guard.offline else '#dd932c'))
 

@@ -19,6 +19,7 @@ python scripts/windows/demo_data.py
 python scripts/review/fixtures.py
 python scripts/review/legacy_fixture.py
 python scripts/review/resources.py
+python scripts/review/site_catalog.py --check
 npm install --prefix "$RUNNER_TEMP/dom" --ignore-scripts --no-fund --no-audit jsdom@26.1.0
 NODE_PATH="$RUNNER_TEMP/dom/node_modules" python scripts/review/mail_check.py
 python scripts/windows/test_components.py -v
