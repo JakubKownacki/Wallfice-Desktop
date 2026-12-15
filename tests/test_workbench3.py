@@ -427,3 +427,23 @@ def test_real_file_jobs(profile, tmp_path):
             image.load()
             assert image.format == fmt and image.size == (100, 60)
     assert photo.read_bytes() == before
+
+
+def test_offer_text_survives_pdf_export(profile):
+    """The PDF must be searchable, including letters that may form ligatures."""
+    from pypdf import PdfReader
+    import pypdfium2
+    from wallfice.ui.word_paper import pdf_bytes
+
+    doc = Document()
+    sentence = "Łączna cena netto · 687,50 PLN"
+    doc.add_heading(sentence, level=1)
+    doc.add_paragraph("Cena obejmuje transport.")
+    data = pdf_bytes(doc)
+    plain = PdfReader(BytesIO(data)).pages[0].extract_text()
+    with pypdfium2.PdfDocument(data) as check:
+        page = check[0]
+        text = page.get_textpage().get_text_range()
+    for extraction in (plain, text):
+        assert sentence in " ".join(extraction.split())
+        assert "Cena obejmuje transport." in " ".join(extraction.split())

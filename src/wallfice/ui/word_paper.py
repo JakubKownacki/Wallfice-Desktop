@@ -16,7 +16,13 @@ from wallfice.editors.files import write_file
 
 def document(html, width, height=None):
     text = QTextDocument()
-    text.setDefaultFont(QFont("Calibri", 11))
+    font = QFont("Calibri", 11)
+    # Qt 6.8 can omit the Unicode mapping for a ligature (e.g. tt in
+    # "netto"). Keep the same metrics for print, preview and PDF. Disable
+    # only optional ligatures, leaving required script shaping enabled.
+    for feature in ("liga", "clig"):
+        font.setFeature(QFont.Tag(feature), 0)
+    text.setDefaultFont(font)
     text.setDocumentMargin(0)
     text.setHtml(html)
     if height is None:
