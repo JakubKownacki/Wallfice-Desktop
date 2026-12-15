@@ -66,7 +66,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        setup: [Windows, Offline]
+        setup: [Windows, Offline, Full-Offline]
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
@@ -88,6 +88,15 @@ jobs:
             if ($line -notmatch '^([0-9a-f]{64})  ([a-z0-9.-]+)$') { throw 'Malformed checksum entry' }
             $name = $Matches[2]
             if ((Get-FileHash -LiteralPath "candidate/$name" -Algorithm SHA256).Hash -ne $Matches[1]) { throw "Checksum mismatch $name" }
+          }
+          if ('${{ matrix.setup }}' -eq 'Full-Offline') {
+            # Prepare an isolated USB folder before launching NSIS. No model in git or CI artifacts.
+            Copy-Item -LiteralPath 'candidate/Wallfice-3.0.0-Offline-x64.exe' -Destination $file
+            $model = 'candidate/Qwen3-4B-Instruct-2507-Q4_K_M.gguf'
+            $url = 'https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/1e1094e82febb22ad75c2802fc1cbc94c74f8481/Qwen3-4B-Instruct-2507-Q4_K_M.gguf?download=true'
+            curl.exe --retry 2 --max-time 540 --fail --location --silent --show-error --output $model $url
+            if ($LASTEXITCODE -ne 0) { throw 'Unable to prepare full local input' }
+            if ((Get-FileHash $model -Algorithm SHA256).Hash -ne '3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597') { throw 'Model digest mismatch' }
           }
           ./scripts/windows/test_setup.ps1 -Installer $file -Manifest candidate/components.json -PreviewFolder "$env:RUNNER_TEMP/preview"
       - name: Save examples from the isolated demo profile

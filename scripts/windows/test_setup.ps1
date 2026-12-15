@@ -35,6 +35,10 @@ if ($SignedSource) {
 & $python -I -B -X utf8 (Join-Path $PSScriptRoot 'inspect_install.py') $root (Resolve-Path $Manifest).Path
 if ($LASTEXITCODE -ne 0) { throw 'Niezgodność zainstalowanych składników' }
 Write-Host 'OK Zainstalowano Wallfice 3.0.0'
+if ($file -like '*Full-Offline-x64.exe') {
+    & $python -I -B -X utf8 (Join-Path $PSScriptRoot 'model_probe.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Local GGUF integration failed' }
+}
 $marker = Join-Path $env:WALLFICE_HOME 'test-user-data.txt'
 New-Item -ItemType Directory -Force $env:WALLFICE_HOME | Out-Null
 Set-Content -Path $marker -Value 'test'
@@ -75,6 +79,13 @@ for ($i=0; $i -lt 60; $i++) {
     }
 }
 if (-not $ready) { throw 'Brak potwierdzenia otwarcia okna Wallfice' }
+if ($file -like '*-Offline-x64.exe' -and $file -notlike '*Full-Offline*') {
+    $reinstall = Start-Process -FilePath $file -ArgumentList '/S' -Wait -PassThru
+    if ($reinstall.ExitCode -ne 0 -or (Get-Content $marker) -ne 'test') { throw 'Reinstallation failed' }
+    & $python -I -B -X utf8 (Join-Path $PSScriptRoot 'inspect_install.py') $root (Resolve-Path $Manifest).Path
+    if ($LASTEXITCODE -ne 0) { throw 'Reinstallation mismatch' }
+    Write-Host 'OK same-version reinstall with profile'
+}
 $uninstall = Start-Process -FilePath $remove -ArgumentList '/S' -Wait -PassThru
 if ($uninstall.ExitCode -ne 0) { throw 'Błąd odinstalowania' }
 for ($i=0; $i -lt 30 -and (Test-Path $remove); $i++) { Start-Sleep -Seconds 1 }
