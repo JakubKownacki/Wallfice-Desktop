@@ -1,26 +1,33 @@
-# Wallfice
+# Wallfice 1.2.1 RC1
 
-**Jedno miejsce do pracy z dokumentami, plikami, multimediami i lokalną AI.** Niezależny pakiet biurowy i narzędziowy open source dla Windows 10 i 11 x64, z polskim interfejsem.
+**Dokumenty, arkusze, prezentacje, PDF i multimedia w jednym polskim programie dla Windows.** Pracuj lokalnie, przekształć skan faktury w arkusz lub przygotuj napisy do filmu. Opcjonalny asystent AI korzysta z wybranych przez Ciebie materiałów.
 
-[![Windows tests](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/test-windows.yml/badge.svg?branch=main)](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/test-windows.yml) [![Repository checks](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/review.yml/badge.svg?branch=main)](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/review.yml)
+[![Test instalatora Windows](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/test-windows.yml/badge.svg?branch=release%2Ffinal-candidate)](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/test-windows.yml?query=branch%3Arelease%2Ffinal-candidate) [![Kontrola kodu i testy](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/review.yml/badge.svg?branch=release%2Ffinal-candidate)](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/review.yml?query=branch%3Arelease%2Ffinal-candidate) [![Licencja GPLv3](https://img.shields.io/badge/license-GPLv3-00786c)](LICENSE)
 
-[English overview](docs/README.en.md) · [Release record](docs/RELEASE.md) · [Code signing policy](#code-signing-policy) · [Prywatność](PRIVACY.md) · [Katalog funkcji](#pełny-katalog-narzędzi) · [Stan wydania](#wydania-i-stan-weryfikacji)
+**[Pobierz kod RC1](https://github.com/JakubKownacki/Wallfice-Desktop/archive/refs/heads/release/final-candidate.zip)** · [Co się zmieniło](releases/notes-v1.2.1-rc.1.md) · [119 narzędzi](#pełny-katalog-narzędzi) · [English](docs/README.en.md) · [Prywatność](PRIVACY.md)
 
-**[Pobierz Wallfice 1.2.1 beta 1](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.1-beta.1/Wallfice-1.2.1-Windows-x64.exe)** · EXE, 23 MB · [Opis wydania](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/v1.2.1-beta.1) · [Sumy SHA-256](releases/v1.2.1-beta.1.sha256)
-
-> **Wersja testowa bez podpisu cyfrowego.** Windows może zablokować plik. Pozostaw ochronę włączoną. Na komputerze zarządzanym przez szkołę lub firmę uzgodnij instalację z administratorem.
-
-![Pulpit Wallfice z polem poleceń, edytorami i narzędziami do plików](docs/screenshots/home.png)
+![Pulpit Wallfice z polskim polem poleceń i skrótami do pracy z plikami](docs/audit/home-1920-125.png)
 
 ## Wydania i stan weryfikacji
 
-| Wersja | Dostępność | Stan |
-| --- | --- | --- |
-| [1.2.1 beta 1](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/v1.2.1-beta.1) | Publiczny instalator x64 | Wersja testowa, bez podpisu cyfrowego; historyczne wyniki w [rekordzie wydania](docs/RELEASE.md). |
-| [Kandydat do wydania](https://github.com/JakubKownacki/Wallfice-Desktop/tree/release/final-candidate) | Najnowszy kod źródłowy, pełny katalog 119 pozycji | Budowanie pakietu zaliczone; [test Windows z 14.12.2026](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49311972322) niezaliczony (brak ikony Clock podczas otwarcia pulpitu). |
-| Wydanie stabilne | Jeszcze nieopublikowane | Wymaga poprawki, nowego pełnego testu i weryfikacji procesu podpisywania. |
+**15 grudnia 2026 · Kandydat do wydania dla Windows 10 i 11 x64.** W tej wersji naprawiono [awarię pulpitu spowodowaną brakiem ikony Clock](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49311972322). Katalog dopasowuje się do szerokości okna. Poprawiono też zapis arkuszy, wydruk kosztorysów, obsługę anulowania i wybór działań przez lokalne AI.
 
-Nie przedstawiamy kandydata jako przetestowanego wydania końcowego. Status podpisu: wniosek do SignPath Foundation złożony według dokumentacji projektu; akceptacja niepotwierdzona.
+| Co sprawdzono | Wynik lokalny na Linuksie |
+| --- | --- |
+| Testy automatyczne | [519 z 519 zaliczonych](docs/audit/testy.csv) |
+| Zapis i odczyt dokumentów | 120 prób dla DOCX, XLSX, PPTX i PDF |
+| Katalog i wyszukiwanie | [119 narzędzi w 7 kategoriach](docs/audit/macierz.csv). Dla 52 potwierdzono badane operacje, dla 57 część zakresu, 10 czeka na weryfikację. |
+| Wyświetlanie pulpitu i katalogu | 3 rozdzielczości i 4 poziomy skalowania Qt |
+
+**Do weryfikacji** pozostają m.in. instalacja na czystych Windows 10 i 11, analiza większych zestawów dokumentów przez lokalny model oraz prawa do dystrybucji części zasobów. RC1 nie ma podpisu cyfrowego. Starszy instalator beta w historii wydań nie zawiera tych poprawek.
+
+[Raport z testów](docs/audit/README.md) · [Scenariusze AI](docs/audit/AI.md) · [Jak odtworzyć testy](docs/audit/PROCEDURA.md) · [Bezpieczeństwo](SECURITY.md) · [Code signing policy](#code-signing-policy)
+
+## Pierwsze uruchomienie z kodu
+
+1. Na oddzielnym koncie testowym Windows x64 zainstaluj Python 3.12 x64 i rozpakuj kod do nowego folderu.
+2. Otwórz **[Start_dev.cmd](Start_dev.cmd)**. Przy pierwszym uruchomieniu program pobierze biblioteki i modele napisów. Potrzebujesz połączenia z internetem.
+3. Wejdź do katalogu i wyszukaj „Arkusz” lub wybierz **Studio filmu → Przykład PL + EN**. Używaj kopii plików. Do tej próby wystarczy lokalny profil bez połączonej poczty i bez Microsoft Office.
 
 ## Jak działa Wallfice?
 
@@ -234,6 +241,8 @@ Zrzuty pokazują wcześniejszą wersję i pochodzą z [testu na Windows](https:/
 
 ## Instalacja i usuwanie
 
+Poniższe informacje dotyczą instalatora z [własnej kompilacji testowej](docs/BUILD.md). RC1 używa tej samej lokalizacji programu co wcześniejsza beta 1.2.1. Testuj w odrębnym systemie, aby zachować istniejącą instalację.
+
 Zarezerwuj **1,5 GB wolnego miejsca**. Instalator pobierze około **562 MB** od dostawców i sprawdzi sumy SHA-256. Do edycji dokumentów i tworzenia napisów nie potrzebujesz dodatkowego modelu tekstowego Qwen ani podłączonej skrzynki pocztowej.
 
 Po instalacji otwórz Wallfice z menu Start. Na początek używaj kopii plików. Złożone dokumenty mogą różnić się wyglądem od oryginałów.
@@ -242,7 +251,7 @@ Po instalacji otwórz Wallfice z menu Start. Na początek używaj kopii plików.
 
 ## Code signing policy
 
-**Wallfice 1.2.1 beta 1 is unsigned.** An application has been submitted to the [SignPath Foundation](https://signpath.org/). Approval and a signing certificate have not been confirmed. No signature from the foundation is claimed for this release.
+**Wallfice 1.2.1 RC1 is unsigned.** An application has been submitted to the [SignPath Foundation](https://signpath.org/). Approval and a signing certificate have not been confirmed. No signature from the foundation is claimed for this release.
 
 | Role | Responsibility |
 | --- | --- |
@@ -258,6 +267,6 @@ The planned process uses [SignPath.io](https://signpath.io/) for signing and [Si
 
 Projekt, kod źródłowy i proces budowania są jawne. Wykaz zależności i noty licencyjne opisują zewnętrzne składniki; zrzuty programu są generowane z rzeczywistych przykładów aplikacji. Nie przypisujemy sobie autorstwa cudzych bibliotek ani modeli.
 
-Kod własny Wallfice udostępniono na licencji [GNU GPL w wersji 3](LICENSE) (GPL-3.0-only). Zewnętrzne biblioteki, modele i zasoby zachowują własne warunki. [Wykaz zależności](docs/Zaleznosci.md) · [Licencje dostawców](docs/licencje) · [Wykaz składników CycloneDX](releases/v1.2.1-beta.1.cdx.json)
+Kod własny Wallfice udostępniono na licencji [GNU GPL w wersji 3](LICENSE) (GPL-3.0-only). Zewnętrzne biblioteki, modele i zasoby zachowują własne warunki. [Wykaz zależności](docs/Zaleznosci.md) · [Licencje dostawców](docs/licencje) · [Częściowy wykaz składników RC1](docs/audit/candidate.cdx.json)
 
 Dla programistów na Windows dostępny jest [Start_dev.cmd](Start_dev.cmd) z Pythonem 3.12 x64. [Instrukcja budowania](docs/BUILD.md) opisuje odtworzenie instalatora z kodu. [Zasady współpracy i testy](CONTRIBUTING.md) wyjaśniają, jak przygotować zmianę bez prywatnych danych.

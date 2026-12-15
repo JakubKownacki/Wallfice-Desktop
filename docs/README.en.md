@@ -1,14 +1,16 @@
-# Wallfice for Windows
+# Wallfice 1.2.1 RC1 for Windows
 
-[Polski](../README.md) · [Release evidence](RELEASE.md) · [Build guide](BUILD.md) · [Privacy](PRIVACY.en.md) · [Code signing policy](../README.md#code-signing-policy)
+**15 December 2026 · Release candidate for testing on Windows x64**
 
-Wallfice is an open-source Windows desktop application with a Polish interface. It combines office tools, project organization, file management, local AI and media editing, including transcription and translation. Users can edit DOCX, XLSX and PPTX files, work with PDFs, organize correspondence and export captioned videos. The examples work without connecting a mailbox.
+[Polski](../README.md) · [Download source](https://github.com/JakubKownacki/Wallfice-Desktop/archive/refs/heads/release/final-candidate.zip) · [Release notes in Polish](../releases/notes-v1.2.1-rc.1.md) · [Build guide](BUILD.md) · [Privacy](PRIVACY.en.md) · [Code signing policy](../README.md#code-signing-policy)
 
-**[Windows x64 beta 1.2.1](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/v1.2.1-beta.1)** · Unsigned test release · Windows 10 and 11 · 23 MB EXE · [SHA-256](../releases/v1.2.1-beta.1.sha256)
+Wallfice combines document editing, spreadsheets, presentations, PDF tools, local AI and media editing in a Polish-language desktop application. Try it without connecting a mailbox. On a separate Windows test account with Python 3.12 x64, extract the source archive and run [Start_dev.cmd](../Start_dev.cmd). The first launch downloads dependencies and captioning models. Use copies of your files.
 
-If Windows blocks the installer, keep protection enabled and consult the device administrator. You can inspect the code, screenshots, test logs and [dependency inventory](../releases/v1.2.1-beta.1.cdx.json) without installing anything.
+RC1 fixes the missing Clock icon that prevented startup. It also improves small-screen navigation, spreadsheet safeguards, cost estimate printing, local AI task selection and cancellation. The Linux checks passed 519 tests and 120 file round trips. Of 119 launcher entries, 52 have evidence for the stated operation, 57 have partial coverage and 10 still need functional verification.
 
-![The Wallfice desktop with document, spreadsheet, presentation, PDF and video tools](screenshots/home.png)
+[Assessment](audit/README.md) · [Tool matrix](audit/macierz.csv) · [Test results](audit/testy.csv) · [Reproduction guide](audit/PROCEDURA.md) · [GitHub Actions](https://github.com/JakubKownacki/Wallfice-Desktop/actions?query=branch%3Arelease%2Ffinal-candidate)
+
+![The Wallfice desktop with document, spreadsheet, presentation, PDF and video tools](audit/home-1920-125.png)
 
 ## Purpose and capabilities
 
@@ -31,9 +33,7 @@ Local text AI is optional. Mail synchronization, downloads and sharing may requi
 
 ## Release status
 
-- **Public download:** 1.2.1 beta 1, an unsigned test release; see the [historical release evidence](RELEASE.md).
-- **Development candidate:** [release/final-candidate](https://github.com/JakubKownacki/Wallfice-Desktop/tree/release/final-candidate); packaging succeeded, but the [14 December 2026 Windows integration run](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49311972322) failed during home-screen initialization because the Clock icon was missing.
-- **Stable release:** not published; a corrected build and successful release checks are still required. SignPath Foundation acceptance and signing are not confirmed.
+The candidate is unsigned. Clean Windows 10 and 11 installations, live Gmail, long model tasks and full redistribution clearance remain open. The earlier beta installer does not contain these fixes and shares the same installation folder. Keep Windows security protections enabled. The [historical beta record](RELEASE.md) documents the previous build only.
 
 ## Try the included bilingual example
 

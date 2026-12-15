@@ -13,9 +13,9 @@ PROJECT_TOOLS={
  'project_plan':('Plan AI','ListChecks','Zaplanuj zadanie z podglądem i zatwierdzeniem'),
  'project_memory':('Pamięć komputera','Search','Wyszukiwanie w lokalnych materiałach'),
  'project_mail':('Asystent poczty','MailCheck','Szkice odpowiedzi, terminy i analiza wiadomości'),
- 'project_connections':('Foldery i poczta','FolderOpen','Dodaj lub odłącz źródła, Gmail i foldery'),
+ 'project_connections':('Foldery i poczta','FolderOpen','Dodaj lub odłącz foldery i konta. Synchronizacja poczty wymaga internetu'),
  'project_folder':('Dodaj folder do projektu','FolderOpen','Indeksuj wybrany folder'),
- 'project_connect_mail':('Podłącz Gmail','MailCheck','Opcjonalne połączenie z pocztą'),
+ 'project_connect_mail':('Podłącz Gmail','MailCheck','Połączenie z kontem wymaga internetu i zgody'),
  'project_library':('Moje zapisane pliki','Files','Biblioteka dokumentów projektu'),
  'project_manage':('Projekty','FolderOpen','Wybierz lub utwórz projekt'),
  'project_calendar':('Kalendarz projektu','Calendar','Terminy i zdarzenia projektu'),
@@ -69,11 +69,27 @@ def groups_for(all_tools):
         raise ValueError(f'Niezgodny katalog narzędzi: brak {sorted(missing)}, nadmiar {sorted(extra)}')
     return GROUPS
 
+EXTRA_ICONS = {
+    'blank_pdf':'FilePlus2', 'letters':'MailCheck', 'versions_doc':'Files',
+    'merge':'FileText', 'text_pdf':'FileOutput', 'gift':'PanelsTopLeft',
+    'doc':'FileOutput', 'compare':'FileSearch', 'pages':'FileStack', 'ocr':'Scan',
+    'scan':'Scan', 'mask':'Square', 'png':'Image', 'webp':'Image', 'cut':'Scissors',
+    'improve':'Paintbrush', 'picture_table':'Table2', 'mp4':'Scissors', 'mp3':'Mic',
+    'record':'Mic', 'meeting':'MessagesSquare', 'learn':'BookOpen',
+    'translate':'CaseSensitive', 'explain':'MessageSquarePlus', 'bill':'Scan',
+    'receipts':'Table2', 'expense':'ChartNoAxesColumn', 'returns':'Calendar',
+    'recover':'History', 'storage':'Save', 'space':'Files', 'names':'FilePenLine',
+    'zip':'Minimize2', 'unzip':'Expand', 'send_pack':'MailCheck', 'clip':'ClipboardPaste',
+    'phone':'Link', 'visit':'BriefcaseBusiness', 'migrate':'Copy', 'tomorrow':'Clock',
+    'offline_kit':'Save', 'appearance':'Palette', 'actions':'ListChecks',
+    'tools':'Grid2X2', 'history':'History',
+}
+
 def metadata(key):
     from .launchpad import ALL,TOOLS
     if key in TOOLS:return TOOLS[key][:3]
     if key in PROJECT_TOOLS:return PROJECT_TOOLS[key]
-    return (ALL[key],'ChevronRight',ALL[key])
+    return (ALL[key],EXTRA_ICONS.get(key,'ChevronRight'),ALL[key])
 
 class Catalog(QWidget):
     def __init__(self,start):
@@ -83,6 +99,7 @@ class Catalog(QWidget):
         self.groups=groups_for(ALL)
         self.buttons={}
         self.blocks=[]
+        self.columns=2
         self.setObjectName('completeCatalog')
         root=QVBoxLayout(self);root.setContentsMargins(0,0,0,0);root.setSpacing(8)
         head=QHBoxLayout()
@@ -107,7 +124,7 @@ class Catalog(QWidget):
             stack=QVBoxLayout(section);stack.setContentsMargins(0,0,0,0);stack.setSpacing(5)
             stack.addWidget(label(title,'accent'))
             grid=QGridLayout();grid.setSpacing(6)
-            grid.setColumnStretch(0,1);grid.setColumnStretch(1,1);stack.addLayout(grid)
+            stack.addLayout(grid)
             for key in keys:
                 name,art,desc=metadata(key)
                 b=btn(name,lambda key=key:start.run(key),art)
@@ -123,6 +140,14 @@ class Catalog(QWidget):
         self.category.currentIndexChanged.connect(self.refresh)
         self.search.returnPressed.connect(self.activate_first)
         self.refresh()
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        # Account for the longest translated label, icon, margins and scrollbar.
+        width=max(b.sizeHint().width() for b in self.buttons.values())
+        columns=2 if self.scroll.width() >= 2*width + 48 else 1
+        if columns!=self.columns:
+            self.columns=columns
+            self.refresh()
     def refresh(self,*_):
         from .launchpad import ALL,tool_matches
         query=self.search.text();category=self.category.currentIndex()
@@ -131,8 +156,10 @@ class Catalog(QWidget):
             shown=[key for key in keys if (category==0 or category==i) and tool_matches(key,query)]
             for key in keys:
                 b=self.buttons[key];grid.removeWidget(b);b.setVisible(key in shown)
+            grid.setColumnStretch(0,1)
+            grid.setColumnStretch(1,int(self.columns==2))
             for n,key in enumerate(shown):
-                grid.addWidget(self.buttons[key],n//2,n%2)
+                grid.addWidget(self.buttons[key],n//self.columns,n%self.columns)
             section.setVisible(bool(shown));self.visible_keys.extend(shown)
         self.total.setText(f'{len(self.visible_keys)} / {len(ALL)}')
         self.empty.setVisible(not self.visible_keys)

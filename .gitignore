@@ -30,3 +30,4 @@ google-desktop.json
 /tests/proba_niezalezna/
 /Ksiazki/
 /signed/
+!/src/wallfice/resources/word-icons/Clock.png

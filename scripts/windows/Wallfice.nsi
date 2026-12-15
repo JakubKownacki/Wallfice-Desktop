@@ -10,7 +10,8 @@ RequestExecutionLevel user
 Name "Wallfice"
 OutFile "${OUTPUT}"
 InstallDir "${BASE}\${VERSION}"
-SetCompressor /SOLID zlib
+; Keep files independently decompressible for the 7-Zip verification gate.
+SetCompressor zlib
 ShowInstDetails show
 BrandingText "Wallfice ${VERSION}"
 VIProductVersion "1.2.1.0"

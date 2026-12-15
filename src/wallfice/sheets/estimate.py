@@ -146,7 +146,7 @@ def parse_parts(parts, info):
 
 
 def topic_words(prompt):
-    text = fold(prompt)
+    text = re.sub(r"\bz podsumowaniem(?: wydatkow| kosztow)?\b", "", fold(prompt))
     text = re.split('\\b(?:oddziel|podziel|pobierz|zapisz|uwzglednij|z podzialem)\\b', text)[0]
     ignore={"zrob","zrobisz","wez","daj","mi","kosztorys","kosztory","przygotuj","policz","utworz","stworz",
             "poprosze","wykonaj","wycen","wedlug","ofert","oferty","zalacznik","tych","tego","wszystkich",
@@ -154,13 +154,21 @@ def topic_words(prompt):
     return [w for w in tokens(text) if w not in ignore and (not any((w.startswith(s) for s in ('kosztory', 'projek', 'dokument', 'zalacz', 'ofert', 'podsta', 'plik', 'arkusz'))))]
 
 
-def gather(store, project, prompt):
+def gather(store, project, prompt, *, folder="", stop=lambda:False):
+    from wallfice.office import guard, scope
+    selected=scope.members(store.db,project,folder) if folder else None
     words = topic_words(prompt)
     result = []
     seen = set()
-    docs=store.db.execute(f"""SELECT s.name,s.hash,s.ext,s.meta,s.parts FROM sources s JOIN office_docs d ON d.sid=s.id
+    docs=store.db.execute(f"""SELECT s.id,s.name,s.hash,s.ext,s.meta,s.parts FROM sources s JOIN office_docs d ON d.sid=s.id
           WHERE d.project=? AND {ACTIVE} ORDER BY (s.ext='.eml'),s.id""",(project,))
     for row in docs:
+        if stop():
+            raise InterruptedError("Anulowano kosztorys.")
+        if selected is not None and row['id'] not in selected:
+            continue
+        if not guard.allows(store,project,row['id'],'document'):
+            continue
         parts = json.loads(row['parts'])
         groups = defaultdict(list)
         for i, p in enumerate(parts):
@@ -177,6 +185,8 @@ def gather(store, project, prompt):
             rows = list(parse_parts(group, row))
             if rows:
                 seen.add(digest)
+                for item in rows:
+                    item['sid']=row['id']
                 result.extend(rows)
     repeats = defaultdict(int)
     for r in result:
@@ -363,6 +373,21 @@ def make_estimate(rows, *, opening_category=None, title=None, instruction=None):
         ws["A1"] = title or ws["A1"].value
         ws["A2"] = instruction or ws["A2"].value
     for sheet in book:
+        # Keep each line with its price and source. Long estimates may use
+        # more rows of paper, but never split a single line across sheets.
+        sheet.sheet_properties.pageSetUpPr.fitToPage = True
+        sheet.page_setup.orientation = sheet.ORIENTATION_LANDSCAPE
+        sheet.page_setup.paperSize = sheet.PAPERSIZE_A4 if sheet is summary else sheet.PAPERSIZE_A3
+        sheet.page_setup.fitToWidth = 1
+        sheet.page_setup.fitToHeight = 0
+        sheet.page_margins.left = sheet.page_margins.right = 0.32
+        sheet.print_title_rows = '1:4'
+        if sheet is not summary:
+            for row in sheet.iter_rows(min_row=5, max_col=12):
+                if row[0].value:
+                    sheet.row_dimensions[row[0].row].height = 42
+                    for col in (0,8,9,10,11):
+                        row[col].alignment = Alignment(wrap_text=True, vertical="center")
         sheet.merge_cells("A1:F1")
         sheet.merge_cells("A2:F2")
         sheet.row_dimensions[1].height = 25

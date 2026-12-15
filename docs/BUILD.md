@@ -2,6 +2,10 @@
 
 [Release record](RELEASE.md) · [Contributing](../CONTRIBUTING.md) · [Signing procedure in Polish](WYDANIE.md)
 
+## Wallfice 1.2.1 RC1 on release/final-candidate
+
+Start with a clean checkout of `release/final-candidate` and use a separate test account. Keep the full Git history for the historical SBOM checks. Use the same toolchain steps as below and omit both beta-specific Git commands. Build from the project root. Every build verifies the pinned asset manifest, the staged resources and the extracted NSIS payload. See [the candidate guide](audit/PROCEDURA.md) for the isolated Linux tests, a synthetic schema v3 migration fixture and the separate checks that require Windows. Neither a cross-build nor the Windows Server runner certifies Windows 10 or Windows 11.
+
 ## Rebuild the public beta from source
 
 Use a fresh Linux x86-64 build environment with Bash, Python 3.12 and venv, Git, curl, dpkg-deb and binutils. The automated build uses Ubuntu 24.04. Inspect the scripts and their download lists before running them. No signing credentials are required.

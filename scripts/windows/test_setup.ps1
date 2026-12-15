@@ -41,6 +41,11 @@ Set-Content -Path $marker -Value 'test'
 if ((Test-Path (Join-Path $root 'Sprawdz-Wallfice.cmd')) -or (Test-Path (Join-Path $root 'scripts/windows/test_release.py'))) { throw 'Pakiet użytkownika zawiera testy' }
 & $python -I -B -X utf8 (Join-Path $PSScriptRoot 'test_release.py')
 if ($LASTEXITCODE -ne 0) { throw 'Nieudany test programu na Windows' }
+& $python -I -B -X utf8 (Join-Path $PSScriptRoot '../review/resources.py') $root
+if ($LASTEXITCODE -ne 0) { throw 'Błędny zasób po instalacji' }
+$env:QT_QPA_PLATFORM = 'offscreen'
+& $python -I -B -X utf8 (Join-Path $PSScriptRoot '../../tests/test_candidate_integrity.py') -v
+if ($LASTEXITCODE -ne 0) { throw 'Nieudane testy kandydata po instalacji' }
 # Use the native Windows font backend for searchable PDF text and UI rendering.
 $env:QT_QPA_PLATFORM = 'windows'
 try {

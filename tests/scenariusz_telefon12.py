@@ -1,3 +1,4 @@
+import os
 """Optional acceptance with a real browser. Requires Playwright and its Chromium."""
 from argparse import ArgumentParser
 from pathlib import Path
@@ -17,7 +18,7 @@ def run(output):
         receiver = Receiver(store, p, case['id'], '127.0.0.1')
         try:
             with sync_playwright() as pw:
-                browser = pw.chromium.launch()
+                browser = pw.chromium.launch(executable_path=os.environ.get('WALLFICE_TEST_CHROMIUM'))
                 context = browser.new_context(viewport={'width':390,'height':760}, locale='pl-PL')
                 page = context.new_page()
                 page.goto(receiver.url)

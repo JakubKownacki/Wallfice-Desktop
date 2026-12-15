@@ -28,7 +28,7 @@ def stage(portable, launcher, dest):
         from demo_data import generate
         copytree(ROOT/"examples"/"Napisy", work/"examples"/"Napisy", ignore=IGNORE)
         generate(work)
-        for name in ("LICENSE", "PRIVACY.md", "start.py", "docs/Zaleznosci.md", "scripts/windows/Aktualizuj.ps1"):
+        for name in ("LICENSE", "NOTICE", "THIRD-PARTY-NOTICES.md", "PRIVACY.md", "start.py", "docs/Zaleznosci.md", "scripts/windows/Aktualizuj.ps1"):
             (work/name).parent.mkdir(parents=True, exist_ok=True)
             copy2(ROOT/name, work/name)
         copy2(ROOT/"Start-tutaj-1.2.txt", work/"Pierwsze-kroki.txt")

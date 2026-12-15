@@ -1,7 +1,7 @@
 """Home for local tasks. Only explicit user actions can open paths, launch AI or save a copy."""
 import re
 from pathlib import Path
-from PySide6.QtCore import Qt,QSize,QRectF,QPointF,QTimer
+from PySide6.QtCore import Qt,QPoint,QSize,QRectF,QPointF,QTimer
 from PySide6.QtGui import QPainter,QPainterPath,QColor,QLinearGradient,QPen,QFont,QIcon,QShortcut,QKeySequence
 from PySide6.QtWidgets import (QWidget,QFrame,QVBoxLayout,QHBoxLayout,QGridLayout,QLabel,QLineEdit,
     QPushButton,QComboBox,QDialog,QListWidget,QListWidgetItem,QFileDialog,QApplication,QSizePolicy,QMenu)
@@ -59,7 +59,7 @@ PROFILES['Tworzenie']=['timeline','captions','video','retouch','writer','slides'
 MORE.update(daily_help.NAMES)
 TOOLS.update(mail=('Poczta','MailCheck','Lokalne wiadomości i odpowiedzi','#246a87'),
  local_ai=('Lokalne AI','Braces','Model Qwen i analiza dokumentów','#156b6a'))
-from .tool_catalog import PROJECT_TOOLS,Catalog
+from .tool_catalog import PROJECT_TOOLS,Catalog,metadata
 ALL={k:v[0] for k,v in TOOLS.items()}|MORE|{k:v[0] for k,v in PROJECT_TOOLS.items()}
 AUDIO_PLAYLISTS={'.m3u8','.m3u'}
 DISK_IMAGES={'.img','.dd','.bin','.raw','.ima'}
@@ -168,7 +168,7 @@ class Start(QWidget):
         self.side=Side(self);self.split.addWidget(self.side)
         self.side.setVisible(hub.get(self.store,0,'home_details','0')=='1')
         bar=QHBoxLayout();main.addLayout(bar)
-        bar.addWidget(label("Pod ręką","title"));bar.addStretch()
+        self.quick_label=label("Pod ręką","title");bar.addWidget(self.quick_label);bar.addStretch()
         self.profile=QComboBox();self.profile.addItems(PROFILES);self.profile.setAccessibleName("Dostosuj skróty")
         self.profile.setCurrentText(hub.get(self.store,0,'start_profile','Na co dzień'))
         bar.addWidget(self.profile)
@@ -176,7 +176,9 @@ class Start(QWidget):
         self.larger.setToolTip("Większy tekst i szersze kafelki")
         self.details=btn('Na dziś',self.toggle_side,'PanelRight')
         self.details.setCheckable(True);self.details.setChecked(not self.side.isHidden());self.details.setToolTip('Panel z terminami, ostatnimi plikami i ustawieniami')
-        bar.addWidget(self.details);bar.addWidget(self.larger);bar.addWidget(btn(f'Wszystkie narzędzia ({len(ALL)})',self.show_catalog,'Grid2X2'))
+        self.all_button=btn(f'Wszystkie narzędzia ({len(ALL)})',self.show_catalog,'Grid2X2')
+        self.all_button.setAccessibleName('Wszystkie narzędzia')
+        bar.addWidget(self.details);bar.addWidget(self.larger);bar.addWidget(self.all_button)
         self.grid=QGridLayout();main.addLayout(self.grid);self.grid.setSpacing(9)
         self.order=[];self.cols=0
         self.large=hub.get(self.store,0,'start_large','0')=='1'
@@ -197,7 +199,8 @@ class Start(QWidget):
         self.ctrl.activated.connect(self.focus_command)
         self.profile.setToolTip("Wybierz zestaw skrótów. Możesz go zmienić w każdej chwili.")
     def show_catalog(self):
-        self.h.select(6);self.h.scroll.ensureWidgetVisible(self.catalog);self.catalog.focus()
+        self.h.select(6);self.catalog.focus()
+        self.h.scroll.verticalScrollBar().setValue(self.catalog.mapTo(self.h.tabs,QPoint()).y())
     def example_text(self,t):
         self.input.setText(t);self.input.setFocus()
     def focus_command(self):
@@ -221,6 +224,9 @@ class Start(QWidget):
         width=self.width()-(242 if wide else 0)
         self.hint.setVisible(self.width()>(820 if self.paths else 780))
         if hasattr(self,"example"):self.example.setVisible(width>=715)
+        self.quick_label.setVisible(width>=730)
+        self.all_button.setText(f'Wszystkie narzędzia ({len(ALL)})' if width>=730 else 'Narzędzia')
+        self.profile.setMaximumWidth(185 if width>=630 else 134)
         self.cols_new=2 if width<635 or (self.large and width<880) else 3 if self.large or width<760 else 4
         if self.cols==self.cols_new:return
         self.cols=self.cols_new
@@ -288,7 +294,7 @@ class Start(QWidget):
             ls.clear()
             for k in (keys if keys is not None else sorted(ALL,key=lambda a:intent.clean(ALL[a]))):
                 if not tool_matches(k,q.text()):continue
-                ic=TOOLS.get(k,('','ChevronRight'))[1]
+                ic=metadata(k)[1]
                 item=QListWidgetItem(glyph(ic,'#117968'),ALL[k]);item.setData(Qt.UserRole,k);ls.addItem(item)
             ls.setCurrentRow(0)
         if keys and len(keys)>6:
@@ -307,10 +313,10 @@ class Start(QWidget):
         text=self.input.text().strip()
         text=re.sub(r'(?i)zmiejsz','zmniejsz',text)
         text=re.sub(r'(?i)(\d)\s*kilo\b',r'\1 KB',text)
-        if 'fotk' in intent.clean(text) and 'zmniejsz' in intent.clean(text):return self.run('jpg',text)
         q=intent.clean(text)
-        if re.match(r'^(?:nie\s|anuluj\b|zatrzymaj\b)',q):
+        if re.match(r'^(?:nie|anuluj|zatrzymaj)\b',q):
             notice(self,'Nie uruchomiono narzędzia. Wpisz jednoznaczne polecenie lub wybierz funkcję z katalogu.');return
+        if 'fotk' in q and 'zmniejsz' in q:return self.run('jpg',text)
         exact=[k for k,name in ALL.items() if q and intent.clean(name)==q]
         if len(exact)==1:return self.run(exact[0],text)
         if q.startswith(('zapytaj ai o projekt:','zapytaj projekt:')):
@@ -319,6 +325,10 @@ class Start(QWidget):
         if self.paths and all(p.suffix.lower() in quick.MEDIA for p in self.paths):
             if intent.understand(text,self.paths)=='timeline':return self.run("timeline",text)
             if intent.video_action(text)=='words':return self.run("captions",text)
+        if not self.paths and re.search(r'\bkosztorys\w*\b',q):
+            return self.run('project_plan',text)
+        if not self.paths and re.search(r'\bofert\w* handlow',q) and re.search(r'\b(?:docx|pdf|mail)',q):
+            return self.run('project_plan',text)
         action=daily_help.route(q)
         if action in ('rescue','fala','mail','local_ai'):return self.run(action,text)
         mode=briefs.route(text,self.paths)
@@ -341,7 +351,7 @@ class Start(QWidget):
     def choose_ai(self):
         text=self.input.text().strip()
         if not text:raise ValueError('Wpisz, co chcesz zrobić, albo wybierz narzędzie z katalogu.')
-        if re.match(r'^(?:nie\s|anuluj\b|zatrzymaj\b)',intent.clean(text)):
+        if re.match(r'^(?:nie|anuluj|zatrzymaj)\b',intent.clean(text)):
             raise ValueError('Nie uruchomiono narzędzia. Podaj jednoznaczne polecenie.')
         from . import dom_tools
         from .tool_catalog import metadata

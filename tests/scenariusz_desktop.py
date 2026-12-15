@@ -8,7 +8,7 @@ import tempfile
 import traceback
 
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication, QDialog, QLabel, QPushButton, QScrollArea
+from PySide6.QtWidgets import QApplication, QDialog, QLabel, QPushButton
 from wallfice import __main__ as desktop
 from wallfice.ui.window import Window
 
@@ -46,6 +46,12 @@ def session(step, screenshot):
             ).click()
 
         def exercise():
+            # Since the unified launcher the detailed dashboard is two clicks away.
+            if w.mode_stack.currentIndex()==1:
+                press("Przejdź do firmy")
+            if w.office.pages.currentIndex()==0:
+                press("Więcej narzędzi")
+            QApplication.processEvents()
             if step == "pierwszy":
                 assert not w.office.cards
                 QTimer.singleShot(0, lambda: QApplication.activeModalWidget().accept())
@@ -56,7 +62,7 @@ def session(step, screenshot):
                 }
                 QApplication.processEvents()
                 assert (
-                    w.office.findChild(QScrollArea).verticalScrollBar().maximum() == 0
+                    w.office.pages.currentWidget().verticalScrollBar().maximum() == 0
                 )
                 assert not any(
                     label.isVisible()
@@ -117,7 +123,11 @@ def session(step, screenshot):
         QTimer.singleShot(0, guarded(exercise))
 
     Window.show = show
-    code = desktop.main()
+    # The test output PNG becomes an existing file after session one.
+    # Do not let the application treat the runner's arguments as files to open.
+    from unittest.mock import patch
+    with patch.object(sys,'argv',[sys.argv[0]]):
+        code = desktop.main()
     if failures:
         raise AssertionError("\n".join(failures))
     return code

@@ -56,11 +56,20 @@ class Draft:
         self.saved_data = self.book.data
 
 
-def estimate_draft(store, p, prompt, *, require_rows=False):
-    rows = gather(store, p, prompt)
+def estimate_draft(store, p, prompt, *, require_rows=False, folder="", stop=lambda:False):
+    from wallfice.office import guard
+    rows = gather(store, p, prompt, folder=folder, stop=stop)
     if require_rows and not rows:
         raise ValueError("W odczytanych dokumentach brak pozycji do kosztorysu. Wybierz folder z ofertą zawierającą nazwy, ilości i ceny albo wypróbuj przykład remontu.")
-    draft = Draft.create(store, p, 'Kosztorys', make_estimate(rows))
+    data = make_estimate(rows)
+    sids = {r['sid'] for r in rows}
+    if stop():
+        raise InterruptedError('Anulowano kosztorys.')
+    if any(not guard.allows(store,p,sid,'document') for sid in sids):
+        raise ValueError('Zmieniono uprawnienia źródeł. Ponów polecenie.')
+    draft = Draft.create(store, p, 'Kosztorys', data)
+    with store.db:
+        guard.link(store.db,p,'xlsx',draft.id,sids)
     pending = sum((r['qty'] is None or r['price'] is None or (not r['currency']) for r in rows))
     msg=(f"Pozycje ze źródeł: {len(rows)}. Do uzupełnienia: {pending}." if rows else
          "Brak pasujących pozycji w ofertach projektu. Możesz wypełnić pusty kosztorys lub zaimportować ofertę.")

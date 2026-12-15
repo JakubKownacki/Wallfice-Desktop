@@ -33,6 +33,7 @@ def build():
     if OUT.exists():raise FileExistsError('Użyj czystej kopii projektu, katalog out już istnieje.')
     from prepare import graphics
     graphics()
+    run(sys.executable,'scripts/review/resources.py')
     check_deps()
     zig=os.environ.get('ZIG','zig')
     if subprocess.check_output([zig,'version'],text=True).strip()!='0.14.1':raise RuntimeError("Wymagany Zig 0.14.1")
@@ -51,6 +52,7 @@ def build():
     task('build_launcher',starter,'--zig',zig)
     version(starter)
     task('stage_release',ROOT/'Runtime-Windows-x64.zip',starter,stage)
+    run(sys.executable,'scripts/review/resources.py',stage)
     run(sys.executable,'scripts/qa12/native.py',stage)
     from websetup import make
     web=OUT/'web'

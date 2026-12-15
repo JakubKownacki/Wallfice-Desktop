@@ -432,7 +432,7 @@ class Home(QScrollArea):
             from .quote import prepare_quote
             task=plan(command)
             if task and task.kind=="estimate":
-                prepare_quote(self.office,command,task)
+                return prepare_quote(self.office,command,task)
             else:
                 QMessageBox.information(self,"Oferta","Podaj jednoznaczną ilość i jednostkę, np. „wyceń 10 palet”.")
 

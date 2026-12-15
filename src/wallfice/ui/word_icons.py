@@ -1,8 +1,10 @@
-"""HiDPI pictograms for the Word ribbon. The packaged masks are from Lucide."""
+"""HiDPI pictograms for the Word ribbon. Lucide masks plus the Wallfice clock."""
+import logging
+import re
 from functools import lru_cache
 from pathlib import Path
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QIcon, QPainter, QPixmap, QColor
+from PySide6.QtGui import QPen, QIcon, QPainter, QPixmap, QColor
 
 ROOT=Path(__file__).resolve().parents[1]/"resources"/"word-icons"
 
@@ -40,9 +42,20 @@ LABELS={
 
 @lru_cache(maxsize=256)
 def glyph(name,tint="#e8eef5"):
-    image=QPixmap(str(ROOT/(name+".png")))
+    valid = isinstance(name, str) and re.fullmatch(r"[a-zA-Z0-9_-]+", name)
+    image = QPixmap(str(ROOT / (name + ".png"))) if valid else QPixmap()
     if image.isNull():
-        raise ValueError("Brak ikony w paczce: "+name)
+        logging.getLogger(__name__).warning("Brak lub uszkodzenie ikony: %s", name if valid else "<niepoprawna nazwa>")
+        # Independent of the package, font and platform theme.
+        image = QPixmap(64, 64)
+        image.fill(Qt.transparent)
+        painter = QPainter(image)
+        painter.setRenderHint(QPainter.Antialiasing)
+        painter.setPen(QPen(Qt.black, 5, Qt.SolidLine, Qt.RoundCap))
+        painter.drawRoundedRect(6, 6, 52, 52, 8, 8)
+        painter.drawLine(32, 19, 32, 34)
+        painter.drawPoint(32, 45)
+        painter.end()
     pm=QPixmap(image.size())
     pm.fill(Qt.transparent)
     p=QPainter(pm)

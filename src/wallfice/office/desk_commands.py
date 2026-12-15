@@ -392,6 +392,10 @@ def restricted(docs,request):
     return rows
 
 def create(store, project, request, stop=lambda: False):
+    if request.kind == "project_estimate":
+        from wallfice.sheets.workspace import estimate_draft
+        draft,_=estimate_draft(store,project,request.topic,require_rows=True,folder=request.folder,stop=stop)
+        return "xlsx",draft.id
     if request.kind == "scope_required":
         raise ValueError("Wybierz folder w oknie „Uporządkuj pliki”.")
     if request.kind == "ambiguous":
