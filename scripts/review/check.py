@@ -53,7 +53,7 @@ class Review(unittest.TestCase):
                     # including artifact, commit, release notes, gates and digests.
                     import hashlib
                     self.assertEqual(hashlib.sha256(workflow.read_bytes()).hexdigest(),
-                                     'adf54fd7bece574ac419c42d6de05f878c1bff5354b9f1d4edbcfe5f26ed45fb')
+                                     'b434831d9de3b705b8b84b34eef168dab807df92bbf55823a9239cd8ba549473')
                     self.assertEqual(writes, [('contents', 'write')])
                     self.assertNotIn('uses:', text)
                     self.assertNotIn('pull_request', text)

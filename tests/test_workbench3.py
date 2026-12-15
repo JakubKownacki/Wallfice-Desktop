@@ -1,0 +1,248 @@
+"""Release checks on scoped local data. No platform or signature assertions."""
+
+import hashlib
+from io import BytesIO
+import json
+from pathlib import Path
+from types import SimpleNamespace
+import pytest
+from docx import Document
+from PySide6.QtWidgets import QApplication
+from PySide6.QtTest import QTest
+from PySide6.QtCore import Qt
+from scripts.windows import offline_verify as usb
+from wallfice.ai import engine, analysis
+from wallfice.office import (
+    briefs,
+    guard,
+    planner,
+    life,
+    versions,
+    team,
+    cases,
+    guidance,
+    hub,
+)
+from wallfice.__main__ import open_workspace, Window
+from wallfice.ui import dom
+from wallfice.ui.design import library, theme
+from wallfice.ui.workflows import Board
+from wallfice.ui.launchpad import ALL, tool_matches
+from wallfice.ui.tool_catalog import metadata, groups_for
+from wallfice.editors.files import DocumentDraft
+from wallfice.editors.word import blank
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture
+def profile(tmp_path, monkeypatch):
+    monkeypatch.setenv("WALLFICE_HOME", str(tmp_path))
+    app = QApplication.instance() or QApplication([])
+    store = open_workspace(tmp_path / "profile")
+    p = store.new_project("Pracownia")
+    guard.network(store.home, True)
+    w = Window(store, dashboard=True, tabbed=True, project=p)
+    w.office.timer.stop()
+    h = dom.install(w, True)
+    w.resize(1366, 768)
+    w.show()
+    QTest.qWait(70)
+    yield SimpleNamespace(store=store, p=p, w=w, h=h, app=app)
+    w.hide()
+    w.deleteLater()
+    app.processEvents()
+    store.db.close()
+
+
+def test_offline_manifest_missing_extra_corruption(tmp_path):
+    a = tmp_path / "work"
+    a.mkdir()
+    x = a / "a"
+    x.write_bytes(b"AB")
+    (a / usb.MANIFEST).write_text(json.dumps(usb.inspect(a)))
+    usb.verify(a)
+    for wrong in [b"AC", None]:
+        if wrong:
+            x.write_bytes(wrong)
+        else:
+            x.unlink()
+        with pytest.raises(ValueError):
+            usb.verify(a)
+    x.write_bytes(b"AB")
+    (a / "unknown").touch()
+    with pytest.raises(ValueError):
+        usb.verify(a)
+
+
+def test_offline_parts(tmp_path, monkeypatch):
+    assert usb.SHA == engine.SHA and usb.MODEL == engine.MODEL
+    exe = tmp_path / "Wallfice-3.0.0-Full-Offline-x64.exe"
+    stage = tmp_path / "target"
+    stage.mkdir()
+    assert not usb.install_model(stage, tmp_path / "Offline.exe")
+    with pytest.raises(ValueError):
+        usb.install_model(stage, exe)
+    data = b"123456789"
+    for k, v in [("SIZE", 9), ("BLOCK", 2), ("SHA", hashlib.sha256(data).hexdigest())]:
+        monkeypatch.setattr(usb, k, v)
+    for i, name in enumerate(usb.PARTS):
+        (tmp_path / name).write_bytes(data[i * 2 : i * 2 + 2])
+    (tmp_path / usb.PARTS[0]).write_bytes(b"13")
+    with pytest.raises(ValueError):
+        usb.install_model(stage, exe)
+    assert not list(stage.rglob("*.part")) and not list(stage.rglob("*.gguf"))
+    (tmp_path / usb.PARTS[0]).write_bytes(b"12")
+    assert usb.install_model(tmp_path, exe)
+    assert (tmp_path / "models" / usb.MODEL).read_bytes() == data
+
+
+def test_native_identifier():
+    raw = dict(
+        field="key", value="Oferta PN-25", unit="", part="p", quote="Oferta PN-25"
+    )
+    page = dict(text="Oferta PN-25", label="Strona 1")
+    pieces = {"p": dict(idx=0, offset=0, **page)}
+    src = dict(id=14, parts=[page])
+    assert analysis.ocr_identifier_quote(raw, pieces, src)["value"] == "PN-25"
+    assert not analysis.ocr_identifier_quote(dict(raw, value="PN-26"), pieces, src)
+    src["parts"].append(dict(text="Oferta PN-26", label="Strona 2"))
+    assert not analysis.ocr_identifier_quote(raw, pieces, src)
+
+
+def test_polish_aliases_and_icons():
+    for text, expected in [
+        ("skan", "ocr"),
+        ("skan", "scan"),
+        ("zmniejsz film", "mp4"),
+        ("porównaj ceny", "project_compare"),
+        ("zapisz kopię", "project_backup"),
+    ]:
+        assert tool_matches(expected, text)
+    assert len(groups_for(ALL)) == 7
+    for key in ALL:
+        icon = metadata(key)[1]
+        assert (
+            icon != "ChevronRight"
+            and (ROOT / "src/wallfice/resources/word-icons" / (icon + ".png")).is_file()
+        ), key
+
+
+def test_project_search_keyboard_and_themes(profile, tmp_path):
+    w, h, store, p = profile.w, profile.h, profile.store, profile.p
+    path = tmp_path / "Dokument lokalny.docx"
+    path.write_bytes(blank())
+    library.remember(store, p, path)
+    assert not library.entries(
+        SimpleNamespace(store=store, project=store.new_project("Drugi"))
+    )
+    h.routes[2][0].click()
+    assert w.mode_stack.currentIndex() == 0
+    h.routes[0][0].click()
+    assert w.mode_stack.currentIndex() == 1
+    QTest.keyClick(w, Qt.Key_K, Qt.ControlModifier)
+    assert h.search.hasFocus()
+    h.search.setText("Dokument lokalny")
+    QTest.qWait(260)
+    assert any(
+        "Dokument lokalny.docx" in h.matches.item(i).text()
+        for i in range(h.matches.count())
+    )
+    QTest.keyClick(h.search, Qt.Key_Escape)
+    assert not h.matches.isVisible()
+    path.write_bytes(b"changed")
+    assert "Zmieniono" in library.entries(w)[0][-1]
+    path.unlink()
+    assert "Brak" in library.entries(w)[0][-1]
+    for mode in theme.MODES:
+        theme.apply(h, mode)
+        assert h.colours == theme.colors(mode)
+        assert h.start.dashboard.isVisible()
+
+
+def test_service():
+    values = dict(
+        first="Pracownia Test",
+        second="Studio Jezioro",
+        subject="Skład katalogu",
+        price="870,00 PLN netto",
+        pay="14 dni",
+        term="2031-02-20",
+        accept="Protokół",
+        stop="Na piśmie",
+        data="Bez danych klientów",
+    )
+    assert briefs.legal_checks(1, values) == ([], [])
+    doc = Document(BytesIO(briefs.contract(1, values)))
+    content = doc.element.xml
+    for value in values.values():
+        assert value in content
+
+
+def test_warranty(profile):
+    store = profile.store
+    item = dict(key="monitor-test", name="Monitor")
+    for day in ["2031-02-10", "2031-02-11"]:
+        life.event(store, item, "Gwarancja", day, "termin umowny", "", 7, 0)
+    rows = planner.entries(store.db)
+    assert len(rows) == 1 and "2031-02-11" in str(dict(rows[0]))
+    assert "Monitor" in str(dict(rows[0]))
+
+
+def test_team_and_help(profile, tmp_path):
+    s, p = profile.store, profile.p
+    for path in sorted((ROOT / "examples/Sprawa-LT-4").iterdir()):
+        s.import_path(p, path)
+    c = cases.list_cases(s.db, p)[0]["id"]
+    folder = tmp_path / "board"
+    folder.mkdir()
+    team.configure(s, folder)
+    fact = cases.details(s, p, c)["fields"]["Termin dostawy"][0]
+    key = team.publish(
+        s, p, c, "Anna", [(fact["sid"], fact["idx"], fact["quote"], True)]
+    )
+    board = Board(profile.w.office)
+    board.show()
+    assert board.cases.count() == 1
+    board.status.setCurrentText("W toku")
+    board.owner.setText("Jan")
+    board.save()
+    board.refresh()
+    assert (
+        board.owner.text() == "Jan"
+        and team.read(team.board(s), key)["status"] == "W toku"
+    )
+    assert board.history.count() >= 2
+    board.hide()
+    hits = guidance.find_material(s, p, "Termin dostawy")
+    assert any(hit.sid == fact["sid"] for hit in hits)
+    other = s.new_project("Bez dostępu")
+    assert not guidance.find_material(s, other, "Termin dostawy")
+
+
+def test_trace(profile):
+    from wallfice.ui.life import Timeline
+
+    store, p = profile.store, profile.p
+
+    def content(text):
+        doc = Document()
+        doc.add_paragraph(text)
+        b = BytesIO()
+        doc.save(b)
+        return b.getvalue()
+
+    doc = DocumentDraft(store, p, "docx", "Pracownia", content("Wersja pierwsza"))
+    doc.change(content("Wersja druga"))
+    win = Timeline(profile.h.start)
+    win.reload()
+    idx = next(
+        i
+        for i in range(win.log.count())
+        if "Wersja pierwsza" in (win.log.setCurrentRow(i) or win.view.toPlainText())
+    )
+    old = win.row()
+    copy = versions.copy_version(store, p, "docx", doc.id, old["id"], "Pracownia")
+    assert copy.id != doc.id
+    assert "Wersja pierwsza" in Document(BytesIO(copy.data)).element.xml
+    assert "Wersja druga" in Document(BytesIO(doc.data)).element.xml
