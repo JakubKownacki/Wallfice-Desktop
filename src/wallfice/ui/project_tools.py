@@ -83,7 +83,10 @@ def run(start,key,text=''):
     if key=='project_update':return o.update_release()
     if key=='project_help':return o.simple.launch('help')
     if key=='project_sort':return o.simple.launch('sort')
-    if key=='project_setup':return o.first_run.reopen()
+    if key=='project_setup':
+        h.change(False,False)
+        w.views.setCurrentWidget(o)
+        return o.first_run.reopen()
     if key=='project_text_size':
         from PySide6.QtWidgets import QInputDialog
         selected,ok=QInputDialog.getItem(h,'Rozmiar tekstu','Wybierz zmianę',['Powiększ tekst','Pomniejsz tekst'],0,False)

@@ -447,3 +447,89 @@ def test_offer_text_survives_pdf_export(profile):
     for extraction in (plain, text):
         assert sentence in " ".join(extraction.split())
         assert "Cena obejmuje transport." in " ".join(extraction.split())
+
+
+def test_setup_from_catalog(profile, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QFileDialog
+    from wallfice.office.folder_index import folders
+    from wallfice.ui.sheet_editor import SheetEditor
+    from openpyxl import load_workbook
+    import shutil
+
+    w = profile.w
+    h = profile.h
+    office = w.office
+    panel = office.first_run
+    panel.dismiss()
+    w.views.setCurrentIndex(1)
+    h.start.show_catalog()
+    h.start.catalog.buttons["project_setup"].click()
+    QTest.qWait(50)
+    assert panel.isVisible() and panel.folder_button.isVisible()
+    root = tmp_path / "Materiały"
+    root.mkdir()
+    source = ROOT / "examples/Kosztorys-0.14/Oferta-remontu-biura.csv"
+    shutil.copyfile(source, root / source.name)
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args: str(root))
+    panel.folder_button.click()
+    office.timer.stop()
+    row = profile.store.db.execute(
+        "SELECT * FROM office_inputs WHERE project=?", (profile.p,)
+    ).fetchone()
+    assert row["address"] == str(root)
+    folders(profile.store, row, lambda: False, lambda *_: None)
+    office.refresh()
+    assert panel.estimate_button.isEnabled()
+    panel.estimate_button.click()
+    QTest.qWait(80)
+    editor = w.findChild(SheetEditor)
+    assert editor and editor.isVisible()
+    output = tmp_path / "Kosztorys.xlsx"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *a, **k: (str(output), ""))
+    editor.download()
+    book = load_workbook(output, data_only=True)
+    assert book["Podsumowanie"]["F5"].value == 1645
+    book.close()
+
+
+def test_reopen_comparison_from_catalog(tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QTextBrowser
+    from PySide6.QtCore import QTimer
+    from wallfice.readers.files import read_file
+    from wallfice.domain.offers import ranking
+
+    monkeypatch.setenv("WALLFICE_HOME", str(tmp_path))
+    app = QApplication.instance() or QApplication([])
+    root = tmp_path / "profile"
+    store = open_workspace(root)
+    project = store.new_project("Trzy oferty")
+    for path in sorted((ROOT / "examples/offers").glob("Oferta_*.pdf")):
+        store.ingest(project, read_file(path))
+    expected = ranking(store.rows(project))
+    assert "brak okresu" in expected
+    store.db.close()
+    store = open_workspace(root)
+    w = Window(store, dashboard=True, tabbed=True, project=project)
+    w.office.timer.stop()
+    h = dom.install(w, True)
+    w.show()
+    h.start.show_catalog()
+    captured = []
+
+    def read_report():
+        dialog = app.activeModalWidget()
+        if dialog:
+            try:
+                captured.append(dialog.findChild(QTextBrowser).toPlainText())
+            finally:
+                dialog.reject()
+
+    try:
+        QTimer.singleShot(60, read_report)
+        h.start.catalog.buttons["project_result"].click()
+        assert captured and expected in captured[0]
+    finally:
+        w.hide()
+        w.deleteLater()
+        app.processEvents()
+        store.db.close()
