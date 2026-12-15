@@ -246,3 +246,59 @@ def test_trace(profile):
     assert copy.id != doc.id
     assert "Wersja pierwsza" in Document(BytesIO(copy.data)).element.xml
     assert "Wersja druga" in Document(BytesIO(doc.data)).element.xml
+
+
+def test_compact_require_identical_evidence():
+    from types import SimpleNamespace
+
+    src = {
+        "name": "Stawka.pdf",
+        "id": 123,
+        "parts": [
+            {
+                "label": "Strona 1",
+                "text": "Pracownia Rzeka | Oferta KN/529\nPakiet na 17 osób\nAbonament: 150,50 EUR brutto za rok",
+            }
+        ],
+    }
+
+    def read(answer):
+        pieces = {p["part"]: p for p in next(analysis.batches(src, 5000))}
+        return analysis.compact_offer(
+            SimpleNamespace(ask=lambda *a: answer), src, pieces
+        )
+
+    expected = dict(typ="oferta", numer="KN/529", okres="rok")
+    assert read(expected)["records"][0]["price"]["unit"] == "EUR"
+    for override in [dict(typ="inne"), dict(numer="KN/520"), dict(okres="brak")]:
+        with pytest.raises(ValueError):
+            read(expected | override)
+    text = src["parts"][0]["text"]
+    for extra in [
+        "\nKorekta: 29,00 EUR netto",
+        "\nNie przyjmować oferty",
+        "\nOferta P-11",
+        "\nAnulowana",
+    ]:
+        src["parts"][0]["text"] = text + extra
+        assert read(expected) is None
+
+
+def test_update_missing_reference(profile):
+    from PySide6.QtWidgets import QMessageBox
+    from PySide6.QtCore import QTimer
+    import sys
+
+    if sys.platform == "win32" and (ROOT / "Wallfice-Setup.exe").exists():
+        pytest.skip("Requires an isolated source tree without an installed reference")
+    info = []
+
+    def dismiss():
+        dlg = profile.app.activeModalWidget()
+        if isinstance(dlg, QMessageBox):
+            info.append(dlg.text())
+            dlg.accept()
+
+    QTimer.singleShot(100, dismiss)
+    profile.h.start.run("project_update")
+    assert len(info) == 1 and "nowszego wydania" in info[0]

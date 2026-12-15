@@ -74,9 +74,12 @@ ALIASES={'rescue':'Ratunek usunięte pliki pendrive dysk USB odzyskiwanie',
  'mail':'email e-mail gmail korespondencja skrzynka wiadomości',
  'local_ai':'sztuczna inteligencja offline Qwen model konfiguracja GGUF'}
 ALIASES.update(ocr='skan skanowanie odczytaj tekst rozpoznawanie',scan='skan skanuj',mp4='zmniejsz film kompresuj wideo',project_compare='porównaj ceny porównywanie ofert',project_backup='zapisz kopię kopia zapasowa backup',cleanup='porządkuj pliki',appearance='ustawienia wygląd motyw tryb ciemny')
+_INDEX = {key:intent.clean(' '.join((ALL[key],TOOLS.get(key,PROJECT_TOOLS.get(key,('','','')))[2],ALIASES.get(key,'')))) for key in ALL}
+
 def tool_matches(key,query):
     if key not in ALL:return False
-    haystack=intent.clean(' '.join((ALL[key],TOOLS.get(key,PROJECT_TOOLS.get(key,('','','')))[2],ALIASES.get(key,''))))
+    if not query:return True
+    haystack=_INDEX[key]
     return all(word in haystack for word in intent.clean(query).split())
 
 class Tile(QPushButton):
@@ -176,7 +179,9 @@ class Start(QWidget):
         main.addStretch();box.addStretch()
         self.profile.setToolTip("Zestaw skrótów dodatkowych")
     def display(self,page,active):
-        self.h.change(True,False);self.h.select(6)
+        self.h.change(True,False)
+        if self.h.tabs.currentIndex()!=6:self.h.select(6)
+        if page==self.extras:self.side.refresh()
         self.pages.setCurrentWidget(page);self.pages.updateGeometry();self.updateGeometry()
         self.h.active=active;self.h.sync();self.h.update()
     def advanced(self):

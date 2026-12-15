@@ -141,7 +141,6 @@ class Home(QWidget):
         self.active=0 if i==6 else 1
         if i==6:
             self.start.pages.setCurrentWidget(self.start.dashboard)
-            self.start.side.refresh()
             self.start.dashboard.refresh()
         if i==3:self.reload_archive()
         self.scroll.verticalScrollBar().setValue(0)
@@ -306,9 +305,12 @@ def install(w,initial):
     home=w.dom=Home(w);w.mode_stack.addWidget(home)
     layout.insertWidget(0,home.rail)
     w.rail.hide()
-    shortcut=btn("Pulpit",lambda:home.change(True),"Files")
-    header.insertWidget(1,shortcut)
-    header.insertWidget(2,btn('Narzędzia',lambda:(home.change(True),home.start.show_catalog()),'Grid2X2'))
+    # The shared rail owns navigation. The comparison pane retains its files
+    # and result, with project switching and calendar available in the catalog.
+    nav=w.home_btn.parentWidget()
+    for control in nav.findChildren(QPushButton,options=Qt.FindDirectChildrenOnly):
+        if control is not w.report_btn:control.hide()
+    header.insertWidget(1,btn('Zmień projekt',w.projects_dialog,'Files'))
     home.change(initial,False)
     QApplication.styleHints().colorSchemeChanged.connect(home.system_theme)
     return home

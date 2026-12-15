@@ -197,6 +197,9 @@ class Catalog(QWidget):
         if category>len(self.groups):
             from .design.library import read_list
             special=read_list(self.start.store,0,'favorite3' if category==len(self.groups)+1 else 'local_actions')
+        state=(query,category,self.columns,tuple(special or ()))
+        if getattr(self,'last_filter',None)==state and self.visible_keys:return
+        self.last_filter=state
         for i,(section,grid,keys) in enumerate(self.blocks,1):
             shown=[key for key in keys if (category==0 or category==i or (special is not None and key in special)) and tool_matches(key,query)]
             for key in keys:

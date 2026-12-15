@@ -317,6 +317,14 @@ class Dashboard(QWidget):
         d.deleteLater()
 
     def refresh(self):
+        if (
+            self.tasks.count() == 2
+            and getattr(self, "_empty_tasks", False)
+            and not self.h.w.office.cards
+            and not planner.entries(self.h.db)
+        ):
+            self.refresh_files()
+            return
         while self.tasks.count() > 1:
             w = self.tasks.takeAt(1).widget()
             if w:
@@ -360,6 +368,7 @@ class Dashboard(QWidget):
                 for a in w.office.cards[:3]
             )
         items.extend(dayitem(r) for r in days[1:3])
+        self._empty_tasks = not items
         if not items:
             t = label("Nie masz obecnie spraw wymagających uwagi", "mini", True)
             t.setAlignment(Qt.AlignCenter)
@@ -390,6 +399,9 @@ class Dashboard(QWidget):
             self.tasks.addWidget(b)
         if items:
             self.tasks.addStretch()
+        self.refresh_files()
+
+    def refresh_files(self):
         self.recents.refresh()
         empty = not self.recents.topLevelItemCount()
         self.recents.setVisible(not empty)
