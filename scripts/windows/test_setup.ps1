@@ -20,7 +20,55 @@ $python = Join-Path $root 'runtime/python.exe'
 $pythonw = Join-Path $root 'runtime/pythonw.exe'
 $exe = Join-Path $root 'Wallfice.exe'
 $remove = Join-Path $root 'Odinstaluj.exe'
-$install = Start-Process -FilePath $file -ArgumentList '/S' -Wait -PassThru
+function Confirm-WallficeWindow {
+$ready = $false
+for ($i=0; $i -lt 60; $i++) {
+    Start-Sleep -Seconds 1
+    $app = Get-Process -Name pythonw -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $pythonw -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+    if ($app -and $app.Responding -and $app.MainWindowTitle -like 'Wallfice 3.0.0*Wersja testowa*') {
+        Write-Host "Otwarto okno $($app.MainWindowTitle)"
+        $ready = $true
+        $null = $app.CloseMainWindow()
+        if (-not $app.WaitForExit(15000)) { throw 'Program nie zamknął się po teście' }
+        break
+    }
+}
+if (-not $ready) { throw 'Brak potwierdzenia otwarcia okna Wallfice' }
+}
+$interactive = $file -like '*-Windows-x64.exe'
+if ($interactive) {
+    # Exercise the actual default choices without manually supplying the model.
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class SetupButton {
+    [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h, int id);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
+}
+'@
+    $install = Start-Process -FilePath $file -PassThru
+    $clicked = $false
+    for ($i=0; $i -lt 120; $i++) {
+        Start-Sleep -Milliseconds 250
+        $install.Refresh()
+        if ($install.HasExited) { break }
+        $button = [SetupButton]::GetDlgItem($install.MainWindowHandle,1)
+        if ($button -eq [IntPtr]::Zero) { continue }
+        $label = [Text.StringBuilder]::new(120)
+        $null = [SetupButton]::GetWindowText($button,$label,120)
+        if ($label.ToString().Replace('&','') -eq 'Instaluj') {
+            $clicked = [SetupButton]::PostMessage($button,0xF5,[IntPtr]::Zero,[IntPtr]::Zero)
+            break
+        }
+    }
+    if (!$clicked) { throw 'Brak przycisku Instaluj' }
+    Write-Host 'OK single Install click'
+    if (!$install.WaitForExit(1200000)) { throw 'Installation did not complete' }
+} else {
+    $install = Start-Process -FilePath $file -ArgumentList '/S' -Wait -PassThru
+}
 if ($install.ExitCode -ne 0) { throw "Kod błędu instalacji $($install.ExitCode)" }
 if (!(Test-Path $registry) -or !(Test-Path $remove)) { throw 'Brak wpisu deinstalatora' }
 if ((Get-Item $exe).VersionInfo.ProductVersion -ne '3.0.0.0') { throw 'Zła wersja aplikacji' }
@@ -35,7 +83,11 @@ if ($SignedSource) {
 & $python -I -B -X utf8 (Join-Path $PSScriptRoot 'inspect_install.py') $root (Resolve-Path $Manifest).Path
 if ($LASTEXITCODE -ne 0) { throw 'Niezgodność zainstalowanych składników' }
 Write-Host 'OK Zainstalowano Wallfice 3.0.0'
-if ($file -like '*Full-Offline-x64.exe') {
+if ($interactive) {
+    Confirm-WallficeWindow
+    Write-Host 'OK automatic launch after setup'
+}
+if ($interactive -or $file -like '*Full-Offline-x64.exe') {
     & $python -I -B -X utf8 (Join-Path $PSScriptRoot 'model_probe.py')
     if ($LASTEXITCODE -ne 0) { throw 'Local GGUF integration failed' }
 }
@@ -66,19 +118,7 @@ try {
 }
 $start = Start-Process -FilePath $exe -PassThru
 if (-not $start.WaitForExit(20000) -or $start.ExitCode -ne 0) { throw 'Błąd programu startowego' }
-$ready = $false
-for ($i=0; $i -lt 60; $i++) {
-    Start-Sleep -Seconds 1
-    $app = Get-Process -Name pythonw -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $pythonw -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
-    if ($app -and $app.Responding -and $app.MainWindowTitle -like 'Wallfice 3.0.0*Wersja testowa*') {
-        Write-Host "Otwarto okno $($app.MainWindowTitle)"
-        $ready = $true
-        $null = $app.CloseMainWindow()
-        if (-not $app.WaitForExit(15000)) { throw 'Program nie zamknął się po teście' }
-        break
-    }
-}
-if (-not $ready) { throw 'Brak potwierdzenia otwarcia okna Wallfice' }
+Confirm-WallficeWindow
 if ($file -like '*-Offline-x64.exe' -and $file -notlike '*Full-Offline*') {
     $reinstall = Start-Process -FilePath $file -ArgumentList '/S' -Wait -PassThru
     if ($reinstall.ExitCode -ne 0 -or (Get-Content $marker) -ne 'test') { throw 'Reinstallation failed' }

@@ -4,7 +4,7 @@
 
 ## Pobieranie przy instalacji
 
-Instalator internetowy pobiera około 562 MB z serwerów PyPI (files.pythonhosted.org), GitHub, Hugging Face i Argos Translate oraz ich sieci dostarczania plików. Operatorzy otrzymują m.in. adres IP, nazwę żądanego pakietu i identyfikator instalatora. Instalator nie wysyła dokumentów ani profilu użytkownika. Pobieranie jest konieczne do instalacji. Aby z niego zrezygnować, zamknij kreator przed kliknięciem Zainstaluj. Po instalacji edytory i tworzenie napisów działają lokalnie.
+Domyślnie zaznaczone pobieranie modelu Qwen3 z Hugging Face zajmuje 2,50 GB. Możesz je wyłączyć przed kliknięciem „Instaluj”. Wraz z modelem instalator pobierze około 3,06 GB. Bez modelu instalator internetowy pobiera około 562 MB z serwerów PyPI (files.pythonhosted.org), GitHub, Hugging Face i Argos Translate oraz ich sieci dostarczania plików. Operatorzy otrzymują m.in. adres IP, nazwę żądanego pakietu i identyfikator instalatora. Instalator nie wysyła dokumentów ani profilu użytkownika. Pobieranie jest konieczne do instalacji. Aby z niego zrezygnować, zamknij kreator przed kliknięciem „Instaluj”. Po instalacji edytory i tworzenie napisów działają lokalnie.
 
 Zasady dostawców można sprawdzić w serwisach [PyPI](https://policies.python.org/pypi.org/Privacy-Notice/), [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement), [Hugging Face](https://huggingface.co/privacy) i [Argos Translate](https://argosopentech.com/).
 
@@ -24,7 +24,7 @@ Domyślny katalog danych w Windows to `%LOCALAPPDATA%\Wallfice`. Zmienna WALLFIC
 
 ## Zmiany w systemie
 
-Instalator zapisuje program w katalogu użytkownika, dodaje skróty w menu Start i rejestruje deinstalator. Integracja z Eksploratorem, skrót na pulpicie i kreator modelu tekstowego są opcjonalne. Włączenie przypomnień poza otwartym programem wymaga osobnego potwierdzenia. [Zadanie w Harmonogramie Windows](src/wallfice/ui/alarm_task.py) może wtedy sprawdzać terminy co pięć minut po zalogowaniu. Możesz je usunąć za pomocą tego samego ustawienia.
+Instalator zapisuje program w katalogu użytkownika, dodaje skróty w menu Start i rejestruje deinstalator. Integracja z Eksploratorem, skrót na pulpicie i pobieranie modelu tekstowego są opcjonalne. Włączenie przypomnień poza otwartym programem wymaga osobnego potwierdzenia. [Zadanie w Harmonogramie Windows](src/wallfice/ui/alarm_task.py) może wtedy sprawdzać terminy co pięć minut po zalogowaniu. Możesz je usunąć za pomocą tego samego ustawienia.
 
 ## Kontrola nad danymi
 

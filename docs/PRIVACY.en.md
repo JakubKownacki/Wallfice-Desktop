@@ -2,11 +2,11 @@
 
 [Polski](../PRIVACY.md) · [Release record](RELEASE.md) · [Report a concern](../SECURITY.md)
 
-This summary describes Wallfice 3.0.0 for Windows x64. The installer displays the [Polish notice shipped in this release](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v3.0.0/PRIVACY.md) before installation.
+This summary describes Wallfice 3.0.0 for Windows x64. The installer links to the [Polish notice shipped in this release](../PRIVACY.md) before installation.
 
 ## Installation
 
-The desktop app installs for the current Windows user. The installer downloads 32 required packages (561,971,839 bytes in total) over HTTPS. The [manifest](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0/components.json) records the source URLs and file hashes. These requests disclose the client's IP address, requested file and installer user agent to the providers and their delivery networks. They do not upload documents or the local profile. Close the setup wizard before choosing Install if you do not want those downloads.
+The desktop app installs for the current Windows user. Online setup selects the optional 2.50 GB Qwen3 download from Hugging Face by default. Uncheck it before installation to skip it. The online installer also downloads 32 required packages (561,971,839 bytes in total) over HTTPS. The components.json manifest records the source URLs and file hashes. These requests disclose the client's IP address, requested file and installer user agent to the providers and their delivery networks. They do not upload documents or the local profile. Close the setup wizard before choosing Install if you do not want those downloads.
 
 | Provider | Purpose |
 | --- | --- |
@@ -15,7 +15,7 @@ The desktop app installs for the current Windows user. The installer downloads 3
 | [Hugging Face](https://huggingface.co/privacy) | Speech model and an optional text model |
 | [Argos Translate](https://argosopentech.com/) | Polish and English translation packages from argos-net.com |
 
-The installer writes to the user’s Programs directory, adds Start menu shortcuts and registers the uninstaller under the current user. Explorer integration and the text model wizard are optional. A desktop shortcut can be created on the last page. [Installer source](../scripts/windows/Wallfice.nsi)
+The installer writes to the user’s Programs directory, adds Start menu shortcuts and registers the uninstaller under the current user. Explorer integration and the text model download are optional. A desktop shortcut can be created on the first page. [Installer source](../scripts/windows/Wallfice.nsi)
 
 ## What stays on the computer
 

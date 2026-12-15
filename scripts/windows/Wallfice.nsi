@@ -20,31 +20,19 @@ VIAddVersionKey "ProductVersion" "${VERSION}.0"
 VIAddVersionKey "FileDescription" "Instalator Wallfice dla Windows x64"
 VIAddVersionKey "FileVersion" "${VERSION}.0"
 VIAddVersionKey "LegalCopyright" "Wallfice contributors"
-Var ModelSetup
+Var ModelArgs
+Var PrivacyButton
+AutoCloseWindow true
+
 !define MUI_ICON "${PAYLOAD}/src/wallfice/resources/wallfice.ico"
 !define MUI_UNICON "${PAYLOAD}/src/wallfice/resources/wallfice.ico"
-!define MUI_WELCOMEPAGE_TITLE "Zainstaluj Wallfice"
-!ifdef OFFLINE
-!define MUI_WELCOMEPAGE_TEXT "Wersja testowa. Sprawdź podpis wydawcy przed instalacją. Instalacja lokalna nie pobiera plików. Przygotuj 2 GB wolnego miejsca lub 5 GB z modelem Qwen. Zamknij Wallfice. Sprawdź kopię danych i sumy kontrolne instalatora."
-!define MUI_COMPONENTSPAGE_TEXT_TOP "Biblioteki, modele mowy i tłumaczenia są w pakiecie. Model Qwen z tego samego folderu zostanie sprawdzony i skopiowany. Wersja Full wymaga całego modelu."
-!else
-!define MUI_WELCOMEPAGE_TEXT "Wersja testowa. Sprawdź podpis wydawcy przed instalacją. Instalacja wymaga internetu i 1,5 GB wolnego miejsca. Pobierzemy około 562 MB z PyPI, GitHub, Hugging Face i Argos. Dostawcy zobaczą adres IP. Instalator sprawdzi sumy SHA-256 pobranych składników.$\r$\n$\r$\nProgram zostanie zainstalowany na Twoim koncie. Jeśli Wallfice jest już otwarty, zamknij go przed kontynuowaniem."
-!define MUI_COMPONENTSPAGE_TEXT_TOP "Modele napisów pobiorą się automatycznie. Integracja z Eksploratorem jest opcjonalna. Do analizy tekstu można osobno dodać Qwen3 z dysku lub z huggingface.co (2,50 GB)."
-!endif
-!insertmacro MUI_PAGE_WELCOME
-!define MUI_LICENSEPAGE_TEXT_TOP "Prywatność i informacje o połączeniach sieciowych"
-!define MUI_LICENSEPAGE_TEXT_BOTTOM "Zapoznaj się z opisem przed instalacją. Kliknij Dalej, aby wybrać składniki."
-!define MUI_LICENSEPAGE_BUTTON "Dalej >"
-!insertmacro MUI_PAGE_LICENSE "${PAYLOAD}/PRIVACY.md"
-!insertmacro MUI_PAGE_COMPONENTS
+!include "nsDialogs.nsh"
+!include "Sections.nsh"
+Var AIChoice
+Var DesktopChoice
+Var ExplorerChoice
+Page custom OptionsPage OptionsLeave
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_RUN "$INSTDIR\Wallfice.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Uruchom Wallfice"
-!define MUI_FINISHPAGE_RUN_PARAMETERS "$ModelSetup"
-!define MUI_FINISHPAGE_SHOWREADME
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "Utwórz skrót na pulpicie"
-!define MUI_FINISHPAGE_SHOWREADME_FUNCTION DesktopShortcut
-!insertmacro MUI_PAGE_FINISH
 !ifndef FINAL_UNINSTALLER
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
@@ -62,6 +50,45 @@ Function .onInit
     MessageBox MB_OK "Wallfice wymaga Windows 10 lub nowszego."
     Abort
   ${EndIf}
+FunctionEnd
+
+Function OptionsPage
+  !insertmacro MUI_HEADER_TEXT "Zainstaluj Wallfice 3.0" "Po instalacji program otworzy się automatycznie."
+  InitPluginsDir
+  File /oname=$PLUGINSDIR\Prywatnosc.txt "${PAYLOAD}/PRIVACY.md"
+  nsDialogs::Create 1018
+  Pop $0
+  ${If} $0 == error
+    Abort
+  ${EndIf}
+  !ifdef OFFLINE
+    ${NSD_CreateLabel} 0 0 100% 42u "Instalacja lokalna bez pobierania. Przygotuj 2 GB lub 5 GB z modelem Qwen z tego folderu. Wariant Full wymaga modelu. Zamknij Wallfice."
+    Pop $0
+  !else
+    ${NSD_CreateLabel} 0 0 100% 42u "Pobieranie z PyPI, GitHub, Argos i Hugging Face (3,06 GB lub 562 MB bez AI). Dostawcy zobaczą adres IP. Przygotuj 5 GB i zamknij Wallfice."
+    Pop $0
+    ${NSD_CreateCheckbox} 0 44u 100% 14u "Pobierz lokalny model AI Qwen3 (2,50 GB)"
+    Pop $AIChoice
+    ${NSD_Check} $AIChoice
+  !endif
+  ${NSD_CreateCheckbox} 0 62u 100% 14u "Utwórz skrót na pulpicie"
+  Pop $DesktopChoice
+  ${NSD_Check} $DesktopChoice
+  ${NSD_CreateCheckbox} 0 80u 100% 14u "Dodaj narzędzia do menu Eksploratora"
+  Pop $ExplorerChoice
+  ${NSD_CreateLink} 0 103u 100% 14u "Prywatność i informacje o połączeniach"
+  Pop $PrivacyButton
+  ${NSD_OnClick} $PrivacyButton Privacy
+  ${NSD_CreateLabel} 0 122u 100% 16u "Wersja testowa. Zachowaj kopię danych."
+  Pop $0
+  GetDlgItem $0 $HWNDPARENT 1
+  SendMessage $0 ${WM_SETTEXT} 0 "STR:Instaluj"
+  nsDialogs::Show
+FunctionEnd
+
+Function Privacy
+  Pop $0
+  ExecShell "open" "$PLUGINSDIR\Prywatnosc.txt"
 FunctionEnd
 
 Function DesktopShortcut
@@ -85,7 +112,7 @@ Section "Wallfice • Centrum pracy" Main
     nsExec::ExecToLog '"$Stage\runtime\python.exe" -I -B -X utf8 -u "$Stage\components.py" "$EXEPATH"'
   !else
   DetailPrint "Pobieranie i sprawdzanie składników Wallfice. Poczekaj na zakończenie."
-  nsExec::ExecToLog '"$Stage\runtime\python.exe" -I -B -X utf8 -u "$Stage\components.py"'
+  nsExec::ExecToLog '"$Stage\runtime\python.exe" -I -B -X utf8 -u "$Stage\components.py" $ModelArgs'
   !endif
   Pop $0
   StrCmp $0 "0" components_ok
@@ -167,9 +194,29 @@ Section /o "Eksplorator • menu pliku i Wyślij do" Explorer
   WriteRegStr HKCU "Software\Classes\*\shell\WallficeQuick\command" "" '"$INSTDIR\Wallfice.exe" --actions "%1"'
 SectionEnd
 
-Section /o "Kreator lokalnego AI po uruchomieniu" AI
-  StrCpy $ModelSetup '--setup-ai "$EXEDIR"'
-SectionEnd
+Function OptionsLeave
+  !ifndef OFFLINE
+    ${NSD_GetState} $AIChoice $0
+    ${If} $0 == ${BST_CHECKED}
+      StrCpy $ModelArgs "--with-model"
+    ${EndIf}
+  !endif
+  ${NSD_GetState} $DesktopChoice $DesktopChoice
+  ${NSD_GetState} $ExplorerChoice $0
+  ${If} $0 == ${BST_CHECKED}
+    !insertmacro SelectSection ${Explorer}
+  ${EndIf}
+FunctionEnd
+
+Function .onInstSuccess
+  IfSilent done
+  ${If} $DesktopChoice == ${BST_CHECKED}
+    Call DesktopShortcut
+  ${EndIf}
+  SetOutPath "$INSTDIR"
+  Exec '"$INSTDIR\Wallfice.exe"'
+  done:
+FunctionEnd
 
 !ifdef EXPORT_UNINSTALLER
   !uninstfinalize 'cp "%1" "${EXPORT_UNINSTALLER}"' = 0

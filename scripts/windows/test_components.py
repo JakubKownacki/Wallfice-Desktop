@@ -3,8 +3,34 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import hashlib, json, unittest
 import components
+from unittest.mock import patch
 
 class Checks(unittest.TestCase):
+    def test_model_transfer(self):
+        payload=b"test model"
+        meta=dict(size=len(payload),sha256=hashlib.sha256(payload).hexdigest())
+        for data in (payload,payload[:-1],b"bad model!"):
+            with TemporaryDirectory() as d, patch.object(components,"MODEL_META",meta), patch.object(
+                    components,"download",lambda spec,p:p.write_bytes(data)):
+                root=Path(d)
+                dest=root/"models"/components.MODEL
+                if data==payload:
+                    components.install_model(root)
+                    self.assertEqual(dest.read_bytes(),data)
+                    with self.assertRaises(FileExistsError):
+                        components.install_model(root)
+                    self.assertEqual(dest.read_bytes(),data)
+                else:
+                    with self.assertRaises(ValueError):
+                        components.install_model(root)
+                    self.assertEqual(list(dest.parent.iterdir()),[])
+
+    def test_same_online_and_usb_model(self):
+        import offline_verify as usb
+        self.assertEqual((usb.MODEL,usb.SIZE,usb.SHA),
+                         (components.MODEL,components.MODEL_META["size"],components.MODEL_META["sha256"]))
+        self.assertTrue(components.MODEL_META["url"].endswith("/"+usb.MODEL+"?download=true"))
+
     def test_bad_path(self):
         with TemporaryDirectory() as d:
             root=Path(d)

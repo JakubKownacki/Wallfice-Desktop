@@ -85,9 +85,39 @@ def assemble(root, cache=None):
                 data.unlink()
     print('Zweryfikowano wszystkie skladniki.',flush=True)
 
+MODEL = "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+MODEL_META = {
+    "size": 2497281120,
+    "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "url": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/"
+           "1e1094e82febb22ad75c2802fc1cbc94c74f8481/" + MODEL + "?download=true",
+}
+
+
+def install_model(root):
+    """Only invoked after the explicit online installation choice."""
+    folder = root / "models"
+    folder.mkdir()
+    dest = folder / MODEL
+    if shutil.disk_usage(root).free < MODEL_META["size"] + (64 << 20):
+        raise OSError("Brak miejsca na lokalny model.")
+    print("Qwen3 — pobieranie i sprawdzanie 2,50 GB", flush=True)
+    with TemporaryDirectory(dir=folder) as temp:
+        part = Path(temp) / "model.part"
+        download(MODEL_META, part)
+        check(part, MODEL_META["size"], MODEL_META["sha256"])
+        part.rename(dest)
+    print("Model Qwen3 gotowy.", flush=True)
+
+
 if __name__ == '__main__':
     try:
-        assemble(Path(__file__).resolve().parent)
+        root = Path(__file__).resolve().parent
+        if sys.argv[1:] not in ([], ["--with-model"]):
+            raise ValueError("Nieznany wariant instalacji.")
+        assemble(root)
+        if sys.argv[1:]:
+            install_model(root)
     except Exception as exc:
         # Keep network addresses, redirect tokens and user paths out of public test logs.
         print('Blad instalacji:',type(exc).__name__,flush=True)
