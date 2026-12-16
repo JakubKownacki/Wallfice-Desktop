@@ -195,6 +195,8 @@ def build(e):
     from .slides import Canvas,font_data
     e.multi=set();e.guides=True;e.grid=False
     layout=QVBoxLayout(e);layout.setSpacing(6);layout.setContentsMargins(8,6,8,7)
+    from .design.theme import bind
+    bind(e, '')
     r=e.ribbon=Strip(e,'#007f87');layout.addWidget(r);b=r.command
     from .design.studio import badge
     from PySide6.QtWidgets import QLabel

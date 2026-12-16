@@ -67,7 +67,7 @@ class PageScroll(QScrollArea):
     def __init__(self,e):
         super().__init__();self.e=e;self.timer=QTimer(self);self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.fit)
-        self.setStyleSheet('QScrollArea{background:#e2e8ef;border:1px solid #d5dfe6;border-radius:7px}')
+        self.setObjectName('pdfPaperScroll')
     def fit(self):
         e=self.e
         if e.current_index>=0 and e.zoom.currentIndex() in (0,5) and not (e.region or e.preview.stroke or e.preview.corner or e.selected_boxes):
@@ -132,6 +132,9 @@ def palette(names):
 
 def build(e):
     from .daily import history
+    from .design.theme import bind
+    e.setObjectName("pdfStudio")
+    bind(e, "")
     from .pdf_compare import compare
     r=e.ribbon=Strip(e,'#007f87');e.tools.addWidget(r);b=r.command
     from .design.studio import badge

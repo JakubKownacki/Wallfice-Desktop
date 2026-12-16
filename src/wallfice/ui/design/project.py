@@ -7,17 +7,18 @@ import sqlite3
 from PySide6.QtCore import QStandardPaths, QUrl, Qt
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QFrame,
-    QGridLayout, QHeaderView, QLineEdit, QPlainTextEdit, QScrollArea, QTableWidget,
+    QGridLayout, QHeaderView, QLineEdit, QPlainTextEdit, QScrollArea, QSizePolicy, QTableWidget,
     QTableWidgetItem, QVBoxLayout, QWidget)
 from ...office import guard, hub, project_pack as pack
 from ...office.intent import clean
-from ..dom_widgets import btn, label, row, notice
+from ..dom_widgets import btn, label, row, notice, confirm
 from .theme import bind
 from .library import local, remember
 
 
 def requested(text):
     q = clean(text)
+    q = re.sub(r"\bz (?:mojego |ostatniego )?kosztorysu\b", "", q)
     types = {k for k, pattern in (("pptx", r"prezentacj\w*|slajdy|pptx"),
                                   ("docx", r"dokument\w*|docx"), ("pdf", "pdf"),
                                   ("xlsx", r"kosztorys\w*|arkusz\w*|xlsx"),
@@ -35,6 +36,8 @@ class ProjectDialog(QDialog):
     def __init__(self, parent, w, text="", sheet=None):
         super().__init__(parent)
         self.w, self.store, self.project = w, w.store, w.project
+        if sheet and sheet.draft.project != self.project:
+            raise ValueError("Otwórz kosztorys w jego projekcie.")
         self.source_sheet = sheet.draft.id if sheet else None
         self.check_project()
         self.setWindowTitle("Wallfice   /   Materiały projektu")
@@ -53,6 +56,7 @@ class ProjectDialog(QDialog):
         area.setFrameShape(QFrame.NoFrame)
         body.addWidget(area, 1)
         pane = QWidget()
+        pane.setObjectName("projectForm")
         area.setWidget(pane)
         form = QVBoxLayout(pane)
         form.setContentsMargins(4, 4, 12, 4)
@@ -84,14 +88,18 @@ class ProjectDialog(QDialog):
             options.addWidget(option, i // 3, i % 3)
             self.outputs[key] = option
         form.addLayout(options)
-        self.costs = QCheckBox("Dodaj kwoty do materiałów")
+        self.costs = QCheckBox("Uwzględnij ceny")
+        self.import_sheet = btn("Wczytaj z arkusza…", self.choose_sheet)
+        self.import_sheet.setToolTip("Użyj zapisanego kosztorysu z tego projektu.")
+        self.import_sheet.setVisible(not sheet and bool(self.drafts()))
         self.costs.setChecked(self.outputs["xlsx"].isChecked())
-        self.prices = QCheckBox("Pokaż ceny również na stronie")
+        self.prices = QCheckBox("Pokaż ceny na stronie")
         self.basis = QComboBox()
         self.basis.addItems(["netto", "brutto"])
         self.basis.setAccessibleName("Rodzaj cen w złotych")
-        form.addLayout(row(self.costs, self.basis, None, self.prices))
+        form.addLayout(row(self.costs, self.basis, self.import_sheet, None, self.prices))
         self.budget = QWidget()
+        self.budget.setMaximumHeight(204)
         panel = QVBoxLayout(self.budget)
         panel.setContentsMargins(0, 0, 0, 0)
         self.table = QTableWidget(0, 4)
@@ -121,23 +129,69 @@ class ProjectDialog(QDialog):
         self.outputs["xlsx"].toggled.connect(self.sync)
         self.outputs["html"].toggled.connect(self.sync)
         self.sync()
-        form.addWidget(label("3   Wybierz miejsce zapisu", "title"))
+
         desktop = Path(QStandardPaths.writableLocation(QStandardPaths.DesktopLocation) or Path.home())
         self.folder = desktop if desktop.is_dir() else Path.home()
-        self.location = label(str(self.folder), "mini", True)
-        form.addLayout(row((self.location, 1), btn("Zmień folder", self.choose, "FolderOpen")))
+        self.location = QLineEdit(str(self.folder))
+        self.location.setAccessibleName("Folder zapisu")
+        self.location.setReadOnly(True)
+        self.location.setToolTip(str(self.folder))
+        body.addLayout(row("3   Zapisz w", (self.location, 1), btn("Zmień folder", self.choose, "FolderOpen")))
         self.separate = QCheckBox("Załóż także nowy projekt w Wallfice")
         self.separate.setChecked(not sheet)
         self.separate.setVisible(not sheet)
-        form.addWidget(self.separate)
-        form.addWidget(label("Każdy zapis tworzy nowy folder. Strona index.html działa lokalnie. "
-                             "Nic nie zostanie opublikowane. Zmiany w gotowych plikach są niezależne.", "mini", True))
+        body.addWidget(self.separate)
+        form.addWidget(label("Powstanie nowy folder. Pliki można edytować niezależnie. "
+                             "Strona nie zostanie opublikowana.", "mini", True))
         self.go = btn("Utwórz pliki", self.generate, "Save", "go")
         self.go.setObjectName("createProjectFiles")
         self.go.setDefault(True)
         body.addLayout(row(btn("Anuluj", self.reject), None, self.go))
         self.paths = {}
         self.name.setFocus()
+        self.plan.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        self.table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+
+    def drafts(self):
+        return list(self.store.db.execute(
+            "SELECT id, title FROM sheet_drafts WHERE project=? ORDER BY id DESC",
+            (self.project,)))
+
+    def choose_sheet(self):
+        from PySide6.QtWidgets import QInputDialog
+        self.check_project()
+        drafts = self.drafts()
+        if not drafts:
+            return notice(self, "Brak zapisanych arkuszy w tym projekcie. Możesz wpisać ceny ręcznie.")
+        options = {f"{title}  ·  nr {key}":key for key, title in drafts}
+        choice, ok = QInputDialog.getItem(self, "Wybierz zapisany arkusz",
+            "Kosztorys Wallfice z bieżącego projektu", list(options), 0, False)
+        if ok and (not self.rows() or confirm(self, "Zastąpić wiersze formularza pozycjami z arkusza?")):
+            self.use_sheet(options[choice])
+
+    def use_sheet(self, ident):
+        from ...sheets.workspace import Draft
+        self.check_project()
+        draft = Draft.open(self.store, self.project, ident)
+        previous = self.source_sheet
+        self.source_sheet = draft.id
+        try:
+            self.check_project()
+            rows, basis = pack.from_book(draft.book)
+        except Exception:
+            self.source_sheet = previous
+            raise
+        self.table.setRowCount(0)
+        self.basis.setCurrentText(basis)
+        for values in rows:
+            self.add(values)
+        if not self.name.text().strip():
+            self.name.setText(draft.title)
+        self.separate.setChecked(False)
+        self.separate.setEnabled(False)
+        self.costs.setChecked(True)
+        self.prices.setChecked(False)
+        self.note.setText("Wczytano zapisany kosztorys. Sprawdź kwoty. Pliki pozostaną w bieżącym projekcie.")
 
     def sync(self, *_):
         sheet = self.outputs["xlsx"].isChecked()
@@ -146,7 +200,10 @@ class ProjectDialog(QDialog):
         self.costs.setEnabled(not sheet)
         self.budget.setVisible(self.costs.isChecked())
         self.basis.setVisible(self.costs.isChecked())
-        self.prices.setVisible(self.costs.isChecked() and self.outputs["html"].isChecked())
+        show_prices = self.costs.isChecked() and self.outputs["html"].isChecked()
+        if not show_prices:
+            self.prices.setChecked(False)
+        self.prices.setVisible(show_prices)
 
     def add(self, values=("", "", "szt.", "", "")):
         n = self.table.rowCount()
@@ -188,12 +245,17 @@ class ProjectDialog(QDialog):
         if folder:
             self.folder = Path(folder)
             self.location.setText(folder)
+            self.location.setToolTip(folder)
 
     def check_project(self):
         if self.project != self.w.project or self.store is not self.w.store:
             raise ValueError("Bieżący projekt się zmienił. Otwórz formularz ponownie.")
 
         if self.source_sheet is not None:
+            if not self.store.db.execute(
+                    "SELECT 1 FROM sheet_drafts WHERE project=? AND id=?",
+                    (self.project, self.source_sheet)).fetchone():
+                raise ValueError("Nie ma tego kosztorysu w bieżącym projekcie.")
             rows = self.store.db.execute(
                 "SELECT sid FROM artifact_evidence WHERE project=? AND kind='xlsx' AND draft=?",
                 (self.project, self.source_sheet))
@@ -202,7 +264,6 @@ class ProjectDialog(QDialog):
 
     def suggest(self):
         from .. import comparison
-        from ..dom_widgets import confirm
         self.check_project()
         name = self.name.text().strip()
         idea = " ".join((self.idea, name)).strip()
@@ -274,6 +335,8 @@ def open_project(parent, w, text="", sheet=None):
         if previous:
             def resume():
                 dialog.check_project()
+                if dialog.source_sheet is not None:
+                    return notice(dialog, "Zamknij formularz i wczytaj poprzedni przed importem arkusza.")
                 data = json.loads(previous)
                 dialog.name.setText(data["title"])
                 dialog.plan.setPlainText(data["plan"])
@@ -290,6 +353,10 @@ def open_project(parent, w, text="", sheet=None):
                 restore.hide()
             restore = btn("Wczytaj ostatni formularz tego projektu", resume, "Clock")
             dialog.layout().insertWidget(1, restore)
+    if not sheet and re.search(r"\bz (?:mojego |ostatniego )?kosztorysu\b", clean(text)):
+        from PySide6.QtCore import QTimer
+        from ..dom_widgets import guarded
+        QTimer.singleShot(0, guarded(dialog, dialog.choose_sheet))
     ok = dialog.exec()
     paths = dialog.paths
     dialog.deleteLater()

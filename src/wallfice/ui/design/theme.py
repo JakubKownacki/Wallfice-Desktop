@@ -108,6 +108,12 @@ def common(c):
     QTabWidget::pane {{background:{c.paper};border:1px solid {c.line}}}
     QTabBar#workspaceTabs::tab,QTabBar::tab {{background:{c.rail};color:{c.muted};border:0;padding:7px 12px;border-bottom:2px solid transparent}}
     QTabBar#workspaceTabs::tab:selected,QTabBar::tab:selected {{background:{c.paper};color:{c.accent};border-bottom:2px solid {c.accent}}}
+    QScrollArea#pdfPaperScroll,QScrollArea#pdfPaperScroll>QWidget {{background:{c.rail};border-radius:8px}}
+    QDialog#pdfStudio QComboBox {{padding:3px 8px;min-height:21px}}
+    QWidget#projectForm,QDialog#projectCreator QScrollArea,QDialog#projectCreator QScrollArea>QWidget {{background:{c.base};border:0}}
+    QDialog#projectCreator QCheckBox::indicator {{width:15px;height:15px;background:{c.paper};border:1px solid {c.muted};border-radius:4px}}
+    QDialog#projectCreator QCheckBox::indicator:checked {{background:{c.button};border:3px solid {c.paper};width:11px;height:11px}}
+    QDialog#projectCreator QCheckBox:focus {{color:{c.accent};text-decoration:underline}}
     QTreeWidget::item:selected,QListWidget::item:selected {{background:{c.active};color:{c.ink}}}
     """
 
@@ -142,6 +148,10 @@ def dashboard(c):
 def editor(c):
     return f"""
     QFrame#studio {{background:{c.paper};border:1px solid {c.line};border-radius:14px}}
+    QDialog#sheetOffice > QPushButton,QDialog#sheetOffice > QToolButton {{color:{c.ink};background:{c.paper};border:1px solid {c.line};padding:5px 10px;border-radius:8px}}
+    QDialog#sheetOffice > QPushButton:hover,QDialog#sheetOffice > QPushButton:focus {{background:{c.active};border-color:{c.accent}}}
+    QDialog#sheetOffice > QLabel,QDialog#sheetOffice QLabel#sheetStats {{color:{c.muted};background:transparent}}
+    QFrame#studio QScrollArea>QWidget,QFrame#studio QScrollArea>QWidget>QWidget,
     QFrame#studio QScrollArea,QWidget#studioInner {{background:{c.paper};border:0}}
     QFrame#studio QPushButton,QDialog#wordWindow QFrame#studio QPushButton,QFrame#editStrip QToolButton {{
         background:{c.rail};color:{c.ink};border:0;border-radius:9px;padding:7px 12px;font-size:14px}}

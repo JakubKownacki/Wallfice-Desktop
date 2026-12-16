@@ -231,7 +231,7 @@ class Start(QWidget):
         super().resizeEvent(ev);self.reflow()
     def assign(self,paths):
         if len(paths)==1 and paths[0].is_dir():return self.use_folder(paths[0])
-        self.input.setPlaceholderText("Szukaj plików i narzędzi                         Ctrl + K")
+        self.input.setPlaceholderText("Szukaj lub wpisz polecenie, np. „Utwórz kosztorys”   ·   Ctrl + K")
         if len(paths)>500:raise ValueError("Dodaj najwyżej 500 plików.")
         if any(not p.is_file() for p in paths):raise ValueError("Do wyszukiwania w folderze wybierz Znajdź plik.")
         self.paths=list(dict.fromkeys(paths))

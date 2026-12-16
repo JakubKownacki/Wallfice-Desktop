@@ -14,7 +14,7 @@ Aby poprawić zestaw, w odpowiednim projekcie wybierz **Utwórz projekt → Wczy
 
 ## Mam już kosztorys
 
-Otwórz kosztorys Wallfice. Sprawdź pozycje i kolumnę **Wlicz**. Zaznacz **Tak** albo **Nie**. Wybierz **Prezentacja, strona i dokumenty…**. Do formularza przejdą wybrane pozycje w PLN z tą samą podstawą ceny. W razie niezgodności z sumą w arkuszu popraw źródło. W tym trybie wracaj do arkusza po aktualne dane.
+Wpisz „Utwórz prezentację z kosztorysu” i wybierz zapisany arkusz z bieżącego projektu. Możesz również otworzyć kosztorys Wallfice. Sprawdź pozycje i kolumnę **Wlicz**. Zaznacz **Tak** albo **Nie**. Wybierz **Prezentacja, strona i dokumenty…**. Do formularza przejdą wybrane pozycje w PLN z tą samą podstawą ceny. W razie niezgodności z sumą w arkuszu popraw źródło. W tym trybie wracaj do arkusza po aktualne dane.
 
 ## Pisanie książki
 

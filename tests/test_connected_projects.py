@@ -55,9 +55,8 @@ def test_same_cost_five_reopened_files(tmp_path):
                  paths['html'].read_text('utf8')]:
         assert '780,80' in text and 'netto' in text and 'Pracownia' in text
     # Carry edited figures forward. The earlier outputs must not change.
-    edited = Book(files['xlsx'])
-    edited.sheets['Materiały'].changes['D5'] = ('number', 5)
-    rows, basis = pack.from_book(edited)
+    assert book.set_cells({('Materiały','D5'): ('number',5)})
+    rows, basis = pack.from_book(book)
     more = pack.render(TITLE, PLAN, rows, basis, {'html', 'xlsx'}, web_prices=True)
     again = pack.save(tmp_path, TITLE, more)
     assert '782,00' in again['html'].read_text('utf8')
@@ -114,7 +113,17 @@ def test_project_form(tmp_path):
         sheet = type('Sheet',(),dict(book=draft.book,draft=draft))()
         linked = ProjectDialog(w,w,sheet=sheet)
         assert '780,80' in linked.total.text()
+        imported = ProjectDialog(w,w,'Utwórz prezentację z kosztorysu')
+        assert imported.outputs['pptx'].isChecked() and not imported.outputs['xlsx'].isChecked()
+        imported.use_sheet(draft.id)
+        assert not imported.separate.isChecked() and not imported.prices.isChecked()
+        assert '780,80' in imported.total.text()
+        imported.close()
         w.project = w.store.new_project('Obcy')
+        other = ProjectDialog(w,w)
+        with pytest.raises(ValueError):
+            other.use_sheet(draft.id)
+        other.close()
         with pytest.raises(ValueError):
             linked.generate()
         linked.close()
