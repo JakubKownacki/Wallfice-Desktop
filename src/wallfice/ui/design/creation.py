@@ -32,6 +32,7 @@ def create(start, text, target):
     if target == 'xlsx':
         from ..sheet_editor import show
         if confirm(start, 'Utworzyć kosztorys z dostępnych ofert bieżącego projektu? Brakujące dane uzupełnisz w arkuszu.'):
+            start.h.change(False, False)
             show(w.office, text)
         return
     from .. import comparison

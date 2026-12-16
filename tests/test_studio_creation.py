@@ -40,7 +40,7 @@ class Creation(TestCase):
                 ch['body']=f'Przystań numer {i}'
             books.init(s.db)
             books.save(s.db,b)
-            writer=SimpleNamespace(s=SimpleNamespace(h=SimpleNamespace(w=w,ready_to_open=lambda:True)))
+            writer=SimpleNamespace(s=SimpleNamespace(h=SimpleNamespace(w=w,ready_to_open=lambda:True,change=lambda *_:None)))
             editors=[]
             with patch('wallfice.ui.desktop.present',side_effect=lambda o,e: editors.append(e)):
                 for kind in ('docx','pdf'):
@@ -63,3 +63,43 @@ class Creation(TestCase):
                     self.assertFalse(e.ribbon.isVisible())
                 e.close()
             s.db.close()
+
+
+def test_dashboard_opens_visible_estimate(tmp_path, monkeypatch):
+    from PySide6.QtTest import QTest
+    from PySide6.QtCore import Qt
+    from wallfice.__main__ import open_workspace, Window
+    from wallfice.ui import dom, dom_widgets
+    from wallfice.ui.design.dashboard import suggest
+    monkeypatch.setenv("WALLFICE_HOME",str(tmp_path))
+    app=QApplication.instance() or QApplication([])
+    store=open_workspace(tmp_path / "profile")
+    w=Window(store,dashboard=True,tabbed=True,project=store.new_project("Studio"))
+    w.office.timer.stop()
+    h=dom.install(w,True)
+    w.show()
+    try:
+        monkeypatch.setattr(dom_widgets,"confirm",lambda *a:True)
+        monkeypatch.setattr(dom,"confirm",lambda *a:True)
+        h.search.setText("Utwórz mi kosztorys remontu")
+        h.debounce.stop()
+        suggest(h)
+        assert "Arkusz" in h.matches.item(0).text()
+        h.matches.setCurrentRow(0)
+        QTest.keyClick(h.search,Qt.Key_Return)
+        app.processEvents()
+        editor=w.views.currentWidget()
+        assert isinstance(editor,SheetEditor) and editor.isVisible() and editor.is_estimate
+        for kind,cls in (("docx",WordEditor),("pdf",PdfEditor)):
+            h.change(True,False)
+            manuscript=books.new("„Jezioro”",n=3)
+            for chapter in manuscript["chapters"]:
+                chapter["body"]="O świcie opadła mgła."
+            Writer.to_editor(SimpleNamespace(s=h.start),kind,manuscript)
+            app.processEvents()
+            assert isinstance(w.views.currentWidget(),cls) and w.views.currentWidget().isVisible()
+    finally:
+        w.hide()
+        w.deleteLater()
+        app.processEvents()
+        store.db.close()

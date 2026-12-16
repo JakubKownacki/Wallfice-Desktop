@@ -222,7 +222,10 @@ class Writer(QWidget):
         if not self.s.h.ready_to_open():
             return
         data = books.export(manuscript, kind.upper())
+        self.s.h.change(False, False)
         show(self.s.h.w.office, kind, data, manuscript['title'])
+        self.s.h.w.raise_()
+        self.s.h.w.activateWindow()
 
     def ai(self,mode,target='writer'):
         project=self.s.h.w.project
