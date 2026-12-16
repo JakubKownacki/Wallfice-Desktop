@@ -37,7 +37,7 @@ def filesystem(f,end):
     if h[3:11]==b'NTFS    ':
         cluster=u(h,11,2)*u(h,13,1)
         if cluster and not cluster&(cluster-1) and 512<=cluster<=2**21:return ('NTFS',0,cluster,0)
-    if h[3:11]==b'EXFAT   ' and 9<=h[108]<=12 and h[108]+h[109]<=25:
+    if len(h)>=110 and h[3:11]==b'EXFAT   ' and 9<=h[108]<=12 and h[108]+h[109]<=25:
         base=u(h,88)<<h[108];c=1<<(h[108]+h[109]);root=u(h,96)
         return 'exFAT',base,c,base+(root-2)*c
     if h[82:90]==b'FAT32   ':
@@ -148,6 +148,21 @@ def identify(f,at,end,stop):
         ext={b'WEBP':'webp',b'WAVE':'wav'}.get(h[8:12])
         if not ext:return
         finish=at+8+u(h,4)
+        if ext == 'wav' and finish <= end:
+            # An arbitrary RIFF length alone cannot establish trustworthy boundaries.
+            chunk = at+12
+            fmt = audio = False
+            for _ in range(4096):
+                check(stop)
+                if chunk+8 > finish:break
+                part = get(f,chunk,8)
+                length = u(part,4)
+                if len(part)!=8 or chunk+8+length > finish:break
+                if part[:4]==b'fmt ' and length >= 16:fmt = True
+                if part[:4]==b'data' and length and fmt:audio = True
+                chunk += 8 + length + (length % 2)
+            if not audio or chunk!=finish:
+                status='Niezweryfikowany · nagłówek WAV'
     elif h.startswith(b'GIF8'):
         ext='gif';finish=until(f,at+13,b'\0;',min(end,at+96*B),stop)
     elif h.startswith(b'%PDF-'):
@@ -242,7 +257,7 @@ def scan(path,stop=running,progress=quiet):
                 hit=identify(f,at,end,stop)
                 if not hit:continue
                 found[at]=hit
-                if not hit.status.startswith(('Niepełny','Niezweryfikowany')):skip=at+hit.length
+                if hit.status.startswith(('CRC','Nagłówek','Granice')):skip=at+hit.length
         for at,(size,name) in names.items():
             n=re.sub(r'[\x00-\x1f\u202a-\u202e\u2066-\u2069\\/:*?"<>|]','_',name)[:155].strip(' .')
             ext=Path(n).suffix.lower()[1:]
@@ -297,6 +312,13 @@ def fingerprint(path):
     st=Path(path).stat()
     return st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns
 
+FORMATS = frozenset("txt csv rtf odt doc xls ppt pdf docx xlsx pptx jpg jpeg png mp4 wav mp3 zip epub mov gif webp".split())
+
+
+def fragment(hit):
+    return not hit.status.startswith(("CRC", "Nagłówek", "Granice"))
+
+
 def export(path,stamp,hits,folder,stop=running,progress=quiet):
     path=Path(path).resolve(strict=True);folder=Path(folder).resolve(strict=True)
     separate(path,folder)
@@ -306,17 +328,23 @@ def export(path,stamp,hits,folder,stop=running,progress=quiet):
         if isinstance(source,list) and set(source[1:])&drives(folder):
             raise ValueError('Cel pokrywa się z dyskiem pierwotnego woluminu. Użyj innego dysku.')
     if not hits or stamp!=fingerprint(path):raise ValueError('Wybierz pliki lub przeskanuj ponownie zmieniony obraz.')
+    check(stop)
+    for x in hits:
+        if x.ext not in FORMATS or x.at<0 or x.length<=0 or x.at+x.length>stamp[2]:
+            raise ValueError('Nieprawidłowy format lub zakres. Przeskanuj obraz ponownie.')
     need=sum(x.length for x in hits)
     if shutil.disk_usage(folder).free<need:raise ValueError(f'Za mało miejsca. Potrzeba {need:,} bajtów.')
     out=Path(tempfile.mkdtemp(prefix='Wallfice-Ratunek-',dir=folder))
     log=out/'Wyniki.jsonl';known={}
     with path.open('rb') as src,log.open('x',encoding='utf8') as report:
+        st=os.fstat(src.fileno())
+        if (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns)!=stamp:
+            raise ValueError('Obraz uległ zmianie. Przeskanuj go ponownie.')
         for i,x in enumerate(hits,1):
             check(stop)
-            if x.at<0 or x.length<=0 or x.at+x.length>stamp[2]:raise ValueError('Nieprawidłowy zakres.')
             src.seek(x.at);remaining=x.length;sha=hashlib.sha256()
             base=re.sub(r'[^a-zA-Z0-9ąćęłóśżźńĄĆĘŁŃÓŚŹŻ _-]','_',Path(x.title()).stem)[:55]
-            ext=x.ext if x.status.startswith(('CRC','Nagłówek','Granice')) and re.fullmatch('[a-z0-9]{2,5}',x.ext) else x.ext+'.fragment'
+            ext=x.ext+'.fragment' if fragment(x) else x.ext
             name=f'{i:05d}-{base}.{ext}'
             piece=out/(name+'.part');progress(f'Kopiuję {i} z {len(hits)} · {name}')
             with piece.open('xb') as f:

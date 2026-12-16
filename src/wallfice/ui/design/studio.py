@@ -2,7 +2,8 @@
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QScrollArea, QWidget
 from .icons import paper
-from ..word_icons import glyph
+from .theme import mark
+from .toolbox import Categories
 
 
 def badge(label, kind):
@@ -36,7 +37,7 @@ def compact(e, layout, kind):
     def action(name, icon, callback):
         button = QPushButton(name)
         button.setAutoDefault(False)
-        button.setIcon(glyph(icon, "#127f87"))
+        mark(button,icon)
         button.setIconSize(QSize(18, 18))
         button.clicked.connect(lambda: callback())
         tools.addWidget(button)
@@ -63,13 +64,28 @@ def compact(e, layout, kind):
     more.setCheckable(True)
     row.addWidget(more)
 
+    categories = Categories(strip, more)
+    navigation = QScrollArea()
+    navigation.setFrameShape(QFrame.NoFrame)
+    navigation.setWidgetResizable(True)
+    navigation.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    navigation.setFixedHeight(52)
+    navigation.setWidget(categories)
+    navigation.hide()
+    row.insertWidget(1, navigation, 1)
+    e.categories = categories
+
     def toggle(visible):
+        area.setVisible(not visible)
+        navigation.setVisible(visible)
+
         strip.setVisible(visible)
         more.setText("Zwiń  ▴" if visible else "Więcej  ▾")
         if kind == "docx":
             e.command_search.setVisible(visible)
         else:
-            e.command_panel.setVisible(visible)
+            e.command_panel.setVisible(visible and e.command_switch.isChecked())
+            e.command_switch.setVisible(visible)
 
     more.toggled.connect(toggle)
     if kind == "docx":
@@ -78,3 +94,8 @@ def compact(e, layout, kind):
         strip.currentChanged.connect(lambda i: more.setChecked(True) if i > 1 else None)
     else:
         e.command_panel.hide()
+        e.command_panel.setObjectName("sheetActions")
+        e.command_switch=categories.button("Polecenie", "TextCursorInput")
+        e.command_switch.setCheckable(True)
+        e.command_switch.toggled.connect(e.command_panel.setVisible)
+        e.command_switch.toggled.connect(lambda on: e.prompt.setFocus() if on else None)

@@ -78,6 +78,7 @@ def quickbar(e, bar):
     row.addWidget(badge)
     for title, action in [("Zapisz", e.save_file), ("Cofnij", lambda:e.history(False)), ("Ponów",lambda:e.history(True))]:
         b = e.button(row, title, action)
+        if title=="Zapisz": b.setObjectName("saveLocal")
         mark(b,LABELS.get((title).rstrip("…")))
         b.setIconSize(QSize(16,16))
     from . import file_search
@@ -106,21 +107,8 @@ class Group:
         panel = QFrame()
         panel.setObjectName("wordGroup")
         page.insertWidget(page.count()-1, panel)
-        column = QVBoxLayout(panel)
-        column.setContentsMargins(6,2,7,0)
-        column.setSpacing(2)
-        self.rows = []
-        for _ in range(2):
-            row = QHBoxLayout()
-            row.setContentsMargins(0,0,0,0)
-            row.setSpacing(2)
-            row.setAlignment(Qt.AlignLeft)
-            self.rows.append(row)
-            column.addLayout(row,1)
-        caption = QLabel(title)
-        caption.setObjectName("groupCaption")
-        caption.setAlignment(Qt.AlignCenter)
-        column.addWidget(caption)
+        from .design.toolbox import group
+        self.rows = group(panel, title)
 
     def button(self, text, action, row=0, tip=None):
         b = self.editor.button(self.rows[row], text, action)
@@ -152,19 +140,8 @@ def build(e):
     e.tools.addWidget(r)
     pages = {}
     for tab in ("Plik","Narzędzia główne","Wstawianie","Rysowanie","Projektowanie","Układ","Odwołania","Korespondencja","Recenzja","Widok","Tabela","Format obrazu"):
-        scroll = QScrollArea()
-        scroll.setObjectName("ribbonScroll")
-        scroll.setWidgetResizable(True)
-        scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        pane = QWidget()
-        pane.setObjectName("ribbonPage")
-        row = QHBoxLayout(pane)
-        row.setContentsMargins(4,4,4,4)
-        row.setSpacing(0)
-        row.addStretch()
-        scroll.setWidget(pane)
-        r.addTab(scroll,tab)
-        pages[tab]=row
+        from .design.toolbox import page
+        pages[tab]=page(r, tab, stretch=True)
     def group(page, title):
         return Group(e,pages[page],title)
     file = group("Plik","Dokumenty projektu")

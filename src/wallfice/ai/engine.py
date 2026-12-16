@@ -205,7 +205,7 @@ class Server:
                     "-ngl",
                     "0",
                     "-t",
-                    str(min(8, os.cpu_count() or 2)),
+                    str(min(4 if os.name == "nt" else 2, os.cpu_count() or 2)),
                     "-b",
                     "256",
                     "-ub",
@@ -274,7 +274,7 @@ class Server:
         self._stop_process()
         self.log.close()
 
-    def request(self, route, payload=None, timeout=600):
+    def request(self, route, payload=None, timeout=1800):
         check(self.cancel)
         client = http.client.HTTPConnection("127.0.0.1", self.port, timeout=timeout)
         body = (
@@ -329,7 +329,10 @@ class Server:
             choice = result["choices"][0]
             if choice["finish_reason"] != "stop":
                 raise ValueError("Model nie ukończył odpowiedzi w limicie tokenów.")
-            return json.loads(choice["message"]["content"])
+            parsed = json.loads(choice["message"]["content"])
+            # Bound a stalled session, not a series of successful writing steps.
+            self.deadline = time.monotonic() + 1800
+            return parsed
         except (OSError, http.client.HTTPException) as exc:
             check(self.cancel)
             if self.proc and self.proc.poll() is not None:

@@ -26,7 +26,7 @@ class Rescue(QWidget):
         bind_theme(self,STYLE+'QTableWidget{background:white;border:1px solid #dfe7ed;border-radius:8px}QHeaderView::section{padding:9px;background:#e6edf2;border:none;color:#213e55;font-weight:bold}')
         self.setWindowTitle('Wallfice   /   Ratunek');self.resize(1040,712);self.hits=[];self.job=None
         v=QVBoxLayout(self);v.setContentsMargins(23,21,23,20);v.setSpacing(12)
-        top=label('Wallfice    /    Ratunek','heading');v.addLayout(row(top,None,label('LOKALNIE    •    BEZ OPŁAT','accent')))
+        top=label('Ratunek  ·  Odzyskiwanie plików','heading');v.addLayout(row(top,None,label('Odczyt lokalny','accent')))
         v.addWidget(label('Jeśli pliki zniknęły, przestań używać nośnika. Nie instaluj na nim programu. Przy stukaniu, błędach lub rozłączaniu dysku przerwij próbę i skontaktuj się ze specjalistą.','',True))
         self.why=combo(['Usunięcie plików lub szybkie formatowanie','Zła wersja lub dokument, który nie chce się otworzyć','Dysk wyzerowany, SSD lub szyfrowanie','Nośnik znika, stuka lub zgłasza błędy'])
         self.hint=label('','mini',True);v.addWidget(self.why);v.addWidget(self.hint)
@@ -35,7 +35,10 @@ class Rescue(QWidget):
         area.addLayout(row(self.open,btn('Utwórz obraz woluminu…',self.make,'Files'),None,label('IMG   DD   BIN   RAW','mini')))
         self.query=edit('Filtruj po nazwie, formacie lub stanie…');self.query.textChanged.connect(self.filter)
         self.origin=combo(['Wszystkie','Usunięte','Sygnatury']);self.origin.currentIndexChanged.connect(self.filter)
-        area.addLayout(row((self.query,1),self.origin,btn('Zaznacz widoczne',self.select),btn('Wyczyść wybór',self.unselect)))
+        self.condition=combo(['Każdy stan','Z granicami formatu','Niepewne fragmenty'])
+        self.condition.setAccessibleName('Stan odzyskanych danych')
+        self.condition.currentIndexChanged.connect(self.filter)
+        area.addLayout(row((self.query,1),self.origin,self.condition,btn('Zaznacz widoczne',self.select),btn('Wyczyść wybór',self.unselect)))
         self.table=QTableWidget(0,4);self.table.setHorizontalHeaderLabels(['Nazwa lub pozycja','Bajty','Jak znaleziono','Stan'])
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows);self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.verticalHeader().hide();self.table.setShowGrid(False);self.table.setAlternatingRowColors(True)
@@ -47,7 +50,9 @@ class Rescue(QWidget):
         v.addWidget(self.controls,1)
         self.state=label('Wyszukiwanie po zawartości może też znaleźć istniejące pliki. Kontrola formatu nie potwierdza pełnej zgodności z oryginałem.','mini',True)
         self.stop=btn('Zatrzymaj',lambda:self.job.stop.set());self.stop.hide()
-        v.addLayout(row((self.state,1),self.stop))
+        self.results=btn('Otwórz folder wyników',self.open_results,'FolderOpen')
+        self.results.hide()
+        v.addLayout(row((self.state,1),self.results,self.stop))
         self.why.currentIndexChanged.connect(self.explain);self.explain(0)
     def explain(self,i):
         self.hint.setText(['Sprawdź Kosz i kopie zapasowe. Na innym komputerze wykonaj obraz stabilnego woluminu i przeskanuj kopię. Nie formatuj źródła.',
@@ -72,7 +77,7 @@ class Rescue(QWidget):
         if p:self.scan(Path(p))
     def scan(self,p):
         if self.job:return
-        stamp=core.fingerprint(p);self.table.setRowCount(0);self.hits=[]
+        stamp=core.fingerprint(p);self.hits=[];self.table.setRowCount(0);self.results.hide();self.count()
         def ready(hits):
             if stamp!=core.fingerprint(p):raise ValueError('Obraz uległ zmianie.')
             self.path=p;self.stamp=stamp;self.hits=hits
@@ -100,6 +105,7 @@ class Rescue(QWidget):
     def filter(self,*_):
         for i,h in enumerate(self.hits):
             hide=self.query.text().casefold() not in (h.title()+' '+h.details()).casefold()
+            hide=hide or self.condition.currentIndex()==(1 if core.fragment(h) else 2)
             self.table.setRowHidden(i,hide or self.origin.currentIndex()==(2 if h.name else 1))
         self.count()
     def selected(self):
@@ -117,7 +123,16 @@ class Rescue(QWidget):
         if not hits:raise ValueError('Zaznacz pliki do zapisania.')
         folder=QFileDialog.getExistingDirectory(self,'Na innym dysku niż obraz i pierwotny nośnik')
         if not folder or not confirm(self,'Czy odłączono oryginalny nośnik? Kopie zapisuj wyłącznie na innym dysku. Pliki z obcego źródła sprawdź przed otwarciem.'):return
-        self.task(lambda stop,msg:core.export(self.path,self.stamp,hits,folder,stop,msg),lambda p:self.state.setText('Zapis i sumy kontrolne potwierdzone. Wyniki w '+str(p)))
+        def ready(p):
+            self.result_dir=p
+            self.results.show()
+            self.state.setText('Kopie sprawdzone przez SHA-256. Raport znajdziesz w pliku Wyniki.jsonl. Sprawdź zawartość przed użyciem.')
+        self.task(lambda stop,msg:core.export(self.path,self.stamp,hits,folder,stop,msg),ready)
+    def open_results(self):
+        from PySide6.QtGui import QDesktopServices
+        from PySide6.QtCore import QUrl
+        if not self.result_dir.is_dir() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.result_dir))):
+            raise ValueError('Nie znaleziono folderu. Sprawdź, czy podłączono dysk wynikowy.')
     def preview(self):
         row=self.table.currentRow()
         if row<0 or self.table.isRowHidden(row):raise ValueError('Kliknij plik na liście.')

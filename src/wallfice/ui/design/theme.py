@@ -176,12 +176,58 @@ def editor(c):
     QTabWidget#wordRibbon QTabBar::tab:selected,QTabWidget#sheetRibbon QTabBar::tab:selected,QFrame#editStrip QTabBar::tab:selected {{
         background:{c.hover};color:{c.accent};border-bottom-color:{c.accent}}}
     QFrame#editStrip QToolButton#saveButton {{background:{c.button};color:{c.inverse}}}
+    QFrame#editStrip QToolButton#moreTools {{background:{c.paper};color:{c.accent};border:1px solid {c.line};border-radius:8px;padding:5px 8px}}
+    QFrame#editStrip QToolButton#moreTools:focus,QFrame#editStrip QToolButton#moreTools:hover {{border-color:{c.accent}}}
+    QFrame#editStrip QTabBar::tab:selected {{background:{c.active};color:{c.ink};border:0;border-radius:8px}}
     QTabWidget#sheetTabs QTabBar::tab {{background:{c.rail};color:{c.ink}}}
     QTabWidget#sheetTabs QTabBar::tab:selected,QTabWidget#wordViews QTabBar::tab:selected {{background:{c.active};color:{c.ink};border-bottom-color:{c.accent}}}
     QListWidget#thumbNav {{background:{c.rail};border-color:{c.line}}}
     QListWidget#thumbNav::item {{color:{c.muted}}}
     QListWidget#thumbNav::item:selected {{background:{c.active};border-color:{c.accent};color:{c.ink}}}
     QTableView#sheetGrid {{background:white;color:#142338;selection-background-color:#c3e9e9;selection-color:#142338}}
+    QDialog#sheetOffice,QFrame#sheetActions {{background:{c.base};color:{c.ink}}}
+    QFrame#studio QPushButton:checked,QDialog#wordWindow QFrame#studio QPushButton:checked {{
+        background:{c.active};color:{c.ink};font-weight:600}}
+    QFrame#studio QPushButton::menu-indicator {{width:0}}
+    QFrame#studio QPushButton#moreTools:checked,QDialog#wordWindow QFrame#studio QPushButton#moreTools:checked {{
+        background:{c.button};color:{c.inverse}}}
+    QTabWidget#wordRibbon::pane,QTabWidget#sheetRibbon::pane,QWidget#ribbonPage,QScrollArea#ribbonScroll {{
+        background:{c.base};border:0;padding:0;margin:0}}
+    QScrollArea#ribbonScroll > QWidget > QWidget {{background:{c.base}}}
+    QFrame#wordGroup,QFrame#sheetGroup {{
+        background:{c.paper};border:1px solid {c.line};border-radius:14px}}
+    QFrame#wordGroup QLabel#categoryHeading,QFrame#sheetGroup QLabel#categoryHeading {{
+        color:{c.accent};font-size:13px;font-weight:650;padding:1px 3px;background:transparent}}
+    QFrame#wordGroup QToolButton,QFrame#wordGroup QPushButton,QFrame#sheetGroup QPushButton,
+    QFrame#wordGroup QToolButton#homeCommand,QFrame#sheetActions QPushButton {{
+        background:{c.rail};border:1px solid transparent;color:{c.ink};border-radius:8px;
+        min-width:19px;min-height:20px;padding:3px 5px}}
+    QFrame#wordGroup QPushButton::menu-indicator,QFrame#sheetGroup QPushButton::menu-indicator {{width:9px}}
+    QFrame#wordGroup QPushButton:menu,QFrame#sheetGroup QPushButton:menu {{padding-right:14px}}
+    QFrame#wordGroup QToolButton::menu-button {{width:12px;border:0;background:{c.hover};border-radius:4px}}
+    QFrame#wordGroup QToolButton#homeCommand:hover,QFrame#wordGroup QToolButton:hover,
+    QFrame#wordGroup QPushButton:hover,QFrame#sheetGroup QPushButton:hover {{background:{c.hover};border-color:{c.accent}}}
+    QFrame#wordGroup QToolButton#homeCommand:checked,QFrame#wordGroup QToolButton:checked,
+    QFrame#wordGroup QPushButton:checked,QFrame#sheetGroup QPushButton:checked {{background:{c.active};color:{c.ink}}}
+    QFrame#wordGroup QToolButton:disabled,QFrame#sheetGroup QPushButton:disabled,
+    QFrame#wordGroup QPushButton:disabled {{color:{c.muted};background:transparent}}
+    QFrame#wordGroup QComboBox,QFrame#wordGroup QDoubleSpinBox,QFrame#sheetGroup QComboBox,
+    QDialog#sheetOffice QLineEdit,QFrame#wordTitle QLineEdit,QFrame#sheetActions QLineEdit {{
+        background:{c.rail};color:{c.ink};border:1px solid {c.line};border-radius:7px;min-height:22px;padding:2px 4px}}
+    QFrame#wordGroup QComboBox QLineEdit,QFrame#sheetGroup QComboBox QLineEdit {{
+        padding:0;border:0;min-height:17px;background:transparent;color:{c.ink}}}
+    QFrame#studio QMenu,QTabWidget#wordRibbon QMenu,QTabWidget#sheetRibbon QMenu {{
+        background:{c.paper};color:{c.ink};border:1px solid {c.line};padding:6px}}
+    QFrame#studio QMenu::item,QTabWidget#wordRibbon QMenu::item,QTabWidget#sheetRibbon QMenu::item {{
+        border-radius:6px;padding:7px 20px 7px 26px}}
+    QFrame#studio QMenu::item:selected,QTabWidget#wordRibbon QMenu::item:selected,QTabWidget#sheetRibbon QMenu::item:selected {{
+        background:{c.active};color:{c.ink}}}
+    QScrollArea#ribbonScroll QScrollBar:horizontal {{height:10px;background:{c.base};border:0;margin:0}}
+    QScrollArea#ribbonScroll QScrollBar::handle:horizontal {{background:{c.accent};border-radius:4px;min-width:36px}}
+    QScrollArea#ribbonScroll QScrollBar::add-line:horizontal,QScrollArea#ribbonScroll QScrollBar::sub-line:horizontal {{width:0}}
+    QFrame#wordTitle QPushButton,QFrame#sheetTitle QPushButton {{background:{c.paper};color:{c.ink};border:0;padding:6px 10px;border-radius:8px}}
+    QFrame#sheetTitle QPushButton:hover,QFrame#wordTitle QPushButton:hover {{background:{c.hover}}}
+    QFrame#wordTitle QPushButton#saveLocal,QFrame#sheetTitle QPushButton#saveLocal {{color:{c.inverse};background:{c.button}}}
     """
 
 

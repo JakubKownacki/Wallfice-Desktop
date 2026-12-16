@@ -280,6 +280,7 @@ class SheetEditor(QDialog):
         bar.addWidget(badge)
         bar.addWidget(self.title,1)
         self.save_button=self.button(bar,'Zapisz',self.save_file)
+        self.save_button.setObjectName('saveLocal')
         self.back = self.button(bar, 'Cofnij', lambda: self.history(False))
         self.forward = self.button(bar, 'Ponów', lambda: self.history(True))
         self.download_button = self.button(bar,'Zapisz jako…',self.download)
@@ -355,6 +356,7 @@ class SheetEditor(QDialog):
         positions=QHBoxLayout()
         outer.addLayout(positions)
         self.insert_line = self.button(positions, 'Dodaj pozycję', self.add_position)
+        self.share_project = self.button(positions, 'Prezentacja, strona i dokumenty…', self.project_files)
         self.proof = self.button(positions, 'Pokaż źródło pozycji', self.source)
         self.status = label('')
         foot = QHBoxLayout()
@@ -408,6 +410,7 @@ class SheetEditor(QDialog):
             and self.book.raw(category,"H4")[1]=="Wlicz" for category in CATEGORIES))
         self.insert_line.setVisible(self.is_estimate)
         self.proof.setVisible(self.is_estimate)
+        self.share_project.setVisible(self.is_estimate)
         for name, tab in self.book.sheets.items():
             if tab.visible:
                 view=Grid(self,name)
@@ -725,6 +728,15 @@ class SheetEditor(QDialog):
         area = self.rect()
         name = self.current()[1]
         self.edit({(name, address(r, c)): BLANK for r in range(area.top(), area.bottom() + 1) for c in range(area.left(), area.right() + 1)})
+
+    def project_files(self):
+        from .design.project import open_project
+        w = self.office.w
+        if w.project != self.draft.project or w.store is not self.store:
+            raise ValueError("Wróć do projektu, do którego należy ten arkusz.")
+        self.finish_cell()
+        self.flush()
+        open_project(self, w, sheet=self)
 
     def add_position(self):
         from wallfice.sheets.estimate import CATEGORIES, add_position

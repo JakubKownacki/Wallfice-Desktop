@@ -74,7 +74,8 @@ class Writer(QWidget):
         v.addLayout(row('Rozdziały w nowym planie',None,self.count))
         v.addLayout(row('Cel słów na rozdział',None,self.word_goal))
         v.addWidget(btn('Przygotuj plan z AI',lambda:self.ai('plan'),'ListChecks'))
-        v.addWidget(btn('Napisz książkę z AI',lambda:self.ai('all'),'PenLine','go'))
+        self.write_all=btn('Napisz książkę z AI',lambda:self.ai('all',self.b.get('destination','writer')),'PenLine','go')
+        v.addWidget(self.write_all)
         v.addWidget(label('AI wymaga lokalnego modelu. Po przerwaniu wróć tutaj, aby dopisać puste rozdziały.','mini',True))
         v=panel('Fabuła')
         self.bible=area('Postaci, relacje, świat, chronologia i zasady.');self.ending=area('Tajemnica lub rozwiązanie. Widoczne tylko w pracowni.')
@@ -105,7 +106,11 @@ class Writer(QWidget):
     def stats(self):
         n=len(self.body.toPlainText().split())
         total=n+sum(len(c['body'].split()) for j,c in enumerate(self.b['chapters']) if j!=self.i)
+        ready=sum(bool(c['body'].strip()) for c in self.b['chapters'])
         self.counter.setText(f'{n} / {self.word_goal.value()} słów   ·   razem {total}')
+        partial=ready or any(c.get('pending') for c in self.b['chapters'])
+        self.write_all.setText('Wznów pisanie' if partial and ready<len(self.b['chapters']) else 'Napisz książkę z AI')
+        self.write_all.setToolTip(f"Gotowe rozdziały: {ready} z {len(self.b['chapters'])}. Zapisane teksty pozostaną bez zmian.")
     def show_book(self,b,i=0):
         self.block=True;self.timer.stop();self.b=b;self.i=i
         for field,key in [(self.title,'title'),(self.author,'author')]:field.setText(b[key])
@@ -172,12 +177,14 @@ class Writer(QWidget):
         if not c['versions']:return notice(self,'Po zmianie istniejącego tekstu możesz przywrócić do sześciu wcześniejszych wersji.')
         if confirm(self,'Przywrócić poprzedni zapis tego rozdziału i zastąpić bieżącą wersję?'):
             books.restore(c);self.display();self.flush()
-    def new_book(self,prompt=''):
+    def new_book(self,prompt='',count=7,goal=370,target='writer'):
         if self.timer.isActive():self.flush()
         if not prompt:
             prompt,ok=QInputDialog.getMultiLineText(self,'Nowa książka','Pomysł na książkę')
             if not ok:return
-        self.show_book(books.new(prompt));self.flush();self.tabs.setCurrentIndex(0)
+        draft=books.new(prompt,n=count)
+        draft.update(words=goal,destination=target)
+        self.show_book(draft);self.flush();self.tabs.setCurrentIndex(0)
     def focus_mode(self):
         if self.busy:return
         hide=not self.rail.isHidden()
@@ -291,7 +298,13 @@ class Writer(QWidget):
                     self.to_editor(target, data)
                 except Exception:
                     return notice(self,'Nie udało się otworzyć kopii. Rękopis pozostał w Pracowni książek. Spróbuj eksportu.')
-            self.tabs.setCurrentIndex(2 if mode!='plan' else 1);self.state.setText('Zapisano lokalnie')
+            self.tabs.setCurrentIndex(2 if mode!='plan' else 1)
+            if mode=='plan':
+                self.state.setText('Plan gotowy. Wybierz Pomysł, aby rozpocząć pisanie.')
+            elif mode=='all':
+                total=sum(len(c['body'].split()) for c in data['chapters'])
+                self.state.setText(f"Zapisano {total} słów · sprawdź tekst")
+            else:self.state.setText('Zapisano lokalnie')
         comparison.run_job(w,self,'Pracownia książek',job,complete)
         if getattr(w,'ai_worker',None):
             self.busy=True

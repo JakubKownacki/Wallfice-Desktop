@@ -5,6 +5,7 @@ from urllib.request import build_opener, HTTPRedirectHandler, Request
 from urllib.parse import urlsplit
 from zipfile import ZipFile
 from contextlib import nullcontext
+from http.client import IncompleteRead
 import hashlib, json, os, shutil, sys, time
 
 class TLSOnly(HTTPRedirectHandler):
@@ -29,22 +30,36 @@ def download(meta, dest):
         raise ValueError("Nieznany dostawca")
     for attempt in range(3):
         try:
-            request = Request(url, headers={'User-Agent':'Wallfice-Setup/3.0.0'})
-            with build_opener(TLSOnly).open(request, timeout=120) as response, dest.open('wb') as out:
-                size = 0
-                next_mark = 32 << 20
-                while chunk := response.read(1024*1024):
-                    size += len(chunk)
-                    if size > meta['size']:
-                        raise ValueError('Przekroczono rozmiar pakietu')
-                    out.write(chunk)
-                    if size >= next_mark:
-                        print('  %d / %d MB' % (size//1000000,meta['size']//1000000),flush=True)
-                        next_mark += 32 << 20
-                if size != meta['size']:
-                    raise OSError('Niepelne pobranie')
+            headers = {'User-Agent':'Wallfice-Setup/3.0.0', 'Accept-Encoding':'identity'}
+            offset = dest.stat().st_size if attempt and dest.is_file() else 0
+            if 0 < offset < meta['size']:
+                headers['Range'] = f'bytes={offset}-'
+            else:
+                offset = 0
+            with build_opener(TLSOnly).open(Request(url, headers=headers), timeout=120) as response:
+                if response.status == 206:
+                    expected = f"bytes {offset}-{meta['size'] - 1}/{meta['size']}"
+                    if not offset or response.headers.get('Content-Range') != expected:
+                        raise ValueError('Nieprawidlowy zakres pobierania')
+                elif response.status == 200:
+                    offset = 0
+                else:
+                    raise OSError('Nieprawidlowa odpowiedz serwera')
+                with dest.open('ab' if offset else 'wb') as out:
+                    size = offset
+                    next_mark = size + (32 << 20)
+                    while chunk := response.read(1024*1024):
+                        size += len(chunk)
+                        if size > meta['size']:
+                            raise ValueError('Przekroczono rozmiar pakietu')
+                        out.write(chunk)
+                        if size >= next_mark:
+                            print('  %d / %d MB' % (size//1000000,meta['size']//1000000),flush=True)
+                            next_mark += 32 << 20
+                    if size != meta['size']:
+                        raise OSError('Niepelne pobranie')
             return
-        except OSError:
+        except (OSError, IncompleteRead):
             if attempt == 2:
                 raise
             time.sleep(2**attempt)

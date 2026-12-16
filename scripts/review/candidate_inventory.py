@@ -20,7 +20,15 @@ def inventory(files,folder):
         if path == 'tools/prepare.py':
             actual = actual.replace(b'Wallfice-build/3.0.0', b'Wallfice-build/1.2.1')
         if path == 'src/wallfice/ai/engine.py':
-            actual = actual.replace(b'payload=None, timeout=600', b'payload=None, timeout=240')
+            # Runtime-only changes: CPU scheduling and a bounded per-response deadline.
+            actual = actual.replace(b'payload=None, timeout=1800', b'payload=None, timeout=240')
+            actual = actual.replace(b'min(4 if os.name == "nt" else 2, os.cpu_count() or 2)',
+                                    b'min(8, os.cpu_count() or 2)')
+            actual = actual.replace(
+                b'parsed = json.loads(choice["message"]["content"])\n'
+                b'            # Bound a stalled session, not a series of successful writing steps.\n'
+                b'            self.deadline = time.monotonic() + 1800\n'
+                b'            return parsed', b'return json.loads(choice["message"]["content"])')
         if sha256(actual).digest()!=sha256(beta.source(path)).digest():
             raise ValueError(f'Update license and origin for changed input: {path}')
     for path in ('tools/prepare.py','tools/pypi.json','tools/wheels.json','src/wallfice/ai/engine.py'):

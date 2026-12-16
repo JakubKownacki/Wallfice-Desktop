@@ -195,7 +195,12 @@ def build(e):
     from .slides import Canvas,font_data
     e.multi=set();e.guides=True;e.grid=False
     layout=QVBoxLayout(e);layout.setSpacing(6);layout.setContentsMargins(8,6,8,7)
-    r=e.ribbon=Strip(e,'#ab4326');layout.addWidget(r);b=r.command
+    r=e.ribbon=Strip(e,'#007f87');layout.addWidget(r);b=r.command
+    from .design.studio import badge
+    from PySide6.QtWidgets import QLabel
+    mark=QLabel()
+    badge(mark,'pptx')
+    r.top.addWidget(mark)
     b('Zapisz','Save',e.save_file,'Ctrl+S',primary=True)
     b('Zapisz jako…','SaveAs',e.export,'F12',tiny=True)
     b('Cofnij','Undo2',e.undo,'Ctrl+Z',tiny=True)

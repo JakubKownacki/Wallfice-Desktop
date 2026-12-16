@@ -284,26 +284,16 @@ class Ribbon(QTabWidget):
         e.rebuild(e.draft);e.focus_cell(name,addr);e.changed()
 
     def page(self,title):
-        scroll=QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        pane=QWidget()
-        self.groups=QHBoxLayout(pane)
-        self.groups.setAlignment(Qt.AlignLeft)
-        self.groups.setContentsMargins(2,1,2,1)
-        self.groups.setSpacing(0)
-        scroll.setWidget(pane);self.addTab(scroll,title)
+        from .design.toolbox import page
+        self.groups=page(self,title)
 
     def group(self,title):
-        frame=QFrame();frame.setObjectName('sheetGroup')
-        layout=QVBoxLayout(frame);layout.setContentsMargins(5,1,6,0);layout.setSpacing(1)
-        self.rows=[]
-        for _ in range(2):
-            row=QHBoxLayout();row.setSpacing(1);row.setAlignment(Qt.AlignLeft)
-            layout.addLayout(row,1);self.rows.append(row)
+        from .design.toolbox import group
+        frame=QFrame()
+        frame.setObjectName('sheetGroup')
+        self.rows=group(frame,title)
         self.row=self.rows[0]
-        caption=QLabel(title);caption.setAlignment(Qt.AlignCenter);caption.setObjectName('sheetGroupTitle')
-        layout.addWidget(caption);self.groups.addWidget(frame)
+        self.groups.addWidget(frame)
 
     def second(self):
         self.row=self.rows[1]

@@ -174,7 +174,13 @@ class Dashboard(QWidget):
         op = btn("  Otwórz plik     ›", self.h.openfile, "FolderOpen", "go")
         op.setIconSize(QSize(23, 23))
         op.setObjectName("openLocal")
-        v.addWidget(op, 0, Qt.AlignLeft)
+        def project():
+            from .project import open_project
+            open_project(s, self.h.w)
+        self.new_project = btn("Utwórz projekt", project, "Grid2X2")
+        self.new_project.setObjectName("newLocalProject")
+        self.new_project.setToolTip("Z jednego opisu utwórz prezentację, stronę, kosztorys i dokumenty.")
+        v.addLayout(row(op, self.new_project, None))
         box.addWidget(self.hero)
         grid = self.grid = QGridLayout()
         box.addLayout(grid, 1)
@@ -654,6 +660,7 @@ def suggest(h):
         if target:
             title = {"docx":"Napisz książkę → Dokument", "pdf":"Napisz książkę → PDF",
                      "xlsx":"Kosztorys → Arkusz", "writer":"Napisz → Pracownia książek",
+                     "pack":"Utwórz projekt → Wybierz pliki",
                      "clarify":"Doprecyzuj polecenie"}[target]
             h.matches.insertItem(0, title + "    ·    " + q)
             h.selection.insert(0, command)

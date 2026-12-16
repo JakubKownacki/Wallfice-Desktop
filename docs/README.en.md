@@ -8,6 +8,10 @@ Create documents, compare offers and keep your files and deadlines together in a
 
 ![Wallfice desktop with sample documents and calendar entries in Qt on Linux](site/desk.webp)
 
+## Create a local project
+
+Select **Utwórz projekt**. Enter a description, optionally request an outline with the local model and check each line. Select the files you need. The same reviewed PLN estimate can feed an editable spreadsheet, presentation, document and PDF. Prices are excluded from the generated website unless selected separately. Each export gets its own folder. The files are independent after export.
+
 ## First steps
 
 Open a file with Ctrl+O. Save with Ctrl+S. Use Ctrl+K to find a tool or a document. Choose a result with the arrow keys, press Enter to open it and Esc to dismiss the list. Use Files to find drafts, and Settings to change the theme or disable the landscape.

@@ -1,0 +1,168 @@
+"""One dataset across five real formats, and a read-only recovery exercise."""
+import hashlib
+from decimal import Decimal
+from io import BytesIO
+import json
+from pathlib import Path
+import tempfile
+import pytest
+from PySide6.QtWidgets import QApplication, QWidget
+from docx import Document
+from pptx import Presentation
+from pypdf import PdfReader
+from wallfice.office import project_pack as pack, rescue
+from wallfice.ui.design.creation import route
+from wallfice.ui.design.manuscript import size_for
+from wallfice.ui.design.project import ProjectDialog, requested
+from wallfice.storage.workspace import Workspace
+from wallfice.sheets.workspace import Draft
+from wallfice.sheets.book import Book
+
+ROWS = [('Papier', '12', 'ark.', '4,90', 'Materiały'), ('Farby', '12', 'kpl.', '18,50', 'Materiały'),
+        ('Prowadzenie zajęć', '4', 'godz.', '125', 'Robocizna')]
+TITLE = 'Pracownia nad jeziorem'
+PLAN = 'Rozkładamy sztalugi.\nMalujemy pejzaże.\nPrzygotowujemy wystawę.'
+
+
+def test_creation_intents():
+    text = 'Utwórz prezentację, kosztorys i stronę dla Pracowni nad jeziorem'
+    assert route(text) == 'pack'
+    assert requested(text) == {'pptx', 'html', 'xlsx'}
+    assert route('Zrób projekt na pulpicie') == 'pack'
+    assert route('Wygeneruj stronę i opublikuj') == 'clarify'
+    assert route('Nie twórz prezentacji') is None
+    assert route('Stwórz prezentację i wyślij') == 'clarify'
+    assert route('Napisz kryminał w edytorze dokumentów') == 'docx'
+    assert size_for('Napisz książkę o Jakubie') == (20, 2100)
+    assert size_for('Napisz opowiadanie') == (3, 300)
+
+
+def test_same_cost_five_reopened_files(tmp_path):
+    app = QApplication.instance() or QApplication([])
+    files = pack.render(TITLE, PLAN, ROWS, 'netto', pack.FORMATS, web_prices=True)
+    paths = pack.save(tmp_path, TITLE, files)
+    assert len(paths) == 5
+    book = Book(paths['xlsx'].read_bytes())
+    assert pack.same_total(book, 5, pack.items(ROWS))
+    assert round(book.value('Podsumowanie', 'F5'), 2) == Decimal('780.80')
+    doc = Document(paths['docx'])
+    deck = Presentation(paths['pptx'])
+    pdf = PdfReader(paths['pdf'])
+    assert len(deck.slides) >= 4
+    for text in [' '.join(p.text for p in doc.paragraphs),
+                 ' '.join(s.text for slide in deck.slides for s in slide.shapes if s.has_text_frame),
+                 ' '.join(page.extract_text() for page in pdf.pages),
+                 paths['html'].read_text('utf8')]:
+        assert '780,80' in text and 'netto' in text and 'Pracownia' in text
+    # Carry edited figures forward. The earlier outputs must not change.
+    edited = Book(files['xlsx'])
+    edited.sheets['Materiały'].changes['D5'] = ('number', 5)
+    rows, basis = pack.from_book(edited)
+    more = pack.render(TITLE, PLAN, rows, basis, {'html', 'xlsx'}, web_prices=True)
+    again = pack.save(tmp_path, TITLE, more)
+    assert '782,00' in again['html'].read_text('utf8')
+    assert all(path.read_bytes() == files[k] for k, path in paths.items())
+
+
+def test_no_hidden_prices_or_markup():
+    page = pack.render('<img>', '<script>alert(1)</script>', ROWS, 'netto', ['html'])['html'].decode()
+    assert '<script>' not in page and '&lt;script&gt;' in page
+    assert 'Papier' not in page and '780,80' not in page and "default-src 'none'" in page
+    rows = [('=1+1','1,5','kg','3,55','Materiały')]
+    raw = pack.render('test', '', rows, 'netto', ['xlsx'])['xlsx']
+    book = Book(raw)
+    assert book.raw('Materiały', 'A5') == ('text', '=1+1')
+    assert book.value('Podsumowanie','F5') == Decimal('5.33')
+
+
+@pytest.mark.parametrize('bad', ['','-1','1e3','1,234','0.001','NaN','1.2.3'])
+def test_reject_bad_price(bad):
+    with pytest.raises(ValueError):
+        pack.items([('Papier','1','kg',bad,'Materiały')])
+
+
+def test_reject_mixed_amounts_and_changed_totals():
+    raw = pack.spreadsheet(pack.items(ROWS),'netto')
+    for tab, address, value in [('Materiały','G5','brutto'), ('Materiały','F5','EUR'),
+                                ('Materiały','H5','Wybierz'), ('Podsumowanie','F5','0')]:
+        book = Book(raw)
+        book.sheets[tab].changes[address] = ('text', value)
+        with pytest.raises(ValueError):
+            pack.from_book(book)
+
+
+def test_project_form(tmp_path):
+    app = QApplication.instance() or QApplication([])
+    w = QWidget()
+    w.store = Workspace(tmp_path/'home')
+    w.project = w.store.new_project('Studio')
+    try:
+        form = ProjectDialog(w, w, 'Przygotuj kosztorys i stronę dla Kawiarni')
+        assert form.name.text() == 'Kawiarni'
+        assert form.costs.isChecked() and not form.prices.isChecked()
+        form.folder = tmp_path
+        form.plan.setPlainText(PLAN)
+        form.table.setRowCount(0)
+        for values in ROWS:
+            form.add(values)
+        assert '780,80' in form.total.text()
+        form.separate.setChecked(False)
+        form.generate()
+        assert set(form.paths) == {'xlsx','html'}
+        assert 'Papier' not in form.paths['html'].read_text('utf8')
+        draft = Draft.create(w.store,w.project,'Test',form.paths['xlsx'].read_bytes())
+        sheet = type('Sheet',(),dict(book=draft.book,draft=draft))()
+        linked = ProjectDialog(w,w,sheet=sheet)
+        assert '780,80' in linked.total.text()
+        w.project = w.store.new_project('Obcy')
+        with pytest.raises(ValueError):
+            linked.generate()
+        linked.close()
+    finally:
+        w.close()
+        w.store.db.close()
+
+
+def test_recovery_truncated_and_false_wave(tmp_path):
+    from PIL import Image
+    image = tmp_path/'disk.img'
+    image.write_bytes(b'123EXFAT   ')
+    assert rescue.scan(image) == []
+    raw = BytesIO()
+    Image.new('RGB',(42,77),'teal').save(raw,'PNG')
+    part = b'WAVE' + bytes(128) + raw.getvalue()
+    image.write_bytes(b'RIFF'+len(part).to_bytes(4,'little')+part)
+    wave, png = rescue.scan(image)
+    assert rescue.fragment(wave) and png.ext == 'png' and not rescue.fragment(png)
+    assert image.read_bytes()[png.at:png.at+png.length] == raw.getvalue()
+    with pytest.raises(ValueError):
+        rescue.export(image,rescue.fingerprint(image),[png],tmp_path)
+
+
+def test_recovery_real_separate_filesystem(tmp_path):
+    memory = Path('/dev/shm')
+    if not memory.is_dir() or memory.stat().st_dev == tmp_path.stat().st_dev:
+        pytest.skip('Requires a second writable local filesystem')
+    app = QApplication.instance() or QApplication([])
+    files = pack.render(TITLE, PLAN, ROWS, 'netto', {'docx','pptx','xlsx','pdf'})
+    disk = tmp_path/'image.img'
+    initial = bytes(1024) + bytes(777).join(files.values()) + bytes(1024)
+    disk.write_bytes(initial)
+    hits = rescue.scan(disk)
+    assert {hit.ext for hit in hits} == set(files)
+    stamp = rescue.fingerprint(disk)
+    with tempfile.TemporaryDirectory(dir=memory) as folder:
+        result = rescue.export(disk, stamp, hits, folder)
+        entries = [json.loads(line) for line in (result/'Wyniki.jsonl').read_text('utf8').splitlines()]
+        assert len(entries) == len(files)
+        for entry in entries:
+            path = result/entry['kopia']
+            raw = files[path.suffix[1:]]
+            assert path.read_bytes() == raw
+            assert hashlib.sha256(raw).hexdigest() == entry['sha256']
+        with pytest.raises(ValueError):
+            rescue.export(disk, stamp, [rescue.Hit(0, 3, '../bad', 'Niepełny')], folder)
+        assert disk.read_bytes() == initial
+        disk.write_bytes(initial + b'!')
+        with pytest.raises(ValueError):
+            rescue.export(disk, stamp, hits, folder)

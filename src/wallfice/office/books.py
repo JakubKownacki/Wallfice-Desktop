@@ -20,6 +20,7 @@ TONES=['Oszczędny, obrazowy','Liryczny','Lekki i dowcipny','Mroczny','Dla młod
 VOICES=['Trzecia osoba bliska','Pierwsza osoba','Narrator wszechwiedzący']
 def genre(prompt):
     t=clean(prompt)
+    if re.search(r'\bkryminal',t):return 'Kryminał'
     for term,g in [('thrill','Thriller'),('fantas','Fantasy'),('kosmo','Science fiction'),('sci-fi','Science fiction'),('science fiction','Science fiction'),('obyczaj','Obyczajowa'),('romans','Romans'),('przygod','Przygodowa'),('basn','Baśń'),('bajk','Baśń'),('horror','Horror')]:
         if term in t:return g
     return 'Kryminał'
@@ -69,19 +70,19 @@ def ask(engine,instruction,data,fmt,budget):
         if not ans[k]:raise ValueError('Model pominął pole '+k+'. Spróbuj ponownie.')
     return ans
 def brief(b):
-    return dict(tytul=b['title'][:140],gatunek=b['genre'],glos=b['voice'],styl=b['tone'],pomysl=b['prompt'][:1300])
+    return dict(tytul=b['title'][:140],gatunek=b['genre'],glos=b['voice'],styl=b['tone'],pomysl=b['prompt'][:2000])
 def outline(b,engine,progress):
     data=brief(b)
     if not data['pomysl']:raise ValueError('Opisz przynajmniej bohatera lub zdarzenie.')
     progress('Opracowuję bohaterów, stawkę i rozwiązanie…')
-    plan=ask(engine,'Jesteś redaktorem powieści. Podaj tytuł, zwięzły opis świata, imiona, pragnienia, sprzeczności i sekrety trzech postaci (kanon), prywatną prawdę o finale (rozwiazanie). Dla kryminału określ sprawcę, motyw, oś czasu, dwa uczciwe tropy i jedną mylną interpretację. Uwzględnij intencję autora.',{**data,'ustalenia':b['bible'][:800],'final':b['ending'][:500]},schema('tytul','kanon','rozwiazanie'),1250)
+    plan=ask(engine,'Jesteś redaktorem powieści. Podaj tytuł, zwięzły opis świata, imiona, pragnienia, sprzeczności i sekrety trzech postaci (kanon), prywatną prawdę o finale (rozwiazanie). Dla kryminału określ sprawcę, motyw, oś czasu, dwa uczciwe tropy i jedną mylną interpretację. Zachowaj imię bohatera, jego niezwykłą cechę i ograniczenia autora w kanonie. Nie zmieniaj imienia na angielskie. Zapisz konkretną przyczynę zdarzeń, nie warianty. Polecenia dotyczące formatu pliku nie należą do fabuły. Cały kanon do 80 słów, rozwiązanie do 45 słów.',{**data,'ustalenia':b['bible'][:800],'final':b['ending'][:500]},schema('tytul','kanon','rozwiazanie'),1250)
     out=copy.deepcopy(b)
     if out['title'] in ('','Nowa książka'):out['title']=plan['tytul'][:120]
     out['bible']=plan['kanon'][:2000];out['ending']=plan['rozwiazanie'][:950]
     n=len(b['chapters']);arr=[]
     for a in range(0,n,5):
         ids=list(range(a,min(a+5,n)));progress(f'Plan rozdziałów {a+1}–{ids[-1]+1} z {n}')
-        ans=ask(engine,'Zaplanuj dokładnie podane rozdziały. Każdy ma krótki, oryginalny tytuł i 2 zdania planu z celem, zwrotem oraz skutkiem prowadzącym do następnego. Każdy ma zmienić sytuację. Ujawnij rozwiązanie dopiero w finale. Nie powtarzaj scen.',
+        ans=ask(engine,'Zaplanuj dokładnie podane rozdziały. Każdy ma krótki, oryginalny tytuł i 2 krótkie zdania planu, razem do 35 słów, z celem, zwrotem oraz skutkiem prowadzącym do następnego. Każdy ma zmienić sytuację. Ujawnij rozwiązanie dopiero w ostatnim rozdziale całej książki. Nie powtarzaj scen ani tytułów. Rozwiń każdy poprzedni skutek w nowe zdarzenie. Odróżnij trop od dowodu.',
             {**brief(out),'kanon':out['bible'],'final':out['ending'],'liczba':n,'rozdzialy':[i+1 for i in ids],'wczesniej':[ch['plan'][:180] for ch in arr[-6:]],'wskazowki':[b['chapters'][i]['plan'][:240] for i in ids]},schema(*[k+str(i+1) for i in ids for k in ('tytul','plan')]),1750)
         arr.extend(chapter(ans['tytul'+str(i+1)][:100],ans['plan'+str(i+1)][:600]) for i in ids)
     out['chapters']=arr
@@ -116,6 +117,14 @@ def fragments(text,limit=3150):
         yield text[:pos];text=text[pos:]
     if text:yield text
 
+def scene_focus(b,i,last):
+    final=last and i+1==len(b['chapters'])
+    if final:
+        return ('To finał. Wyjaśnij centralną tajemnicę na podstawie wcześniejszych tropów, '
+                'pokaż konsekwencję decyzji bohatera i zamknij opowieść. Bez nowej zagadki.')
+    return ('Jeszcze nie ujawniaj rozwiązania. Nie streszczaj książki. '
+            'Prowadź do następnej sceny przez konkretną zmianę sytuacji.')
+
 def _long(b,i,engine,progress,operation,guidance,checkpoint):
     from hashlib import sha256
     from math import ceil
@@ -135,9 +144,10 @@ def _long(b,i,engine,progress,operation,guidance,checkpoint):
                 context_short.update(oryginal=parts[n],zmiana=guidance[:550])
             else:
                 instruction='Napisz jedną kolejną scenę. Przejdź od celu postaci przez przeszkodę do decyzji, pokaż jej koszt. Zachowaj indywidualny rytm dialogu i polskie pauzy. Nie powtarzaj poprzedniej sceny. Nie zdradzaj finału przed czasem. Rozwiąż główny konflikt w ostatniej scenie ostatniego rozdziału.'
-                context_short.update(cel_slow=round(b['words']/len(parts)),poprzedni_fragment=results[-1]['tekst'][-700:] if results else '',przebieg=[x['fakty'][:135] for x in results[-6:]],etap='zamknięcie rozdziału' if n+1==len(parts) else 'rozwinięcie' if n else 'otwarcie')
+                instruction+=' '+scene_focus(b,i,n+1==len(parts))
+                context_short.update(cel_slow=round(b['words']/len(parts)),poprzedni_fragment=results[-1]['tekst'][-700:] if results else '',przebieg=[x['fakty'][:125] for x in results[-6:]],etap='zamknięcie rozdziału' if n+1==len(parts) else 'rozwinięcie' if n else 'otwarcie')
             r=ask(engine,instruction+' Pole tekst zawiera samą prozę. Pole fakty to dwa zdania do pamięci autora.',context_short,schema('tekst','fakty'),2580)
-            if (operation=='write' and len(r['tekst'].split())<40) or any(x['tekst']==r['tekst'] for x in results):
+            if (operation=='write' and len(r['tekst'].split())<40) or any(x['tekst']==r['tekst'] for x in results) or (operation=='write' and any(r['tekst'] in c['body'] for c in b['chapters'][:i])):
                 raise ValueError('Scena jest za krótka lub powtórzona. Ponów pracę od zapisanego fragmentu.')
         results.append(r)
         if checkpoint:checkpoint(i)
@@ -162,7 +172,9 @@ def generate(b,i,engine,progress,operation='write',guidance='',checkpoint=None):
     if operation=='revise':
         ctx.update(oryginal=ch['body'],zmiana=guidance[:550])
     rules=('Przeredaguj całość zgodnie z uwagami, nie usuwając istotnych zdarzeń.' if operation=='revise' else 'Napisz gotową scenę powieści, kontynuując poprzednią bez powtarzania jej zakończenia.')
-    rules+=' Zaczynaj w działaniu, pokaż zmianę w zachowaniu bohatera. Dialog z podtekstem, polskie pauzy dialogowe, konkretne zmysłowe detale, zróżnicowana długość zdań. Bez streszczenia, dydaktycznego finału, tytułu i stereotypowych metafor. Nie zdradzaj finału przed czasem. Ostatni rozdział musi dać czytelnikowi rozwiązanie. Pole tekst zawiera samą prozę z akapitami. Pole fakty to maksymalnie 3 zdania do pamięci redaktora o zmianach, wiedzy postaci i otwartych wątkach.'
+    rules+=' Zaczynaj w działaniu, pokaż zmianę w zachowaniu bohatera. Dialog z podtekstem, polskie pauzy dialogowe, konkretne zmysłowe detale, zróżnicowana długość zdań. Bez streszczenia, dydaktycznego finału, tytułu i stereotypowych metafor. Nie zdradzaj finału przed czasem. Ostatni rozdział musi dać czytelnikowi rozwiązanie. Pole tekst zawiera samą prozę z akapitami. Długość sceny jest określona w polu cel_slow. Trzymaj się tej długości. Pole fakty to maksymalnie 3 zdania do pamięci redaktora o zmianach, wiedzy postaci i otwartych wątkach.'
+    if operation=='write':
+        rules+=' '+scene_focus(b,i,True)
     ctx['cel_slow']=b['words']
     ans=ask(engine,rules,ctx,schema('tekst','fakty'),min(2580,int(b['words']*3.4)+530))
     body=ans['tekst']

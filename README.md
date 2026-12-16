@@ -18,6 +18,10 @@ Edytuj dokumenty, układaj kosztorysy i wracaj do materiałów projektu w jednym
 
 ![Pulpit Wallfice na testowym profilu Qt](docs/site/desk.webp)
 
+## Jeden projekt, kilka plików
+
+Wybierz **Utwórz projekt** albo wpisz w pasku pulpitu „Utwórz kosztorys, prezentację i stronę dla pracowni”. Wpisz opis i sprawdź ceny. Wybierz pliki oraz miejsce zapisu. Projekt może zawierać też dokument DOCX i PDF. Ceny na stronie wymagają osobnego zaznaczenia. Lokalny model może zaproponować plan. [Projekty, książki i odzyskiwanie danych](docs/rc3/Projekty.md)
+
 ## Pierwsze kroki
 
 Wybierz **Otwórz plik** lub zacznij od pustego dokumentu, arkusza, prezentacji albo PDF. W sekcji **Pliki** odróżnisz szkice projektu od plików zapisanych na dysku. Wpisz nazwę narzędzia lub dokumentu po naciśnięciu **Ctrl+K**. Użyj strzałek i Enter, aby otworzyć wynik.

@@ -31,6 +31,26 @@ class Checks(unittest.TestCase):
                          (components.MODEL,components.MODEL_META["size"],components.MODEL_META["sha256"]))
         self.assertTrue(components.MODEL_META["url"].endswith("/"+usb.MODEL+"?download=true"))
 
+    def test_resume_interrupted_response(self):
+        from io import BytesIO
+        spec=dict(size=6,url="https://huggingface.co/test",sha256=hashlib.sha256(b"abcdef").hexdigest())
+        for status, content, header in [(206,b"def","bytes 3-5/6"),(200,b"abcdef",None),(206,b"xyz","bytes 0-2/6")]:
+            first = BytesIO(b"abc")
+            first.status = 200
+            second = BytesIO(content)
+            second.status, second.headers = status, {"Content-Range":header}
+            with TemporaryDirectory() as d, patch.object(components,"build_opener") as create, patch.object(components.time,"sleep"):
+                dest=Path(d)/"download"
+                create.return_value.open.side_effect=[first,second]
+                if header == "bytes 0-2/6":
+                    with self.assertRaises(ValueError):
+                        components.download(spec,dest)
+                    self.assertEqual(dest.read_bytes(),b"abc")
+                else:
+                    components.download(spec,dest)
+                    components.check(dest,6,spec["sha256"])
+                self.assertEqual(create.return_value.open.call_args[0][0].get_header("Range"),"bytes=3-")
+
     def test_bad_path(self):
         with TemporaryDirectory() as d:
             root=Path(d)

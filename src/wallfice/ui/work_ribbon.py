@@ -40,7 +40,33 @@ class Strip(QFrame):
         if getattr(self.e, "kind", "") == "pdf":
             search.hide()
         self.top.addSpacing(9);self.top.addWidget(self.tabs,1)
-        self.toolswitch=self.command('Pokaż lub ukryj narzędzia','ChevronDown',lambda:self.stack.setVisible(self.stack.isHidden()),tiny=True)
+        more=self.command("Więcej", "Grid2X2")
+        more.setObjectName("moreTools")
+        more.setFocusPolicy(Qt.StrongFocus)
+        more.setToolTip("Wszystkie grupy narzędzi")
+        menu=QMenu(more)
+        more.setMenu(menu)
+        more.setPopupMode(QToolButton.InstantPopup)
+
+        def select(index):
+            self.tabs.setCurrentIndex(index)
+            self.stack.show()
+
+        def groups():
+            menu.clear()
+            for index in range(self.tabs.count()):
+                if self.tabs.isTabVisible(index):
+                    action=menu.addAction(self.tabs.tabText(index))
+                    action.setCheckable(True)
+                    action.setChecked(self.tabs.currentIndex()==index)
+                    action.setEnabled(self.tabs.isTabEnabled(index))
+                    action.triggered.connect(lambda _, i=index: select(i))
+            menu.addSeparator()
+            menu.addAction("Pokaż narzędzia" if self.stack.isHidden() else "Zwiń narzędzia",
+                           lambda:self.stack.setVisible(self.stack.isHidden()))
+
+        menu.aboutToShow.connect(groups)
+        self.tabs.tabBarClicked.connect(lambda i: self.stack.show() if i>=0 else None)
         self.tabs.tabBarDoubleClicked.connect(lambda *_:self.stack.setVisible(self.stack.isHidden()))
 
     def page(self,caption):
