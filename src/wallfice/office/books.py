@@ -125,6 +125,34 @@ def scene_focus(b,i,last):
     return ('Jeszcze nie ujawniaj rozwiązania. Nie streszczaj książki. '
             'Prowadź do następnej sceny przez konkretną zmianę sytuacji.')
 
+def write_scene(engine, instruction, data, budget, progress):
+    """Retry a cut-off scene once. Never checkpoint an incomplete answer."""
+    from ..ai.engine import OutputLimit
+    words = int(data['cel_slow'])
+    try:
+        return ask(engine, instruction + f" Zmieść tę scenę w {words} słowach.",
+                   data, schema('tekst', 'fakty'), budget)
+    except OutputLimit:
+        progress('Model nie dokończył sceny. Ponawiam w trzech krótszych akapitach…')
+    # Change the schema and prompt. Identical input would repeat the same failure.
+    retry = dict(data)
+    for key in ('powiazane_fragmenty', 'kartoteka'):
+        retry.pop(key, None)
+    retry['cel_slow'] = min(300, words)
+    last = data.get('numer') == data.get('liczba') and data.get('fragment', 1) == data.get('fragmentow', 1)
+    cue = ('Ujawnij rozwiązanie z kanonu i pokaż konsekwencje.' if last else
+           'Zakończ zmianą sytuacji. Zachowaj rozwiązanie na finał.')
+    limits = f"Każdy akapit do {retry['cel_slow']//3} słów."
+    scene = ask(engine, 'Napisz po polsku jedną scenę zgodną z planem i kanonem. '
+                'Pola poczatek, zwrot i koniec to trzy kolejne akapity prozy bez nagłówków. '
+                + limits + ' ' + cue + ' Pole fakty to jedno krótkie zdanie dla redaktora.',
+                retry, schema('poczatek', 'zwrot', 'koniec', 'fakty'), min(2000, max(1400, budget+480)))
+    paragraphs = [scene[k] for k in ('poczatek', 'zwrot', 'koniec')]
+    if len(set(paragraphs)) < len(paragraphs):
+        raise ValueError('Powtórzony akapit. Sprawdź plan rozdziału i wznów pisanie.')
+    return {'tekst': '\n\n'.join(paragraphs), 'fakty': scene['fakty']}
+
+
 def _long(b,i,engine,progress,operation,guidance,checkpoint):
     from hashlib import sha256
     from math import ceil
@@ -146,7 +174,11 @@ def _long(b,i,engine,progress,operation,guidance,checkpoint):
                 instruction='Napisz jedną kolejną scenę. Przejdź od celu postaci przez przeszkodę do decyzji, pokaż jej koszt. Zachowaj indywidualny rytm dialogu i polskie pauzy. Nie powtarzaj poprzedniej sceny. Nie zdradzaj finału przed czasem. Rozwiąż główny konflikt w ostatniej scenie ostatniego rozdziału.'
                 instruction+=' '+scene_focus(b,i,n+1==len(parts))
                 context_short.update(cel_slow=round(b['words']/len(parts)),poprzedni_fragment=results[-1]['tekst'][-700:] if results else '',przebieg=[x['fakty'][:125] for x in results[-6:]],etap='zamknięcie rozdziału' if n+1==len(parts) else 'rozwinięcie' if n else 'otwarcie')
-            r=ask(engine,instruction+' Pole tekst zawiera samą prozę. Pole fakty to dwa zdania do pamięci autora.',context_short,schema('tekst','fakty'),2580)
+            instruction+=' Pole tekst zawiera samą prozę. Pole fakty to dwa zdania do pamięci autora.'
+            if operation=='write':
+                r=write_scene(engine,instruction,context_short,2580,progress)
+            else:
+                r=ask(engine,instruction,context_short,schema('tekst','fakty'),2580)
             if (operation=='write' and len(r['tekst'].split())<40) or any(x['tekst']==r['tekst'] for x in results) or (operation=='write' and any(r['tekst'] in c['body'] for c in b['chapters'][:i])):
                 raise ValueError('Scena jest za krótka lub powtórzona. Ponów pracę od zapisanego fragmentu.')
         results.append(r)
@@ -176,7 +208,11 @@ def generate(b,i,engine,progress,operation='write',guidance='',checkpoint=None):
     if operation=='write':
         rules+=' '+scene_focus(b,i,True)
     ctx['cel_slow']=b['words']
-    ans=ask(engine,rules,ctx,schema('tekst','fakty'),min(2580,int(b['words']*3.4)+530))
+    budget=min(2580,int(b['words']*3.4)+530)
+    if operation=='write':
+        ans=write_scene(engine,rules,ctx,budget,progress)
+    else:
+        ans=ask(engine,rules,ctx,schema('tekst','fakty'),budget)
     body=ans['tekst']
     if len(body.split())<40 or any(body==v['body'] for j,v in enumerate(b['chapters']) if j!=i):
         raise ValueError('Model zwrócił zbyt krótki lub powtórzony tekst. Zachowano dotychczasowe rozdziały.')

@@ -254,3 +254,34 @@ def test_each_nonempty_selection_and_web_consent(tmp_path):
                     assert '780,80' in text and 'netto' in text
     assert (choices, count) == (47, 128)
     assert len(list(tmp_path.iterdir())) == choices
+
+
+def test_only_truncation_retries_and_never_saves_a_partial_chapter():
+    from unittest.mock import Mock
+    from wallfice.office import books
+    from wallfice.ai.engine import OutputLimit, Canceled
+    book = books.new('Kryminał nad jeziorem', n=3)
+    book['chapters'][0]['body'] = 'Zapisany tekst autora.'
+    for error, calls in ((OutputLimit, 2), (Canceled, 1), (ValueError, 1)):
+        server = Mock()
+        server.ask.side_effect = error('Stop')
+        with pytest.raises(error):
+            books.generate(book, 0, server, lambda _: None)
+        assert server.ask.call_count == calls
+        assert book['chapters'][0]['body'] == 'Zapisany tekst autora.'
+        assert not book['chapters'][0]['versions']
+
+
+def test_retry_keeps_chapter_context_and_validates_paragraphs():
+    from unittest.mock import Mock
+    from wallfice.office import books
+    from wallfice.ai.engine import OutputLimit
+    server = Mock()
+    server.ask.side_effect = [OutputLimit(), dict(poczatek='A', zwrot='B', koniec='C', fakty='D')]
+    data = dict(numer=1, liczba=3, cel_slow=160, kanon='Port', kartoteka='materiały')
+    reply = books.write_scene(server, 'Pisz', data, 800, lambda _: None)
+    assert reply['tekst'].splitlines()[::2] == ['A', 'B', 'C']
+    assert server.ask.call_args.args[1]['kanon'] == 'Port' and 'kartoteka' in data
+    server.ask.side_effect = [OutputLimit(), dict(poczatek='A', zwrot='A', koniec='C', fakty='D')]
+    with pytest.raises(ValueError, match='akapit'):
+        books.write_scene(server, 'Pisz', data, 800, lambda _: None)

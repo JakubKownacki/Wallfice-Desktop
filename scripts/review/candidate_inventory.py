@@ -21,6 +21,14 @@ def inventory(files,folder):
             actual = actual.replace(b'Wallfice-build/3.0.0', b'Wallfice-build/1.2.1')
         if path == 'src/wallfice/ai/engine.py':
             # Runtime-only changes: CPU scheduling and a bounded per-response deadline.
+            # Recognize the exact error class and handler, leaving model inputs byte-checked.
+            actual = actual.replace(b'class OutputLimit(ValueError):\n    """The local server stopped at the token budget."""\n\n\n', b'')
+            actual = actual.replace(
+                '''            if choice["finish_reason"] == "length":
+                # Discard partial JSON. The writer can request one shorter scene.
+                self.deadline = time.monotonic() + 1800
+                raise OutputLimit("Model nie dokończył odpowiedzi. Skróć fragment lub popraw plan i ponów.")
+'''.encode(), b'')
             actual = actual.replace(b'payload=None, timeout=1800', b'payload=None, timeout=240')
             actual = actual.replace(b'min(4 if os.name == "nt" else 2, os.cpu_count() or 2)',
                                     b'min(8, os.cpu_count() or 2)')

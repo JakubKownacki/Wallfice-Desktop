@@ -6,6 +6,15 @@ aby otworzyć plik i Ctrl+S, aby zapisać pracę. W Plikach znajdziesz szkice.
 Ctrl+K wyszukuje narzędzia i zapisane materiały. Strzałkami wybierz wynik,
 Enter go uruchamia. Esc zamyka wyniki. Wygląd zmienisz w Ustawieniach.
 
+Wybierz „Utwórz projekt” albo wpisz w Ctrl+K „Utwórz prezentację,
+kosztorys i stronę dla pracowni”. Zaznacz pliki, wpisz opis i sprawdź kwoty.
+Wybierz folder i „Utwórz pliki”. Ceny na stronie wymagają osobnej zgody.
+Kolejna wersja trafi do nowego folderu. Pliki nie aktualizują się wzajemnie.
+
+Do napisania książki z modelem wpisz „Napisz kryminał w edytorze dokumentów”.
+Uzupełnij pomysł. Przy dłuższym tekście zacznij od planu. W razie przerwy
+wybierz „Moje książki” i wznów pisanie. Sprawdź fakty i spójność opowieści.
+
 Kopia projektów jest dostępna w katalogu narzędzi. Zapisz ją na innym dysku.
 Oryginały plików powiązanych z projektami skopiuj również osobno.
 AI jest opcjonalne. Wyszukaj „Lokalne AI” i sprawdź model przed użyciem.

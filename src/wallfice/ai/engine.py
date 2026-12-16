@@ -25,6 +25,10 @@ OUTPUT = 2600
 ROOT = Path(__file__).resolve().parents[3]
 
 
+class OutputLimit(ValueError):
+    """The local server stopped at the token budget."""
+
+
 class Canceled(RuntimeError):
     pass
 
@@ -327,6 +331,10 @@ class Server:
                 },
             )
             choice = result["choices"][0]
+            if choice["finish_reason"] == "length":
+                # Discard partial JSON. The writer can request one shorter scene.
+                self.deadline = time.monotonic() + 1800
+                raise OutputLimit("Model nie dokończył odpowiedzi. Skróć fragment lub popraw plan i ponów.")
             if choice["finish_reason"] != "stop":
                 raise ValueError("Model nie ukończył odpowiedzi w limicie tokenów.")
             parsed = json.loads(choice["message"]["content"])

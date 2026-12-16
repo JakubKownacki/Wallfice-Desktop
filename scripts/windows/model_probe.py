@@ -26,6 +26,16 @@ def check_manuscript(engine, home):
     draft = books.new(idea, n=3)
     draft["words"] = 160
     book = books.outline(draft, engine, lambda _: None)
+    # Exercise the real GGUF with an intentionally impossible first budget.
+    # This independent scene does not become part of the end-to-end manuscript.
+    events = []
+    example = books.write_scene(engine, "Napisz jedną scenę.", {
+        "cel_slow": 120, "numer": 1, "liczba": 3,
+        "kanon": "Zegarmistrz szuka listu.", "zdarzenia": "Na dworcu znajduje puste pudełko."
+    }, 1, events.append)
+    if len(events) != 1 or len(example["tekst"].split()) < 40 or not example["fakty"]:
+        raise ValueError("Incomplete retry after truncation")
+    print("OK real model recovered from a one-token limit in one retry", flush=True)
     database = home / "story.sqlite"
     for i in range(3):
         books.generate(book, i, engine, lambda _: None)
