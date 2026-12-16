@@ -75,14 +75,14 @@ def outline(b,engine,progress):
     data=brief(b)
     if not data['pomysl']:raise ValueError('Opisz przynajmniej bohatera lub zdarzenie.')
     progress('Opracowuję bohaterów, stawkę i rozwiązanie…')
-    plan=ask(engine,'Jesteś redaktorem powieści. Podaj tytuł, zwięzły opis świata, imiona, pragnienia, sprzeczności i sekrety trzech postaci (kanon), prywatną prawdę o finale (rozwiazanie). Dla kryminału określ sprawcę, motyw, oś czasu, dwa uczciwe tropy i jedną mylną interpretację. Zachowaj imię bohatera, jego niezwykłą cechę i ograniczenia autora w kanonie. Nie zmieniaj imienia na angielskie. Zapisz konkretną przyczynę zdarzeń, nie warianty. Polecenia dotyczące formatu pliku nie należą do fabuły. Cały kanon do 80 słów, rozwiązanie do 45 słów.',{**data,'ustalenia':b['bible'][:800],'final':b['ending'][:500]},schema('tytul','kanon','rozwiazanie'),1250)
+    plan=ask(engine,'Jesteś redaktorem powieści. Podaj tytuł, zwięzły opis świata, imiona, relacje i cele dwóch lub trzech postaci (kanon), prywatną prawdę o finale (rozwiazanie). Dla kryminału określ sprawcę, motyw, oś czasu, dwa uczciwe tropy i jedną mylną interpretację. Zachowaj imię bohatera, jego niezwykłą cechę i ograniczenia autora w kanonie. Nie zmieniaj imienia na angielskie. Ustal jedną przyczynę zdarzeń. Zachowaj relacje rodziny i wiek postaci. Głos oznacza sposób narracji. Tytuł ma być naturalnym polskim wyrażeniem. Cały kanon do 80 słów, rozwiązanie do 45 słów.',{**data,'ustalenia':b['bible'][:800],'final':b['ending'][:500]},schema('tytul','kanon','rozwiazanie'),1250)
     out=copy.deepcopy(b)
     if out['title'] in ('','Nowa książka'):out['title']=plan['tytul'][:120]
     out['bible']=plan['kanon'][:2000];out['ending']=plan['rozwiazanie'][:950]
     n=len(b['chapters']);arr=[]
     for a in range(0,n,5):
         ids=list(range(a,min(a+5,n)));progress(f'Plan rozdziałów {a+1}–{ids[-1]+1} z {n}')
-        ans=ask(engine,'Zaplanuj dokładnie podane rozdziały. Każdy ma krótki, oryginalny tytuł i 2 krótkie zdania planu, razem do 35 słów, z celem, zwrotem oraz skutkiem prowadzącym do następnego. Każdy ma zmienić sytuację. Ujawnij rozwiązanie dopiero w ostatnim rozdziale całej książki. Nie powtarzaj scen ani tytułów. Rozwiń każdy poprzedni skutek w nowe zdarzenie. Odróżnij trop od dowodu.',
+        ans=ask(engine,'Zaplanuj dokładnie podane rozdziały. Każdy ma krótki, oryginalny tytuł i 2 krótkie zdania planu, razem do 35 słów, z celem, zwrotem oraz skutkiem prowadzącym do następnego. Każdy ma zmienić sytuację. Ujawnij rozwiązanie dopiero w ostatnim rozdziale całej książki. Nie powtarzaj scen ani tytułów. Rozwiń każdy poprzedni skutek w nowe zdarzenie. Odróżnij trop od dowodu. Nie zmieniaj tożsamości postaci, pokrewieństwa ani rozwiązania. Opieraj się na kanonie.',
             {**brief(out),'kanon':out['bible'],'final':out['ending'],'liczba':n,'rozdzialy':[i+1 for i in ids],'wczesniej':[ch['plan'][:180] for ch in arr[-6:]],'wskazowki':[b['chapters'][i]['plan'][:240] for i in ids]},schema(*[k+str(i+1) for i in ids for k in ('tytul','plan')]),1750)
         arr.extend(chapter(ans['tytul'+str(i+1)][:100],ans['plan'+str(i+1)][:600]) for i in ids)
     out['chapters']=arr

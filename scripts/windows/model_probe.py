@@ -11,6 +11,49 @@ from wallfice.ai.engine import MODEL, Server
 from wallfice.ui.comparison import model_path
 from wallfice.office import guard, project_pack
 
+def check_manuscript(engine, home):
+    """Test the installed inference engine with a synthetic, non-personal brief."""
+    from io import BytesIO
+    import sqlite3
+    from docx import Document
+    from pypdf import PdfReader
+    from wallfice.office import books
+    from wallfice.ui.design.manuscript import writing_idea
+
+    idea = writing_idea("Napisz kryminał o zegarmistrzu i zaginionym liście w edytorze dokumentów.")
+    if "edytor" in idea or "zegarmistrzu" not in idea:
+        raise ValueError("Invalid story brief")
+    draft = books.new(idea, n=3)
+    draft["words"] = 160
+    book = books.outline(draft, engine, lambda _: None)
+    database = home / "story.sqlite"
+    for i in range(3):
+        books.generate(book, i, engine, lambda _: None)
+        db = sqlite3.connect(database)
+        try:
+            books.init(db)
+            books.save(db, book)
+        finally:
+            db.close()
+        db = sqlite3.connect(database)
+        try:
+            book = books.load(db, book["id"])
+        finally:
+            db.close()
+    chapters = [" ".join(c["body"].split()) for c in book["chapters"]]
+    if len(set(chapters)) != 3 or min(len(t.split()) for t in chapters) < 40:
+        raise ValueError("Incomplete manuscript")
+    doc = Document(BytesIO(books.export(book, "DOCX")))
+    prose = " ".join(" ".join(p.text for p in doc.paragraphs).split())
+    if not all(t in prose for t in chapters):
+        raise ValueError("Missing chapter after DOCX export")
+    pdf = PdfReader(BytesIO(books.export(book, "PDF")))
+    if len(pdf.pages) < 3 or not any(p.extract_text().strip() for p in pdf.pages):
+        raise ValueError("Missing PDF content")
+    print("OK local manuscript, chapters reloaded, DOCX and PDF reopened",
+          [len(t.split()) for t in chapters], "words,", len(pdf.pages), "pages", flush=True)
+
+
 with tempfile.TemporaryDirectory() as folder:
     home = Path(folder)
     guard.network(home, True)
@@ -23,6 +66,8 @@ with tempfile.TemporaryDirectory() as folder:
         "additionalProperties": False,
         "required": ["result"],
     }
+    from PySide6.QtWidgets import QApplication
+    app = QApplication([])
     with Server(path, Event(), lambda _: None) as server:
         answer = server.ask(
             "Policz sumę dwóch podanych liczb. Zwróć liczbę całkowitą w polu result.",
@@ -35,8 +80,8 @@ with tempfile.TemporaryDirectory() as folder:
         plan = project_pack.propose(server, "Warsztaty malowania krajobrazu nad jeziorem")
         if len(plan.splitlines()) != 4:
             raise ValueError("Incomplete project plan")
-    from PySide6.QtWidgets import QApplication
-    app = QApplication([])
+        if "--book" in sys.argv:
+            check_manuscript(server, home)
     files = project_pack.render("Warsztaty malowania", plan,
         [("Papier", "12", "ark.", "4,90", "Materiały")], "netto", project_pack.FORMATS)
     if set(files) != set(project_pack.FORMATS) or b"58,80" in files["html"]:

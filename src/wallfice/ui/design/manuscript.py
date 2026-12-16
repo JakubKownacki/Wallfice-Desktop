@@ -6,10 +6,30 @@ from ...office.intent import clean
 from .theme import bind
 
 
+# Only separate explicit destinations at a command boundary. The author sees
+# the extracted text before any model call and can edit or restore it.
+_DEST = (r"(?:(?:w|we|do|jako)\s+(?:(?:formacie|pliku|formatu)\s+)?"
+         r"(?:edytor(?:ze|a)\s+(?:dokument[oó]w|tekstu|pdf)|docx|pdf|word(?:zie)?|dokumencie))")
+
+
+def writing_idea(command):
+    text = command.strip()
+    start = re.compile(r"^((?:prosz[ęe][ ,]+)?(?:napisz|stw[oó]rz|utw[oó]rz|zr[oó]b|przygotuj|wygeneruj)"
+                       r"(?:\s+mi)?)\s+" + _DEST + r"\s+(?=\w)", re.I)
+    text = start.sub(r"\1 ", text)
+    end = re.search(r"[ ,]+(?:(?:i\s+)?otw[oó]rz\s+(?:(?:j[aą]|go|wynik)\s+)?)?"
+                    + _DEST + r"[.!?]*$", text, re.I)
+    if end:
+        text = text[:end.start()].rstrip(" ,")
+    return text
+
+
 def size_for(text):
     q = clean(text)
     count = re.search(r'\b(\d{1,2})\s+rozdzial', q)
-    goal = re.search(r'\b(?:po\s+)?(\d{3,4})\s+slow(?:a)?\s+(?:na|w)\s+rozdzial', q)
+    goal = re.search(r'\b(\d{3,4})\s+slow(?:a)?\s+(?:na|w)\s+rozdzial', q)
+    if not goal and count:
+        goal = re.search(r'\brozdzial\w*[, ]+po\s+(\d{3,4})\s+slow(?:a)?\b', q)
     short = re.search(r'\b(krotk\w*|miniatur\w*|opowiadanie)\b', q)
     normal = re.search(r'\b(nowel\w*|sredni\w*)\b', q)
     n, words = (3, 300) if short else (8, 900) if normal else (20, 2100)
@@ -28,7 +48,7 @@ def ask(parent, text, target):
     header = QLabel("Jaką książkę napisać?")
     header.setObjectName("title")
     body.addWidget(header)
-    idea = QPlainTextEdit(text)
+    idea = QPlainTextEdit(writing_idea(text))
     idea.setAccessibleName("Pomysł na książkę")
     idea.setMinimumHeight(78)
     body.addWidget(idea)
@@ -57,7 +77,7 @@ def ask(parent, text, target):
     body.addWidget(outputs)
     preview = QCheckBox("Najpierw pokaż mi plan do poprawienia")
     body.addWidget(preview)
-    note=QLabel("Qwen3 pracuje lokalnie. Długa książka może powstawać wiele godzin. "
+    note=QLabel("Opis powyżej to pomysł dla modelu. Miejsce otwarcia wybierz osobno. Qwen3 pracuje lokalnie. Długa książka może powstawać wiele godzin. "
                 "Model może pomylić fakty lub napisać mniej słów. Tekst sprawdzisz przed eksportem. "
                 "Po przerwaniu wybierz Moje książki i wznów pisanie.")
     note.setWordWrap(True)

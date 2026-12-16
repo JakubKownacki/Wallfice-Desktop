@@ -20,7 +20,7 @@ def requested(text):
     q = clean(text)
     q = re.sub(r"\bz (?:mojego |ostatniego )?kosztorysu\b", "", q)
     types = {k for k, pattern in (("pptx", r"prezentacj\w*|slajdy|pptx"),
-                                  ("docx", r"dokument\w*|docx"), ("pdf", "pdf"),
+                                  ("docx", r"dokument\w*|docx|word(?:zie)?"), ("pdf", "pdf"),
                                   ("xlsx", r"kosztorys\w*|arkusz\w*|xlsx"),
                                   ("html", r"stron[ae]|witryn[ae]|www|html"))
              if re.search(r"\b(?:" + pattern + r")\b", q)}
@@ -72,9 +72,9 @@ class ProjectDialog(QDialog):
         self.plan.setAccessibleName("Plan projektu")
         self.plan.setMinimumHeight(98)
         self.plan.setMaximumHeight(110)
-        self.idea = text
+        self.idea = "" if topic(text) else text
         self.ai = btn("Zaproponuj plan z AI", self.suggest, "Grid2X2")
-        self.ai.setToolTip("Lokalny model otrzyma wyłącznie nazwę i polecenie z pulpitu. Nie ustala cen.")
+        self.ai.setToolTip("Model pracuje na nazwie i ewentualnym poleceniu z pulpitu. Nie otrzymuje tabeli cen.")
         form.addLayout(row((self.name, 1), self.ai))
         form.addWidget(self.plan)
         self.note = label("Plan możesz wpisać samodzielnie. Pliki powstaną na tym komputerze.", "mini", True)
@@ -126,8 +126,8 @@ class ProjectDialog(QDialog):
         else:
             self.add()
         self.costs.toggled.connect(self.sync)
-        self.outputs["xlsx"].toggled.connect(self.sync)
-        self.outputs["html"].toggled.connect(self.sync)
+        for output in self.outputs.values():
+            output.toggled.connect(self.sync)
         self.sync()
 
         desktop = Path(QStandardPaths.writableLocation(QStandardPaths.DesktopLocation) or Path.home())
@@ -146,6 +146,7 @@ class ProjectDialog(QDialog):
         self.go = btn("Utwórz pliki", self.generate, "Save", "go")
         self.go.setObjectName("createProjectFiles")
         self.go.setDefault(True)
+        self.sync()
         body.addLayout(row(btn("Anuluj", self.reject), None, self.go))
         self.paths = {}
         self.name.setFocus()
@@ -204,6 +205,8 @@ class ProjectDialog(QDialog):
         if not show_prices:
             self.prices.setChecked(False)
         self.prices.setVisible(show_prices)
+        if hasattr(self, "go"):
+            self.go.setEnabled(any(box.isChecked() for box in self.outputs.values()))
 
     def add(self, values=("", "", "szt.", "", "")):
         n = self.table.rowCount()

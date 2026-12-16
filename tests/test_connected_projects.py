@@ -12,7 +12,7 @@ from pptx import Presentation
 from pypdf import PdfReader
 from wallfice.office import project_pack as pack, rescue
 from wallfice.ui.design.creation import route
-from wallfice.ui.design.manuscript import size_for
+from wallfice.ui.design.manuscript import size_for, writing_idea
 from wallfice.ui.design.project import ProjectDialog, requested
 from wallfice.storage.workspace import Workspace
 from wallfice.sheets.workspace import Draft
@@ -175,3 +175,26 @@ def test_recovery_real_separate_filesystem(tmp_path):
         disk.write_bytes(initial + b'!')
         with pytest.raises(ValueError):
             rescue.export(disk, stamp, hits, folder)
+
+def test_destination_is_not_a_story_element():
+    command = 'Napisz mi książkę kryminalną o Janie, który szuka rodziny, w edytorze dokumentów.'
+    assert writing_idea(command) == 'Napisz mi książkę kryminalną o Janie, który szuka rodziny'
+    assert writing_idea('Napisz w DOCX powieść o górach') == 'Napisz powieść o górach'
+    assert writing_idea('Napisz powieść i otwórz ją w edytorze PDF') == 'Napisz powieść'
+    for text in ['Napisz książkę „W edytorze dokumentów”', 'Napisz o zmianach w dokumencie podczas pracy']:
+        assert writing_idea(text) == text
+    assert size_for('Napisz nowelę. 4 rozdziały po 320 słów') == (4, 320)
+    assert route('Utwórz kosztorys i PDF dla biblioteki') == 'pack'
+    assert requested('Utwórz kosztorys i PDF dla biblioteki') == {'pdf','xlsx'}
+    assert route('Napisz książkę i utwórz kosztorys w PDF') == 'clarify'
+
+
+def test_review_only_literary_text_before_generation():
+    from PySide6.QtCore import QTimer
+    from wallfice.ui.design.manuscript import ask
+    app = QApplication.instance() or QApplication([])
+    parent = QWidget()
+    QTimer.singleShot(50, lambda: app.activeModalWidget().accept())
+    idea,n,goal,target,preview = ask(parent, 'Napisz kryminał o malarzu w edytorze dokumentów.', 'docx')
+    assert (idea,n,goal,target,preview) == ('Napisz kryminał o malarzu',20,2100,'docx',False)
+    parent.close()

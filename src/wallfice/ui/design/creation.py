@@ -16,7 +16,7 @@ def route(text):
     doc = re.search(r'\b(?:docx|wordzie|word|edytorze (?:dokumentow|tekstu)|dokumencie)\b', q)
     pdf = re.search(r'\bpdf\b', q)
     pack = re.search(r'\b(?:prezentacje|slajdy|strone|witryne|projekt|pptx|html)\b', q)
-    if pack:
+    if pack or (re.search(r'\bkosztorys\b', q) and (doc or pdf)):
         if re.search(r'\b(?:ksiazke|powiesc|kryminal|opowiadanie|nowele|mail|gmail|poczte|wyslania|opublikowac|przenies|kasuj)\b', q):
             return 'clarify'
         if re.search(r'\b(?:strone|witryne)\b', q) and re.search(r'\b(?:pdf|dokumencie|docx)\b', q) and not re.search(r'\b(?:www|internetowa|html|projekt|prezentacje|kosztorys)\b', q):
@@ -35,7 +35,7 @@ def create(start, text, target):
     from ..dom_widgets import confirm, notice
     w = start.h.w
     if target == 'clarify':
-        return notice(start, 'Podaj jedno zadanie i jeden format, np. „Napisz książkę o morzu w DOCX”. Niczego nie utworzono.')
+        return notice(start, 'Doprecyzuj polecenie. Kilka plików połączysz przez „Utwórz projekt”. Dla książki wybierz jeden edytor. Niczego nie utworzono.')
     if target == 'pack':
         from .project import open_project
         return open_project(start, w, text)

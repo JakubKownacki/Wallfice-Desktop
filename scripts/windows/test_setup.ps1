@@ -88,7 +88,9 @@ if ($interactive) {
     Write-Host 'OK automatic launch after setup'
 }
 if ($interactive -or $file -like '*Full-Offline-x64.exe') {
-    & $python -I -B -X utf8 (Join-Path $PSScriptRoot 'model_probe.py')
+    $probeArgs = @()
+    if ($file -like '*Full-Offline-x64.exe') { $probeArgs += '--book' }
+    & $python -I -B -X utf8 (Join-Path $PSScriptRoot 'model_probe.py') @probeArgs
     if ($LASTEXITCODE -ne 0) { throw 'Local GGUF integration failed' }
 }
 $marker = Join-Path $env:WALLFICE_HOME 'test-user-data.txt'
