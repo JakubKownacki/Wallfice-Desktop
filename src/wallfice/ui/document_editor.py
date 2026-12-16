@@ -38,7 +38,7 @@ class Editor(QDialog):
         if kind=="docx":
             from .word_ribbon import quickbar
             quickbar(self,bar)
-        self.tools=QHBoxLayout()
+        self.tools=QVBoxLayout()
         self.outer.addLayout(self.tools)
         split=QSplitter(Qt.Horizontal)
         self.list=QListWidget() if kind=="docx" else pdf_studio.navigator(self)
@@ -231,6 +231,8 @@ class WordEditor(Editor):
         self.outer.setContentsMargins(10,6,10,5)
         self.outer.setSpacing(4)
         word_ribbon.build(self)
+        from .design.studio import compact
+        compact(self,self.tools,"docx")
         self.edit.textChanged.connect(self.mark_dirty)
         self.edit.cursorPositionChanged.connect(self.cursor_changed)
         self.edit.verticalScrollBar().valueChanged.connect(lambda _:self.page_status(True))

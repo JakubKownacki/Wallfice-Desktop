@@ -27,7 +27,8 @@ class Writer(QWidget):
         root=QVBoxLayout(self);root.setContentsMargins(17,15,17,14);root.setSpacing(10)
         self.state=label('','accent')
         root.addLayout(row(label('Pracownia książek','heading'),None,self.state,btn('Moje książki',self.pick,'FolderOpen'),
-            btn('Nowa',self.new_book,'FileText'),btn('Czytaj',self.read,'BookOpen'),btn('Eksportuj',self.export,'Save','go')))
+            btn('Nowa',self.new_book,'FileText'),btn('Czytaj',self.read,'BookOpen'),btn('Do dokumentu',lambda:self.to_editor('docx'),'FileText'),
+            btn('Do PDF',lambda:self.to_editor('pdf'),'FileOutput'),btn('Eksportuj',self.export,'Save','go')))
         self.title=edit('Tytuł książki');self.title.setObjectName('book');self.title.setMaxLength(140)
         self.author=edit('Autor lub pseudonim');self.author.setMaxLength(120)
         root.addLayout(row((self.title,2),(self.author,1)))
@@ -211,7 +212,20 @@ class Writer(QWidget):
             books.save(self.db,b);self.show_book(b,i);self.state.setText('Zapisano lokalnie')
         except Exception as exc:errors.append(str(exc))
         finally:signal.set()
-    def ai(self,mode):
+    def to_editor(self, kind, manuscript=None):
+        from .document_editor import show
+        if manuscript is None:
+            self.flush()
+            manuscript = self.b
+        if not all(ch["body"].strip() for ch in manuscript['chapters']):
+            return notice(self,'Uzupełnij wszystkie rozdziały przed otwarciem w edytorze.')
+        if not self.s.h.ready_to_open():
+            return
+        data = books.export(manuscript, kind.upper())
+        show(self.s.h.w.office, kind, data, manuscript['title'])
+
+    def ai(self,mode,target='writer'):
+        project=self.s.h.w.project
         if self.busy:return
         n=self.count.value();self.flush();data=copy.deepcopy(self.b);i=self.i;current=data['chapters'][i]
         full=mode in ('plan','all')
@@ -265,6 +279,15 @@ class Writer(QWidget):
                 if d.exec():
                     books.save(self.db,result);self.show_book(result,i)
                 d.deleteLater()
+            if mode=='all' and target in ('docx','pdf'):
+                if self.s.h.w.project != project or self.s.h.w.store is not self.s.store:
+                    return notice(self,'Projekt się zmienił. Rękopis zachowano w Pracowni książek.')
+                if any(not c['body'].strip() for c in data['chapters']):
+                    return notice(self,'Nie wszystkie rozdziały mają tekst. Sprawdź zapisany rękopis.')
+                try:
+                    self.to_editor(target, data)
+                except Exception:
+                    return notice(self,'Nie udało się otworzyć kopii. Rękopis pozostał w Pracowni książek. Spróbuj eksportu.')
             self.tabs.setCurrentIndex(2 if mode!='plan' else 1);self.state.setText('Zapisano lokalnie')
         comparison.run_job(w,self,'Pracownia książek',job,complete)
         if getattr(w,'ai_worker',None):

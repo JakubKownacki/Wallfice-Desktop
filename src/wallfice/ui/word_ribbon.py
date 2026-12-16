@@ -73,7 +73,8 @@ def quickbar(e, bar):
     row = QHBoxLayout(panel)
     row.setContentsMargins(10,4,10,4)
     badge = QLabel("DOCX")
-    badge.setObjectName("wordBadge")
+    from .design.studio import badge as set_badge
+    set_badge(badge,"docx")
     row.addWidget(badge)
     for title, action in [("Zapisz", e.save_file), ("Cofnij", lambda:e.history(False)), ("Ponów",lambda:e.history(True))]:
         b = e.button(row, title, action)
@@ -320,7 +321,7 @@ def build(e):
         run()
     completion.activated[str].connect(run_command)
     e.shortcuts=[]
-    for key,fn in [("Alt+Q",e.command_search.setFocus),("Ctrl+B",lambda:e.format_range("bold")),("Ctrl+I",lambda:e.format_range("italic")),
+    for key,fn in [("Alt+Q",lambda:e.show_commands()),("Ctrl+B",lambda:e.format_range("bold")),("Ctrl+I",lambda:e.format_range("italic")),
         ("Ctrl+U",lambda:e.format_range("underline")),("Ctrl+S",e.save_file),("F12",e.export),
         ("Ctrl+O",e.open_file),("Ctrl+N",e.new),("Ctrl+P",lambda:print_doc(e)),("Ctrl+Shift+K",lambda:command.add_link(e)),
         ("Ctrl+F",lambda:word_tools.search(e,False)),("Ctrl+H",lambda:word_tools.search(e,True)),

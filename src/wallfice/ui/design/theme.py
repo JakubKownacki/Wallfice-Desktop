@@ -141,6 +141,16 @@ def dashboard(c):
 
 def editor(c):
     return f"""
+    QFrame#studio {{background:{c.paper};border:1px solid {c.line};border-radius:14px}}
+    QFrame#studio QScrollArea,QWidget#studioInner {{background:{c.paper};border:0}}
+    QFrame#studio QPushButton,QDialog#wordWindow QFrame#studio QPushButton,QFrame#editStrip QToolButton {{
+        background:{c.rail};color:{c.ink};border:0;border-radius:9px;padding:7px 12px;font-size:14px}}
+    QFrame#studio QPushButton:hover,QDialog#wordWindow QFrame#studio QPushButton:hover,
+    QFrame#studio QPushButton:focus,QFrame#editStrip QToolButton:hover {{background:{c.active};color:{c.ink}}}
+    QFrame#studio QPushButton#moreTools,QDialog#wordWindow QFrame#studio QPushButton#moreTools {{
+        background:{c.button};color:{c.inverse};font-weight:600}}
+    QFrame#editStrip QTabBar::tab {{padding:8px 12px;border:0;border-radius:10px}}
+    QFrame#editStrip QTabBar::tab:selected {{background:{c.active};color:{c.ink}}}
     QDialog#wordWindow,QWidget#wordStage,QScrollArea#paperScroll {{background:{c.base}}}
     QFrame#wordNav QLabel#navTitle,QTabWidget#wordViews QTabBar::tab,QFrame#wordGroup QCheckBox {{color:{c.ink}}}
     QDialog#wordWindow QMenu {{background:{c.paper};color:{c.ink};border-color:{c.line}}}

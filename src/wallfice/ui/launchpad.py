@@ -311,6 +311,11 @@ class Start(QWidget):
         q=intent.clean(text)
         if re.match(r'^(?:nie|anuluj|zatrzymaj)\b',q):
             notice(self,'Nie uruchomiono narzędzia. Wpisz jednoznaczne polecenie lub wybierz funkcję z katalogu.');return
+        from .design.creation import route, create
+        target=route(text)
+        if target and not self.paths:
+            self.input.clear()
+            return create(self,text,target)
         if 'fotk' in q and 'zmniejsz' in q:return self.run('jpg',text)
         exact=[k for k,name in ALL.items() if q and intent.clean(name)==q]
         if len(exact)==1:return self.run(exact[0],text)

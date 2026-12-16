@@ -35,9 +35,12 @@ class Strip(QFrame):
 
     def title(self):
         from . import commands_local
-        commands_local.setup(self.e,self.command("Polecenia","Search",lambda:commands_local.search(self.e),tiny=True))
+        search=self.command("Polecenia","Search",lambda:commands_local.search(self.e),tiny=True)
+        commands_local.setup(self.e,search)
+        if getattr(self.e, "kind", "") == "pdf":
+            search.hide()
         self.top.addSpacing(9);self.top.addWidget(self.tabs,1)
-        self.toolswitch=self.command('Wstążka','ChevronDown',lambda:self.stack.setVisible(self.stack.isHidden()),tiny=True)
+        self.toolswitch=self.command('Pokaż lub ukryj narzędzia','ChevronDown',lambda:self.stack.setVisible(self.stack.isHidden()),tiny=True)
         self.tabs.tabBarDoubleClicked.connect(lambda *_:self.stack.setVisible(self.stack.isHidden()))
 
     def page(self,caption):

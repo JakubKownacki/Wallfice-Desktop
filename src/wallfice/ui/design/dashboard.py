@@ -528,7 +528,7 @@ def navigation(h, root):
     h.search.setMaximumWidth(740)
     h.search.setMaxLength(2000)
     h.search.setPlaceholderText(
-        "Szukaj plików i narzędzi                         Ctrl + K"
+        "Szukaj lub wpisz polecenie, np. „Utwórz kosztorys”   ·   Ctrl + K"
     )
     h.search.setAccessibleName("Szukaj plików, narzędzi i poleceń · Ctrl+K")
     h.search.addAction(glyph("Search", "#487789"), QLineEdit.LeadingPosition)
@@ -649,7 +649,16 @@ def suggest(h):
             h.search.blockSignals(False)
             s.go()
 
-        add("Polecenie", q, command)
+        from .creation import route
+        target = route(q) if not s.paths else None
+        if target:
+            title = {"docx":"Napisz książkę → Dokument", "pdf":"Napisz książkę → PDF",
+                     "xlsx":"Kosztorys → Arkusz", "writer":"Napisz → Pracownia książek",
+                     "clarify":"Doprecyzuj polecenie"}[target]
+            h.matches.insertItem(0, title + "    ·    " + q)
+            h.selection.insert(0, command)
+        else:
+            add("Polecenie", q, command)
     if not h.selection:
         h.matches.addItem("Brak wyników w tym projekcie")
     h.matches.setCurrentRow(-1)

@@ -133,7 +133,12 @@ def palette(names):
 def build(e):
     from .daily import history
     from .pdf_compare import compare
-    r=e.ribbon=Strip(e,'#b03937');e.tools.addWidget(r);b=r.command
+    r=e.ribbon=Strip(e,'#007f87');e.tools.addWidget(r);b=r.command
+    from .design.studio import badge
+    from PySide6.QtWidgets import QLabel
+    mark=QLabel()
+    badge(mark,'pdf')
+    r.top.addWidget(mark)
     b('Zapisz','Save',e.save_file,'Ctrl+S',primary=True)
     b('Zapisz jako…','SaveAs',e.export,'F12',tiny=True)
     b('Cofnij','Undo2',lambda:e.history(False),'Ctrl+Z',tiny=True)
@@ -149,7 +154,7 @@ def build(e):
     r.bar.addWidget(e.page_num);r.bar.addWidget(e.total)
     b('Następna strona','ChevronRight',lambda:jump(e,e.current_index+1),'PgDown',tiny=True)
     r.hot('Ctrl+Home',lambda:jump(e,0));r.hot('Ctrl+End',lambda:jump(e,e.list.count()-1))
-    r.page("Narzędzia główne")
+    r.page("Czytanie")
     e.find_text=QLineEdit();e.find_text.setPlaceholderText('Znajdź w PDF…');e.find_text.setFixedWidth(179)
     e.find_text.returnPressed.connect(lambda:e.safe(lambda:tools.find(e)))
     r.bar.addWidget(e.find_text)
@@ -166,7 +171,7 @@ def build(e):
     r.sep()
     e.zoom.setFixedWidth(130)
     e.area=QCheckBox("Zaznacz obszar");r.bar.addWidget(e.area)
-    e.place_text=QCheckBox("Wpisz w miejscu");r.bar.addWidget(e.place_text)
+    e.place_text=QCheckBox("Wpisz w miejscu")
     e.place_text.setToolTip("Kliknij na stronie, aby dodać w tym miejscu wiersz tekstu.")
     b('Kopiuj','Copy',lambda:copy_text(e),'Ctrl+C')
     b('Zakreśl','Highlighter',lambda:tools.mark(e))
@@ -179,7 +184,7 @@ def build(e):
         ('Duplikuj','Copy','duplicate'),('Pusta strona','FilePlus2','blank'),('Dołącz PDF','Files','append'),('Usuń stronę','Trash2','delete')]:
         b(title,icon,lambda k=op:e.pages(k))
     b('Wydziel strony','Scissors',lambda:tools.extract(e))
-    r.page('Adnotacje')
+    r.page('Notatki')
     e.draw=QCheckBox('Rysuj');r.bar.addWidget(e.draw)
     def activate(mode,on):
         if on:
@@ -195,6 +200,7 @@ def build(e):
     b('Komentarz','MessageSquarePlus',e.comment)
     b('Usuń ostatnią adnotację','Trash2',lambda:e.pages("remove_mark"))
     r.page('Edycja i podpis')
+    r.bar.addWidget(e.place_text)
     from .cross_office import inspect_pdf,scan_table
     b('Analiza PDF','FileSearch',menu=[('Rozpoznaj rodzaj stron',lambda:inspect_pdf(e)),('Strona lub skan do XLSX…',lambda:scan_table(e))])
     b('Edytuj blok','FilePenLine',lambda:extra.edit_block(e))
