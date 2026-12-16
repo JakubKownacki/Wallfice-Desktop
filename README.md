@@ -6,15 +6,15 @@
 
 Edytuj dokumenty, układaj kosztorysy i wracaj do materiałów projektu w jednym polskim programie. Edytory działają bez konta, modelu językowego i pakietu Microsoft Office.
 
-<a href="https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49657766838/artifacts/16936280052"><img src="docs/site/pobierz.svg" width="276" height="48" alt="Instaluj Wallfice 3.0 na Windows x64"></a>
+<a href="https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49836982469/artifacts/17018628703"><img src="docs/site/pobierz.svg" width="276" height="48" alt="Instaluj Wallfice 3.0 na Windows x64"></a>
 
-**Wersja testowa bez podpisu.** GitHub wymaga zalogowania, aby pobrać tymczasowe archiwum. Sam Wallfice działa bez konta. [Przebieg kompilacji](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49657766838)
+**Wersja testowa bez podpisu.** GitHub wymaga zalogowania, aby pobrać tymczasowe archiwum. Sam Wallfice działa bez konta. [Przebieg kompilacji](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49836982469)
 
 1. Rozpakuj ZIP i otwórz **Wallfice-3.0.0-Windows-x64.exe**.
 2. Kliknij **Instaluj**. Przy domyślnych ustawieniach program pobierze około 3,06 GB, sprawdzi sumy plików i otworzy pulpit. Zostaw 5 GB wolnego miejsca.
 3. Jeżeli nie potrzebujesz lokalnego AI, odznacz model Qwen3 przed instalacją. Wtedy pobierzesz około 562 MB. Synchronizacja Gmail wymaga osobnego połączenia i zgody.
 
-[Wszystkie 119 narzędzi](docs/rc3/KATALOG.md) · [Instrukcja](Start-tutaj-3.0.txt) · [English](docs/README.en.md)
+[Wszystkie 119 narzędzi](docs/rc3/KATALOG.md) · [Instrukcja](Start-tutaj-3.0.txt) · [English](docs/README.en.md) · [Testy kompilacji c1eb460](docs/rc3/QA-c1eb460.md)
 
 ![Pulpit Wallfice na testowym profilu Qt](docs/site/desk.webp)
 
