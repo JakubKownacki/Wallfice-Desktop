@@ -113,9 +113,13 @@ def spreadsheet(entries, basis):
     raw = estimate.make_estimate([dict(name=x.name, unit=x.unit, qty=float(x.qty),
         category=x.category, price=float(x.price), basis=basis, currency="PLN", include="Tak")
         for x in entries])
-    if not same_total(Book(raw), 5, entries):
+    book = Book(raw)
+    if not same_total(book, 5, entries):
         raise ValueError("Nie udało się potwierdzić sumy w arkuszu. Sprawdź ilości i ceny.")
-    return raw
+    # Keep editable formulas and populate cached values for read-only viewers.
+    result = BytesIO()
+    book._write(result)
+    return result.getvalue()
 
 
 def webpage(title, lines, entries, total):

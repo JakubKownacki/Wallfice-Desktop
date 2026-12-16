@@ -198,3 +198,59 @@ def test_review_only_literary_text_before_generation():
     idea,n,goal,target,preview = ask(parent, 'Napisz kryminał o malarzu w edytorze dokumentów.', 'docx')
     assert (idea,n,goal,target,preview) == ('Napisz kryminał o malarzu',20,2100,'docx',False)
     parent.close()
+
+
+def test_read_only_previews_and_editable_estimate_agree():
+    from openpyxl import load_workbook
+    raw = pack.spreadsheet(pack.items(ROWS), 'netto')
+    view = load_workbook(BytesIO(raw), data_only=True)
+    edit = load_workbook(BytesIO(raw), data_only=False)
+    try:
+        assert view['Podsumowanie']['F5'].value == 780.80
+        assert view['Materiały']['E5'].value == 58.80
+        assert view['Robocizna']['E5'].value == 500
+        assert edit['Podsumowanie']['F5'].value == '=SUM(C5:E5)'
+        assert edit['Materiały']['E5'].data_type == 'f'
+    finally:
+        view.close()
+        edit.close()
+
+
+def test_each_nonempty_selection_and_web_consent(tmp_path):
+    from itertools import combinations
+    from openpyxl import load_workbook
+    app = QApplication.instance() or QApplication([])
+    choices = count = 0
+    for n in range(1, len(pack.FORMATS)+1):
+        for selected in combinations(pack.FORMATS, n):
+            for show in ([False, True] if 'html' in selected else [False]):
+                files = pack.render(TITLE, PLAN, ROWS, 'netto', selected, web_prices=show)
+                paths = pack.save(tmp_path, TITLE, files)
+                assert set(paths) == set(selected)
+                choices += 1
+                for kind, path in paths.items():
+                    count += 1
+                    if kind == 'xlsx':
+                        book = load_workbook(path, data_only=True)
+                        try:
+                            assert book['Podsumowanie']['F5'].value == 780.80
+                        finally:
+                            book.close()
+                        continue
+                    if kind == 'html':
+                        text = path.read_text('utf8')
+                        if not show:
+                            assert TITLE in text and 'Papier' not in text and '780,80' not in text
+                            continue
+                    elif kind == 'pdf':
+                        text = ' '.join(p.extract_text() for p in PdfReader(path).pages)
+                    elif kind == 'pptx':
+                        text = ' '.join(s.text for slide in Presentation(path).slides
+                                        for s in slide.shapes if s.has_text_frame)
+                    else:
+                        assert kind == 'docx'
+                        text = ' '.join(p.text for p in Document(path).paragraphs)
+                    assert TITLE in ' '.join(text.split())
+                    assert '780,80' in text and 'netto' in text
+    assert (choices, count) == (47, 128)
+    assert len(list(tmp_path.iterdir())) == choices
