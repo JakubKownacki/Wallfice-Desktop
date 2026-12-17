@@ -76,3 +76,9 @@ Modele są pobierane przez instalator i wykorzystywane lokalnie. Podczas budowan
 ## Zestawy testowe 3.0.0
 
 Pakiet Offline zawiera rozpakowane składniki tych samych wersji. Manifest offline-sha256.json opisuje ich bajty, a components.json wskazuje źródła archiwów. Full dołącza powyższy model Qwen w pięciu częściach albo w całości. Wagi są opcjonalne dla edytorów. Niniejszy spis nie oznacza zatwierdzenia redystrybucji. Wymaga wyjaśnienia m.in. różnica między metadanymi spylls a jego plikiem licencji.
+
+## Zintegrowane wydanie do oceny
+
+Wallfice-Instaluj.exe wykorzystuje niezmieniony program rozruchowy i składniki Windows z instalatora offline o SHA-256 ff315b87dc2d7aae218c687ef2043fbad3c52409ef47aea9f2c9b10f50d16a19. Pliki źródłowe, skrypt sprawdzający oraz sumy są budowane ponownie. Wariant ten wymaga niezależnie od nazwy instalatora pięciu części Qwen lub pełnego zgodnego GGUF oraz czterech części Mowa. Zestaw nie pobiera brakujących składników.
+
+Plik tools/media-lock.json określa źródła wejściowe. Program tools/media_models.py odtwarza z nich archiwa z kontrolą sum. Polecenie python tools/usb_candidate.py SCIEZKA_DO_BAZY KATALOG_USB buduje i ponownie rozpakowuje EXE. Wskaż bazowy instalator o powyższej sumie i folder zawierający sprawdzone części. Wymaga Pythona 3.12, NSIS i 7-Zip, dostępnych tylko na komputerze budującym. Wymagania dla użytkownika są w Instrukcja.md.

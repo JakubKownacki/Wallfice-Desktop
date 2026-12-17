@@ -122,6 +122,16 @@ def run(s,k,text=''):
         win=s.open_window(k,lambda:Retouch(s.h.w))
         if paths:win.add(paths)
         return win
+    if k=="captions" and len(paths)<=1:
+        from .design.media import Media
+        dlg=Media(h,paths[0] if paths else None,text)
+        try:
+            if not paths:
+                dlg.pick()
+                if not dlg.path:return
+            return dlg.exec()
+        finally:
+            dlg.deleteLater()
     if k in ('timeline','captions') or (k=='video' and intent.video_action(text)=='words'):
         from .timeline import timeline
         if not paths and (k!='timeline' or text):

@@ -5,7 +5,7 @@ from PySide6.QtCore import Qt,QRect,QTimer
 from PySide6.QtGui import QPainter,QColor,QFont,QFontMetrics,QPixmap
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QListWidget,QListWidgetItem,QPlainTextEdit,QInputDialog,QCheckBox,QTabWidget,
     QSplitter,QDialog,QFormLayout,QComboBox,QLineEdit,QScrollArea,QFileDialog,QSizePolicy)
-from wallfice.office import webcraft as craft,sites_local as sites
+from wallfice.office import webcraft as craft,sites_local as sites,site_layouts as variants
 from .dom_widgets import row,label,btn,edit,card,combo,num,guarded,notice,confirm,save,STYLE
 class Canvas(QWidget):
     def __init__(self):
@@ -26,9 +26,10 @@ class Canvas(QWidget):
         p=QPainter(self);p.setRenderHint(QPainter.Antialiasing);p.setRenderHint(QPainter.SmoothPixmapTransform)
         w=self.width();pad=max(18,int(w*.06));mw=w-2*pad
         small=w<530;style=d['_style'];serif=style in ('Kawiarnia','Pracownia','Restauracja','Książka','Noclegi')
-        mirror=d.get('_layout')=='Odwrócony' or d.get('_layout','Automatyczny')=='Automatyczny' and style in ('Pracownia','Portfolio')
-        poster=d.get('_layout')=='Plakat' or d.get('_layout','Automatyczny')=='Automatyczny' and style=='Wydarzenie'
-        mag=d.get('_layout')=='Magazyn' or d.get('_layout','Automatyczny')=='Automatyczny' and style in ('Książka','Restauracja')
+        shape=variants.resolve(d)
+        mirror=shape in ('mirror','editorial')
+        poster=shape in ('poster','schedule','catalog')
+        mag=shape in ('mag','editorial','menu')
         bg,fg,highlight=(accent,ink,ink) if poster else (paper,ink,ink) if mag else (ink,paper,accent)
         def rect(x,y,width,height,color,r=0):
             p.setPen(Qt.NoPen);p.setBrush(QColor(color));p.drawRoundedRect(x,y,width,height,r,r)
@@ -48,7 +49,7 @@ class Canvas(QWidget):
         rect(pad,17,28,28,ink,9);rect(pad+7,24,14,14,accent,7)
         txt(d['brand'],pad+36,20,mw-(96 if small else 210),ink,16,True,lim=1)
         txt('Menu' if small else 'O nas     Kontakt  ↗',w-pad-(42 if small else 135),22,145,ink,12,True,lim=1)
-        lead=mw if small else int(mw*.51)
+        lead=mw if small or shape=="catalog" else int(mw*.51)
         x=pad if not mirror or small else w-pad-lead
         def hero():
             y=txt(d['tag'].upper(),x,102,lead,highlight,11,True,lim=1)+10
@@ -60,17 +61,25 @@ class Canvas(QWidget):
         p.save();p.setClipRect(0,0,0,0);end=hero();p.restore()
         iw=mw if small else int(mw*.43);ih=int(iw*.80)
         y=end+ih+59 if small else max(end+44,140+ih)
-        rect(0,62,w,y-62,bg);hero();pic(self.images[0],pad if mirror or small else w-pad-iw,end+19 if small else 62+(y-62-ih)//2,iw,ih)
+        if shape=='catalog':y=end+40
+        rect(0,62,w,y-62,bg);hero()
+        if shape!='catalog':pic(self.images[0],pad if mirror or small else w-pad-iw,end+19 if small else 62+(y-62-ih)//2,iw,ih)
         for key in d['_order']:
             if key=='offer':
                 y=txt(d['heading'],pad,y+36,mw,ink,30,True,True)+17;tops=[]
                 for j,k in enumerate(('first','second','third')):
-                    cw=mw if small else (mw-32)//3;cx=pad if small else pad+j*(cw+16)
+                    if not d[k] and not d['desc'+str(j+1)]:continue
+                    stacked=small or shape in ('menu','schedule','portfolio','editorial')
+                    cw=mw if stacked else (mw-32)//3;cx=pad if stacked else pad+j*(cw+16)
                     rect(cx,y,cw,1,ink);z=txt('0'+str(j+1),cx,y+12,cw,ink,12,True)
                     z=txt(d[k],cx,z+9,cw,ink,19,True,True)+5
                     z=txt(d['desc'+str(j+1)],cx,z,cw,ink,13)+19;tops.append(z)
-                    if small:y=z
-                y=max(tops)+12
+                    if stacked:y=z
+                y=max(tops,default=y)+12
+                for item,price in list(d.get('_prices',{}).items())[:12]:
+                    y=txt(str(item)+'    ·    '+str(price),pad,y,mw,ink,15,True)+10
+                if shape=='catalog' and d.get('_prices'):
+                    y=txt('Sprawdź kalkulator w podglądzie przeglądarki',pad,y,mw,ink,13)+24
             if key=='story':
                 rect(0,y,w,1500,accent)
                 y=txt(d['storytitle'],pad,y+32,mw,ink,27,True,True)+8
@@ -113,7 +122,8 @@ class Designer(QWidget):
             field(v,'faq'+k,'Pytanie '+k);field(v,'answer'+k,'Odpowiedź',90)
         v.addStretch()
         v=panel('Układ');v.addWidget(label('Układ strony','accent'))
-        self.kind=combo(['Automatyczny','Klasyczny','Odwrócony','Magazyn','Plakat']);v.addWidget(self.kind)
+        self.kind=combo(['Automatyczny',*variants.LAYOUTS]);self.kind.setAccessibleName('Układ strony');v.addWidget(self.kind)
+        v.addWidget(label('Kalkulator używa stałych cen w złotych. Dodaj je w opisie lub w menu Projekty → Cennik z XLSX.','mini',True))
         self.kind.currentTextChanged.connect(self.dirty)
         v.addWidget(label('Sekcje i kolejność','accent'));self.order=QListWidget();self.order.setMinimumHeight(163)
         self.order.itemChanged.connect(self.dirty);v.addWidget(self.order)

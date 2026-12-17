@@ -41,13 +41,19 @@ def diff(st,files):
 def variants(st):
     from .site_panels import Canvas
     d=QDialog(st);d.setWindowTitle('Wybierz kompozycję');d.resize(1120,525);v=QHBoxLayout(d)
-    for k,(layout,palette) in enumerate([('Plakat','Atrament'),('Odwrócony','Sosna'),('Magazyn','Terakota')],1):
+    from ..office.site_layouts import LAYOUTS,resolve
+    automatic=resolve(dict(st.data,_layout='Automatyczny'))
+    first=next((k for k,v in LAYOUTS.items() if v==automatic),'Klasyczny')
+    proposals=[(first,st.palette.currentText())]
+    for layout,palette in [('Plakat','Atrament'),('Odwrócony','Sosna'),('Magazyn','Terakota')]:
+        if layout!=first and len(proposals)<3:proposals.append((layout,palette))
+    for k,(layout,palette) in enumerate(proposals,1):
         col=QVBoxLayout();v.addLayout(col)
         c=Canvas();c.load(dict(st.data,_layout=layout),palette,st.mail);c.setMinimumWidth(210);col.addWidget(c,1)
         col.addWidget(btn(layout+'   ·   '+palette,lambda i=k:d.done(i),'Palette','go'))
     k=d.exec();d.deleteLater()
     if k:
-        st.palette.setCurrentText(['Atrament','Sosna','Terakota'][k-1]);st.designer.kind.setCurrentText(['Plakat','Odwrócony','Magazyn'][k-1]);st.ensure()
+        st.palette.setCurrentText(proposals[k-1][1]);st.designer.kind.setCurrentText(proposals[k-1][0]);st.ensure()
 def change(st):
     from . import dom_tools
     fields=['intro','about','desc1','desc2','desc3','answer1','answer2']

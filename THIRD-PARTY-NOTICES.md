@@ -12,3 +12,11 @@ Szczegóły wersji, autorów i źródeł zawierają [wykaz zależności](docs/Za
 ## Zmiany w kandydacie 3.0.0
 
 Krajobraz jeziora wygenerowano na potrzeby Wallfice przy użyciu OpenAI. Ikony dokumentów i ich gradienty rysuje kod Wallfice. Czcionki interfejsu pochodzą z systemu. Dystrybucja Full przewiduje niezmieniony model Qwen3-4B-Instruct-2507 Q4_K_M od Unsloth, opisany w docs/Zaleznosci.md. Podział na części nie zmienia wag. Atrybucję i licencję Apache 2.0 należy przekazać razem z kompletem.
+
+## Dodatkowe pakiety językowe na USB
+
+* Zestawy Argos Open Tech, https://github.com/argosopentech/argospm-index, udostępnione jako MIT lub CC0 według odpowiedzi opiekuna w https://github.com/argosopentech/argos-translate/issues/533. Używamy wag CTranslate2, słowników i tokenizatorów. Każda para zachowuje metadane oraz README z archiwum. Bez plików Stanza. Źródła i SHA-256 podaje tools/media-lock.json.
+* eSpeak NG i dane głosowe, autorzy projektu eSpeak i eSpeak NG, GPL-3.0-or-later, https://github.com/espeak-ng/espeak-ng. Treść GPLv3 w LICENSE. Biblioteka Windows x64 i katalog danych pochodzą z espeakng-loader 0.2.4, https://github.com/thewh1teagle/espeakng-loader, dodatkowy tekst MIT w docs/licencje/espeakng-loader.txt. Nie dołączamy głosów MBROLA.
+* Sejf wykorzystuje istniejącą bibliotekę cryptography. Informacje o licencjach zainstalowanych pakietów pozostają w runtime/Lib/site-packages.
+
+Zestaw do oceny. Przed publiczną dystrybucją trzeba udokumentować komplet odpowiadających źródeł i warunki każdego modelu i składnika natywnego, w tym silnika mowy oraz zależności wskazanych w dotychczasowym audycie.

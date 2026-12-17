@@ -120,11 +120,30 @@ class Hit:
     ext: str
 
 
+def payment_expression(query):
+    """Polish payment paraphrases. Never drop a counterparty or arbitrary qualifier."""
+    text = fold(query.lower()).strip(" ?.!")
+    match = re.fullmatch(
+        r"(?:(?:znajdz|pokaz|wyszukaj)(?: mi)? )?(?:umow[aeiy]|kontrakt|faktur[aeiy])"
+        r"(?:,? (?:w ktorej|w ktorym) (?:byla mowa|pisano|jest mowa))?"
+        r" (?:o |na |z |za )?(?:platnosc\w*|zaplat\w*|kwot\w*|naleznosc\w*)"
+        r"(?: (?:w wysokosci|na kwote))? (\d{1,3}(?:[ \xa0]\d{3})+|\d{1,9}) (?:zl|pln)", text)
+    if not match:
+        return None
+    number = re.sub(r"\s","",match.group(1))
+    value = f'"{number}"'
+    if len(number)>3:
+        value = '('+value+' OR "'+format(int(number),",").replace(","," ")+'")'
+    kind = '"faktur"*' if "faktur" in text else '("umow"* OR "kontrakt"*)'
+    return kind+' AND ("platn"* OR "zaplat"* OR "kwot"* OR "nalezn"* OR "wynagrodzen"*) AND '+value+' AND ("zl" OR "pln")'
+
+
 def search(db, project, query, limit=60):
     terms = tokens(query)
     if not terms:
         return []
     expr = " AND ".join('"' + word + '"' + ('*' if len(word) > 2 and not word.isdigit() else '') for word in terms)
+    expr = payment_expression(query) or expr
     order = "stamp DESC NULLS LAST, score" if LATEST.search(fold(query)) else "score, stamp DESC NULLS LAST"
     mail_only = bool(MAIL.search(fold(query)))
     # Match every significant term. A single hit per document opens its best page.

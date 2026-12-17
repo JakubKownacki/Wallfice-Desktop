@@ -31,3 +31,5 @@ google-desktop.json
 /Ksiazki/
 /signed/
 !/src/wallfice/resources/word-icons/Clock.png
+/speech/Wallfice-Mowa.*
+/models/

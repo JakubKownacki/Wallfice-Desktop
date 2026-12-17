@@ -13,6 +13,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from .cpu import threads
 from urllib.request import Request, urlopen
 
 MODEL = "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
@@ -43,11 +44,15 @@ def verify(path, cancel, progress):
         raise ValueError("Wybierz lub pobierz plik GGUF w oknie Lokalne AI.")
     size = path.stat().st_size
     digest = hashlib.sha256()
+    last = -1
     with path.open("rb") as src:
         while chunk := src.read(4 << 20):
             check(cancel)
             digest.update(chunk)
-            progress(f"Sprawdzanie SHA-256 · {src.tell() * 100 // max(1, size)}%")
+            percent = src.tell() * 100 // max(1, size)
+            if percent != last:
+                progress(f"Sprawdzanie SHA-256 · {percent}%")
+                last = percent
     if digest.hexdigest() != SHA:
         raise ValueError(
             "Niezgodny SHA-256. Wskaż właściwy plik Q4_K_M lub pobierz go ponownie."
@@ -173,6 +178,7 @@ class Server:
         self.proc = None
         self.deadline = 0
         self.ctx = CTX
+        self.profile = "Zrównoważony"
         self.stopped = threading.Event()
 
     def __enter__(self):
@@ -191,7 +197,7 @@ class Server:
                 with socket.socket() as sock:
                     sock.bind(("127.0.0.1", 0))
                     self.port = sock.getsockname()[1]
-                self.progress("Ładowanie Qwen do pamięci…")
+                self.progress(f"Ładowanie Qwen · wątki CPU: {threads(self.profile)}")
                 args = [
                     str(self.binary),
                     "-m",
@@ -209,7 +215,7 @@ class Server:
                     "-ngl",
                     "0",
                     "-t",
-                    str(min(4 if os.name == "nt" else 2, os.cpu_count() or 2)),
+                    str(threads(self.profile)),
                     "-b",
                     "256",
                     "-ub",
@@ -305,10 +311,14 @@ class Server:
         finally:
             client.close()
 
-    def ask(self, instruction, data, schema, budget=OUTPUT):
+    def story(self, instruction, data, schema, budget=OUTPUT):
+        # Fiction only. Extraction, calculation and tool choices remain deterministic.
+        return self.ask(instruction, data, schema, budget, fiction=True)
+
+    def ask(self, instruction, data, schema, budget=OUTPUT, *, fiction=False):
         messages = [
             {"role": "system", "content": instruction},
-            {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
+            {"role": "user", "content": json.dumps(data, ensure_ascii=False, separators=(",",":"))},
         ]
         try:
             rendered = self.request("/apply-template", {"messages": messages})["prompt"]
@@ -321,8 +331,10 @@ class Server:
                 "/v1/chat/completions",
                 {
                     "messages": messages,
-                    "temperature": 0,
-                    "seed": 17,
+                    **({"temperature": .52, "top_p": .85, "top_k": 24, "repeat_penalty": 1.06,
+                        "repeat_last_n": 256, "seed": int.from_bytes(os.urandom(4),"little") % 2147483647}
+                       if fiction else {"temperature": 0, "seed": 17}),
+                    "cache_prompt": True,
                     "max_tokens": budget,
                     "response_format": {
                         "type": "json_schema",

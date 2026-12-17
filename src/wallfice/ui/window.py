@@ -5,7 +5,7 @@ from pathlib import Path
 from threading import Event
 
 from PySide6.QtCore import QDate, QSize, Qt, QThread, QTimer, QUrl, Signal
-from PySide6.QtGui import QDesktopServices, QKeySequence, QPixmap, QShortcut
+from PySide6.QtGui import QDesktopServices, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QDateEdit,
     QDialog,
@@ -43,7 +43,7 @@ from wallfice.ai.analysis import NAMES
 from wallfice.domain.offers import display, ranking
 from . import comparison
 from .office import Office
-from .icons import RESOURCES, icon
+from .icons import icon
 from .style import STYLE
 from .table_model import OfferTableModel
 
@@ -114,7 +114,7 @@ class Window(QMainWindow):
         self.jobs = set()
         self.busy = False
         self.last_note = ""
-        self.setWindowTitle("Wallfice 3.0.0 · Obszar roboczy")
+        self.setWindowTitle("Wallfice · Obszar roboczy")
         self.setWindowIcon(icon("brand"))
         self.tabbed=tabbed
         self.scale_text()
@@ -137,8 +137,10 @@ class Window(QMainWindow):
         brand, b = bar("brandBar", (20, 7, 16, 7), 10)
         mark = label("", "brandLogo")
         mark.setAccessibleName("Wallfice")
-        logo = QPixmap(str(RESOURCES / "wallfice-logo.png"))
-        mark.setFixedSize(logo.size().scaled(170, 32, Qt.KeepAspectRatio))
+        from .design import icons
+        self.brand_label = mark
+        logo = icons.brand()
+        mark.setFixedSize(151, 36)
         mark.setScaledContents(True)
         mark.setPixmap(logo)
         b.addWidget(mark)
@@ -911,6 +913,9 @@ class Window(QMainWindow):
         extra=SHELL+(DARK if get(self.store,0,"dark")=="1" else "") if self.tabbed else ""
         from .design import theme
         palette=theme.colors(get(self.store,0,'theme10','Jasny'))
+        if hasattr(self, "brand_label"):
+            from .design.icons import brand
+            self.brand_label.setPixmap(brand(palette != theme.LIGHT))
         self.setStyleSheet(
             re.sub(
                 r"font-size:(\d+)px",
@@ -921,19 +926,59 @@ class Window(QMainWindow):
 
     def projects_dialog(self):
         dlg = QDialog(self)
-        dlg.setWindowTitle("Projekty")
+        from .design import theme, icons
+        dlg.setWindowTitle("Wallfice  ·  Projekty")
+        dlg.setObjectName("projectPicker")
         lay = QVBoxLayout(dlg)
+        lay.setContentsMargins(22,18,22,18)
+        lay.setSpacing(12)
+        top = QHBoxLayout()
+        logo = QLabel()
+        logo.setPixmap(icons.brand(theme.current() != theme.LIGHT))
+        top.addWidget(logo)
+        top.addStretch()
+        top.addWidget(label("Projekty", "paneTitle"))
+        lay.addLayout(top)
+        from PySide6.QtWidgets import QLineEdit
+        search = QLineEdit()
+        search.setPlaceholderText("Filtruj projekty po nazwie…")
+        search.setAccessibleName("Filtr projektów")
+        search.setClearButtonEnabled(True)
+        lay.addWidget(search)
         lst = QListWidget()
+        lst.setAccessibleName("Projekty na tym komputerze")
+        lst.setIconSize(QSize(21,21))
         lay.addWidget(lst)
         for p in self.store.projects():
-            item = QListWidgetItem(p["name"])
+            from .word_icons import glyph
+            item = QListWidgetItem(glyph("FolderOpen",theme.current().accent), p["name"])
+            item.setSizeHint(QSize(0,44))
             item.setData(Qt.UserRole, p["id"])
             lst.addItem(item)
             if p["id"] == self.project:
                 lst.setCurrentItem(item)
 
+        state = label("", "brandMeta")
+        lay.addWidget(state)
+
+        def filter_projects(text):
+            from wallfice.office.intent import clean
+            keys = clean(text).split()
+            visible = []
+            for i in range(lst.count()):
+                item = lst.item(i)
+                show = all(k in clean(item.text()) for k in keys)
+                item.setHidden(not show)
+                if show:
+                    visible.append(item)
+            if lst.currentItem() not in visible:
+                lst.setCurrentItem(visible[0] if visible else None)
+            state.setText(f"Widoczne projekty  ·  {len(visible)} z {lst.count()}" if visible
+                          else "Brak wyników. Zmień filtr lub utwórz projekt.")
+            open_project.setEnabled(bool(visible))
+
         def switch():
-            if lst.currentItem():
+            if lst.currentItem() and not lst.currentItem().isHidden():
                 self.project = lst.currentItem().data(Qt.UserRole)
                 dlg.accept()
                 self.refresh()
@@ -952,10 +997,15 @@ class Window(QMainWindow):
         lst.itemDoubleClicked.connect(lambda *_: switch())
         row = QHBoxLayout()
         row.addWidget(button("Nowy projekt", create))
-        row.addWidget(button("Otwórz", switch, name="primary"))
+        open_project = button("Otwórz", switch, name="primary")
+        row.addWidget(open_project)
         lay.addLayout(row)
-        dlg.resize(390, 290)
+        open_project.setDefault(True)
+        search.textChanged.connect(filter_projects)
+        filter_projects("")
+        dlg.resize(510, 445)
         dlg.exec()
+        dlg.deleteLater()
 
     def calendar_dialog(self):
         dlg = QDialog(self)

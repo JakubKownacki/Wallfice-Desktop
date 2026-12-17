@@ -80,12 +80,7 @@ def paper(kind):
     return QIcon(pm)
 
 
-def brand(dark=False):
-    pix = QPixmap(420, 100)
-    pix.fill(Qt.transparent)
-    p = QPainter(pix)
-    p.setRenderHint(QPainter.Antialiasing)
-    p.scale(2, 2)
+def monogram(p):
     grad = QLinearGradient(4, 5, 58, 40)
     for x, col in [(0, "#1ad4bd"), (0.56, "#009caa"), (1, "#00607a")]:
         grad.setColorAt(x, QColor(col))
@@ -93,16 +88,21 @@ def brand(dark=False):
     p.drawPolyline(
         [QPointF(x, y) for x, y in [(6, 13), (18, 37), (31, 13), (44, 37), (55, 13)]]
     )
+
+
+def brand(dark=False):
+    pix = QPixmap(420, 100)
+    pix.fill(Qt.transparent)
+    p = QPainter(pix)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.scale(2, 2)
+    monogram(p)
     p.setPen(QColor("#edf7ff" if dark else "#132435"))
     f = p.font()
     f.setPixelSize(23)
     f.setBold(True)
     p.setFont(f)
     p.drawText(QRectF(68, 0, 110, 50), Qt.AlignVCenter, "Wallfice")
-    f.setBold(False)
-    f.setPixelSize(16)
-    p.setFont(f)
-    p.drawText(QRectF(174, 1, 36, 50), Qt.AlignVCenter, "3.0")
     p.end()
     pix.setDevicePixelRatio(2)
     return pix

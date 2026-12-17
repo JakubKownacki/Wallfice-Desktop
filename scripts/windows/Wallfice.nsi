@@ -13,7 +13,7 @@ InstallDir "${BASE}\${VERSION}"
 ; Keep files independently decompressible for the 7-Zip verification gate.
 SetCompressor zlib
 ShowInstDetails show
-BrandingText "Wallfice ${VERSION} • wersja testowa"
+BrandingText "Wallfice • wydanie do sprawdzenia"
 VIProductVersion "3.0.0.0"
 VIAddVersionKey "ProductName" "Wallfice"
 VIAddVersionKey "ProductVersion" "${VERSION}.0"
@@ -41,6 +41,14 @@ Page custom OptionsPage OptionsLeave
 Var Stage
 Var Previous
 
+!ifdef ALL_MODELS
+!macro VerifyPart PART
+  IfFileExists "$EXEDIR\${PART}" +3 0
+  MessageBox MB_OK "Brakuje pliku ${PART}. Skopiuj wszystkie części do folderu z instalatorem. Obecna instalacja pozostaje bez zmian." /SD IDOK
+  Abort
+!macroend
+!endif
+
 Function .onInit
   ${IfNot} ${RunningX64}
     MessageBox MB_OK "Wallfice wymaga systemu Windows x64."
@@ -50,10 +58,21 @@ Function .onInit
     MessageBox MB_OK "Wallfice wymaga Windows 10 lub nowszego."
     Abort
   ${EndIf}
+  !ifdef ALL_MODELS
+    !insertmacro VerifyPart Wallfice-Qwen.001
+    !insertmacro VerifyPart Wallfice-Qwen.002
+    !insertmacro VerifyPart Wallfice-Qwen.003
+    !insertmacro VerifyPart Wallfice-Qwen.004
+    !insertmacro VerifyPart Wallfice-Qwen.005
+    !insertmacro VerifyPart Wallfice-Mowa.001
+    !insertmacro VerifyPart Wallfice-Mowa.002
+    !insertmacro VerifyPart Wallfice-Mowa.003
+    !insertmacro VerifyPart Wallfice-Mowa.004
+  !endif
 FunctionEnd
 
 Function OptionsPage
-  !insertmacro MUI_HEADER_TEXT "Zainstaluj Wallfice 3.0" "Po instalacji program otworzy się automatycznie."
+  !insertmacro MUI_HEADER_TEXT "Zainstaluj Wallfice" "Po instalacji program otworzy się automatycznie."
   InitPluginsDir
   File /oname=$PLUGINSDIR\Prywatnosc.txt "${PAYLOAD}/PRIVACY.md"
   nsDialogs::Create 1018
@@ -62,7 +81,7 @@ Function OptionsPage
     Abort
   ${EndIf}
   !ifdef OFFLINE
-    ${NSD_CreateLabel} 0 0 100% 42u "Instalacja lokalna bez pobierania. Przygotuj 2 GB lub 5 GB z modelem Qwen z tego folderu. Wariant Full wymaga modelu. Zamknij Wallfice."
+    ${NSD_CreateLabel} 0 0 100% 42u "Zamknij Wallfice i przygotuj 7 GB wolnego miejsca. Zostaw wszystkie części pakietu obok instalatora. Zainstaluję program i sprawdzę składniki bez połączenia z internetem."
     Pop $0
   !else
     ${NSD_CreateLabel} 0 0 100% 42u "Pobieranie z PyPI, GitHub, Argos i Hugging Face (3,06 GB lub 562 MB bez AI). Dostawcy zobaczą adres IP. Przygotuj 5 GB i zamknij Wallfice."
@@ -157,7 +176,7 @@ Section "Wallfice • Centrum pracy" Main
   CreateShortCut "$SMPROGRAMS\Wallfice\Wallfice - Zdjęcie do dokumentu.lnk" "$INSTDIR\Wallfice.exe" "--portrait" "$INSTDIR\Wallfice.exe" 0
   CreateShortCut "$SMPROGRAMS\Wallfice\Wallfice - Pracownia książek.lnk" "$INSTDIR\Wallfice.exe" "--write" "$INSTDIR\Wallfice.exe" 0
   CreateShortCut "$SMPROGRAMS\Wallfice\Instrukcja.lnk" "$INSTDIR\Pierwsze-kroki.txt"
-  WriteRegStr HKCU "${REMOVEKEY}" "DisplayName" "Wallfice 3.0.0"
+  WriteRegStr HKCU "${REMOVEKEY}" "DisplayName" "Wallfice"
   WriteRegStr HKCU "${REMOVEKEY}" "Publisher" "Wallfice"
   WriteRegStr HKCU "${REMOVEKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${REMOVEKEY}" "InstallLocation" "$INSTDIR"

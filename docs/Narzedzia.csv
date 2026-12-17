@@ -1,0 +1,120 @@
+﻿Kategoria,Narzędzie,Pierwszy krok,Co jest potrzebne,Identyfikator
+Dokumenty i biuro,Dokument,Zacznij od pustej strony lub otwórz DOCX,Na komputerze,docx
+Dokumenty i biuro,Arkusz,Wpisz wartości i sprawdź formuły w XLSX,Na komputerze,sheet
+Dokumenty i biuro,Prezentacja,Zacznij od tytułu i wybierz układ slajdu,Na komputerze,slides
+Dokumenty i biuro,Nowy PDF,Utwórz pierwszą stronę dokumentu PDF,Na komputerze,blank_pdf
+Dokumenty i biuro,Otwórz plik,"Wskaż dokument, arkusz, PDF lub prezentację",Na komputerze,open
+Dokumenty i biuro,Wzory pism,Wybierz wzór i uzupełnij dane adresata,Na komputerze,letter
+Dokumenty i biuro,Utwórz CV,"Dodaj doświadczenie, wykształcenie i kontakt",Na komputerze,cv
+Dokumenty i biuro,Korespondencja seryjna z DOCX i XLSX,Połącz wzór listu z danymi z arkusza,Na komputerze,letters
+Dokumenty i biuro,Porównaj dwa pisma DOCX,Wybierz oryginał i zmienioną wersję pisma,Na komputerze,versions_doc
+Dokumenty i biuro,Tekst do pliku DOCX,Wklej treść i zapisz edytowalny dokument,Na komputerze,merge
+Dokumenty i biuro,Zapisz tekst do PDF,Wklej tekst do dokumentu do wydruku,Na komputerze,text_pdf
+Dokumenty i biuro,Kreator prezentacji z tekstu,Podziel materiał na tytuły i treści slajdów,Na komputerze,gift
+Dokumenty i biuro,Moje zapisane pliki,Wróć do dokumentów bieżącego projektu,Aktywny projekt lokalny,project_library
+Dokumenty i biuro,Studio dokumentów AI,Wybierz materiał źródłowy do opracowania,Projekt • część działań wymaga modelu,project_studio
+"PDF, zdjęcia i OCR",Połącz w PDF,Ustaw kolejność plików przed połączeniem,Dokumenty PDF lub obrazy zależnie od operacji,pdf
+"PDF, zdjęcia i OCR",Dokumenty i zdjęcia do PDF,Zbierz różne formaty w jednym dokumencie,Na komputerze,doc
+"PDF, zdjęcia i OCR",Porównaj dwa PDF-y,Sprawdź różnice między wersjami PDF,Dokumenty PDF lub obrazy zależnie od operacji,compare
+"PDF, zdjęcia i OCR",Strony PDF jako zdjęcia,Wybierz PDF do eksportu stron jako obrazów,Dokumenty PDF lub obrazy zależnie od operacji,pages
+"PDF, zdjęcia i OCR",Skopiuj tekst ze skanu,Odczytaj tekst i sprawdź cyfry na oryginale,Dokumenty PDF lub obrazy zależnie od operacji,ocr
+"PDF, zdjęcia i OCR",Skan dokumentu do PDF,Wskaż zdjęcie kartki i popraw czytelność,Dokumenty PDF lub obrazy zależnie od operacji,scan
+"PDF, zdjęcia i OCR",Zasłoń prywatne dane,Zasłoń fragment i sprawdź wyeksportowaną kopię,Dokumenty PDF lub obrazy zależnie od operacji,mask
+"PDF, zdjęcia i OCR",Zdjęcia,Przygotuj zdjęcia w popularnym formacie JPG,Na komputerze,jpg
+"PDF, zdjęcia i OCR",Zamień na PNG,Zapisz kopię grafiki bez strat kompresji PNG,Na komputerze,png
+"PDF, zdjęcia i OCR",Zamień na WebP,Przygotuj lżejsze grafiki na stronę,Na komputerze,webp
+"PDF, zdjęcia i OCR",Zdjęcie do dokumentu,Dopasuj kadr do wymiarów zdjęcia,Na komputerze,portrait
+"PDF, zdjęcia i OCR",Edytor zdjęć,Otwórz zdjęcie i porównaj efekt korekty,Na komputerze,retouch
+"PDF, zdjęcia i OCR",Usuń jednolite tło,Wybierz zdjęcie z jednolitym tłem,Na komputerze,cut
+"PDF, zdjęcia i OCR",Popraw zdjęcie lub skan,Skoryguj kontrast na kopii obrazu,Na komputerze,improve
+"PDF, zdjęcia i OCR",Tabela ze zdjęcia,Sprawdź wiersze i kolumny po odczycie OCR,Na komputerze,picture_table
+"Film, dźwięk i muzyka",Studio filmu,Umieść klipy na osi czasu i sprawdź cięcia,Plik filmu lub dźwięku • automatyczne napisy z modeli lokalnych,timeline
+"Film, dźwięk i muzyka",Napisy i lektor,"Wybierz nagranie, języki i format napisów",Plik filmu lub dźwięku • automatyczne napisy z modeli lokalnych,captions
+"Film, dźwięk i muzyka",Film i dźwięk,Otwórz plik wideo lub nagranie audio,Na komputerze,video
+"Film, dźwięk i muzyka",Przytnij lub zmniejsz film,Wskaż zakres i rozmiar kopii filmu,Na komputerze,mp4
+"Film, dźwięk i muzyka",Wyciągnij dźwięk MP3,Zapisz samą ścieżkę audio z filmu,Na komputerze,mp3
+"Film, dźwięk i muzyka",Fala – muzyka MP3,"Dodaj album, filtruj kolejkę i słuchaj lokalnie",Na komputerze,fala
+"Film, dźwięk i muzyka",Nagrywanie i dyktowanie,Zacznij po uzyskaniu zgody na nagranie,Nagrywanie wymaga mikrofonu • rozpoznawanie mowy lokalnie,record
+"Film, dźwięk i muzyka",Notatka ze spotkania,Przejrzyj ustalenia i terminy rozmowy,Nagrywanie wymaga mikrofonu • rozpoznawanie mowy lokalnie,meeting
+"Film, dźwięk i muzyka",Wspomnienia,Wybierz zdjęcia i ustal kolejność wspomnień,Na komputerze,memories
+"AI, nauka i tworzenie",Lokalne AI,Sprawdź obecność modelu i silnika Qwen,Lokalny model Qwen i silnik llama.cpp,local_ai
+"AI, nauka i tworzenie",Zapytaj AI o projekt,Zadaj pytanie o materiały i sprawdź źródło,Lokalny model Qwen i silnik llama.cpp,project_question
+"AI, nauka i tworzenie",Plan AI,Opisz cel i zatwierdź kolejne działania,Projekt • część działań wymaga modelu,project_plan
+"AI, nauka i tworzenie",Pamięć komputera,Znajdź fragment w udostępnionych materiałach,Aktywny projekt lokalny,project_memory
+"AI, nauka i tworzenie",Znajdź rozwiązanie,Opisz problem i wyszukaj wskazówki,Aktywny projekt lokalny,project_help
+"AI, nauka i tworzenie",Tekst i notatki,"Wklej materiał, który chcesz opracować",Na komputerze,learn
+"AI, nauka i tworzenie",Przetłumacz tekst,Wybierz kierunek tłumaczenia tekstu PL lub EN,Tłumaczenie PL i EN • modele lokalne,translate
+"AI, nauka i tworzenie",Nauka,Przygotuj fiszki lub pytania do powtórki,Na komputerze,quiz
+"AI, nauka i tworzenie",Czytelnia,Otwórz lekturę i ustaw wielkość tekstu,Na komputerze,reader
+"AI, nauka i tworzenie",Napisz książkę,Zaplanuj fabułę lub wznów zapisany rozdział,Na komputerze,writer
+"AI, nauka i tworzenie",Studio WWW,"Opisz stronę, wybierz układ i wyeksportuj ZIP",Na komputerze,code
+"AI, nauka i tworzenie",Wyjaśnij komunikat błędu,Wklej komunikat po usunięciu poufnych danych,Na komputerze,explain
+Poczta i sprawy,Poczta,Otwórz wiadomość lub lokalną kopię EML,Lokalne kopie • synchronizacja wymaga sieci,mail
+Poczta i sprawy,Asystent poczty,Przejrzyj szkic odpowiedzi przed wysłaniem,Lokalne kopie • synchronizacja wymaga sieci,project_mail
+Poczta i sprawy,Foldery i poczta,Sprawdź połączone foldery i konta pocztowe,Lokalne kopie • synchronizacja wymaga sieci,project_connections
+Poczta i sprawy,Podłącz Gmail,Połącz konto za zgodą przez internet,Gmail • internet i zgoda,project_connect_mail
+Poczta i sprawy,Dodaj folder do projektu,Wybierz tylko folder przeznaczony do odczytu,Aktywny projekt lokalny,project_folder
+Poczta i sprawy,Czekam na odpowiedź,"Sprawdź, komu warto się przypomnieć",Aktywny projekt lokalny,project_waiting
+Poczta i sprawy,Sprawy projektu,Powiąż decyzję i termin z dokumentem,Aktywny projekt lokalny,project_cases
+Poczta i sprawy,Dostawy,Zestaw dokumenty z pozycjami dostawy,Aktywny projekt lokalny,project_delivery
+Poczta i sprawy,Zespół,Sprawdź osoby związane z projektem,Aktywny projekt lokalny,project_team
+Poczta i sprawy,Historia zmian projektu,Odszukaj wcześniejszą decyzję lub zmianę,Aktywny projekt lokalny,project_changes
+Poczta i sprawy,Kalendarz projektu,Otwórz termin i sprawdź dokument źródłowy,Aktywny projekt lokalny,project_calendar
+Poczta i sprawy,Automatyzacje,Przejrzyj działania przed ich uruchomieniem,Aktywny projekt lokalny,project_automation
+Poczta i sprawy,Reguły automatyczne,Określ warunek i sprawdź pasujące materiały,Aktywny projekt lokalny,project_rules
+Poczta i sprawy,Grafik pracy,Rozplanuj pracę zespołu w wybranym okresie,Aktywny projekt lokalny,project_roster
+Poczta i sprawy,Projekty,Odszukaj projekt po nazwie lub załóż nowy,Aktywny projekt lokalny,project_manage
+Poczta i sprawy,Wznów pracę,Wróć do ostatnio otwartych kart,Aktywny projekt lokalny,project_resume
+"Finanse, umowy i zakupy",Z dokumentów,Zaznacz pliki do wspólnego opracowania,Na komputerze,brief
+"Finanse, umowy i zakupy",Umowa B2B,Uzupełnij strony umowy i zakres usług,Na komputerze,service
+"Finanse, umowy i zakupy",Licencja B2B,"Sprawdź czas, zakres oraz warunki korzystania",Na komputerze,licence
+"Finanse, umowy i zakupy",Sprawdź umowę,Porównaj wykryte zapisy z treścią umowy,Na komputerze,law
+"Finanse, umowy i zakupy",Wydatki,Zbierz dokumenty kosztowe w jednym miejscu,Na komputerze,archive
+"Finanse, umowy i zakupy",Rozpoznaj rachunki,Wybierz rachunek i sprawdź odczytaną kwotę,Na komputerze,bill
+"Finanse, umowy i zakupy",Zestaw rachunki w XLSX,Zbierz paragony w edytowalnym arkuszu,Na komputerze,receipts
+"Finanse, umowy i zakupy",Zestawienie wydatków,Przejrzyj sumy przed zapisaniem zestawienia,Na komputerze,expense
+"Finanse, umowy i zakupy",Abonamenty,Sprawdź cykliczne opłaty i daty odnowień,Na komputerze,subs
+"Finanse, umowy i zakupy",Zakupy i terminy zwrotów,Zapisz zakup i sprawdź termin na zwrot,Na komputerze,returns
+"Finanse, umowy i zakupy",Gwarancje,Połącz sprzęt z dowodem zakupu i gwarancją,Na komputerze,devices
+"Finanse, umowy i zakupy",Kontrahenci,Odszukaj dane firmy w aktywnym projekcie,Aktywny projekt lokalny,project_clients
+"Finanse, umowy i zakupy",Finanse i raport roczny,Podsumuj przychody i koszty za wybrany rok,Aktywny projekt lokalny,project_finance
+"Finanse, umowy i zakupy",Aktualizuj oferty,Sprawdź dane z nowych dokumentów ofertowych,Aktywny projekt lokalny,project_offers
+"Finanse, umowy i zakupy",Koszyki zakupowe,Zbierz wybrane pozycje w koszyku,Aktywny projekt lokalny,project_orders
+"Finanse, umowy i zakupy",Przygotuj pakiet oferty,Przygotuj dokumenty i szkic wiadomości,Aktywny projekt lokalny,project_quote
+"Finanse, umowy i zakupy",Kosztorys,"Dodaj ilości, ceny i stawki do kalkulacji",Aktywny projekt lokalny,project_estimate
+"Finanse, umowy i zakupy",Porównaj oferty,Wybierz oferty i sprawdź wspólne kryteria,Dokumenty projektu i lokalny model Qwen,project_compare
+"Finanse, umowy i zakupy",Wynik porównania ofert,Prześledź kwotę do źródłowej oferty,Aktywny projekt lokalny,project_result
+"Finanse, umowy i zakupy",Raporty miesięczne,Wybierz miesiąc i przejrzyj zestawienie,Aktywny projekt lokalny,project_reports
+"Finanse, umowy i zakupy",Konfiguracja kosztorysu,Sprawdź założenia przed obliczeniem kosztów,Aktywny projekt lokalny,project_setup
+"Pliki, bezpieczeństwo i system",Odzyskaj pliki,"Sprawdź Kosz, obraz nośnika lub uszkodzony plik",Na komputerze,rescue
+"Pliki, bezpieczeństwo i system",Odzyskaj tekst z dokumentu,Spróbuj wydobyć tekst z uszkodzonej kopii,Na komputerze,recover
+"Pliki, bezpieczeństwo i system",Wersje,Wróć do poprzedniego zapisu swojej pracy,Na komputerze,trace
+"Pliki, bezpieczeństwo i system",Dane lokalne i miejsce na dysku,"Sprawdź, ile miejsca zajmują lokalne dane",Na komputerze,storage
+"Pliki, bezpieczeństwo i system",Znajdź plik,Wskaż folder i wpisz fragment nazwy,Na komputerze,find
+"Pliki, bezpieczeństwo i system",Porządki,Przejrzyj propozycje przed uporządkowaniem,Na komputerze,cleanup
+"Pliki, bezpieczeństwo i system",Sprawdź duże pliki i duplikaty,Znajdź kopie i pliki zajmujące najwięcej miejsca,Na komputerze,space
+"Pliki, bezpieczeństwo i system",Porządkowanie folderu projektu,Sprawdź docelowe foldery w projekcie,Aktywny projekt lokalny,project_sort
+"Pliki, bezpieczeństwo i system",Zmień nazwy kopii,Wybierz wzór nazwy dla serii plików,Na komputerze,names
+"Pliki, bezpieczeństwo i system",Spakuj pliki do ZIP,Zbierz wybrane materiały w jednym archiwum,Na komputerze,zip
+"Pliki, bezpieczeństwo i system",Rozpakuj ZIP,Wskaż archiwum do rozpakowania,Na komputerze,unzip
+"Pliki, bezpieczeństwo i system",Sprawdź plik,Sprawdź informacje o wybranym pliku,Na komputerze,check
+"Pliki, bezpieczeństwo i system",Co wysyłam?,Przejrzyj zawartość przed udostępnieniem,Na komputerze,outbox
+"Pliki, bezpieczeństwo i system",Zmniejsz załączniki,Dopasuj wielkość kopii do limitu wiadomości,Na komputerze,send_pack
+"Pliki, bezpieczeństwo i system",Narzędzia schowka,Wklej tekst do lokalnego przetworzenia,Na komputerze,clip
+"Pliki, bezpieczeństwo i system",Połącz z telefonem,Połącz urządzenia w zaufanej sieci lokalnej,Zaufana sieć lokalna i zgoda,phone
+"Pliki, bezpieczeństwo i system",Moja teczka,Zbierz powiązane dokumenty w jednej teczce,Na komputerze,casepack
+"Pliki, bezpieczeństwo i system",Przygotuj teczkę na wizytę,Wybierz dokumenty potrzebne na spotkanie,Na komputerze,visit
+"Pliki, bezpieczeństwo i system",Kalendarz,Sprawdź dzień i dopisz termin,Na komputerze,agenda
+"Pliki, bezpieczeństwo i system",Przenieś dane na nowy komputer,Przygotuj dane do przeniesienia na inny komputer,Na komputerze,migrate
+"Pliki, bezpieczeństwo i system",Dokończ jutro,"Zapisz, od czego chcesz zacząć jutro",Na komputerze,tomorrow
+"Pliki, bezpieczeństwo i system",Przygotuj instalator i model AI,Sprawdź składniki wymagane na pendrivie,Instalator Offline i zweryfikowany model GGUF,offline_kit
+"Pliki, bezpieczeństwo i system",Wygląd i kontrast,"Wybierz jasny, nocny lub kontrastowy motyw",Na komputerze,appearance
+"Pliki, bezpieczeństwo i system",Prywatność i tryb offline,Sprawdź dostęp do sieci i ustawienia danych,Aktywny projekt lokalny,project_privacy
+"Pliki, bezpieczeństwo i system",Kopia projektów,Zapisz kopię na osobnym nośniku,Aktywny projekt lokalny,project_backup
+"Pliki, bezpieczeństwo i system",Przywróć kopię projektów,Wybierz sprawdzoną kopię bazy projektów,Aktywny projekt lokalny,project_restore
+"Pliki, bezpieczeństwo i system",Profil danych,"Sprawdź, z którego profilu danych korzystasz",Aktywny projekt lokalny,project_profile
+"Pliki, bezpieczeństwo i system",Aktualizacja Wallfice,Zweryfikuj źródło i pakiet aktualizacji,Aktywny projekt lokalny,project_update
+"Pliki, bezpieczeństwo i system",Rozmiar tekstu w projekcie,Dopasuj rozmiar tekstu do ekranu,Aktywny projekt lokalny,project_text_size
+"Pliki, bezpieczeństwo i system",Wybierz zadanie dla plików,Zaznacz pliki i wybierz wspólną czynność,Na komputerze,actions
+"Pliki, bezpieczeństwo i system",Szybkie pliki,Przeciągnij pliki i ustaw limit rozmiaru,Na komputerze,tools
+"Pliki, bezpieczeństwo i system",Ostatnie działania,Przejrzyj poprzednie operacje na plikach,Na komputerze,history

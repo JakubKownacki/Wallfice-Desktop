@@ -38,3 +38,7 @@ GitHub issues are public. Use synthetic data for reports. Do not share mail, pro
 ### Offline installation
 
 Only the Online installer requires a download. Offline verifies bundled files locally. Full also verifies a local GGUF or five parts. The Python network guard does not sandbox native code or child processes.
+
+## Encrypted copies and recordings
+
+The vault creates a separate encrypted file. The original remains readable. Exported plaintext in monitored folders can be indexed. The password fields clear after use, on closing or after 90 seconds of inactivity. This cannot guarantee erasure of memory, backups or operating system history. Forgotten passwords cannot be reset. A transcript and its editable JSON file contain readable text, the source filename and a digest. A business archive can include prices and private financial data even when the website omits them.

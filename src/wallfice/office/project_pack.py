@@ -243,10 +243,14 @@ def render(title, details, rows, basis, formats, *, web_prices=False):
     return results
 
 
-def save(folder, title, files):
+def save(folder, title, files, *, business=False):
     """Reserve a fresh directory, never overwrite even on retry after an error."""
     folder = Path(folder)
-    if not folder.is_dir() or not files or files.keys() - FORMATS.keys():
+    names = {k: ("index.html" if k=="html" else name+"."+k) for k,name in FORMATS.items()}
+    if business:
+        from .business_kit import NAMES
+        names = NAMES
+    if not folder.is_dir() or not files or files.keys() - names.keys():
         raise ValueError("Wybierz istniejący folder docelowy.")
     stem = "Projekt " + re.sub(r'[\\/:*?"<>|\x00-\x1f]', "-", plain(title, 90))[:60].strip(" .")
     for n in range(1, 1001):
@@ -261,7 +265,7 @@ def save(folder, title, files):
     paths = {}
     try:
         for key, data in files.items():
-            path = target / ("index.html" if key == "html" else FORMATS[key] + "." + key)
+            path = target / names[key]
             with path.open("xb") as stream:
                 paths[key] = path
                 stream.write(data)

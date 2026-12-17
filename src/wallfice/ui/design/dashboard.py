@@ -41,6 +41,18 @@ from . import theme, icons
 from .library import Recent, library, entries, open_entry, read_list
 
 DEFAULTS = ("scan", "pdf", "cleanup", "project_estimate")
+PRESETS = {
+    "Domyślne": DEFAULTS,
+    "Uczeń": ("learn", "quiz", "picture_table", "slides"),
+    "Student": ("captions", "reader", "learn", "translate"),
+    "Nauczyciel": ("gift", "quiz", "letters", "scan"),
+    "Przedsiębiorca": ("project_estimate", "project_quote", "project_clients", "project_finance"),
+    "Pracownik biurowy": ("docx", "sheet", "mail", "agenda"),
+    "Pisarz": ("writer", "docx", "versions_doc", "trace"),
+    "Grafik": ("retouch", "cut", "improve", "png"),
+    "Twórca filmów": ("timeline", "captions", "video", "mp3"),
+    "Użytkownik domowy": ("bill", "devices", "returns", "memories"),
+}
 CAPTIONS = {
     "scan": "Skanuj\ndokument",
     "pdf": "Połącz\nPDF",
@@ -299,6 +311,10 @@ class Dashboard(QWidget):
         d.setWindowTitle("Szybkie działania")
         v = QVBoxLayout(d)
         v.addWidget(label("Wybierz cztery różne narzędzia.", "title"))
+        preset = QComboBox()
+        preset.addItems(["Własny układ", *PRESETS])
+        preset.setAccessibleName("Profil szybkich działań")
+        v.addLayout(row("Profil", (preset,1)))
         boxes = []
         for key in self.keys:
             b = QComboBox()
@@ -308,6 +324,11 @@ class Dashboard(QWidget):
             boxes.append(b)
             v.addWidget(b)
 
+        current = list(self.keys)
+        def select_preset(name):
+            for box, k in zip(boxes, PRESETS.get(name,current)):
+                box.setCurrentIndex(box.findData(k))
+        preset.currentTextChanged.connect(select_preset)
         def save():
             keys = [b.currentData() for b in boxes]
             if len(set(keys)) != 4:
@@ -434,6 +455,7 @@ def settings(s):
         b.toggled.connect(change)
         controls.addWidget(b)
     v.addLayout(controls)
+    v.addWidget(btn("Profil i szybkie działania pulpitu",lambda:s.dashboard.customize(),"Grid2X2"))
     v.addWidget(btn("Profile skrótów i polecenia", s.advanced, "Grid2X2"))
     for name, *keys in SETTINGS:
         if name == "Informacje o programie":
@@ -444,6 +466,12 @@ def settings(s):
             v.addWidget(info)
             continue
         v.addWidget(label(name, "accent"))
+        if name == "Pliki i dokumenty":
+            from .project import show_changes
+            v.addWidget(btn("Sprawdź zmiany w pakiecie firmowym",lambda:show_changes(s),role="item"))
+        if name == "Prywatność":
+            from .vault import show as vault
+            v.addWidget(btn("Sejf dokumentów",lambda:vault(s),role="item"))
         for key in keys:
             control = btn(
                 metadata(key)[0], lambda k=key: s.run(k), metadata(key)[1], "item"
@@ -528,7 +556,26 @@ def navigation(h, root):
     view.setSpacing(9)
     view.setContentsMargins(18, 9, 8, 7)
     root.addLayout(view, 1)
-    h.search = QLineEdit()
+    class CommandField(QLineEdit):
+        def dragEnterEvent(self, e):
+            if any(u.isLocalFile() for u in e.mimeData().urls()):
+                e.acceptProposedAction()
+            elif not e.mimeData().hasUrls():
+                super().dragEnterEvent(e)
+
+        def dropEvent(self, e):
+            if not e.mimeData().hasUrls():
+                return super().dropEvent(e)
+            paths = [Path(u.toLocalFile()) for u in e.mimeData().urls() if u.isLocalFile()]
+            if paths:
+                guarded(self, lambda: h.start.assign(paths))()
+                self.setFocus()
+                if self.text().strip():
+                    suggest(h)
+                e.acceptProposedAction()
+
+    h.search = CommandField()
+    h.search.setAcceptDrops(True)
     h.search.setObjectName("universal")
     h.search.setClearButtonEnabled(True)
     h.search.setMaximumWidth(740)
@@ -605,6 +652,12 @@ def suggest(h):
         h.matches.addItem(group + "    ·    " + name)
         h.selection.append(fn)
 
+    if "sprawdz zmiany" in needle or "kontrola projektu" in needle:
+        from .project import show_changes
+        add("Projekt","Sprawdź zmiany w pakiecie firmowym",lambda:show_changes(s))
+    if any(w in needle.split() for w in ("sejf","sejfu","zaszyfruj","odszyfruj","szyfrowanie")):
+        from .vault import show as vault
+        add("Prywatność", "Sejf dokumentów", lambda:vault(s))
     keys = [key for key in ALL if tool_matches(key, q)]
     recent = read_list(s.store, 0, "local_actions")
     for key in sorted(
@@ -656,9 +709,11 @@ def suggest(h):
             s.go()
 
         from .creation import route
-        target = route(q) if not s.paths else None
+        from ...office import lingua
+        target = ("captions" if lingua.intent(q) else
+                  route(q) if not s.paths else None)
         if target:
-            title = {"docx":"Napisz książkę → Dokument", "pdf":"Napisz książkę → PDF",
+            title = {"captions":"Napisy i lektor → Sprawdź języki", "docx":"Napisz książkę → Dokument", "pdf":"Napisz książkę → PDF",
                      "xlsx":"Kosztorys → Arkusz", "writer":"Napisz → Pracownia książek",
                      "pack":"Utwórz projekt → Wybierz pliki",
                      "clarify":"Doprecyzuj polecenie"}[target]

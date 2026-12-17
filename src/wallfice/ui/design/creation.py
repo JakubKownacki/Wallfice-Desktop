@@ -7,15 +7,18 @@ def route(text):
     q = clean(text).strip()
     if not re.match(r'^(?:prosze[ ,]+)?(?:napisz|stworz|utworz|zrob|przygotuj|wygeneruj)\b', q):
         return None
-    if not re.search(r'\b(?:ksiazke|powiesc|kryminal|opowiadanie|nowele|kosztorys|prezentacje|slajdy|strone|witryne|projekt|pptx|html)\b', q):
+    if not re.search(r'\b(?:ksiazke|powiesc|kryminal|opowiadanie|nowele|kosztorys|prezentacje|slajdy|strone|witryne|projekt|biznesplan|pakiet firmowy|pptx|html)\b', q):
         return None
     if re.search(r'\b(?:nie|bez|wyslij|wysylaj|udostepnij|usun|opublikuj|zapisz|nadpisz|potem|nastepnie|anuluj)\b', q):
         return 'clarify'
+    if re.search(r"\b(?:projekt firmy|kompletny projekt|pakiet firmowy)\b",q) and not re.search(
+            r"\b(?:ksiazke|poczta|mail|usun|opublikuj|przenies|kasuj|zainstaluj|wysylka)\b",q):
+        return "pack"
     if len(re.findall(r'\b(?:napisz|stworz|utworz|zrob|przygotuj|wygeneruj)\b', q)) > 1:
         return 'clarify'
     doc = re.search(r'\b(?:docx|wordzie|word|edytorze (?:dokumentow|tekstu)|dokumencie)\b', q)
     pdf = re.search(r'\bpdf\b', q)
-    pack = re.search(r'\b(?:prezentacje|slajdy|strone|witryne|projekt|pptx|html)\b', q)
+    pack = re.search(r'\b(?:prezentacje|slajdy|strone|witryne|projekt|biznesplan|pakiet firmowy|pptx|html)\b', q)
     if pack or (re.search(r'\bkosztorys\b', q) and (doc or pdf)):
         if re.search(r'\b(?:ksiazke|powiesc|kryminal|opowiadanie|nowele|mail|gmail|poczte|wyslania|opublikowac|przenies|kasuj)\b', q):
             return 'clarify'

@@ -1,6 +1,6 @@
 """Static, offline-ready website renderer. Model output is treated as plain text."""
 import html,re,io,base64
-from . import sites_local as sites
+from . import sites_local as sites, site_layouts as variants
 
 COPY={
  'Kawiarnia':('Przy naszym stole','Karta dnia','U nas','Kawa, która ma swój czas.',
@@ -115,24 +115,24 @@ def build(data,palette,mail=''):
     t={k:e(v.strip()) for k,v in src.items() if not k.startswith('_') and isinstance(v,str)}
     style=list(COPY).index(kind)
     serif=kind in ('Kawiarnia','Restauracja','Książka','Noclegi','Pracownia')
-    shape=src.get('_layout','Automatyczny')
-    layout={'Magazyn':'mag','Plakat':'poster','Klasyczny':'split','Odwrócony':'mirror'}.get(shape,{'Książka':'mag','Portfolio':'mirror','Pracownia':'mirror','Wydarzenie':'poster','Restauracja':'mag'}.get(kind,'split'))
+    layout=variants.resolve(src)
     hero=art(kind,colors);photos=src['_photos']
     def photo_tag(i):
         b64,alt=photos[i]
         fmt='png' if b64.startswith('iVBORw0KGgo') else 'jpeg'
         return f'<img src="data:image/{fmt};base64,{b64}" alt="{e(alt)}">'
     if photos:hero=photo_tag(0)
-    cards=''
+    cards='';items=[]
     for i,k in enumerate(['first','second','third'],1):
         desc=t.get('desc'+str(i),'')
         if not t[k] and not desc:continue
+        items.append((i,t[k],desc))
         cards+=f'<article><span class="num">0{i}</span><div><h3>{t[k]}</h3><p>{desc}</p></div></article>\n'
-    blocks={'offer':(t['heading'],f'<h2>{t["heading"]}</h2><div class="grid">{cards}</div>'),
+    blocks={'offer':(t['heading'],f'<h2>{t["heading"]}</h2>{variants.offer(layout,items,cards)}'),
         'story':(COPY[kind][2],f'<div class="stamp" aria-hidden="true">✳</div><div><h2>{t["storytitle"]}</h2><p>{t["about"]}</p></div>')}
     if src.get('_prices'):
         prices=''.join('<tr><th scope="row">'+e(k)+'</th><td>'+e(v)+'</td></tr>' for k,v in src['_prices'].items())
-        blocks['offer']=(blocks['offer'][0],blocks['offer'][1]+'<table class="prices"><caption>Cennik</caption>'+prices+'</table>')
+        blocks['offer']=(blocks['offer'][0],blocks['offer'][1]+'<table class="prices"><caption>Cennik</caption>'+prices+'</table>'+(variants.calculator(src['_prices']) if layout=='catalog' else ''))
     elif not cards:blocks.pop('offer',None)
     if not t['about']:blocks.pop('story',None)
     if len(photos)>1:
@@ -173,11 +173,7 @@ def build(data,palette,mail=''):
 <button id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
 <nav id="nav" aria-label="Główna">{links}<a href="#kontakt">Kontakt ↗</a></nav></header>
 <main id="glowna">
-<section class="hero"><div class="lead">
-<small class="tag">{t['tag']}</small>
-<h1>{t['line']}</h1>
-<p>{t['intro']}</p>{button}{calendar_link(src)}
-</div><div class="art">{hero}</div></section>
+<section class="hero">{variants.masthead(layout,t,hero,button,calendar_link(src))}</section>
 {sections}
 </main>
 <footer id="kontakt"><div><h2>{t['contact']}</h2>{contact}</div>{form}
@@ -186,9 +182,9 @@ def build(data,palette,mail=''):
 <dialog id="light"><button type="button" id="close">Zamknij ×</button><div></div></dialog>
 </body></html>'''
     css=CSS.replace('PAPER',paper).replace('INK',ink).replace('ACCENT',accent)
-    return dict(zip(sites.FILES,(page,css,JS)))
+    return dict(zip(sites.FILES,(page,css+variants.CSS,JS+variants.JS)))
 
-CSS=""":root{--paper:PAPER;--ink:INK;--accent:ACCENT;--margin:max(6vw,(100vw - 1260px)/2);--font:system-ui,sans-serif}
+CSS=""":root{--paper:PAPER;--ink:INK;--accent:ACCENT;--margin:max(6vw,(100vw - 1260px)/2);--font:system-ui,"DejaVu Sans",Arial,sans-serif}
 *{box-sizing:border-box}
 .prices{border-collapse:collapse;width:100%;margin-top:42px}
 .prices caption{font-size:1.55em;text-align:left;font-weight:bold}
@@ -223,8 +219,8 @@ h1,h2,h3{line-height:1.02;letter-spacing:-.048em;text-wrap:balance;margin:0;font
 h1{font-size:clamp(46px,6.2vw,98px);margin:.29em 0}
 h2{font-size:clamp(36px,4.2vw,66px);margin-bottom:.75em}
 h3{font-size:clamp(26px,2.4vw,42px);margin:.7em 0 .45em}
-p{max-width:51ch;margin:1em 0;white-space:pre-line}
-.lead p{font-size:clamp(17px,1.35vw,22px);max-width:41ch}
+p{max-width:28em;margin:1em 0;white-space:pre-line}
+.lead p{font-size:clamp(17px,1.35vw,22px);max-width:23em}
 .cta{display:inline-block;background:var(--accent);color:var(--ink);padding:.84em 1.65em;margin-top:12px;font-weight:650;border-radius:40px;line-height:1.35}
 .cta:hover{background:white}
 .grid,.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}

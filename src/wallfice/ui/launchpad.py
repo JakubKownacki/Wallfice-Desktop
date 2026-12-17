@@ -52,7 +52,7 @@ TOOLS.update(brief=('Z dokumentów','FolderOpen','Prezentacja i umowy','#146f73'
 TOOLS['law']=('Sprawdź umowę','ListChecks','Prawo i treść • PL','#076b62')
 PROFILES['Dokumenty i umowy']=['law','service','licence','brief','casepack','subs','outbox','trace']
 TOOLS['timeline']=('Studio filmu','Scissors','Montaż i napisy PL / EN','#94472e')
-TOOLS['captions']=('Napisy AI','Mic','Polski i angielski','#155e77')
+TOOLS['captions']=('Napisy i lektor','Mic','Transkrypcja i tłumaczenia offline','#155e77')
 MORE.pop('timeline',None)
 PROFILES['Na co dzień']=['docx','sheet','slides','open','pdf','timeline','reader','code']
 PROFILES['Tworzenie']=['timeline','captions','video','retouch','writer','slides','docx','code']
@@ -69,12 +69,13 @@ ESSENTIALS=(
  ('mail','Poczta','MailCheck','Czytaj lokalną pocztę i przygotuj odpowiedź; synchronizacja wymaga sieci'),
  ('local_ai','Lokalne AI','Braces','Wybierz lub sprawdź model i ustaw analizę lokalną'),
 )
-ALIASES={'rescue':'Ratunek usunięte pliki pendrive dysk USB odzyskiwanie',
+ALIASES={'rescue':'Ratunek usunięte pliki pendrive dysk USB odzyskiwanie kosz usunąłem zniknął napraw naprawa uszkodzony folder',
  'fala':'odtwarzacz muzyki mp3 wav flac m4a audiobook playlista słuchanie',
  'mail':'email e-mail gmail korespondencja skrzynka wiadomości',
  'local_ai':'sztuczna inteligencja offline Qwen model konfiguracja GGUF'}
 ALIASES.update(ocr='skan skanowanie odczytaj tekst rozpoznawanie',scan='skan skanuj',mp4='zmniejsz film kompresuj wideo',project_compare='porównaj ceny porównywanie ofert',project_backup='zapisz kopię kopia zapasowa backup',cleanup='porządkuj pliki',appearance='ustawienia wygląd motyw tryb ciemny')
-_INDEX = {key:intent.clean(' '.join((ALL[key],TOOLS.get(key,PROJECT_TOOLS.get(key,('','','')))[2],ALIASES.get(key,'')))) for key in ALL}
+from .design.guides import GUIDES
+_INDEX = {key:intent.clean(' '.join((ALL[key],TOOLS.get(key,PROJECT_TOOLS.get(key,('','','')))[2],ALIASES.get(key,''),GUIDES[key]))) for key in ALL}
 
 def tool_matches(key,query):
     if key not in ALL:return False
@@ -311,6 +312,10 @@ class Start(QWidget):
         q=intent.clean(text)
         if re.match(r'^(?:nie|anuluj|zatrzymaj)\b',q):
             notice(self,'Nie uruchomiono narzędzia. Wpisz jednoznaczne polecenie lub wybierz funkcję z katalogu.');return
+        from ..office.lingua import intent as wants_captions
+        if wants_captions(text) and not re.search(r'\b(?:zmontuj|polacz|przytnij|usun|popraw dzwiek|wytnij)\b',q):
+            self.input.clear()
+            return self.run("captions",text)
         from .design.creation import route, create
         target=route(text)
         if target and not self.paths:

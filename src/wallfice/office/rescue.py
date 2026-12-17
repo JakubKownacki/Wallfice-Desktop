@@ -22,10 +22,11 @@ class Hit:
     status:str
     name:str=''
     source:str='Sygnatura'
+    folder:str=''
     def title(self):
         return self.name or f'plik-{self.at:012x}.{self.ext}'
     def details(self):
-        return f'{self.source}   ·   {self.status}   ·   {self.length:,} B   ·   pozycja {self.at}'
+        return f'{self.source}   ·   {self.status}   ·   {self.length:,} B   ·   pozycja {self.at}' + (f'   ·   {self.folder}' if self.folder else '')
 
 def check_header(header):
     if header[3:11]==b'-FVE-FS-' or header[:6]==b'LUKS\xba\xbe':
@@ -49,9 +50,13 @@ def deleted(f,end,fs,stop):
     kind,base,c,root=fs
     if kind not in ('exFAT','FAT32') or not (0<base<=root<end):return
     # Limit directory traversal to actual known cluster addresses, never infer paths.
-    todo=[root];seen=set()
+    def descend(addr,parent,name):
+        if len(todo)>=65536 or len(parent)>1024 or not name or name in ('.','..'):return
+        clean=re.sub(r'[\x00-\x1f\u202a-\u202e\u2066-\u2069\\/:*?"<>|]','_',name)
+        todo.append((addr,parent+clean+'/'))
+    todo=[(root,'/')];seen=set()
     while todo and len(seen)<65536:
-        check(stop);start=todo.pop()
+        check(stop);start,folder=todo.pop()
         if start in seen:continue
         seen.add(start);buf=get(f,start,min(c,1<<20))
         for off in range(0,len(buf)-31,32):
@@ -62,7 +67,7 @@ def deleted(f,end,fs,stop):
                 addr=base+((u(a,20,2)<<16)+u(a,26,2)-2)*c;size=u(a,28)
                 if addr<base or addr>=end:continue
                 if a[11]&16:
-                    if a[0]!=229:todo.append(addr)
+                    if a[0]!=229:descend(addr,folder,a[:8].decode('cp437').strip()+('.'+a[8:11].decode('cp437').strip() if a[8:11].strip() else ''))
                     continue
                 if a[0]!=229:continue
                 name='_'+a[1:8].decode('cp437').strip()+'.'+a[8:11].decode('cp437').strip()
@@ -72,14 +77,14 @@ def deleted(f,end,fs,stop):
                 if len(stream)!=32 or stream[0]&127!=64:continue
                 addr=base+(u(stream,20)-2)*c;size=u(stream,24,8)
                 if not base<=addr<end:continue
-                if u(a,4,2)&16:
-                    if a[0]==133:todo.append(addr)
-                    continue
-                if a[0]!=5:continue
                 items=[buf[j:j+32] for j in range(off+64,off+32*(a[1]+1),32)]
                 if any(len(x)!=32 or x[0]&127!=65 for x in items):continue
                 name=b''.join(x[2:] for x in items)[:2*stream[3]].decode('utf-16le','replace')
-            if name and size and addr+size<=end:yield addr,size,name
+                if u(a,4,2)&16:
+                    if a[0]==133:descend(addr,folder,name)
+                    continue
+                if a[0]!=5:continue
+            if name and size and addr+size<=end:yield addr,size,name,folder
 
 def ntfs(f,at,end,cluster):
     # A deleted FILE record. Resident or one non-compressed, non-sparse run only.
@@ -234,9 +239,9 @@ def scan(path,stop=running,progress=quiet):
         progress(f'{fs[0] or "Obraz surowy"}  ·  odczyt struktury')
         names={};found={}
         def entry(item):
-            pos,n,name=item
+            pos,n,name,*parents=item
             if pos not in names and get(f,pos,min(n,8192)).strip(b'\0'):
-                names[pos]=(n,name)
+                names[pos]=(n,name,parents[0] if parents else "")
         for rec in deleted(f,end,fs,stop):entry(rec)
         skip=-1
         for p in range(0,end,4*B):
@@ -258,14 +263,14 @@ def scan(path,stop=running,progress=quiet):
                 if not hit:continue
                 found[at]=hit
                 if hit.status.startswith(('CRC','Nagłówek','Granice')):skip=at+hit.length
-        for at,(size,name) in names.items():
+        for at,(size,name,folder) in names.items():
             n=re.sub(r'[\x00-\x1f\u202a-\u202e\u2066-\u2069\\/:*?"<>|]','_',name)[:155].strip(' .')
             ext=Path(n).suffix.lower()[1:]
             prior=found.get(at)
             if prior and prior.length==size and prior.ext==ext:
-                found[at]=Hit(at,size,ext,prior.status,n,fs[0]+' · usunięty wpis')
+                found[at]=Hit(at,size,ext,prior.status,n,fs[0]+' · usunięty wpis',folder)
             elif not prior and ext in ('txt','csv','rtf','odt','doc','xls','ppt','pdf','docx','xlsx','pptx','jpg','jpeg','png','mp4','wav','mp3','zip','epub'):
-                found[at]=Hit(at,size,ext,'Niezweryfikowany · możliwa fragmentacja',n,fs[0]+' · usunięty wpis')
+                found[at]=Hit(at,size,ext,'Niezweryfikowany · możliwa fragmentacja',n,fs[0]+' · usunięty wpis',folder)
         return sorted(found.values(),key=lambda x:x.at)
 
 
@@ -356,7 +361,7 @@ def export(path,stamp,hits,folder,stop=running,progress=quiet):
             key=sha.hexdigest()
             if key!=digest(piece,stop) or fingerprint(path)!=stamp:raise IOError('Nie udało się potwierdzić zapisu. Sprawdź obraz i nośnik.')
             piece.rename(out/name)
-            report.write(json.dumps(dict(kopia=name,pozycja=x.at,rozmiar=x.length,nazwa=x.name,stan=x.status,sha256=key,duplikat=known.get(key)),ensure_ascii=False)+'\n')
+            report.write(json.dumps(dict(kopia=name,pozycja=x.at,rozmiar=x.length,nazwa=x.name,folder=x.folder,stan=x.status,sha256=key,duplikat=known.get(key)),ensure_ascii=False)+'\n')
             report.flush();known.setdefault(key,name)
     return out
 

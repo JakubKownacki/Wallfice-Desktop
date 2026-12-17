@@ -1,0 +1,58 @@
+{
+  "en_ar": [
+    "https://argos-net.com/v1/translate-en_ar-1_0.argosmodel",
+    "e2a6e84337f7ebbb55f9dc61dcba3a861c0d786ae5a46fa198fd8d6473f5c775"
+  ],
+  "en_cs": [
+    "https://argos-net.com/v1/translate-en_cs-1_9_6.argosmodel",
+    "f2f5b93fc5a5aa3aa6bece99e0fa9f80487bb9a2ea4e0c3def58d6a4af37c81f"
+  ],
+  "en_de": [
+    "https://argos-net.com/v1/translate-en_de-1_3.argosmodel",
+    "6cd847f0c06c9c66013e6b0932e07fd54a6d90894659c02bf6c5247b72fb25b1"
+  ],
+  "en_es": [
+    "https://argos-net.com/v1/translate-en_es-1_0.argosmodel",
+    "d698d0ef87ad70d5d184b7fa6965905bf4368f09a2bb9ffb165a79bac96af0c4"
+  ],
+  "en_fr": [
+    "https://argos-net.com/v1/translate-en_fr-1_9.argosmodel",
+    "3a65ed83364f4e7b06e30f9dd823db1934899ed3ce839e63f46dc7b09dc797b4"
+  ],
+  "en_it": [
+    "https://argos-net.com/v1/translate-en_it-1_0.argosmodel",
+    "dde2180001a47904ecbbd688a41e35db8a040e4fd5b52e4f29b4bb499516ab32"
+  ],
+  "en_ja": [
+    "https://argos-net.com/v1/translate-en_ja-1_1.argosmodel",
+    "16300cc4eaa85320520cabcf433b63d01be40ef6966251de72043a083408f716"
+  ],
+  "en_ko": [
+    "https://argos-net.com/v1/translate-en_ko-1_1.argosmodel",
+    "e03d8e65e6d44525ec5808c3409fcf8728c76c2c76925372b6d3dc3278de17fc"
+  ],
+  "en_pt": [
+    "https://argos-net.com/v1/translate-en_pt-1_9.argosmodel",
+    "0c5350a2fa5b923de1346edc0d42e08e38bab2e33cede3a0b9a48eb4281ad8a9"
+  ],
+  "en_ru": [
+    "https://argos-net.com/v1/translate-en_ru-1_9.argosmodel",
+    "591d743ae103752b88ffc38785c50421320f4eff93c8967e0d3d2e14d4e27811"
+  ],
+  "en_uk": [
+    "https://argos-net.com/v1/translate-en_uk-1_4.argosmodel",
+    "037ebc690c0f7287bff01b09006f76707d7089134205a91ef3d823a3c73811e3"
+  ],
+  "en_zh": [
+    "https://argos-net.com/v1/translate-en_zh-1_9.argosmodel",
+    "433e7c4f034d87fbe2353161e05f18646d7999452f801a4e1f0378522b9850ab"
+  ],
+  "es_en": [
+    "https://argos-net.com/v1/translate-es_en-1_9.argosmodel",
+    "c54df2b62fceaf54a3ce5d97db6bf56efd7940063329f6778f4212d2acb370d4"
+  ],
+  "lektor": [
+    "https://files.pythonhosted.org/packages/9d/ed/a3d872fbad4f3a3f3db0e8c31768ab14e77cd77306de16b8b20b1e1df7ea/espeakng_loader-0.2.4-py3-none-win_amd64.whl",
+    "41f1e08ac9deda2efd1ea9de0b81dab9f5ae3c4b24284f76533d0a7b1dd7abd7"
+  ]
+}

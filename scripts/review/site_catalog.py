@@ -6,6 +6,7 @@ from pathlib import Path
 
 from wallfice.ui.launchpad import ALL, tool_matches
 from wallfice.ui.tool_catalog import groups_for, metadata, requirements
+from wallfice.ui.design.guides import GUIDES
 
 
 def markup():
@@ -19,7 +20,7 @@ def markup():
                 for k in ("skan", "porównaj ceny", "zmniejsz film", "zapisz kopię")
                 if tool_matches(key, k)
             )
-            info = "" if desc == name else f"<span>{escape(desc)}</span>"
+            info = f"<span>{escape(GUIDES[key])}</span>"
             pieces.append(
                 f'<li data-key="{escape(key)}" data-alias="{aliases}"><b>{escape(name)}</b>{info}<small>{escape(requirements(key))}</small></li>'
             )

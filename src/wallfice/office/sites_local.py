@@ -88,5 +88,13 @@ def facts(prompt,data):
         out.update(line=out['brand'],hours=date[1]+('  ·  '+time[1] if time else ''),tag='Wydarzenie')
         if place and not addr:out['location']=place[1].strip()
         out['intro']='  ·  '.join(v for v in (out['hours'],out.get('location')) if v)
+    if find(r'\b(kalkulator\w*|katalog\w*|wycen\w*)\b'):
+        out['_layout']='Katalog z kalkulatorem'
+    elif find(r'\b(karta menu|jadłospis|menu restauracji)\b'):
+        out['_layout']='Karta menu'
+    elif find(r'\bgaleri\w* (prac|realizacji)\b'):
+        out['_layout']='Galeria prac'
+    if out.get('_layout')=='Katalog z kalkulatorem' and 'offer' not in out.get('_order',['offer']):
+        out['_order']=['offer',*out['_order']]
     return out
 

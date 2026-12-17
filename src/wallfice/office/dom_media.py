@@ -19,11 +19,12 @@ def captions(text):
         rows.append((t0,t1,'\n'.join(lines[1:])))
     return rows
 
-def stamp(frame,caption):
+def stamp(frame,caption,style=None):
+    style=style or {}
     w,h=frame.size
-    initial=max(10,min(h//19,w//21))
+    initial=max(10,int(min(h//19,w//21)*style.get("size",100)/100))
     for size in range(initial,6,-1):
-        try:font=ImageFont.truetype(str(Path(os.environ.get('WINDIR','C:/Windows'))/'Fonts/arial.ttf') if os.name=='nt' else 'DejaVuSans.ttf',size)
+        try:font=ImageFont.truetype(style.get('font') or (str(Path(os.environ.get('WINDIR','C:/Windows'))/'Fonts/arial.ttf') if os.name=='nt' else 'DejaVuSans.ttf'),size)
         except OSError:font=ImageFont.load_default(size=size)
         lines=[]
         for n,paragraph in enumerate(caption.splitlines()):
@@ -40,7 +41,11 @@ def stamp(frame,caption):
     else:raise ValueError('Napis nie mieści się w kadrze. Skróć tekst albo podziel go na dwa wiersze z różnymi czasami.')
     draw=ImageDraw.Draw(frame)
     for i,(line,n) in enumerate(reversed(lines)):
-        draw.text((w/2,h*.914-i*size*1.25),line,font=font,anchor='ms',fill='#ffdf8a' if n else 'white',stroke_width=max(1,size//12),stroke_fill='#0a1119')
+        xy=(w/2,(h*.075+(len(lines)-i)*size*1.25) if style.get('top') else h*.914-i*size*1.25)
+        if style.get("box"):
+            x,y,r,b=draw.textbbox(xy,line,font=font,anchor="ms")
+            draw.rectangle((x-6,y-2,r+6,b+2),fill="#112638")
+        draw.text(xy,line,font=font,anchor='ms',fill=style.get("color") or ('#ffdf8a' if n else 'white'),stroke_width=max(1,size//12),stroke_fill='#0a1119')
 
 
 def grade_frame(im,grade,fade,t,start,end):
@@ -67,7 +72,7 @@ def canvas(im,dimensions):
     bg.paste(im,((bg.width-im.width)//2,(bg.height-im.height)//2))
     return bg
 
-def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lambda:False,progress=lambda _:None,effect=None,gain=100,caption="",blur=None,grade="original",fade=False):
+def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lambda:False,progress=lambda _:None,effect=None,gain=100,caption="",blur=None,grade="original",fade=False,voice=None,background=18,style=None):
     import av
     import lameenc
     if end and end<=start:raise ValueError("Koniec musi wypadać po początku.")
@@ -139,6 +144,9 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
                         if gain!=100:
                             from array import array
                             samples=array('f',(max(-1,min(1,x*gain/100)) for x in array('f',samples))).tobytes()
+                        if voice is not None:
+                            from .voice import mix
+                            samples=mix(samples,voice,max(audio_count,round((t-start)*44100)+first),background)
                         dst.update(samples)
                     piece.sample_rate=44100
                     piece.time_base=Fraction(1,44100)
@@ -183,7 +191,7 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
                     label=subs[subidx][2] if subidx<len(subs) and subs[subidx][0]<=t else caption
                     if label or fade or grade!="original":
                         im=grade_frame(f.to_image(),grade,fade,t,start,end)
-                        if label:stamp(im,label)
+                        if label:stamp(im,label,style)
                         f=av.VideoFrame.from_image(im).reformat(format='yuv420p')
                     f.time_base=Fraction(1,90000)
                     f.pts=prev=max(prev+1,round((t-start)*90000))

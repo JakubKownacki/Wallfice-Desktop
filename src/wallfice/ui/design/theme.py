@@ -67,6 +67,17 @@ HIGH = Palette(
 MODES = ("Jasny", "Systemowy", "Nocny", "Wysoki kontrast")
 
 
+def current():
+    return _current
+
+
+def fit(widget, width, height):
+    # Qt reports logical pixels (already adjusted for Windows display scaling).
+    screen = widget.screen().availableGeometry()
+    widget.resize(min(width, max(600, screen.width()-24)),
+                  min(height, max(420, screen.height()-64)))
+
+
 def colors(mode):
     if mode == "Systemowy":
         return (
@@ -114,6 +125,22 @@ def common(c):
     QDialog#projectCreator QCheckBox::indicator {{width:15px;height:15px;background:{c.paper};border:1px solid {c.muted};border-radius:4px}}
     QDialog#projectCreator QCheckBox::indicator:checked {{background:{c.button};border:3px solid {c.paper};width:11px;height:11px}}
     QDialog#projectCreator QCheckBox:focus {{color:{c.accent};text-decoration:underline}}
+    QWidget#dom QLineEdit,QWidget#dom QComboBox,QWidget#dom QPlainTextEdit,QWidget#dom QListWidget,
+    QWidget#dom QAbstractSpinBox,QWidget#dom QTextEdit,QWidget#dom QTableWidget {{
+        color:{c.ink};background:{c.paper};alternate-background-color:{c.rail};border-color:{c.line}}}
+    QWidget#dom QListWidget::item,QDialog#projectPicker QListWidget::item {{border:0;border-bottom:1px solid {c.line};padding:6px;border-radius:6px}}
+    QDialog#projectPicker QListWidget::item:hover,QWidget#dom QListWidget::item:hover {{background:{c.hover};color:{c.ink}}}
+    QDialog#projectPicker QListWidget::item:selected,QWidget#dom QListWidget::item:selected {{background:{c.active};color:{c.ink}}}
+    QFrame#dropDom,QFrame#resultDom,QPushButton[role="tag"] {{background:{c.rail};border-color:{c.line};color:{c.accent}}}
+    QPushButton[role="tag"]:hover {{background:{c.hover};border-color:{c.accent}}}
+    QWidget#completeCatalog QWidget#surface {{background:{c.base};border:0}}
+    QWidget#completeCatalog QScrollArea {{background:transparent;border:0}}
+    QWidget#completeCatalog QLabel[role="accent"] {{font-size:15px;font-weight:650;padding:5px}}
+    QWidget#dom QCheckBox::indicator {{width:14px;height:14px;border:1px solid {c.muted};border-radius:4px;background:{c.paper}}}
+    QWidget#dom QCheckBox::indicator:checked {{background:{c.button};border:2px solid {c.accent};width:12px;height:12px}}
+    QWidget#dom QCheckBox:focus {{color:{c.accent};text-decoration:underline}}
+    QWidget#completeCatalog QPushButton[role="catalog"] {{min-height:48px;border-radius:12px;background:{c.paper};border:1px solid {c.line}}}
+    QWidget#completeCatalog QPushButton[role="catalog"]:hover,QWidget#completeCatalog QPushButton[role="catalog"]:focus {{background:{c.hover};border-color:{c.accent}}}
     QTreeWidget::item:selected,QListWidget::item:selected {{background:{c.active};color:{c.ink}}}
     """
 
@@ -254,7 +281,8 @@ def mark(button, key, sheet=False):
         return
     from ..word_icons import glyph
     _marks[button]=(key,sheet)
-    button.setIcon(glyph(key,"#196c4c" if sheet and _current==LIGHT else _current.accent))
+    ink = _current.inverse if button.property("role")=="go" else "#196c4c" if sheet and _current==LIGHT else _current.accent
+    button.setIcon(glyph(key,ink))
 
 
 def bind(widget, original, editing=False):
@@ -273,6 +301,7 @@ def apply(home, mode):
     global _current
     c = home.colours = _current = colors(mode)
     w = home.w
+    if hub.get(w.store, 0, 'theme10', 'Jasny') != mode: hub.put(w.store, 0, 'theme10', mode)
     hub.put(w.store, 0, "dark", int(c != LIGHT))
     w.scale_text()
     for obj, args in list(_bound.items()):

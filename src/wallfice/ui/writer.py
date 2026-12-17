@@ -1,6 +1,6 @@
 """Independent book editor. Only the GUI thread mutates the user's database."""
 import copy,threading,uuid
-from .design.theme import bind as bind_theme
+from .design.theme import bind as bind_theme, fit
 from PySide6.QtCore import Qt,QTimer,Signal
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QListWidget,QPlainTextEdit,QInputDialog,QCheckBox,QTabWidget,
     QSplitter,QDialog,QFormLayout,QComboBox,QLineEdit,QMenu,QMessageBox)
@@ -16,7 +16,7 @@ class Writer(QWidget):
     def __init__(self,start):
         super().__init__(start.h.w,Qt.Window)
         self.s=start;self.db=start.h.db;books.init(self.db);self.i=0;self.block=False;self.busy=False
-        self.setWindowTitle('Wallfice   /   Pracownia książek');self.resize(1270,810);self.setObjectName('dom')
+        self.setWindowTitle('Wallfice   /   Pracownia książek');fit(self,1270,810);self.setObjectName('dom')
         bind_theme(self,STYLE+"""
         QPlainTextEdit#story{background:#fffcf6;color:#302d28;border:1px solid #e5dfd4;padding:20px;font:18px Georgia,serif;selection-background-color:#177460}
         QLineEdit#chapter{font-size:21px;font-weight:650;border:0;background:transparent;padding:5px}
@@ -270,10 +270,19 @@ class Writer(QWidget):
                     planned=books.outline(data,engine,progress);data.update(planned);checkpoint(0)
                 if mode=='plan':return
                 if full:
+                    from ..ai.cpu import Pace
+                    pace=Pace(sum(not c['lock'] and not c['body'].strip() for c in data['chapters']))
+                    saved=0
+                    eta=''
+                    def writing(message):
+                        progress(message+('   ·   '+eta if eta else ''))
                     for j,ch in enumerate(data['chapters']):
                         if not ch['lock'] and not ch['body'].strip():
                             if cancel.is_set():raise InterruptedError('Przerwano pisanie.')
-                            books.generate(data,j,engine,progress,checkpoint=checkpoint);checkpoint(j)
+                            books.generate(data,j,engine,writing,checkpoint=checkpoint);checkpoint(j)
+                            saved+=1
+                            eta=pace.saved(len(ch['body'].split()),saved)
+                            if eta:progress(eta)
                 else:
                     result=books.generate(data,i,engine,progress,mode,current['review'],checkpoint)
                     if mode=='review':current['review']=result
@@ -294,6 +303,11 @@ class Writer(QWidget):
                     return notice(self,'Projekt się zmienił. Rękopis zachowano w Pracowni książek.')
                 if any(not c['body'].strip() for c in data['chapters']):
                     return notice(self,'Nie wszystkie rozdziały mają tekst. Sprawdź zapisany rękopis.')
+                issues = books.check(data,generated=True)
+                if issues and not confirm(self,"Szkic wymaga redakcji.\n"+"\n".join(issues[:6])+
+                        "\nOtworzyć roboczą kopię mimo uwag? Oryginał zostaje w Pracowni książek."):
+                    self.state.setText("Szkic zapisany · sprawdź uwagi w Pracowni książek")
+                    return
                 try:
                     self.to_editor(target, data)
                 except Exception:
@@ -303,7 +317,9 @@ class Writer(QWidget):
                 self.state.setText('Plan gotowy. Wybierz Pomysł, aby rozpocząć pisanie.')
             elif mode=='all':
                 total=sum(len(c['body'].split()) for c in data['chapters'])
-                self.state.setText(f"Zapisano {total} słów · sprawdź tekst")
+                warnings = books.check(data,generated=True)
+                note = f"{len(warnings)} uwag do sprawdzenia" if warnings else "sprawdź spójność tekstu"
+                self.state.setText(f"Szkic · {total} słów · {note}")
             else:self.state.setText('Zapisano lokalnie')
         comparison.run_job(w,self,'Pracownia książek',job,complete)
         if getattr(w,'ai_worker',None):

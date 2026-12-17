@@ -46,7 +46,7 @@ def install_model(root, installer):
         if supplied:
             raise ValueError("Zostaw jeden model, w całości lub w częściach.")
         parts = [whole]
-    elif not supplied and "full-offline" not in installer.name.casefold():
+    elif not supplied and not (root/"full-install.json").is_file() and "full-offline" not in installer.name.casefold():
         return False
     for i, part in enumerate(parts):
         length = SIZE if len(parts) == 1 else min(BLOCK, SIZE - i * BLOCK)
@@ -72,7 +72,33 @@ def install_model(root, installer):
     return True
 
 
+def install_speech(root, installer):
+    """The requirement travels inside the EXE, independent of the chosen filename."""
+    lock = root / "full-install.json"
+    if not lock.exists():
+        return
+    packs = json.loads(lock.read_text(encoding="utf-8"))
+    if not packs or any(name != f"Wallfice-Mowa.{i:03d}" for i, name in enumerate(packs, 1)):
+        raise ValueError("Nieprawidłowy spis modeli językowych.")
+    import shutil
+    for name, (size, checksum, _) in packs.items():
+        path = installer.parent / name
+        if not path.is_file() or path.is_symlink() or path.stat().st_size != size:
+            raise ValueError("Brak lub błąd części " + name)
+    required = sum(v[0] for v in packs.values()) + SIZE + (128 << 20)
+    if shutil.disk_usage(root).free < required:
+        raise ValueError("Za mało wolnego miejsca na dołączenie modeli.")
+    for name, (size, checksum, _) in packs.items():
+        print("Sprawdzam", name, flush=True)
+        dst = root / "speech" / name
+        with (installer.parent / name).open("rb") as src, dst.open("xb") as out:
+            shutil.copyfileobj(src, out, length=4 << 20)
+        if dst.stat().st_size != size or digest(dst) != checksum:
+            raise ValueError("Niezgodny skrót SHA-256 pakietu " + name)
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parent
     verify(root)
+    install_speech(root, Path(sys.argv[1]))
     install_model(root, Path(sys.argv[1]))

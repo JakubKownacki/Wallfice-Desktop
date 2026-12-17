@@ -1,6 +1,28 @@
 # Build and verify Wallfice for Windows x64
 
-## Wallfice 3.0.0 test candidate
+## Review kit with speech packs
+
+The local review uses an existing verified x64 offline runtime. It is unsigned. Use Python 3.12 with the build dependencies, 7-Zip, Zig 0.14.1 (set ZIG to the executable) and NSIS. The speech lock is tracked in tools/media-lock.json. The script checks the SHA-256 of the carrier, the combined Qwen model, each pack and the original payload. It replaces the application sources, notices and setup verifier before building the EXE. The files are extracted again and compared. The executable must be tested unchanged on the target systems.
+
+Audit or prepare the website for the exported build with these commands.
+
+```bash
+python tools/usb_candidate.py /absolute/path/to/USB
+python tools/media_models.py /absolute/path/to/USB
+python tools/hosting.py /absolute/path/to/USB /absolute/path/to/new-output
+```
+
+To produce a separate rebuild, place the five Qwen and four speech parts in a new directory and run the following command.
+
+```bash
+python tools/usb_candidate.py /absolute/path/to/nine-parts --carrier /absolute/path/to/Wallfice-Instaluj.exe
+```
+
+Use the review EXE or the previous offline carrier matching ff315b87dc2d7aae218c687ef2043fbad3c52409ef47aea9f2c9b10f50d16a19. Keep the two sets separate. The website ZIP contains static resources and a manifest. Add the ten matching files under htdocs/wallfice before testing downloads. Signing or rebuilding changes the binary and requires a new manifest, site and test pass. The original model packs and Windows runtime are outside Git. Their presence is required for these steps.
+
+The application source comes from the current tree. The local USB build scripts are separate from the historical CI targets below. The automated publish workflow is still blocked pending evidence and does not publish this local set. [Test scope](Raport.md)
+
+## Historical build and CI procedure
 
 Use a fresh checkout of the [tested source](https://github.com/JakubKownacki/Wallfice-Desktop/commit/8febd3ffbd8acb8dd3b6810edab8e848a19a4f1f) with full Git history. The [build and Windows tests](../.github/workflows/test-windows.yml) specify the pinned tools, platform and environment. In an isolated Ubuntu 24.04 worker with binutils, Python 3.12 and venv, set RUNNER_TEMP to a private, empty absolute directory. Use a fresh shell in the project root.
 

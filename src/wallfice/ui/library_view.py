@@ -5,7 +5,7 @@ from urllib.parse import unquote
 from lxml import etree
 import pypdfium2 as pdfium
 from contextlib import closing
-from .design.theme import bind as bind_theme
+from .design.theme import bind as bind_theme, fit
 from PySide6.QtCore import Qt,QTimer,QUrl
 from PySide6.QtGui import QKeySequence,QShortcut,QPixmap,QTextCursor,QFont
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QLabel,QLineEdit,QTextBrowser,QListWidget,
@@ -91,7 +91,7 @@ class Reader(QWidget):
     def __init__(self,start):
         super().__init__(start.h.w,Qt.Window)
         self.s=start;self.store=start.store;self.db=self.store.db
-        self.setWindowTitle("Wallfice   /   Czytelnia");self.resize(1120,778)
+        self.setWindowTitle("Wallfice   /   Czytelnia");fit(self,1120,778)
         bind_theme(self,STYLE+" QWidget#reading{background:#edf1f3} QListWidget::item{padding:9px} QTextBrowser{border:none}")
         self.setObjectName('reading')
         with self.db:
