@@ -18,6 +18,27 @@ Edytuj dokumenty, układaj kosztorysy i wracaj do materiałów projektu w jednym
 
 ![Pulpit Wallfice na testowym profilu Qt](docs/site/desk.webp)
 
+## Najważniejsze możliwości
+
+| Projekty i automatyzacja | Dokumenty i arkusze |
+| --- | --- |
+| ![Projekty](docs/site/projects.webp) | ![Arkusz](docs/site/xlsx.webp) |
+| Twórz zestawy dokumentów, kosztorysów, prezentacji i stron WWW. | Edytuj DOCX, XLSX, PPTX i PDF bez pakietu Microsoft Office. |
+| ![Studio filmu](docs/site/film.webp) | ![Porównanie ofert](docs/site/compare-work.webp) |
+| Montuj filmy, rozpoznawaj mowę i przygotowuj napisy PL/EN. | Porównuj oferty i sprawdzaj źródła danych. |
+
+## Odzyskiwanie plików i bezpieczeństwo
+
+Wallfice oferuje odzyskiwanie danych z obrazu dysku, odzyskiwanie tekstu z dokumentów, historię wersji oraz kopie i przywracanie projektów. Zapisuj odzyskane pliki na innym fizycznym nośniku. Odzyskanie wszystkich danych nie jest gwarantowane, szczególnie po nadpisaniu lub awarii sprzętowej.
+
+[Instrukcja odzyskiwania](docs/rc3/Projekty.md#odzyskiwanie-plików) · [Prywatność](PRIVACY.md)
+
+## Wszystkie funkcje
+
+119 narzędzi w siedmiu kategoriach: dokumenty i biuro, PDF i OCR, multimedia, AI i nauka, poczta i sprawy, finanse oraz pliki i bezpieczeństwo. [Pełna lista funkcji](docs/rc3/KATALOG.md) · [Galeria i strona produktu](docs/index.html).
+
+Użytkownik nie musi pobierać kodu źródłowego ani testów. Są one przeznaczone dla twórców; do instalacji służą pakiety EXE oraz wymagane części modelu w wariancie Full Offline. Publiczne stabilne wydanie 3.0 nie jest jeszcze dostępne.
+
 ## Jeden projekt, kilka plików
 
 Wybierz **Utwórz projekt** albo wpisz w pasku pulpitu „Utwórz kosztorys, prezentację i stronę dla pracowni”. Wpisz opis i sprawdź ceny. Wybierz pliki oraz miejsce zapisu. Projekt może zawierać też dokument DOCX i PDF. Ceny na stronie wymagają osobnego zaznaczenia. Lokalny model może zaproponować plan. [Projekty, książki i odzyskiwanie danych](docs/rc3/Projekty.md)
