@@ -4,9 +4,9 @@ from dataclasses import dataclass
 import re
 from weakref import WeakKeyDictionary
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QObject, QEvent
 from PySide6.QtGui import QFontDatabase
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QDialogButtonBox, QMessageBox, QPushButton, QInputDialog
 from wallfice.office import hub
 
 
@@ -67,6 +67,49 @@ HIGH = Palette(
 MODES = ("Jasny", "Systemowy", "Nocny", "Wysoki kontrast")
 
 
+class DialogLanguage(QObject):
+    """Qt standard buttons also need Polish labels on a non-Polish system."""
+    words={'cancel':'Anuluj','close':'Zamknij','yes':'Tak','no':'Nie','save':'Zapisz',
+           'open':'Otwórz','retry':'Spróbuj ponownie','abort':'Przerwij','ignore':'Pomiń',
+           'discard':'Odrzuć','save all':'Zapisz wszystko','yes to all':'Tak dla wszystkich',
+           'no to all':'Nie dla wszystkich','apply':'Zastosuj','restore defaults':'Przywróć domyślne',
+           'help':'Pomoc','reset':'Przywróć','choose':'Wybierz','select folder':'Wybierz folder'}
+
+    def eventFilter(self,obj,event):
+        if event.type()==QEvent.Show:
+            if isinstance(obj,QPushButton) and isinstance(obj.parentWidget(),(QDialogButtonBox,QMessageBox)):
+                text=obj.text().replace('&','').strip().casefold()
+                if text in self.words:
+                    obj.setText(self.words[text])
+                if isinstance(obj.window(),QInputDialog) and text=='ok':
+                    obj.setText('Wybierz' if obj.window().comboBoxItems() else 'Zatwierdź')
+            elif isinstance(obj,QInputDialog) and not obj.property('wfStandard'):
+                obj.setProperty('wfStandard',True)
+                obj.setMinimumWidth(max(340,obj.minimumWidth()))
+                obj.setWindowIcon(QApplication.windowIcon())
+            elif isinstance(obj,QMessageBox):
+                obj.setWindowIcon(QApplication.windowIcon())
+        return False
+
+
+def polish_dialogs():
+    app=QApplication.instance()
+    if app and not getattr(app,'wallficeDialogs',None):
+        app.wallficeDialogs=DialogLanguage(app)
+        app.installEventFilter(app.wallficeDialogs)
+
+
+def current():
+    return _current
+
+
+def fit(widget, width, height):
+    # Qt reports logical pixels (already adjusted for Windows display scaling).
+    screen = widget.screen().availableGeometry()
+    widget.resize(min(width, max(600, screen.width()-24)),
+                  min(height, max(420, screen.height()-64)))
+
+
 def colors(mode):
     if mode == "Systemowy":
         return (
@@ -114,7 +157,52 @@ def common(c):
     QDialog#projectCreator QCheckBox::indicator {{width:15px;height:15px;background:{c.paper};border:1px solid {c.muted};border-radius:4px}}
     QDialog#projectCreator QCheckBox::indicator:checked {{background:{c.button};border:3px solid {c.paper};width:11px;height:11px}}
     QDialog#projectCreator QCheckBox:focus {{color:{c.accent};text-decoration:underline}}
+    QWidget#dom QLineEdit,QWidget#dom QComboBox,QWidget#dom QPlainTextEdit,QWidget#dom QListWidget,
+    QWidget#dom QAbstractSpinBox,QWidget#dom QTextEdit,QWidget#dom QTableWidget {{
+        color:{c.ink};background:{c.paper};alternate-background-color:{c.rail};border-color:{c.line}}}
+    QWidget#dom QListWidget::item,QDialog#projectPicker QListWidget::item {{border:0;border-bottom:1px solid {c.line};padding:6px;border-radius:6px}}
+    QDialog#projectPicker QListWidget::item:hover,QWidget#dom QListWidget::item:hover {{background:{c.hover};color:{c.ink}}}
+    QDialog#projectPicker QListWidget::item:selected,QWidget#dom QListWidget::item:selected {{background:{c.active};color:{c.ink}}}
+    QFrame#dropDom,QFrame#resultDom,QPushButton[role="tag"] {{background:{c.rail};border-color:{c.line};color:{c.accent}}}
+    QPushButton[role="tag"]:hover {{background:{c.hover};border-color:{c.accent}}}
+    QWidget#completeCatalog QWidget#surface {{background:{c.base};border:0}}
+    QWidget#completeCatalog QScrollArea {{background:transparent;border:0}}
+    QWidget#completeCatalog QLabel[role="accent"] {{font-size:15px;font-weight:650;padding:5px}}
+    QWidget#dom QCheckBox::indicator {{width:14px;height:14px;border:1px solid {c.muted};border-radius:4px;background:{c.paper}}}
+    QWidget#dom QCheckBox::indicator:checked {{background:{c.button};border:2px solid {c.accent};width:12px;height:12px}}
+    QWidget#dom QCheckBox:focus {{color:{c.accent};text-decoration:underline}}
+    QWidget#completeCatalog QPushButton[role="catalog"] {{min-height:48px;border-radius:12px;background:{c.paper};border:1px solid {c.line}}}
+    QWidget#completeCatalog QPushButton[role="catalog"]:hover,QWidget#completeCatalog QPushButton[role="catalog"]:focus {{background:{c.hover};border-color:{c.accent}}}
     QTreeWidget::item:selected,QListWidget::item:selected {{background:{c.active};color:{c.ink}}}
+    QScrollBar:vertical {{background:transparent;width:12px;margin:2px}}
+    QScrollBar:horizontal {{background:transparent;height:12px;margin:2px}}
+    QScrollBar::handle:vertical {{background:{c.muted};min-height:28px;border-radius:4px}}
+    QScrollBar::handle:horizontal {{background:{c.muted};min-width:28px;border-radius:4px}}
+    QScrollBar::handle:hover {{background:{c.accent}}}
+    QScrollBar::add-line,QScrollBar::sub-line {{width:0;height:0;border:none}}
+    QScrollBar::sub-page,QScrollBar::add-page {{background:transparent}}
+    QMenu {{padding:5px;border:1px solid {c.line};border-radius:11px}}
+    QMenu::item {{border-radius:6px;padding:6px 21px 6px 10px}}
+    QMenu::separator {{height:1px;background:{c.line};margin:4px 8px}}
+    QToolTip {{border:1px solid {c.line};background:{c.paper};color:{c.ink};padding:6px}}
+    QDialogButtonBox QPushButton,QMessageBox QPushButton {{min-width:72px;border-radius:9px}}
+    QDialogButtonBox QPushButton:default {{background:{c.button};color:{c.inverse};border:1px solid {c.button}}}
+    QInputDialog,QMessageBox,QProgressDialog {{background:{c.paper}}}
+    QInputDialog QLineEdit,QInputDialog QComboBox {{background:{c.rail};min-height:24px;padding:6px 10px}}
+    QInputDialog QLabel,QProgressDialog QLabel {{padding:6px 1px;color:{c.ink}}}
+    QComboBox::drop-down {{border:0;width:18px}}
+    QComboBox QAbstractItemView {{background:{c.paper};selection-background-color:{c.active};selection-color:{c.ink};outline:0}}
+    QCalendarWidget QWidget#qt_calendar_navigationbar {{background:{c.rail};border-radius:9px}}
+    QCalendarWidget QToolButton {{color:{c.ink};padding:5px;border:0}}
+    QCalendarWidget QToolButton:hover {{background:{c.active};border-radius:7px}}
+    QCalendarWidget QAbstractItemView {{background:{c.paper};color:{c.ink};alternate-background-color:{c.rail}}}
+    QCalendarWidget QMenu {{background:{c.paper};color:{c.ink}}}
+    QFrame#rescueIntro {{background:{c.paper};border:1px solid {c.line};border-radius:18px}}
+    QFrame#rescueStep {{background:{c.rail};border:1px solid {c.line};border-radius:12px}}
+    QLabel#stepNum {{background:{c.active};color:{c.ink};border-radius:15px;font-weight:700;font-size:15px}}
+    QListWidget#musicQueue {{background:{c.paper};alternate-background-color:{c.rail};border-radius:12px;padding:3px}}
+    QListWidget#musicQueue::item {{border:none;padding:6px;border-radius:9px}}
+    QListWidget#musicQueue::item:selected {{background:{c.active};color:{c.ink}}}
     """
 
 
@@ -254,7 +342,8 @@ def mark(button, key, sheet=False):
         return
     from ..word_icons import glyph
     _marks[button]=(key,sheet)
-    button.setIcon(glyph(key,"#196c4c" if sheet and _current==LIGHT else _current.accent))
+    ink = _current.inverse if button.property("role")=="go" else "#196c4c" if sheet and _current==LIGHT else _current.accent
+    button.setIcon(glyph(key,ink))
 
 
 def bind(widget, original, editing=False):
@@ -271,8 +360,10 @@ def render(widget, original, editing):
 
 def apply(home, mode):
     global _current
+    polish_dialogs()
     c = home.colours = _current = colors(mode)
     w = home.w
+    if hub.get(w.store, 0, 'theme10', 'Jasny') != mode: hub.put(w.store, 0, 'theme10', mode)
     hub.put(w.store, 0, "dark", int(c != LIGHT))
     w.scale_text()
     for obj, args in list(_bound.items()):

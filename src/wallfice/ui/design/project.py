@@ -88,6 +88,17 @@ class ProjectDialog(QDialog):
             options.addWidget(option, i // 3, i % 3)
             self.outputs[key] = option
         form.addLayout(options)
+        self.full = QCheckBox("Pakiet firmowy z logo, harmonogramem, prognozą i kopią ZIP")
+        self.full.setToolTip("Tworzy też katalog PDF i materiały DOCX. Do prognozy wpisujesz własne kwoty.")
+        form.addWidget(self.full)
+        def select_all(on):
+            for b in self.outputs.values():
+                if on:
+                    b.setChecked(True)
+                b.setEnabled(not on)
+            if on:
+                self.costs.setChecked(True)
+        self.full.toggled.connect(select_all)
         self.costs = QCheckBox("Uwzględnij ceny")
         self.import_sheet = btn("Wczytaj z arkusza…", self.choose_sheet)
         self.import_sheet.setToolTip("Użyj zapisanego kosztorysu z tego projektu.")
@@ -124,7 +135,13 @@ class ProjectDialog(QDialog):
             for values in rows:
                 self.add(values)
         else:
-            self.add()
+            from ...office.desk_commands import positions
+            rows=positions(text)
+            if rows:
+                self.basis.setCurrentText('netto' if 'netto' in text.lower() else 'brutto')
+                self.costs.setChecked(True)
+                for values in rows:self.add(values)
+            else:self.add()
         self.costs.toggled.connect(self.sync)
         for output in self.outputs.values():
             output.toggled.connect(self.sync)
@@ -152,6 +169,8 @@ class ProjectDialog(QDialog):
         self.name.setFocus()
         self.plan.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+
+        self.full.setChecked(bool(re.search(r"\b(?:biznesplan|logo|kompletny projekt|pakiet firmowy)\b",clean(text))))
 
     def drafts(self):
         return list(self.store.db.execute(
@@ -307,14 +326,18 @@ class ProjectDialog(QDialog):
         try:
             files = pack.render(title, self.plan.toPlainText(), rows, self.basis.currentText(),
                                 options, web_prices=self.prices.isChecked() and bool(rows))
-            self.paths = pack.save(self.folder, title, files)
+            if self.full.isChecked():
+                from ...office.business_kit import extend
+                files = extend(files,title,self.plan.toPlainText(),rows,self.basis.currentText())
+            self.paths = pack.save(self.folder, title, files, business=self.full.isChecked())
         except OSError:
             return notice(self, "Nie udało się zapisać kompletu. Sprawdź wolne miejsce i dostęp do folderu. "
                                 "Wcześniejsze pliki pozostały bez zmian.")
         try:
             dest = self.store.new_project(title) if self.separate.isChecked() else self.project
-            for path in self.paths.values():
-                remember(self.store, dest, path)
+            for kind,path in self.paths.items():
+                if kind in pack.FORMATS or kind in ("marketing","forecast","dates","png"):
+                    remember(self.store, dest, path)
             if self.source_sheet is None:
                 self.save_form(dest, title, rows, options)
             if dest != self.project:
@@ -347,6 +370,7 @@ def open_project(parent, w, text="", sheet=None):
                 dialog.table.setRowCount(0)
                 for values in data["rows"] or [("", "", "szt.", "", "")]:
                     dialog.add(values)
+                dialog.full.setChecked(False)
                 for k, b in dialog.outputs.items():
                     b.setChecked(k in data["options"])
                 dialog.costs.setChecked(data["costs"])
@@ -362,17 +386,18 @@ def open_project(parent, w, text="", sheet=None):
         QTimer.singleShot(0, guarded(dialog, dialog.choose_sheet))
     ok = dialog.exec()
     paths = dialog.paths
+    export_name = dialog.name.text()
     dialog.deleteLater()
     if not ok or not paths:
         return
     folder = next(iter(paths.values())).parent
     result = QDialog(parent)
-    result.setWindowTitle("Wallfice   /   Gotowe pliki")
+    result.setWindowTitle("Wallfice   /   Zapis projektu")
     result.resize(510, 310)
     bind(result, "")
     box = QVBoxLayout(result)
     box.setContentsMargins(22, 18, 22, 18)
-    box.addWidget(label("Pliki są gotowe", "title"))
+    box.addWidget(label("Zapisano i odczytano pliki", "title"))
     box.addWidget(label(str(folder), "mini", True))
     selected = []
 
@@ -380,7 +405,12 @@ def open_project(parent, w, text="", sheet=None):
         selected.append(key)
         result.accept()
 
+    if "audit" in paths:
+        box.addWidget(label("Projekt.zip zawiera prywatne finanse. Sprawdź treść, uzupełnij prognozy i daty. Dla innych osób utwórz oddzielny ZIP.","mini",True))
+        box.addLayout(row(btn("Sprawdź zmiany",lambda:show_changes(result,folder)),btn("ZIP dla klienta lub na hosting…",lambda:recipient(result,export_name),role="go")))
     for k, path in paths.items():
+        if k not in pack.FORMATS:
+            continue
         caption = "Zobacz stronę w przeglądarce" if k == "html" else "Otwórz  " + path.name
         box.addWidget(btn(caption, lambda key=k: choose(key)))
     box.addLayout(row(btn("Pokaż folder", lambda: choose("folder"), "FolderOpen"), None,
@@ -398,3 +428,88 @@ def open_project(parent, w, text="", sheet=None):
         w.dom.editor(paths[key])
     else:
         w.office.simple.open_path(paths[key])
+
+def show_changes(parent,folder=None):
+    from ...office.business_kit import changed
+    if folder is None:
+        folder = QFileDialog.getExistingDirectory(parent,"Wybierz folder pakietu firmowego")
+        if not folder:
+            return
+    try:
+        diff = changed(folder)
+    except (OSError,ValueError,TypeError,KeyError):
+        return notice(parent,"Nie można odczytać spisu plików. Wskaż folder zawierający Kontrola.json.")
+    from PySide6.QtWidgets import QMessageBox
+    box=QMessageBox(parent)
+    box.setWindowTitle("Wallfice   /   Kontrola projektu")
+    box.setTextFormat(Qt.PlainText)
+    box.setText("Zmiany lub brak plików od eksportu\n"+"\n".join(diff)+"\nUtwórz nową kopię przed przeniesieniem. ZIP zawiera stan z chwili eksportu." if diff else "Pliki są zgodne z ostatnim eksportem.")
+    if not diff:
+        box.exec()
+        return
+    box.setStandardButtons(QMessageBox.Close)
+    refresh=box.addButton("Przelicz z arkusza…", QMessageBox.ActionRole)
+    box.exec()
+    if box.clickedButton() is not refresh:return
+    from ...office.business_kit import linked_inputs,refresh_copy
+    if not confirm(parent,"Odczytać Kosztorys.xlsx i Biznesplan.docx z tego folderu? Program sprawdzi formuły i pobierze akapity planu."):return
+    try:
+        approved=linked_inputs(folder)
+        title,body,rows,basis,total,_=approved
+        if not confirm(parent,f"{title}  ·  {len(rows)} pozycji  ·  {total} {basis}\\n\\n{body[:450]}\\n\\nZapisać nowy pakiet obok poprzedniego? Trafią do niego akapity planu i przeliczone ceny. Strona będzie bez cen. Ręczne zmiany układu, daty, prognozy i pozostałe poprawki zostaną w starym folderze."):return
+        dest=refresh_copy(folder,approved)
+    except ValueError as exc:
+        return notice(parent,str(exc))
+    except Exception:
+        return notice(parent,"Nie można odtworzyć projektu. Sprawdź pliki źródłowe i dostęp do folderu.")
+    QMessageBox.information(parent,"Zapisano kopię","Sprawdź treść i terminy w nowym folderze.\\n"+str(dest["zip"].parent))
+
+
+
+def recipient(parent,title):
+    from ...office.business_kit import recipient_pack
+    from ..dom_widgets import save
+    d=QDialog(parent)
+    bind(d,"")
+    d.setWindowTitle("Wallfice   /   Materiały do przekazania")
+    d.resize(555,410)
+    box=QVBoxLayout(d)
+    box.setContentsMargins(21,18,21,18)
+    box.setSpacing(12)
+    mode=QComboBox()
+    mode.addItems(["Dla klienta","Na hosting"])
+    box.addWidget(label("Co trafi do paczki?", "title"))
+    box.addWidget(mode)
+    contents=label("", "mini", True)
+    def refresh():
+        contents.setText("index.html   ·   Logo.svg" if mode.currentIndex() else "Oferta.docx   ·   Oferta.pdf   ·   Prezentacja.pptx   ·   Logo.png")
+    mode.currentIndexChanged.connect(refresh)
+    refresh()
+    box.addWidget(contents)
+    name=QLineEdit(title)
+    name.setAccessibleName("Publiczna nazwa")
+    name.setMaxLength(90)
+    text=QPlainTextEdit()
+    text.setAccessibleName("Opis dla odbiorcy")
+    text.setPlaceholderText("Wpisz publiczny opis oferty i dane kontaktowe. Każdy punkt zacznij w nowym wierszu.")
+    box.addWidget(name)
+    box.addWidget(text)
+    box.addWidget(label("Do ZIP trafią tylko powyższe dane i znak z nazwy. Sprawdź, czy treść można udostępnić. Niczego nie wyślemy.", "mini", True))
+    def write():
+        web=bool(mode.currentIndex())
+        data=recipient_pack(name.text(),text.toPlainText(),web)
+        path=save(d,"Strona" if web else "Dla klienta",".zip",data)
+        if path:
+            if path.read_bytes()!=data:raise ValueError("Nie udało się potwierdzić zapisu ZIP.")
+            d.accept()
+            from PySide6.QtWidgets import QMessageBox
+            QMessageBox.information(parent,"Zapisano ZIP","Sprawdź treść przed przekazaniem.\n"+str(path))
+    go=btn("Zapisz ZIP…",write,"Save","go")
+    def ready():
+        go.setEnabled(bool(name.text().strip() and text.toPlainText().strip()))
+    text.textChanged.connect(ready)
+    name.textChanged.connect(ready)
+    ready()
+    box.addLayout(row(btn("Anuluj",d.reject),None,go))
+    d.exec()
+    d.deleteLater()

@@ -138,7 +138,6 @@ def build(e):
     from .pdf_compare import compare
     r=e.ribbon=Strip(e,'#007f87');e.tools.addWidget(r);b=r.command
     from .design.studio import badge
-    from PySide6.QtWidgets import QLabel
     mark=QLabel()
     badge(mark,'pdf')
     r.top.addWidget(mark)

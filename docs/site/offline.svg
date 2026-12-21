@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="316" height="52" viewBox="0 0 316 52">
+<title>Instaluj pełną wersję offline</title>
+<rect x=".5" y=".5" width="315" height="51" rx="12" fill="#e0f7f6" stroke="#007b81"/>
+<path d="M29 15v15m-6-6 6 6 6-6m-15 6v6h18v-6" fill="none" stroke="#005961" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="174" y="32" fill="#005961" font-family="Segoe UI,Arial,sans-serif" font-weight="bold" font-size="16" text-anchor="middle">Instaluj pełną wersję offline</text>
+</svg>

@@ -144,6 +144,16 @@ class Agenda(QWidget):
                         if len(data)>100:raise ValueError('Zbyt wiele dat. Wybierz mniej dokumentów.')
                 return data
             comparison.run_job(self.s.h.w,self,'Terminy z dokumentów',job,guarded_result(self,self.proposals));return
+        import re
+        q=intent.clean(text)
+        if re.search(r'\b(?:dodaj|utworz|zaplanuj|zapisz|ustaw)\s+(?:mi\s+)?(?:zadanie|przypomnienie|termin|wydarzenie)\b',q) and re.search(r'\b(?:dzis|dzisiaj|jutro|pojutrze)\b',q):
+            day=date.today()+timedelta(days=2 if 'pojutrze' in q else int('jutro' in q))
+            meeting=re.search(r'\b(?:o |godz\.? )?((?:[01]?\d|2[0-3])[:.][0-5]\d)\b',q)
+            at=meeting[1].replace('.',':').zfill(5) if meeting else '09:00'
+            desc=re.sub(r'^.*?\b(?:zadanie|przypomnienie|termin|wydarzenie)\b','',text,flags=re.I)
+            desc=re.sub(r'\b(?:(?:na )?(?:dzi[sś]|dzisiaj|jutro|pojutrze)|(?:o |godz\.? )?\d\d?[:.][0-5]\d)\b','',desc,flags=re.I)
+            self.cal.setSelectedDate(QDate(day.year,day.month,day.day))
+            return self.form(seed=('',day.isoformat(),'Termin',' '.join(desc.strip(' :-,').split()),at))
         dates=plan.candidates(text)
         if dates:self.proposals([('',*record) for record in dates]);return
         t=intent.clean(text)

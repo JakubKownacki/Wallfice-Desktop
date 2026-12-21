@@ -55,7 +55,28 @@ def text_page(home):
     f.addLayout(row(btn('Wczytaj / OCR',load,'Scan','go'),btn('Notatki',lambda:study("Notatki")),btn('Fiszki',lambda:study("Fiszki"),'BookOpen'),btn('Sprawdzian',lambda:study('Test')),None))
     f.addLayout(row((source,1),(output,1)),1)
     f.addLayout(row(btn('Kopiuj wynik',lambda:QApplication.clipboard().setText(chosen()),'Copy'),btn('Zapisz DOCX',lambda:save(w,'Notatki','.docx',personal.document('Notatki',chosen()))),btn('Do archiwum',lambda:home.toarchive(chosen())),None,btn('Wyczyść',lambda:(source.clear(),output.clear()))))
-    f.addWidget(label("Lokalny model GGUF","title"))
+    from wallfice.office.lingua import LANGS, SOURCES, multi
+    origin=combo([LANGS[k] for k in SOURCES])
+    target=combo(list(LANGS.values()))
+    target.setCurrentIndex(1)
+    def translate_local():
+        from .caption_studio import work
+        original=source.toPlainText().strip()
+        if not original:
+            raise ValueError("Wklej tekst po lewej lub użyj przycisku Wczytaj / OCR.")
+        if len(original)>80000:
+            raise ValueError("Podziel materiał na części do 80 000 znaków.")
+        import re
+        chunks=[v for v in re.split(r"(?<=[.!?…])\s+|\n+",original) if v.strip()]
+        src,dst=SOURCES[origin.currentIndex()],list(LANGS)[target.currentIndex()]
+        if src==dst:
+            raise ValueError("Wybierz inny język wyniku.")
+        result=work(w,"Tłumaczenie lokalne",lambda c,p:multi(chunks,src,[dst],c.is_set,p)[dst])
+        if result:
+            output.setPlainText("\n".join(result))
+            home.status.setText("Sprawdź liczby, nazwy i terminy w tłumaczeniu. Oryginał jest po lewej.")
+    f.addLayout(row("Język", (origin,1),"na",(target,1),btn("Tłumacz offline",translate_local,role="go")))
+    f.addWidget(label("Dodatkowe funkcje modelu tekstowego","title"))
     language=combo(['angielski','niemiecki','polski','francuski','ukraiński','hiszpański','włoski','czeski'])
     def translate_text(text):
         from wallfice.office.intent import clean

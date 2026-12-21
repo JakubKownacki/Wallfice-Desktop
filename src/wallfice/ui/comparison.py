@@ -61,12 +61,26 @@ def save_path(home, path):
 
 
 def server(home, cancel, progress):
-    return Server(
+    srv = Server(
         model_path(home),
         cancel,
         progress,
         os.environ.get("WALLFICE_LLAMA_SERVER") or None,
     )
+
+    srv.profile = cpu_profile(home)
+    return srv
+
+
+def cpu_profile(home):
+    from ..ai.cpu import PROFILES
+    try:
+        profile = (home / "ai-cpu.txt").read_text("utf-8").strip()
+        if profile in PROFILES:
+            return profile
+    except (OSError, UnicodeError):
+        pass
+    return PROFILES[1]
 
 
 class Worker(QThread):
@@ -138,6 +152,26 @@ def settings(w):
         f"Qwen3-4B-Instruct-2507 · Q4_K_M\nPobranie 2,50 GB · llama.cpp {BUILD}, CPU x64"
     )
     lay.addWidget(info)
+    from PySide6.QtWidgets import QComboBox
+    from ..ai.cpu import PROFILES, threads
+    profiles = QComboBox()
+    profiles.setAccessibleName("Obciążenie procesora przez AI")
+    for value in PROFILES:
+        profiles.addItem(f"{value}   ·   wątki CPU: {threads(value)}", value)
+    profiles.setCurrentIndex(PROFILES.index(cpu_profile(home)))
+
+    def save_profile(index):
+        from ..office.backup import atomic_text
+        try:
+            atomic_text(home/"ai-cpu.txt", profiles.itemData(index))
+        except OSError:
+            profiles.blockSignals(True)
+            profiles.setCurrentIndex(PROFILES.index(cpu_profile(home)))
+            profiles.blockSignals(False)
+            QMessageBox.warning(dlg,"Lokalne AI","Nie udało się zapisać ustawienia. Sprawdź miejsce na dysku.")
+    profiles.currentIndexChanged.connect(save_profile)
+    lay.addWidget(QLabel("Obciążenie procesora od następnego zadania"))
+    lay.addWidget(profiles)
     path = QLabel(str(model_path(home)))
     path.setTextFormat(Qt.PlainText)
     path.setWordWrap(True)

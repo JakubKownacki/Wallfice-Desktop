@@ -22,10 +22,11 @@ class Hit:
     status:str
     name:str=''
     source:str='Sygnatura'
+    folder:str=''
     def title(self):
         return self.name or f'plik-{self.at:012x}.{self.ext}'
     def details(self):
-        return f'{self.source}   ·   {self.status}   ·   {self.length:,} B   ·   pozycja {self.at}'
+        return f'{self.source}   ·   {self.status}   ·   {self.length:,} B   ·   pozycja {self.at}' + (f'   ·   {self.folder}' if self.folder else '')
 
 def check_header(header):
     if header[3:11]==b'-FVE-FS-' or header[:6]==b'LUKS\xba\xbe':
@@ -49,9 +50,13 @@ def deleted(f,end,fs,stop):
     kind,base,c,root=fs
     if kind not in ('exFAT','FAT32') or not (0<base<=root<end):return
     # Limit directory traversal to actual known cluster addresses, never infer paths.
-    todo=[root];seen=set()
+    def descend(addr,parent,name):
+        if len(todo)>=65536 or len(parent)>1024 or not name or name in ('.','..'):return
+        clean=re.sub(r'[\x00-\x1f\u202a-\u202e\u2066-\u2069\\/:*?"<>|]','_',name)
+        todo.append((addr,parent+clean+'/'))
+    todo=[(root,'/')];seen=set()
     while todo and len(seen)<65536:
-        check(stop);start=todo.pop()
+        check(stop);start,folder=todo.pop()
         if start in seen:continue
         seen.add(start);buf=get(f,start,min(c,1<<20))
         for off in range(0,len(buf)-31,32):
@@ -62,7 +67,7 @@ def deleted(f,end,fs,stop):
                 addr=base+((u(a,20,2)<<16)+u(a,26,2)-2)*c;size=u(a,28)
                 if addr<base or addr>=end:continue
                 if a[11]&16:
-                    if a[0]!=229:todo.append(addr)
+                    if a[0]!=229:descend(addr,folder,a[:8].decode('cp437').strip()+('.'+a[8:11].decode('cp437').strip() if a[8:11].strip() else ''))
                     continue
                 if a[0]!=229:continue
                 name='_'+a[1:8].decode('cp437').strip()+'.'+a[8:11].decode('cp437').strip()
@@ -72,16 +77,16 @@ def deleted(f,end,fs,stop):
                 if len(stream)!=32 or stream[0]&127!=64:continue
                 addr=base+(u(stream,20)-2)*c;size=u(stream,24,8)
                 if not base<=addr<end:continue
-                if u(a,4,2)&16:
-                    if a[0]==133:todo.append(addr)
-                    continue
-                if a[0]!=5:continue
                 items=[buf[j:j+32] for j in range(off+64,off+32*(a[1]+1),32)]
                 if any(len(x)!=32 or x[0]&127!=65 for x in items):continue
                 name=b''.join(x[2:] for x in items)[:2*stream[3]].decode('utf-16le','replace')
-            if name and size and addr+size<=end:yield addr,size,name
+                if u(a,4,2)&16:
+                    if a[0]==133:descend(addr,folder,name)
+                    continue
+                if a[0]!=5:continue
+            if name and size and addr+size<=end:yield addr,size,name,folder
 
-def ntfs(f,at,end,cluster):
+def ntfs(f,at,end,cluster,start=0):
     # A deleted FILE record. Resident or one non-compressed, non-sparse run only.
     h=get(f,at,4096)
     if len(h)<64 or u(h,22,2)&3 or u(h,32,8) or u(h,28) not in (1024,2048,4096):return
@@ -106,7 +111,7 @@ def ntfs(f,at,end,cluster):
                     if 1<=count<=8 and 1<=delta<=8 and x+1+count+delta<n and a[x+1+count+delta]==0:
                         lcn=int.from_bytes(a[x+1+count:x+1+count+delta],'little',signed=True)
                         size=u(a,48,8)
-                        if lcn>0 and size<=u(a,x+1,count)*cluster:location=(lcn*cluster,size)
+                        if lcn>0 and size<=u(a,x+1,count)*cluster:location=(start+lcn*cluster,size)
         pos+=n
     if name and location and location[1] and sum(location)<=end:return *location,name
 
@@ -223,7 +228,18 @@ def identify(f,at,end,stop):
         except Exception:status='Niezweryfikowany'
     return Hit(at,length,ext,status)
 
-def scan(path,stop=running,progress=quiet):
+def text_status(f,at,size):
+    if size>8*B:return None
+    try:
+        text=get(f,at,size).decode('utf-8-sig')
+    except UnicodeError:
+        return None
+    if text.strip() and not re.search(r'[\x00-\x08\x0b\x0e-\x1f]',text):
+        return 'Tekst UTF-8 · sprawdź treść'
+
+
+def scan(path,stop=running,progress=quiet,*,only_deleted=False):
+    from .fat_recovery import Volume, partitions, clean
     path=Path(path)
     if not path.is_file() or path.suffix.lower() not in ('.raw','.bin','.img','.dd','.ima'):
         raise ValueError('Wybierz zapisany obraz nośnika IMG, DD, RAW, IMA lub BIN.')
@@ -232,40 +248,68 @@ def scan(path,stop=running,progress=quiet):
         if not end:raise ValueError('Obraz jest pusty.')
         fs=filesystem(f,end)
         progress(f'{fs[0] or "Obraz surowy"}  ·  odczyt struktury')
-        names={};found={}
-        def entry(item):
-            pos,n,name=item
+        names={};found={};nt=[]
+        def entry(item,kind):
+            pos,n,name,*parents=item
+            if len(names)>=50000:raise ValueError('Ponad 50 000 śladów. Podziel obraz na woluminy.')
             if pos not in names and get(f,pos,min(n,8192)).strip(b'\0'):
-                names[pos]=(n,name)
-        for rec in deleted(f,end,fs,stop):entry(rec)
+                names[pos]=(n,name,parents[0] if parents else "",kind)
+        read=lambda pos,n:get(f,pos,n)
+        for start,limit in partitions(read,end):
+            check(stop)
+            h=read(start,512)
+            if len(h)<512:continue
+            check_header(h)
+            if h[3:11]==b'NTFS    ':
+                size=u(h,11,2)*h[13]
+                if 512<=size<=2**21 and not size&(size-1):nt.append((start,limit,size))
+                continue
+            try:
+                volume=Volume(read,start,limit)
+            except ValueError:
+                # A damaged BPB has no authoritative allocation information.
+                if not start and not only_deleted and fs[0]:
+                    for rec in deleted(f,end,fs,stop):entry(rec,fs[0]+' · brak mapy')
+                continue
+            for rec in volume.files(lambda:check(stop),progress):
+                entry(rec,volume.kind)
         skip=-1
         for p in range(0,end,4*B):
+            if only_deleted and not nt:break
             check(stop);buf=get(f,p,4*B+24)
-            progress(f'Skanowanie {100*p//end}%  ·  {len(found)} trafień')
+            progress(f'Skanowanie {100*p//end}%  ·  {len(found)+len(names)} trafień')
             for match in signatures.finditer(buf):
                 at=p+match.start()
                 if at>=p+4*B or at<skip:continue
                 check(stop);head=match[0]
                 if head.startswith(b'FILE'):
-                    if fs[0]=='NTFS':
-                        item=ntfs(f,at,end,fs[2])
-                        if item:entry(item)
+                    for start,limit,cluster in nt:
+                        if start<=at<limit and not (at-start)%512:
+                            item=ntfs(f,at,limit,cluster,start)
+                            if item:entry(item,'NTFS')
                     continue
+                if only_deleted:continue
                 if head.startswith(b'ftyp'):
                     at-=4
                     if at<0:continue
                 hit=identify(f,at,end,stop)
                 if not hit:continue
+                if len(found)>=50000:raise ValueError('Ponad 50 000 wyników. Użyj wyszukiwania usuniętych wpisów.')
                 found[at]=hit
                 if hit.status.startswith(('CRC','Nagłówek','Granice')):skip=at+hit.length
-        for at,(size,name) in names.items():
-            n=re.sub(r'[\x00-\x1f\u202a-\u202e\u2066-\u2069\\/:*?"<>|]','_',name)[:155].strip(' .')
+        for at,(size,name,folder,kind) in names.items():
+            check(stop)
+            n=clean(name)
             ext=Path(n).suffix.lower()[1:]
-            prior=found.get(at)
-            if prior and prior.length==size and prior.ext==ext:
-                found[at]=Hit(at,size,ext,prior.status,n,fs[0]+' · usunięty wpis')
-            elif not prior and ext in ('txt','csv','rtf','odt','doc','xls','ppt','pdf','docx','xlsx','pptx','jpg','jpeg','png','mp4','wav','mp3','zip','epub'):
-                found[at]=Hit(at,size,ext,'Niezweryfikowany · możliwa fragmentacja',n,fs[0]+' · usunięty wpis')
+            if ext not in FORMATS:continue
+            prior=found.get(at) or identify(f,at,at+size,stop)
+            status='Niezweryfikowany · możliwa fragmentacja'
+            if prior and prior.length==size and (prior.ext==ext or (prior.ext,ext)==('jpg','jpeg')):
+                status=prior.status
+            elif ext in ('txt','csv'):
+                status=text_status(f,at,size) or status
+            elif prior and not only_deleted:continue
+            found[at]=Hit(at,size,ext,status,n,kind+' · usunięty wpis',folder)
         return sorted(found.values(),key=lambda x:x.at)
 
 
@@ -316,17 +360,30 @@ FORMATS = frozenset("txt csv rtf odt doc xls ppt pdf docx xlsx pptx jpg jpeg png
 
 
 def fragment(hit):
-    return not hit.status.startswith(("CRC", "Nagłówek", "Granice"))
+    return not hit.status.startswith(("CRC", "Nagłówek", "Granice", "Tekst UTF-8"))
 
 
 def export(path,stamp,hits,folder,stop=running,progress=quiet):
     path=Path(path).resolve(strict=True);folder=Path(folder).resolve(strict=True)
-    separate(path,folder)
     manifest=Path(str(path)+'.map')
-    if manifest.is_file() and manifest.stat().st_size<=32768:
-        source=json.loads(manifest.read_text('utf8')).get('source')
-        if isinstance(source,list) and set(source[1:])&drives(folder):
+    if manifest.exists():
+        if manifest.is_symlink() or not manifest.is_file() or manifest.stat().st_size>32768:
+            raise ValueError('Nieprawidłowa mapa kopii.')
+        meta=json.loads(manifest.read_text('utf8'))
+        source=meta.get('source') if isinstance(meta,dict) else None
+        if not (isinstance(source,list) and len(source)==2 and re.fullmatch('[A-Z]:',str(source[0])) and type(source[1]) is int and source[1]>=0):
+            raise ValueError('Nie rozpoznano źródła obrazu.')
+        if source[1] in drives(folder) or str(folder.drive).upper()==source[0]:
             raise ValueError('Cel pokrywa się z dyskiem pierwotnego woluminu. Użyj innego dysku.')
+        if drives(path)&drives(folder):
+            # Only use the known, separate copy disk. Require the exact image verified during capture.
+            if source[1] in drives(path) or meta.get('size')!=stamp[2] or not meta.get('sha256'):
+                raise ValueError('Brak potwierdzenia kopii. Wybierz inny dysk niż obraz.')
+            progress('Potwierdzam zgodność obrazu z zapisaną sumą SHA-256…')
+            if meta['sha256']!=digest(path,stop):
+                raise ValueError('Zmieniony obraz. Anulowano zapis.')
+    else:
+        separate(path,folder)
     if not hits or stamp!=fingerprint(path):raise ValueError('Wybierz pliki lub przeskanuj ponownie zmieniony obraz.')
     check(stop)
     for x in hits:
@@ -356,7 +413,7 @@ def export(path,stamp,hits,folder,stop=running,progress=quiet):
             key=sha.hexdigest()
             if key!=digest(piece,stop) or fingerprint(path)!=stamp:raise IOError('Nie udało się potwierdzić zapisu. Sprawdź obraz i nośnik.')
             piece.rename(out/name)
-            report.write(json.dumps(dict(kopia=name,pozycja=x.at,rozmiar=x.length,nazwa=x.name,stan=x.status,sha256=key,duplikat=known.get(key)),ensure_ascii=False)+'\n')
+            report.write(json.dumps(dict(kopia=name,pozycja=x.at,rozmiar=x.length,nazwa=x.name,folder=x.folder,stan=x.status,sha256=key,duplikat=known.get(key)),ensure_ascii=False)+'\n')
             report.flush();known.setdefault(key,name)
     return out
 
@@ -369,7 +426,7 @@ def copy_sectors(reader,total,token,out,stop=running,progress=quiet):
     ident={'source':token,'size':total,'samples':[hashlib.sha256(reader(x,min(B,total-x))).hexdigest() for x in (0,(total//8192)*4096,max(0,total-B))]}
     old=0
     if part.exists():
-        if not meta.is_file() or json.loads(meta.read_text('utf8'))!=ident:raise ValueError('Inne źródło lub zmieniona zawartość. Wybierz nowy obraz.')
+        if not meta.is_file() or meta.stat().st_size>32768 or {k:v for k,v in json.loads(meta.read_text('utf8')).items() if k!='sha256'}!=ident:raise ValueError('Inne źródło lub zmieniona zawartość. Wybierz nowy obraz.')
         old=part.stat().st_size
         if old>total or part.stat().st_nlink!=1:raise ValueError('Niespójna kopia. Wybierz nowy obraz.')
         if old!=total:old-=old%(4*B)
@@ -391,6 +448,10 @@ def copy_sectors(reader,total,token,out,stop=running,progress=quiet):
     progress('Porównuję sumy SHA-256…')
     if sha.hexdigest()!=digest(part,stop):raise IOError('Kopia nie przeszła weryfikacji.')
     if out.exists():raise ValueError('Nazwa zajęta.')
+    with tempfile.NamedTemporaryFile(mode='w',encoding='utf8',dir=out.parent,delete=False) as fresh:
+        json.dump({**ident,'sha256':sha.hexdigest()},fresh)
+        fresh.flush();os.fsync(fresh.fileno())
+    os.replace(fresh.name,meta)
     part.rename(out)
     return out
 
@@ -402,14 +463,18 @@ def image_volume(letter,out,stop=running,progress=quiet):
     for dest in [parent,Path(sys.executable),Path(os.environ['SystemRoot']),Path.home()]:separate(root,dest)
     if len(drives(root))!=1:raise ValueError('Wybierz pojedynczy wolumin.')
     with device('\\\\.\\'+letter,0x80000000) as h:
+        if u(query(h,0x002d1080,12),0) not in drives(root):
+            raise ValueError('Nośnik zmienił się. Wybierz go ponownie.')
         total=u(query(h,0x0007405c,8),0,8)
         if total<4096 or total%512:raise ValueError('Nieprawidłowa długość woluminu.')
         k=ctypes.WinDLL('kernel32',use_last_error=True)
         def read(pos,n):
-            buf=ctypes.create_string_buffer(n);count=ctypes.c_ulong()
+            storage=ctypes.create_string_buffer(n+65535)
+            buf=ctypes.c_void_p((ctypes.addressof(storage)+65535)&~65535)
+            count=ctypes.c_ulong()
             if not k.SetFilePointerEx(h,ctypes.c_longlong(pos),None,0) or not k.ReadFile(h,buf,n,ctypes.byref(count),None) or count.value!=n:
                 raise IOError('Odczyt przerwany. Nie ponawiaj przy objawach uszkodzenia nośnika.')
-            return buf.raw
+            return ctypes.string_at(buf,n)
         check_header(read(0,4096))
         return copy_sectors(read,total,[letter,*sorted(drives(root))],parent/out.name,stop,progress)
 

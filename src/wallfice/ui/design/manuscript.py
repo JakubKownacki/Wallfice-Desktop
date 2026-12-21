@@ -13,7 +13,7 @@ _DEST = (r"(?:(?:w|we|do|jako)\s+(?:(?:formacie|pliku|formatu)\s+)?"
 
 
 def writing_idea(command):
-    text = command.strip()
+    text = re.sub(r'\s+(?:i\s+)?zapisz\s+(?:jako|w(?: formacie)?)\s+(?:pdf|docx)[.!?]*$', '',command.strip(),flags=re.I)
     start = re.compile(r"^((?:prosz[ęe][ ,]+)?(?:napisz|stw[oó]rz|utw[oó]rz|zr[oó]b|przygotuj|wygeneruj)"
                        r"(?:\s+mi)?)\s+" + _DEST + r"\s+(?=\w)", re.I)
     text = start.sub(r"\1 ", text)

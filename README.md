@@ -1,71 +1,69 @@
-<img src="src/wallfice/resources/wallfice-logo.png" alt="Wallfice" width="148">
+<p align="center"><img src="docs/site/wallfice.png" width="82" alt=""></p>
+<h1 align="center">Wallfice 3.0.0</h1>
+<p align="center"><strong>Polskie biuro na Windows. Twoje pliki zostają u Ciebie.</strong></p>
+<p align="center">Pisz dokumenty, rozliczaj projekty, edytuj PDF-y i dodawaj napisy do filmów.<br>Do pracy lokalnej wystarczy komputer. Bez konta i bez Microsoft Office.</p>
 
-# Wallfice 3.0.0 · kandydat do testów
+<p align="center">
+  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-3.0.0-Windows-x64.exe"><img src="docs/site/pobierz.svg" width="316" alt="Pobierz na Windows x64"></a><br>
+  Instalator 22,3 MB · wymaga internetu<br><br>
+  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-3.0.0-USB.exe"><img src="docs/site/offline.svg" width="316" alt="Instaluj pełną wersję offline"></a><br>
+  Kreator 11,6 MB · pobiera zestaw 4,53 GB z AI i pakietami mowy
+</p>
+<p align="center"><a href="https://jakubkownacki.github.io/Wallfice-Desktop/">Strona programu</a> · <a href="#odzyskiwanie-plików">Odzyskiwanie plików</a> · <a href="docs/Funkcje.md">119 narzędzi</a> · <a href="docs/USB.md">Na pendrive</a> · <a href="docs/README.en.md">English</a></p>
 
-**Twoje biuro. Wszystko, czego potrzebujesz do pracy.**
+**Windows 10 i 11 x64 · Wydanie przedpremierowe RC1.** Pliki EXE są niepodpisane. Przed aktualizacją zachowaj kopię dokumentów i profilu. [Wyniki testów i ograniczenia](docs/RELEASE.md) · [Sumy SHA-256](releases/SHA256SUMS.txt)
 
-Edytuj dokumenty, układaj kosztorysy i wracaj do materiałów projektu w jednym polskim programie. Edytory działają bez konta, modelu językowego i pakietu Microsoft Office.
+[![Pulpit Wallfice z ostatnimi plikami, dzisiejszymi zadaniami i czterema edytorami](docs/site/desk.webp)](https://jakubkownacki.github.io/Wallfice-Desktop/#galeria)
 
-<a href="https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49836982469/artifacts/17018628703"><img src="docs/site/pobierz.svg" width="276" height="48" alt="Instaluj Wallfice 3.0 na Windows x64"></a>
+## Od pomysłu do gotowych plików
 
-**Wersja testowa bez podpisu.** GitHub wymaga zalogowania, aby pobrać tymczasowe archiwum. Sam Wallfice działa bez konta. [Przebieg kompilacji](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49836982469)
+Naciśnij **Ctrl+K** i wpisz „Utwórz kosztorys, prezentację i stronę dla pracowni”. Wskaż materiały, sprawdź kwoty i wybierz folder. Każdy z wyników możesz później otworzyć osobno.
 
-1. Rozpakuj ZIP i otwórz **Wallfice-3.0.0-Windows-x64.exe**.
-2. Kliknij **Instaluj**. Przy domyślnych ustawieniach program pobierze około 3,06 GB, sprawdzi sumy plików i otworzy pulpit. Zostaw 5 GB wolnego miejsca.
-3. Jeżeli nie potrzebujesz lokalnego AI, odznacz model Qwen3 przed instalacją. Wtedy pobierzesz około 562 MB. Synchronizacja Gmail wymaga osobnego połączenia i zgody.
-
-[Wszystkie 119 narzędzi](docs/rc3/KATALOG.md) · [Instrukcja](Start-tutaj-3.0.txt) · [English](docs/README.en.md) · [Testy kompilacji c1eb460](docs/rc3/QA-c1eb460.md)
-
-![Pulpit Wallfice na testowym profilu Qt](docs/site/desk.webp)
-
-## Najważniejsze możliwości
-
-| Projekty i automatyzacja | Dokumenty i arkusze |
+| Dokumenty i skany | Arkusze i kosztorysy |
 | --- | --- |
-| ![Projekty](docs/site/projects.webp) | ![Arkusz](docs/site/xlsx.webp) |
-| Twórz zestawy dokumentów, kosztorysów, prezentacji i stron WWW. | Edytuj DOCX, XLSX, PPTX i PDF bez pakietu Microsoft Office. |
-| ![Studio filmu](docs/site/film.webp) | ![Porównanie ofert](docs/site/compare-work.webp) |
-| Montuj filmy, rozpoznawaj mowę i przygotowuj napisy PL/EN. | Porównuj oferty i sprawdzaj źródła danych. |
+| [![Edytor DOCX](docs/site/docx.webp)](docs/site/docx.webp) | [![Kosztorys w arkuszu](docs/site/xlsx.webp)](docs/site/xlsx.webp) |
+| Napisz ofertę, dodaj tabelę i zapisz PDF. Odczytaj tekst ze skanu przez OCR. | Wprowadź ilości i ceny, przelicz formuły i porównaj oferty. |
+| **Prezentacje i projekty** | **Filmy, napisy i dźwięk** |
+| [![Slajdy projektu](docs/site/pptx.webp)](docs/site/pptx.webp) | [![Edycja napisów w aplikacji](docs/site/subs.webp)](docs/site/subs.webp) |
+| Zmień układ slajdów i przygotuj paczkę dla klienta. [Zobacz przykładową stronę pracowni](https://jakubkownacki.github.io/Wallfice-Desktop/site/pracownia.html). | Przeciągnij film, popraw transkrypcję i czas wyświetlania. Zapisz SRT, VTT lub wideo z napisami. |
 
-## Odzyskiwanie plików i bezpieczeństwo
+## Odzyskiwanie plików
 
-Wallfice oferuje odzyskiwanie danych z obrazu dysku, odzyskiwanie tekstu z dokumentów, historię wersji oraz kopie i przywracanie projektów. Zapisuj odzyskane pliki na innym fizycznym nośniku. Odzyskanie wszystkich danych nie jest gwarantowane, szczególnie po nadpisaniu lub awarii sprzętowej.
+<img align="right" src="docs/site/rescue.webp" alt="Odzyskaj pliki z Kosza według nazwy i dawnego folderu" width="45%">
 
-[Instrukcja odzyskiwania](docs/rc3/Projekty.md#odzyskiwanie-plików) · [Prywatność](PRIVACY.md)
+**Po awarii edytora** zajrzyj do szkiców i wcześniejszych wersji. Otwórz zapis jako osobną kopię.
 
-## Wszystkie funkcje
+**Po usunięciu pliku** sprawdź Kosz. Jeśli zniknął z pendrive’a, przestań zapisywać na nim dane. W narzędziu **Odzyskaj pliki** otwórz obraz nośnika. Przy zachowanych wpisach FAT16, FAT32 lub exFAT możesz wyszukać dawny folder.
 
-119 narzędzi w siedmiu kategoriach: dokumenty i biuro, PDF i OCR, multimedia, AI i nauka, poczta i sprawy, finanse oraz pliki i bezpieczeństwo. [Pełna lista funkcji](docs/rc3/KATALOG.md) · [Galeria i strona produktu](docs/index.html).
+**Gdy dokument się nie otwiera**, opcja **Odbuduj kopię** może naprawić brakujący spis zawartości DOCX, XLSX, PPTX lub ZIP.
 
-Użytkownik nie musi pobierać kodu źródłowego ani testów. Są one przeznaczone dla twórców; do instalacji służą pakiety EXE oraz wymagane części modelu w wariancie Full Offline. Publiczne stabilne wydanie 3.0 nie jest jeszcze dostępne.
+Obraz i wyniki zapisuj na **innym dysku fizycznym**. Odzyskanie danych zależy od ich stanu. [Instrukcja krok po kroku](docs/Instrukcja.md#kiedy-plik-zniknął)
 
-## Jeden projekt, kilka plików
+<br clear="all">
 
-Wybierz **Utwórz projekt** albo wpisz w pasku pulpitu „Utwórz kosztorys, prezentację i stronę dla pracowni”. Wpisz opis i sprawdź ceny. Wybierz pliki oraz miejsce zapisu. Projekt może zawierać też dokument DOCX i PDF. Ceny na stronie wymagają osobnego zaznaczenia. Lokalny model może zaproponować plan. [Projekty, książki i odzyskiwanie danych](docs/rc3/Projekty.md)
+## Którą wersję pobrać?
 
-## Pierwsze kroki
+| Sytuacja | Wybierz | Co dalej |
+| --- | --- | --- |
+| Ten komputer ma internet | [Pobierz](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-3.0.0-Windows-x64.exe) | Uruchom instalator. Pobierze ok. 562 MB składników lub 3,06 GB z modelem Qwen. Zostaw 5 GB miejsca. |
+| Chcę pełny zestaw na pendrive | [Instaluj pełną wersję offline](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-3.0.0-USB.exe) | Na komputerze z internetem uruchom kreator i wskaż folder. Przenieś wszystkie 10 plików. Na docelowym komputerze uruchom tylko **Wallfice-Instaluj.exe**. Zostaw 7 GB miejsca. |
 
-Wybierz **Otwórz plik** lub zacznij od pustego dokumentu, arkusza, prezentacji albo PDF. W sekcji **Pliki** odróżnisz szkice projektu od plików zapisanych na dysku. Wpisz nazwę narzędzia lub dokumentu po naciśnięciu **Ctrl+K**. Użyj strzałek i Enter, aby otworzyć wynik.
+Wersja offline zawiera również dodatkowe pary językowe i lektora. [Jak pobrać pliki ręcznie](docs/USB.md) · [Pełna instrukcja](docs/Instrukcja.md)
 
-- W projektach porównasz dokumenty i sprawdzisz, z którego źródła pochodzi dana kwota.
-- W kalendarzu zapiszesz termin. Powiadomienia po zamknięciu wymagają odpowiednich ustawień harmonogramu.
-- W studiu filmu zmontujesz klipy i poprawisz napisy po polsku i angielsku.
-- W ustawieniach zmienisz motyw, ograniczysz ruch i wyłączysz krajobraz na pulpicie.
+## Co jeszcze potrafi Wallfice?
 
-## Instalacja na komputerze testowym
+- **Lokalna AI** pomaga ułożyć plan, napisać rozdział i przygotować materiały. Model działa na procesorze. Sprawdź treść, liczby i tłumaczenia przed użyciem.
+- **Poczta i kalendarz** pozwalają przejść od wiadomości do zadania i terminu. Synchronizacja Gmaila wymaga oddzielnej zgody i połączenia.
+- **Fala i studio wideo** porządkują lokalną muzykę, kolejkę odtwarzania i montaż klipów. Z nagrania ekranu możesz zbudować instrukcję.
+- **Pliki i bezpieczeństwo** pomagają znaleźć duplikaty, zabezpieczyć kopie w sejfie i przygotować paczkę do przekazania. Pełne archiwum projektu może zawierać prywatne finanse.
 
-Docelowe systemy to Windows 10 i 11 x64. Na Windows Server 2022 przetestowano Online, Offline i Full Offline z lokalnym modelem. Testy na systemach docelowych pozostają otwarte. Pliki nie mają podpisu wydawcy. Nie wyłączaj zabezpieczeń. Zachowaj kopię profilu i materiałów, szczególnie przy przenoszeniu między wersjami. Testuj na kopiach dokumentów. Wallfice nie gwarantuje zachowania wszystkich elementów obcych formatów.
+**[Przeszukaj wszystkie 119 narzędzi](https://jakubkownacki.github.io/Wallfice-Desktop/#katalog)** · [Lista funkcji na GitHubie](docs/Funkcje.md) · [Galeria programu](https://jakubkownacki.github.io/Wallfice-Desktop/#galeria)
 
-| Zestaw | Co zawiera |
-| --- | --- |
-| Online | Pobiera składniki, w tym domyślnie zaznaczony model Qwen3. |
-| Offline | Zawiera środowisko Windows, biblioteki, OCR, mowę i tłumaczenia. Przeznacz 2 GB wolnego miejsca. |
-| Full Offline | Wymaga również wskazanego modelu Qwen w całości lub pięciu częściach. Zarezerwuj 5 GB. |
+<details>
+<summary><strong>Informacje techniczne, licencje i zgłaszanie błędów</strong></summary>
 
-W archiwum z GitHuba znajdziesz również instalator Offline. Części modelu do instalacji z pendrive’a przygotowuje się osobno. Połączenie z telefonem wymaga sieci lokalnej. Odpowiedzi AI i wyniki OCR wymagają sprawdzenia.
+Kod programu jest w katalogu <code>src</code>. Testy i narzędzia programistyczne zostają w repozytorium. Do instalacji wystarczy wybrany powyżej wariant. Archiwa „Source code” służą do pracy z kodem.
 
-## Code signing policy
+[Wydanie 3.0.0](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/v3.0.0-rc.1) · [Budowanie](docs/BUILD.md) · [Weryfikacja](docs/RELEASE.md) · [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues/new/choose) · [Prywatność](PRIVACY.md) · [Bezpieczeństwo](SECURITY.md) · [GPLv3](LICENSE) · [Składniki](THIRD-PARTY-NOTICES.md)
 
-Wersja testowa nie ma podpisu cyfrowego. Publikacja stabilna wymaga podpisania plików, weryfikacji wydawcy oraz ponownych testów podpisanego zestawu. [Procedura wydania](docs/BUILD.md)
-
-[Przygotowanie pendrive’a](docs/USB.md) · [Raport testów](docs/rc3/README.md) · [Budowanie](docs/BUILD.md) · [Prywatność](PRIVACY.md) · [Bezpieczeństwo](SECURITY.md) · [Licencja](LICENSE) · [Składniki](THIRD-PARTY-NOTICES.md) · [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues)
+</details>

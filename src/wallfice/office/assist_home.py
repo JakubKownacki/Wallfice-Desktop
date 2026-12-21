@@ -7,11 +7,14 @@ from .rescue import check,digest,fingerprint
 NAMES={'send_pack':'Zmniejsz załączniki','migrate':'Przenieś dane na nowy komputer','tomorrow':'Dokończ jutro','visit':'Przygotuj teczkę na wizytę','returns':'Zakupy i terminy zwrotów','explain':'Wyjaśnij komunikat błędu','space':'Sprawdź duże pliki i duplikaty','appearance':'Wygląd i kontrast','offline_kit':'Przygotuj instalator i model AI'}
 def route(q):
     q=intent.clean(q).strip()
+    if re.search(r'\b(?:przywroc\w*|odtworz\w*|usuniet\w*|skasowan\w*|znikne\w*)\b',q) and re.search(r'\b(?:pendri\w*|usb|nosnik\w*|dysk\w*|kosz(?:a|u)?|kart\w* pamieci|usuniet\w*|skasowan\w*)\b',q) and 'tekst' not in q:return 'rescue'
+    if re.search(r'\b(?:duplikat\w*|powtarzajace sie pliki)\b',q) and not re.search(r'\b(?:usun|skasuj|wykasuj)\b',q):return 'space'
+    if re.search(r'\b(?:dodaj|utworz|zaplanuj|zapisz|ustaw)\s+(?:mi\s+)?(?:zadanie|przypomnienie|termin|wydarzenie)\b',q):return 'agenda'
     if re.search(r'\b(?:odzysk\w*|sformatow\w*|usuniet\w* plik|ratunek)\b',q) and not re.search(r'\b(?:tekst\w*|uszkodzon\w* dokument\w*)\b',q):return 'rescue'
     if q in ('poczta','otworz poczte','skrzynka pocztowa','email','e-mail','gmail','otworz gmail','czytaj poczte'):return 'mail'
     if q in ('lokalne ai','ustawienia ai','konfiguracja ai','model ai','wlacz lokalne ai','sprawdz model ai'):return 'local_ai'
     if re.search(r'\b(legitymac\w*|dowod\w* osobist\w*|do dowodu|do dokumentow|do dokumentu|zdjecie biometryczne)\b',q) and ('zdj' in q or 'fot' in q or 'legitymac' in q):return 'portrait'
-    if re.search(r'\b(fala|sluchaj|muzyk\w*|audiobook\w*|odtwarzacz|playlista|skladank\w*)\b',q) and not re.search('konwertuj|wyciagnij|wspomnien|pokaz zdjec|album ze|film',q) or (re.search(r'\b(?:odtworz|sluchaj|posluchaj|wlacz|zagraj|otworz)\b',q) and re.search(r'\b(?:mp3|wav|flac|m4a|aac|ogg|opus|audio)\b',q) and not re.search(r'\b(?:film|konwertuj|wyciagnij|napisy)\b',q)) or q in ('mp3','wav','flac'):return 'fala'
+    if re.search(r'\b(fala|sluchaj|muzyk\w*|audiobook\w*|odtwarzacz|playlist\w*|playlist\b|skladank\w*)\b',q) and not re.search('konwertuj|wyciagnij|wspomnien|pokaz zdjec|album ze|film',q) or (re.search(r'\b(?:odtworz|sluchaj|posluchaj|wlacz|zagraj|otworz)\b',q) and re.search(r'\b(?:mp3|wav|flac|m4a|aac|ogg|opus|audio)\b',q) and not re.search(r'\b(?:film|konwertuj|wyciagnij|napisy)\b',q)) or q in ('mp3','wav','flac'):return 'fala'
     for k,phrases in [
         ('casepack',['teczka','teczke','spakuj sprawe','paczka do urzedu']) if 'wizyt' not in q else ('visit',['teczka','teczke']),
         ('devices',['domowa gwarancja','karta urzadzenia','kartoteka sprzetu','zgloszenie serwisowe','numer seryjny','moje gwarancje']),

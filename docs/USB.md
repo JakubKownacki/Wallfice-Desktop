@@ -1,12 +1,30 @@
 # Wallfice 3.0.0 na pendrivie
 
-To instrukcja dla niepodpisanego kandydata do testów Windows x64. Zachowaj kopię danych i pracuj na osobnym profilu testowym. W razie ostrzeżenia systemowego wstrzymaj instalację. Nie wyłączaj zabezpieczeń.
+**[Instaluj pełną wersję offline](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-3.0.0-USB.exe)** · Windows x64 · kreator 11,6 MB
 
-1. Przygotuj pendrive z co najmniej 4 GB wolnego miejsca. Do zwykłej instalacji bez sieci skopiuj Wallfice-3.0.0-Offline-x64.exe. Wariant Online o końcówce Windows-x64.exe wymaga internetu.
-2. Do instalacji z AI skopiuj zawartość zestawu Full do jednego katalogu. Muszą tam być Wallfice-3.0.0-Full-Offline-x64.exe i wszystkie części Wallfice-Qwen.001 do .005. Nie zmieniaj nazw. Zamiast części można użyć dokładnie jednego pliku Qwen3-4B-Instruct-2507-Q4_K_M.gguf. Nie mieszaj tych wariantów. Na dysku docelowym zostaw 5 GB wolnego miejsca.
-3. Porównaj wyniki polecenia PowerShell `Get-FileHash -Algorithm SHA256 .\*` z wykazem SHA256SUMS.txt z zaufanego źródła. Nie uruchamiaj uszkodzonej lub obcej kopii. Suma kontrolna nie potwierdza tożsamości wydawcy.
-4. Odłącz sieć komputera testowego. Zamknij Wallfice. Uruchom odpowiedni EXE z nośnika. Poczekaj na zakończenie sprawdzania plików. Nie wyjmuj nośnika w trakcie instalacji. Przy błędzie sprawdź wolne miejsce, komplet i nazwy plików.
-5. Otwórz dokument i zapisz jego kopię. W zestawie Full wyszukaj „Lokalne AI” i sprawdź model. Złożony plik ma 2 497 281 120 bajtów i SHA-256 `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597`. Przypisanie własnego modelu w profilu ma pierwszeństwo.
-6. Przy cofnięciu zmiany zachowaj kopię profilu sprzed aktualizacji i osobne kopie materiałów zewnętrznych. Odinstaluj wersję testową z ustawień Windows. Nie otwieraj zmienionej bazy starszą wersją. Przywracaj do oddzielnego profilu.
+1. Na komputerze z internetem uruchom pobrany kreator. Wskaż folder na pendrivie z co najmniej 5 GB wolnego miejsca i wybierz **Pobierz**.
+2. Poczekaj na potwierdzenie. Komplet to 10 plików o łącznym rozmiarze 4 534 015 872 bajtów. Kreator sprawdza każdą sumę SHA-256. Po przerwie wybierz ponownie ten sam folder. Poprawne, ukończone pliki zostaną pominięte.
+3. Na komputerze bez internetu przygotuj 7 GB miejsca. Zamknij Wallfice. Otwórz folder i uruchom tylko **Wallfice-Instaluj.exe**. Zostaw pliki modeli obok niego. Instalator połączy je samodzielnie.
 
-Instalacja offline nie zapewnia synchronizacji Gmail ani pobierania aktualizacji. Instrukcja wymaga jeszcze potwierdzenia na czystych Windows 10 i 11.
+Wydanie przedpremierowe bez podpisu. Przed aktualizacją wykonaj kopię profilu i dokumentów. Zachowaj włączoną ochronę systemu.
+
+## Pobieranie ręczne
+
+Jeśli nie używasz kreatora, pobierz poniższe pliki do jednego pustego folderu. Pozostaw oryginalne nazwy. Sprawdź [sumy SHA-256](../releases/SHA256SUMS.txt). Sam plik instalatora nie wystarczy do pierwszej instalacji offline.
+
+| Plik | Rozmiar | Zawartość |
+| --- | ---: | --- |
+| [Wallfice-Instaluj.exe](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-Instaluj.exe) | 497,0 MB | Program i instalator |
+| [Wallfice-Mowa.001](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-Mowa.001) | 363,5 MB | Tłumaczenia i mowa |
+| [Wallfice-Mowa.002](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-Mowa.002) | 370,5 MB | Tłumaczenia i mowa |
+| [Wallfice-Mowa.003](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-Mowa.003) | 362,5 MB | Tłumaczenia i mowa |
+| [Wallfice-Mowa.004](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-Mowa.004) | 443,2 MB | Tłumaczenia i mowa |
+| [Wallfice-Qwen.001](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-Qwen.001) | 500,0 MB | Model Qwen |
+| [Wallfice-Qwen.002](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-Qwen.002) | 500,0 MB | Model Qwen |
+| [Wallfice-Qwen.003](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-Qwen.003) | 500,0 MB | Model Qwen |
+| [Wallfice-Qwen.004](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-Qwen.004) | 500,0 MB | Model Qwen |
+| [Wallfice-Qwen.005](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-Qwen.005) | 497,3 MB | Model Qwen |
+
+Aby sprawdzić sumy samodzielnie, w PowerShell otwartym w folderze z plikami uruchom `Get-FileHash -Algorithm SHA256 .\Wallfice-*`. Jeśli rozmiar lub skrót jest inny, pobierz tę część ponownie do pustego folderu. Nie łącz części z różnych wydań.
+
+[Powrót do pobierania](../README.md) · [Pierwsze kroki](Instrukcja.md#pierwsze-kroki) · [Zakres testów](RELEASE.md)

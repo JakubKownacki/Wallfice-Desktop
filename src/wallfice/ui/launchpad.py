@@ -52,7 +52,7 @@ TOOLS.update(brief=('Z dokumentów','FolderOpen','Prezentacja i umowy','#146f73'
 TOOLS['law']=('Sprawdź umowę','ListChecks','Prawo i treść • PL','#076b62')
 PROFILES['Dokumenty i umowy']=['law','service','licence','brief','casepack','subs','outbox','trace']
 TOOLS['timeline']=('Studio filmu','Scissors','Montaż i napisy PL / EN','#94472e')
-TOOLS['captions']=('Napisy AI','Mic','Polski i angielski','#155e77')
+TOOLS['captions']=('Napisy i lektor','Mic','Transkrypcja i tłumaczenia offline','#155e77')
 MORE.pop('timeline',None)
 PROFILES['Na co dzień']=['docx','sheet','slides','open','pdf','timeline','reader','code']
 PROFILES['Tworzenie']=['timeline','captions','video','retouch','writer','slides','docx','code']
@@ -69,12 +69,13 @@ ESSENTIALS=(
  ('mail','Poczta','MailCheck','Czytaj lokalną pocztę i przygotuj odpowiedź; synchronizacja wymaga sieci'),
  ('local_ai','Lokalne AI','Braces','Wybierz lub sprawdź model i ustaw analizę lokalną'),
 )
-ALIASES={'rescue':'Ratunek usunięte pliki pendrive dysk USB odzyskiwanie',
+ALIASES={'rescue':'Ratunek usunięte pliki pendrive dysk USB odzyskiwanie kosz usunąłem zniknął napraw naprawa uszkodzony folder',
  'fala':'odtwarzacz muzyki mp3 wav flac m4a audiobook playlista słuchanie',
  'mail':'email e-mail gmail korespondencja skrzynka wiadomości',
  'local_ai':'sztuczna inteligencja offline Qwen model konfiguracja GGUF'}
 ALIASES.update(ocr='skan skanowanie odczytaj tekst rozpoznawanie',scan='skan skanuj',mp4='zmniejsz film kompresuj wideo',project_compare='porównaj ceny porównywanie ofert',project_backup='zapisz kopię kopia zapasowa backup',cleanup='porządkuj pliki',appearance='ustawienia wygląd motyw tryb ciemny')
-_INDEX = {key:intent.clean(' '.join((ALL[key],TOOLS.get(key,PROJECT_TOOLS.get(key,('','','')))[2],ALIASES.get(key,'')))) for key in ALL}
+from .design.guides import GUIDES
+_INDEX = {key:intent.clean(' '.join((ALL[key],TOOLS.get(key,PROJECT_TOOLS.get(key,('','','')))[2],ALIASES.get(key,''),GUIDES[key]))) for key in ALL}
 
 def tool_matches(key,query):
     if key not in ALL:return False
@@ -311,8 +312,27 @@ class Start(QWidget):
         q=intent.clean(text)
         if re.match(r'^(?:nie|anuluj|zatrzymaj)\b',q):
             notice(self,'Nie uruchomiono narzędzia. Wpisz jednoznaczne polecenie lub wybierz funkcję z katalogu.');return
+        if re.search(r'\b(?:formularz\w*|ankiet\w*|kwestionariusz\w*)\b',q) and not re.search(r'\b(?:stron\w*|witryn\w*|opublikuj|wyslij|usun)\b',q):
+            return self.run('smart_forms',text)
+        if not self.paths and re.fullmatch(r'(?:otworz|pokaz|wznow)(?: mi)? ostatni(?:o (?:edytowany|otwierany))? (?:dokument|plik)[.!?]?',q):
+            return self.run('last_document',text)
+        if re.search(r'\b(?:nagraj|nagrywaj|rozpocznij nagrywanie|zarejestruj)\b.{0,30}\b(?:ekran\w*|pulpit\w*|monitor\w*)\b',q):
+            return self.run('screen_capture',text)
+        if re.search(r'\b(?:instrukcj\w*|poradnik\w*|krok po kroku)\b',q) and (re.search(r'\b(?:film\w*|nagran\w*|wideo)\b',q) or any(p.suffix.lower() in quick.MEDIA for p in self.paths)):
+            return self.run('film_guide',text)
+        if len(self.paths)==1 and self.paths[0].suffix.lower() in quick.MEDIA:
+            if re.search(r'\b(?:notatk\w*|stresc\w*|fiszk\w*|protokol\w*|podsumuj)\b',q):
+                return self.run('captions',text)
+            if re.search(r'\b(?:[2-9]|dwa|dwie|trzy|cztery|piec)\s+(?:krotki\w* )?(?:film\w*|klip\w*|rolk\w*|fragment\w*)\b',q) and re.search(r'pion|9:16|rolk',q) and not re.search(r'\b(?:nie|bez|zamiast|wyslij|opublikuj)\b',q):
+                return self.run('shorts',text)
+        from ..office.lingua import intent as wants_captions
+        if wants_captions(text) and not re.search(r'\b(?:zmontuj|polacz|przytnij|usun|popraw dzwiek|wytnij)\b',q):
+            self.input.clear()
+            return self.run("captions",text)
         from .design.creation import route, create
         target=route(text)
+        if target in ('pack','site') and re.search(r'\b(?:strone|witryne|html)\b',q) and not re.search(r'\b(?:biznesplan|projekt|prezentacje|slajdy|pptx|kosztorys|pdf|docx|arkusz|katalog|logo)\b',q):
+            return self.run('code',text)
         if target and not self.paths:
             self.input.clear()
             return create(self,text,target)
@@ -326,11 +346,13 @@ class Start(QWidget):
             if intent.understand(text,self.paths)=='timeline':return self.run("timeline",text)
             if intent.video_action(text)=='words':return self.run("captions",text)
         if not self.paths and re.search(r'\bkosztorys\w*\b',q):
+            from ..office.desk_commands import positions
+            if positions(text):return create(self,text,'xlsx')
             return self.run('project_plan',text)
         if not self.paths and re.search(r'\bofert\w* handlow',q) and re.search(r'\b(?:docx|pdf|mail)',q):
             return self.run('project_plan',text)
         action=daily_help.route(q)
-        if action in ('rescue','fala','mail','local_ai'):return self.run(action,text)
+        if action in ('rescue','fala','mail','local_ai','agenda','space'):return self.run(action,text)
         mode=briefs.route(text,self.paths)
         if mode is not None:return self.run(('brief','service','licence','law')[mode],text)
         if len(self.paths)==1 and self.paths[0].is_dir():
@@ -370,8 +392,9 @@ class Start(QWidget):
         return dom_tools.ai(self.h,'Dobór narzędzia przez lokalne AI',job,done)
     def run(self,k,text=''):
         from . import everyday
-        if k not in ALL:raise ValueError('Nieznane narzędzie.')
-        if k!='history':everyday.recent(self,k)
+        group={'smart_forms':'blank_pdf','last_document':'open','screen_capture':'record','film_guide':'timeline','shorts':'timeline'}.get(k,k)
+        if group not in ALL:raise ValueError('Nieznane narzędzie.')
+        if group!='history':everyday.recent(self,group)
         try:return everyday.run(self,k,text)
         finally:
             self.h.sync()

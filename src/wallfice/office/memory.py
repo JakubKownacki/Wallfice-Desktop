@@ -120,11 +120,37 @@ class Hit:
     ext: str
 
 
+def payment_request(query):
+    """Polish payment paraphrases. Never drop a counterparty or arbitrary qualifier."""
+    text = fold(query.lower()).strip(" ?.!")
+    match = re.fullmatch(
+        r"(?:(?:znajdz|pokaz|wyszukaj)(?: mi)? )?(?:umow[aeiy]|kontrakt|faktur[aeiy])"
+        r"(?:,? (?:w ktorej|w ktorym) (?:byla mowa|pisano|jest mowa))?"
+        r" (?:o |na |z |za )?(?:platnosc\w*|zaplat\w*|kwot\w*|naleznosc\w*)"
+        r"(?: (?:w wysokosci|na kwote))? (\d{1,3}(?:[ \xa0]\d{3})+|\d{1,9}) (?:zl|pln)", text)
+    if not match:
+        return None
+    return text, re.sub(r"\s", "", match.group(1))
+
+
+def payment_expression(query):
+    request = payment_request(query)
+    if not request:
+        return None
+    text, number = request
+    value = f'"{number}"'
+    if len(number)>3:
+        value = '('+value+' OR "'+format(int(number),",").replace(","," ")+'")'
+    kind = '"faktur"*' if "faktur" in text else '("umow"* OR "kontrakt"*)'
+    return kind+' AND ("platn"* OR "zaplat"* OR "kwot"* OR "nalezn"* OR "wynagrodzen"*) AND '+value+' AND ("zl" OR "pln")'
+
+
 def search(db, project, query, limit=60):
     terms = tokens(query)
     if not terms:
         return []
     expr = " AND ".join('"' + word + '"' + ('*' if len(word) > 2 and not word.isdigit() else '') for word in terms)
+    expr = payment_expression(query) or expr
     order = "stamp DESC NULLS LAST, score" if LATEST.search(fold(query)) else "score, stamp DESC NULLS LAST"
     mail_only = bool(MAIL.search(fold(query)))
     # Match every significant term. A single hit per document opens its best page.
@@ -195,6 +221,21 @@ def evidence(store, hit, query):
     part = src["parts"][hit.idx]
     terms = tokens(query)
     text = part["text"]
+    # A heading can score higher than a spaced currency amount in the OCR text.
+    request = payment_request(query)
+    if request:
+        number = request[1]
+        # Compare whole amounts, including Polish thousands separators. A nearby
+        # reference number, 2500,50 or 12 500 must not stand in for 2500 PLN.
+        for match in re.finditer(
+            r"(?<![\d,.])(?P<amount>\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)"
+            r"(?:[,.]00)?[ \t\u00a0\u202f]*(?:PLN|z[łl])\b", text, re.I
+        ):
+            if re.sub(r"\s", "", match["amount"]) != number:
+                continue
+            start = max(text.rfind("\n", 0, match.start()) + 1, match.start() - 85)
+            quote = text[start:start + 200].split("\n", 1)[0].strip()
+            return Entry(hit.sid, hit.idx, hit.name, source_label(part), quote, [])
     # Prefer the line containing the most distinct query words.
     def overlap(line):
         normalized = fold(line)

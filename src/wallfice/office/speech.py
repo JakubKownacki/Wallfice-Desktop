@@ -144,13 +144,17 @@ class EnglishBPE:
 
 
 def translate(texts, source, stop=lambda: False, progress=lambda s: None):
-    import ctranslate2
     if source not in ("en", "pl"):
         raise ValueError("Wybierz język polski albo angielski.")
     check(stop)
     pair = "pl_en" if source == "pl" else "en_pl"
     root = ROOT / f"translate-{pair}-1_9"
-    if source == "pl":
+    return translate_pair(texts, pair, root, stop, progress)
+
+
+def translate_pair(texts, pair, root, stop, progress):
+    import ctranslate2
+    if (root/"sentencepiece.model").is_file():
         import sentencepiece
         sp = sentencepiece.SentencePieceProcessor(model_proto=(root/"sentencepiece.model").read_bytes())
         encode = lambda t: sp.encode(t, out_type=str)
@@ -160,7 +164,7 @@ def translate(texts, source, stop=lambda: False, progress=lambda s: None):
         encode, decode = codec.encode, codec.decode
     # In-memory files also support Windows profiles with non-ASCII names.
     data = {p.name:p.read_bytes() for p in (root/"model").iterdir()
-            if p.name in ("config.json", "model.bin", "shared_vocabulary.json")}
+            if p.name in ("config.json", "model.bin", "shared_vocabulary.json", "shared_vocabulary.txt")}
     translator = ctranslate2.Translator("opus", device="cpu", compute_type="auto",
                                       intra_threads=THREADS, files=data)
     del data
@@ -181,21 +185,25 @@ def translate(texts, source, stop=lambda: False, progress=lambda s: None):
     return result
 
 
-def detect(w, ctx, samples):
+def detect(w, ctx, samples, languages=("pl", "en")):
     import numpy as np
     if w.whisper_pcm_to_mel(ctx, samples, len(samples), THREADS):
         raise ValueError("Nie można przygotować dźwięku.")
     scores = np.zeros(w.whisper_lang_max_id()+1, dtype=np.float32)
     if w.whisper_lang_auto_detect(ctx, 0, THREADS, scores) < 0:
         raise ValueError("Wybierz język ręcznie.")
-    return max(("pl","en"), key=lambda lang: scores[w.whisper_lang_id(lang)])
+    if len(languages) > 2:
+        best = int(scores.argmax())
+        if not any(w.whisper_lang_id(lang) == best for lang in languages):
+            raise ValueError("Nie rozpoznano obsługiwanego języka. Jeśli go znasz, wybierz go z listy.")
+    return max(languages, key=lambda lang: scores[w.whisper_lang_id(lang)])
 
 
-def recognize(path, start, end, language="auto", stop=lambda: False, progress=lambda s: None):
+def recognize(path, start, end, language="auto", stop=lambda: False, progress=lambda s: None, *, languages=("pl", "en")):
     import numpy as np
     import _pywhispercpp as w
     check(stop)
-    if language not in ("auto", "pl", "en"):
+    if language != "auto" and language not in languages:
         raise ValueError("Wybierz język polski, angielski lub wykrywanie automatyczne.")
     progress("Uruchamiam lokalne rozpoznawanie mowy…")
     with WHISPER.open("rb") as src:
@@ -227,7 +235,7 @@ def recognize(path, start, end, language="auto", stop=lambda: False, progress=la
             if len(samples) < RATE*2:
                 samples = np.pad(samples, (0, RATE*2-len(samples)))
             if language == "auto":
-                language = detect(w, ctx, samples)
+                language = detect(w, ctx, samples, languages)
             params.language = language
             code = w.whisper_full(ctx, params, samples, len(samples))
             check(stop)
@@ -284,12 +292,12 @@ def sentences(rows, lang):
     return result
 
 
-def short_cues(rows):
+def short_cues(rows, languages=("pl", "en")):
     """Balance long translated sentences across common, non-overlapping intervals."""
     import math
     result = []
     for row in rows:
-        words = {lang:row[lang].split() for lang in ("pl","en")}
+        words = {lang:row[lang].split() for lang in languages}
         count = min(max(math.ceil(max(len(row[k]) for k in words)/76),1),
                     max(1,(row["b"]-row["a"])//500), *(len(v) for v in words.values()))
         def at(i):

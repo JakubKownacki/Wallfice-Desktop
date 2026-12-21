@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pl">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Wallfice · Przewodnik po narzędziach</title>
+<style>
+*{box-sizing:border-box}body{background:#eaf3f7;color:#162739;font:15px/1.5 "Segoe UI",sans-serif;margin:0}main{margin:0 auto;width:min(1440px,96%);padding:22px 0 42px}
+header,.filters,.toolbar,.foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin-bottom:20px;font-size:23px;letter-spacing:-.03em}header small{font-size:14px;letter-spacing:0;border-left:1px solid #acbfcb;padding-left:16px;margin-right:auto}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #c8dce6;border-radius:10px;padding:8px 14px;max-width:100%;min-width:0}
+input{flex:1;min-width:200px}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1183bb;outline-offset:1px}
+button:hover{background:#e7f6f7;color:#003844}button[aria-pressed=true]{background:#006970;border-color:#006970;color:white}#results button[aria-pressed=true]{background:#d0f0ef;color:#084a54}
+.filters{display:grid;grid-template-columns:1.55fr 1fr 1fr auto;margin-bottom:16px}
+#count{min-width:84px;font-variant-numeric:tabular-nums;font-weight:650;color:#10656c;text-align:right}
+#grid{display:grid;grid-template-columns:minmax(259px,27%) minmax(0,1fr);gap:18px;align-items:start}
+aside,article{background:#fff;border-radius:18px;border:1px solid #d5e4ed}
+aside{padding:10px;position:sticky;top:10px;max-height:calc(100vh - 150px);overflow-y:auto;scrollbar-width:thin}
+#results button{display:block;width:100%;height:auto;border:none;text-align:left;font-weight:600;line-height:1.35;padding:12px;margin:2px 0;overflow-wrap:anywhere}
+#results button small{display:block;color:#546a7b;font-size:12px;margin-top:3px;font-weight:400}
+article{min-width:0;padding:clamp(16px,2.1vw,32px)}h1{font-size:clamp(24px,2.6vw,36px);line-height:1.1;margin:8px 0;letter-spacing:-.03em}
+p{margin:8px 0}#cat{font-size:14px;font-weight:650;color:#007179}#step{font-size:18px}
+#needs,figcaption,.foot,header small{color:#4a6575}.toolbar{margin-top:20px;gap:6px}.toolbar button{font-size:14px;font-weight:600}
+figure{margin:12px 0}#shot{display:flex;width:100%;background:#eef6fa;border-radius:12px;justify-content:center;align-items:center;min-height:180px;padding:10px;cursor:zoom-in}
+img{max-width:100%;max-height:56vh;display:block;margin:auto;object-fit:contain}
+figcaption{font-size:13px;margin:8px 0 22px}.foot{font-size:14px;margin:18px 0}.foot button{padding:4px 11px;font-size:13px}
+#report{padding:16px 20px;background:#f3f8fa;border-radius:12px;border-left:4px solid #00838b}#report b{font-size:13px;letter-spacing:.03em;color:#035960}
+#limit{margin-bottom:0}dialog{border:none;border-radius:12px;width:96vw;max-width:1800px;max-height:98vh;background:#f4f9fa;text-align:right}dialog::backdrop{background:#0d253ccc}dialog img{max-height:83vh;margin-top:8px}
+[hidden]{display:none!important}
+@media(max-width:850px){.filters{grid-template-columns:minmax(0,1fr) auto}.filters input,.filters #category{grid-column:span 2}.filters input{min-width:0}#grid{grid-template-columns:1fr}aside{position:static;max-height:222px}header{font-size:20px;gap:8px}header small{border:0;padding:0;width:100%}#shot{min-height:120px}.filters select{font-size:14px}}
+</style>
+<main>
+<header><svg width="48" height="32" viewBox="0 6 62 38" aria-hidden="true"><path d="M6 13L18 37L31 13L44 37L55 13" fill="none" stroke="#00858e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Wallfice</strong><small>Przewodnik po narzędziach · 17 grudnia 2026</small></header>
+<div class="filters">
+<input id="search" type="search" aria-label="Wyszukaj narzędzie" placeholder="Szukaj, np. muzyka, kosztorys, napisy…">
+<select id="category" aria-label="Kategoria"><option value="">Wszystkie kategorie</option></select>
+<select id="status" aria-label="Wynik testu"><option value="">Wszystkie wyniki testów</option></select>
+<output id="count"></output>
+</div>
+<div id="grid"><aside aria-label="Lista narzędzi"><div id="results"></div><p id="empty" hidden>Brak wyników. <button id="reset">Pokaż wszystkie</button></p></aside>
+<article id="details"><div id="cat"></div><h1 id="title"></h1><p id="step"></p><p id="needs"></p>
+<div id="modes" class="toolbar"></div>
+<figure><button id="shot" aria-label="Powiększ zrzut"><img alt="" id="thumb"></button>
+<figcaption id="caption"></figcaption></figure>
+<div id="report"><b id="state"></b><p id="trial"></p><p id="more"></p><p id="limit"></p></div></article></div>
+<div class="foot">Dane przykładowe · Zrzuty z Qt na Linuksie i Chromium · Wynik dotyczy wyłącznie opisanej próby.</div>
+</main>
+<dialog id="zoom"><button id="close">Zamknij</button><img id="full" alt=""></dialog>
+<script>
+'use strict';
+const data=/*DATA*/[], get=id=>document.getElementById(id);
+const search=get('search'),cat=get('category'),statusBox=get('status'),viewer=get('zoom');
+let current='fala',screen='Jasny';
+const norm=v=>v.toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l');
+for(const c of new Set(data.map(v=>v.category)))cat.add(new Option(c,c));
+for(const [v,label] of [['DZIAŁA I PRZETESTOWANA','Sprawdzony zakres'],['NAPRAWIONA I PRZETESTOWANA','Po naprawie'],['CZĘŚCIOWO DZIAŁA','Częściowe działanie']])statusBox.add(new Option(label,v));
+function set(id,text){get(id).textContent=text}
+function show(item,mode){
+  current=item.key;screen=Object.hasOwn(item.pictures,mode)?mode:Object.keys(item.pictures)[0];
+  set('cat',item.category);set('title',item.title);set('step',item.step);set('needs',item.needs);
+  set('state',item.status);set('trial',item.trial);set('more',item.extra?'Próba z danymi · '+item.extra:'');
+  set('limit','Ograniczenia · '+item.limit);
+  for(const b of get('results').children)b.setAttribute('aria-pressed',String(b.dataset.key===current));
+  const buttons=get('modes');
+  if(buttons.dataset.key!==current){
+    buttons.dataset.key=current;buttons.replaceChildren();
+    for(const key of Object.keys(item.pictures)){
+      const b=document.createElement('button');b.textContent=key;b.onclick=()=>show(item,key);buttons.append(b);
+    }
+  }
+  for(const b of buttons.children)b.setAttribute('aria-pressed',String(b.textContent===screen));
+  get('thumb').src=item.pictures[screen];get('thumb').alt=item.title+' · '+screen;
+  set('caption','Kliknij, aby powiększyć. '+(item.extra?'Przy pustym projekcie program wyświetlił okno wyboru pliku lub folderu. Tutaj użyto danych testowych.':'Wejście do narzędzia lub przykładowy wynik pracy.'));
+}
+function filter(){
+  const q=norm(search.value).trim().split(/\s+/);
+  const items=data.filter(x=>(!cat.value||cat.value===x.category)&&(!statusBox.value||x.status===statusBox.value)&&q.every(t=>norm([x.title,x.category,x.step,x.needs,x.key].join(' ')).includes(t)));
+  set('count',items.length+' / '+data.length);get('empty').hidden=!!items.length;get('details').hidden=!items.length;
+  const list=get('results');list.replaceChildren();
+  for(const x of items){
+    const b=document.createElement('button'),small=document.createElement('small');small.textContent=x.category;b.dataset.key=x.key;b.append(x.title,small);
+    b.onclick=()=>{show(x,'Jasny');if(innerWidth<851)get('details').scrollIntoView({block:'start'})};
+    list.append(b);
+  }
+  if(items.length){
+    show(items.find(x=>x.key===current)||items[0],screen);
+    const active=list.querySelector('button[aria-pressed=true]');
+    list.parentElement.scrollTop=Math.max(0,active.offsetTop-70);
+  }
+}
+get('reset').onclick=()=>{search.value=cat.value=statusBox.value='';filter();search.focus()};
+search.addEventListener('input',filter);cat.onchange=statusBox.onchange=filter;
+get('shot').onclick=()=>{get('full').src=get('thumb').src;get('full').alt=get('thumb').alt;viewer.showModal()};
+get('close').onclick=()=>viewer.close();
+filter();
+</script>
+</html>

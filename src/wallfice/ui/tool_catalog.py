@@ -6,7 +6,8 @@ stay in their editors; opening a tool never grants AI permission to run it.
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,
     QComboBox,QLineEdit,QScrollArea,QPushButton,QSizePolicy)
-from .dom_widgets import label,btn
+from .dom_widgets import label,btn,guarded
+from .design.guides import GUIDES
 
 PROJECT_TOOLS={
  'project_question':('Zapytaj AI o projekt','MessageSquarePlus','Pytania i praca z dokumentami projektu'),
@@ -99,12 +100,64 @@ def requirements(key):
     if key in ('mail','project_mail','project_connections'):return 'Lokalne kopie • synchronizacja wymaga sieci'
     if key in ('project_question','local_ai'):return 'Lokalny model Qwen i silnik llama.cpp'
     if key in ('project_plan','project_studio'):return 'Projekt • część działań wymaga modelu'
-    if key in ('record','meeting'):return 'Nagrywanie wymaga mikrofonu • rozpoznawanie mowy lokalnie'
+    if key=='record':return 'Nagrywanie ekranu lub głosu po potwierdzeniu zgody'
+    if key in ('meeting',):return 'Nagrywanie wymaga mikrofonu • rozpoznawanie mowy lokalnie'
     if key in ('captions','timeline'):return 'Plik filmu lub dźwięku • automatyczne napisy z modeli lokalnych'
     if key=='translate':return 'Tłumaczenie PL i EN • modele lokalne'
     if key in ('pdf','compare','pages','ocr','scan','mask'):return 'Dokumenty PDF lub obrazy zależnie od operacji'
     if key.startswith('project_'):return 'Aktywny projekt lokalny'
     return 'Na komputerze'
+
+class ToolCard(QPushButton):
+    """Native button semantics, full text for screen readers and two visible lines."""
+    def __init__(self, key, start):
+        from .design import theme
+        from PySide6.QtCore import QSize
+        name,art,desc=metadata(key)
+        super().__init__(name)
+        self.guide=GUIDES[key]
+        self.setProperty("role","catalog")
+        self.setAccessibleName(name)
+        self.setAccessibleDescription(self.guide+" · "+requirements(key))
+        self.setCursor(Qt.PointingHandCursor)
+        self.setIconSize(QSize(23,23))
+        self.setMinimumHeight(64)
+        theme.mark(self,art)
+        self.clicked.connect(guarded(self,lambda:start.run(key)))
+
+    def sizeHint(self):
+        from PySide6.QtCore import QSize
+        m=self.fontMetrics()
+        return QSize(max(340,m.horizontalAdvance(self.text())+80),max(62,m.height()*2+24))
+
+    def paintEvent(self, ev):
+        from .design.theme import current
+        from PySide6.QtWidgets import QStyleOptionButton,QStylePainter,QStyle
+        from PySide6.QtGui import QIcon,QColor
+        from PySide6.QtCore import QRect
+        opt=QStyleOptionButton()
+        self.initStyleOption(opt)
+        opt.text=""
+        opt.icon=QIcon()
+        painter=QStylePainter(self)
+        painter.drawControl(QStyle.CE_PushButton,opt)
+        c=current()
+        y=self.height()//2
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(QColor(c.active if self.underMouse() else c.rail))
+        painter.drawRoundedRect(QRect(11,y-19,38,38),11,11)
+        self.icon().paint(painter,QRect(19,y-11,22,22))
+        width=max(0,self.width()-73)
+        font=self.font()
+        for title,txt in ((True,self.text()),(False,self.guide)):
+            font.setBold(title)
+            painter.setFont(font)
+            m=painter.fontMetrics()
+            painter.setPen(QColor(c.ink if title else c.muted))
+            box=QRect(61,y-2-m.height() if title else y+2,width,m.height())
+            painter.drawText(box,Qt.AlignLeft | Qt.AlignVCenter,m.elidedText(txt,Qt.ElideRight,width))
+        painter.end()
+
 
 class Catalog(QWidget):
     def __init__(self,start):
@@ -143,14 +196,13 @@ class Catalog(QWidget):
             stack.addLayout(grid)
             for key in keys:
                 name,art,desc=metadata(key)
-                b=btn(name,lambda key=key:start.run(key),art)
-                b.setObjectName('catalog_'+key);b.setAccessibleName(name);b.setAccessibleDescription(desc)
-                b.setToolTip(desc+' · '+requirements(key)+'\nPrawy przycisk myszy — ulubione')
+                b=ToolCard(key,start)
+                b.setObjectName('catalog_'+key)
+                b.setToolTip(name+'\n'+GUIDES[key]+' · '+requirements(key)+'\nPrawy przycisk myszy — ulubione')
                 b.setContextMenuPolicy(Qt.CustomContextMenu)
                 b.customContextMenuRequested.connect(lambda pt,k=key:self.favorite(k,pt))
                 b.installEventFilter(self)
                 b.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
-                b.setStyleSheet('text-align:left;padding:7px 9px')
                 self.buttons[key]=b
             body.addWidget(section);self.blocks.append((section,grid,keys))
         body.addStretch();root.addWidget(self.scroll)
@@ -158,6 +210,8 @@ class Catalog(QWidget):
         root.addWidget(self.empty)
         self.info=label('Wskaż narzędzie, aby sprawdzić wymagania. Prawy przycisk myszy zmienia ulubione.','mini',True)
         root.addWidget(self.info)
+        from PySide6.QtGui import QShortcut
+        QShortcut("Ctrl+F",self,activated=self.focus,context=Qt.WidgetWithChildrenShortcut)
         self.search.textChanged.connect(self.refresh)
         self.category.currentIndexChanged.connect(self.refresh)
         self.search.returnPressed.connect(self.activate_first)
@@ -166,7 +220,7 @@ class Catalog(QWidget):
         from PySide6.QtCore import QEvent
         if event.type() in (QEvent.Enter,QEvent.FocusIn) and hasattr(self,'info'):
             k=obj.objectName()[8:]
-            if k in self.buttons:self.info.setText(metadata(k)[2]+'   ·   '+requirements(k))
+            if k in self.buttons:self.info.setText(GUIDES[k]+'   ·   '+requirements(k))
         return False
 
     def favorite(self,key,pos):

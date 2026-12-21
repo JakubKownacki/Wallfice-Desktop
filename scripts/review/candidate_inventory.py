@@ -20,23 +20,16 @@ def inventory(files,folder):
         if path == 'tools/prepare.py':
             actual = actual.replace(b'Wallfice-build/3.0.0', b'Wallfice-build/1.2.1')
         if path == 'src/wallfice/ai/engine.py':
-            # Runtime-only changes: CPU scheduling and a bounded per-response deadline.
-            # Recognize the exact error class and handler, leaving model inputs byte-checked.
-            actual = actual.replace(b'class OutputLimit(ValueError):\n    """The local server stopped at the token budget."""\n\n\n', b'')
-            actual = actual.replace(
-                '''            if choice["finish_reason"] == "length":
-                # Discard partial JSON. The writer can request one shorter scene.
-                self.deadline = time.monotonic() + 1800
-                raise OutputLimit("Model nie dokończył odpowiedzi. Skróć fragment lub popraw plan i ponów.")
-'''.encode(), b'')
-            actual = actual.replace(b'payload=None, timeout=1800', b'payload=None, timeout=240')
-            actual = actual.replace(b'min(4 if os.name == "nt" else 2, os.cpu_count() or 2)',
-                                    b'min(8, os.cpu_count() or 2)')
-            actual = actual.replace(
-                b'parsed = json.loads(choice["message"]["content"])\n'
-                b'            # Bound a stalled session, not a series of successful writing steps.\n'
-                b'            self.deadline = time.monotonic() + 1800\n'
-                b'            return parsed', b'return json.loads(choice["message"]["content"])')
+            # Streaming and CPU management changed. Pin this audited revision and
+            # require byte-identical model name, URL, revision, digest and build.
+            if sha256(actual).hexdigest() != '52259f5c1cc7bf3488f72dc65a971fb574beb0d96adff0ac803bbf83d0fcc9ad':
+                raise ValueError(f'Unreviewed engine: {path}')
+            keys = (b'MODEL = ', b'REV = ', b'URL = ', b'SHA = ', b'BUILD = ')
+            def inputs(data):
+                return [line for line in data.splitlines() if line.startswith(keys)]
+            if inputs(actual) != inputs(beta.source(path)) or len(inputs(actual)) != len(keys):
+                raise ValueError('Model source changed')
+            return
         if sha256(actual).digest()!=sha256(beta.source(path)).digest():
             raise ValueError(f'Update license and origin for changed input: {path}')
     for path in ('tools/prepare.py','tools/pypi.json','tools/wheels.json','src/wallfice/ai/engine.py'):

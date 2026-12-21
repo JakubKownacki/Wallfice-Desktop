@@ -66,6 +66,26 @@ def read_for(s,paths,done):
 
 def run(s,k,text=''):
     h=s.h;paths=list(s.paths)
+    if k=='smart_forms':
+        from .smart_forms import open_form
+        return open_form(s,paths)
+    if k=='last_document':
+        recent_files=s.dashboard.recents
+        recent_files.refresh()
+        s.input.clear()
+        if recent_files.topLevelItemCount():
+            return recent_files.open(recent_files.topLevelItem(0))
+        return notice(s,'W tym projekcie nie ma jeszcze ostatnich dokumentów. Użyj „Otwórz plik”.')
+    if k=='screen_capture':
+        from .media_lab import record
+        s.input.clear()
+        return record(s,2)
+    if k=='shorts':
+        from .shorts import dialog
+        return dialog(s,paths,text)
+    if k=='film_guide':
+        from .walkthrough import from_film
+        return from_film(s,paths)
     # These applets can be opened without replacing or consuming other attachments.
     from .tool_catalog import PROJECT_TOOLS
     if k in PROJECT_TOOLS:
@@ -79,7 +99,17 @@ def run(s,k,text=''):
         from .rescue import Rescue
         recent(s,k);win=s.open_window(k,lambda:Rescue(h.w))
         if len(paths)==1 and paths[0].suffix.lower() in DISK_IMAGES and paths[0].is_file() and not win.job:
-            win.scan(paths[0]);s.assign([])
+            win.scan(paths[0],bool(re.search(r'\b(?:usuniet|skasowan)',intent.clean(text))));s.assign([])
+        elif not win.job and not paths:
+            query=intent.clean(text)
+            if re.search(r'\bkosz(?:a|u)?\b',query):
+                win.why.setCurrentIndex(0)
+                win.bin_dialog()
+            elif re.search(r'\b(?:pendri\w*|usb|karty pamieci)\b',query):
+                win.why.setCurrentIndex(0)
+                (win.usb if win.usb.isVisible() else win.select_media).setFocus()
+                win.state.setText('Wybierz „Odzyskaj z pendrive’a”. Jeśli masz już kopię całego nośnika, wybierz „Otwórz obraz”.')
+            elif 'napraw' in query or 'odbuduj' in query:win.why.setCurrentIndex(1)
         s.input.clear();return win
     if k in ('brief','service','licence','law'):
         from .briefs import launch
@@ -122,6 +152,16 @@ def run(s,k,text=''):
         win=s.open_window(k,lambda:Retouch(s.h.w))
         if paths:win.add(paths)
         return win
+    if k=="captions" and len(paths)<=1:
+        from .design.media import Media
+        dlg=Media(h,paths[0] if paths else None,text)
+        try:
+            if not paths:
+                dlg.pick()
+                if not dlg.path:return
+            return dlg.exec()
+        finally:
+            dlg.deleteLater()
     if k in ('timeline','captions') or (k=='video' and intent.video_action(text)=='words'):
         from .timeline import timeline
         if not paths and (k!='timeline' or text):
@@ -167,7 +207,23 @@ def run(s,k,text=''):
         else:
             from .site_studio import Studio
             win=s.open_window(k,lambda:Studio(s))
-            if paths:win.import_source(paths[0])
+            if paths and all(Path(p).suffix.lower() in ('.docx','.pdf','.txt','.pptx','.odt') for p in paths):
+                if not confirm(s,'Wczytać fragmenty wybranych dokumentów do edytowalnego szkicu strony? Zostaną na tym komputerze. Sprawdź treść przed eksportem.'):return win
+                def use_source(raw):
+                    if s.windows.get('code') is not win:return
+                    from ..office import sites_local
+                    parts=[' '.join(x.split()) for x in raw.splitlines() if x.strip()]
+                    if not parts:raise ValueError('Brak czytelnej treści do umieszczenia na stronie.')
+                    data=sites_local.plan(text or 'Strona internetowa',win.kind.currentText())
+                    data.update(line=parts[0][:92],intro=' '.join(parts[1:])[:400] or parts[0][:400],
+                                about=' '.join(parts[1:])[400:1050],_order=['story'] if len(' '.join(parts[1:]))>400 else [])
+                    if data['_style']=='Książka':
+                        data.update(heading='Fragment',first='Początek',desc1=' '.join(parts)[:580],second='',third='',desc2='',desc3='',_order=['offer','story'])
+                    win.prompt.setText(text)
+                    win.apply(data,'')
+                    win.info.setText('Wczytano fragmenty źródeł. Sprawdź skróty, dane kontaktowe i nazwę przed eksportem.')
+                read_for(s,paths,use_source)
+            elif paths:win.import_source(paths[0])
             elif text:win.prompt.setText(text);win.design()
         s.assign([]);s.input.clear()
         return win

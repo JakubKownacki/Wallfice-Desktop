@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Wallfice-Mowa.001",
+    "size": 363549808,
+    "sha256": "fef795d4fa32dffcf6a07ea245736251f4a8ebe63371e68d70d749659968b410"
+  },
+  {
+    "name": "Wallfice-Mowa.002",
+    "size": 370497767,
+    "sha256": "d598c6a0ade7722ff255f1cca8f0444ce78eb613f98ae91d86a01aaf3a4f2225"
+  },
+  {
+    "name": "Wallfice-Mowa.003",
+    "size": 362455089,
+    "sha256": "145694018321541935b950e8e56d49d3402b27a654fce2a8c06abc4130bd4f2f"
+  },
+  {
+    "name": "Wallfice-Mowa.004",
+    "size": 443204887,
+    "sha256": "c3951945e35fb194ead2574cd4b12877be3864fa5990e2a851f83dc0014a9256"
+  },
+  {
+    "name": "Wallfice-Qwen.001",
+    "size": 500000000,
+    "sha256": "b9bda2d0093a23da3551c952bd05db3b70888d3745ff7bcae740c3fb56f900f5"
+  },
+  {
+    "name": "Wallfice-Qwen.002",
+    "size": 500000000,
+    "sha256": "eeab5d67088330c936e7a2e4b18beb1f0a2ed84cef9b5e5d60c577c99a9ed55a"
+  },
+  {
+    "name": "Wallfice-Qwen.003",
+    "size": 500000000,
+    "sha256": "2a0bcc552c80bb2cded7e6eb95266c876f61b31f31d34e54d656ca652868b8ca"
+  },
+  {
+    "name": "Wallfice-Qwen.004",
+    "size": 500000000,
+    "sha256": "6904905f4b87f5399f12005ed1a81139f2df14c5d7ed30dc55dad4a15401e7e6"
+  },
+  {
+    "name": "Wallfice-Qwen.005",
+    "size": 497281120,
+    "sha256": "905249511b0dee91f8d5357e2a55448fd47a430fd70982451f57275d44d061c3"
+  },
+  {
+    "name": "Wallfice-Instaluj.exe",
+    "size": 497027201,
+    "sha256": "1fc2aff893f941f143f7d2d3777348ceba0f403e92d06d15338de6cd258e6d2e"
+  }
+]

@@ -58,6 +58,11 @@ class Draft:
 
 def estimate_draft(store, p, prompt, *, require_rows=False, folder="", stop=lambda:False):
     from wallfice.office import guard
+    from wallfice.office.desk_commands import positions, specified
+    if not folder and not require_rows and positions(prompt):
+        data,note=specified(prompt)
+        if stop():raise InterruptedError('Anulowano kosztorys.')
+        return Draft.create(store,p,'Kosztorys',data),note
     rows = gather(store, p, prompt, folder=folder, stop=stop)
     if require_rows and not rows:
         raise ValueError("W odczytanych dokumentach brak pozycji do kosztorysu. Wybierz folder z ofertą zawierającą nazwy, ilości i ceny albo wypróbuj przykład remontu.")

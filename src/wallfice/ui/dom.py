@@ -154,7 +154,7 @@ class Home(QWidget):
         self.w.mode_stack.setCurrentIndex(1 if home else 0)
         for shortcut in self.w.shell_keys:shortcut.setEnabled(not home and self.w.views.currentIndex()<2)
         self.open_shortcut.setEnabled(home)
-        self.w.setWindowTitle("Wallfice 3.0.0   ·   Wersja testowa")
+        self.w.setWindowTitle("Wallfice")
         self.resize_rail()
         if home:
             self.deadlines()
@@ -267,7 +267,13 @@ class Home(QWidget):
                 if len(paths)==1 and paths[0].is_dir():
                     return self.start.use_folder(paths[0])
                 self.start.assign(paths)
-                self.start.run("actions")
+                from ..office.lingua import MEDIA, intent
+                if len(paths)==1 and paths[0].suffix.casefold() in MEDIA and intent(self.search.text()):
+                    self.search.setFocus()
+                    from .design.dashboard import suggest
+                    suggest(self)
+                else:
+                    self.start.run("actions")
             guarded(self,dropped)()
         else:guarded(self,lambda:self.receive(paths))()
         event.acceptProposedAction()

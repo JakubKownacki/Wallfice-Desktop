@@ -55,7 +55,8 @@ def btn(title,fn,art='',role=''):
     w=QPushButton(title);w.setCursor(Qt.PointingHandCursor)
     w.setProperty('role',role);w.clicked.connect(guarded(w,fn))
     if art:
-        w.setIcon(glyph(art,'#ffffff' if role=='go' else '#1a625e'));w.setIconSize(QSize(18,18))
+        from .design.theme import mark
+        mark(w,art);w.setIconSize(QSize(18,18))
         if not title:w.setFixedWidth(37)
     return w
 

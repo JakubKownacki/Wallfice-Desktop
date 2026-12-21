@@ -7,6 +7,7 @@ from .results import label,btn
 
 
 def build(e,layout):
+    from .smart_forms import open_form
     from .editor_ai import ask
     button=QPushButton("Narzędzia PDF ▾")
     button.setAutoDefault(False)
@@ -14,6 +15,7 @@ def build(e,layout):
     for title,fn in [("Asystent lokalny…",lambda:ask(e,"pdf")),
                      ("Edytuj blok tekstu…",lambda:edit_block(e)),
                      ("Wstaw obraz w prostokącie…",lambda:publish(e,"image")),
+                     ("Wypełnij formularz z danych…",lambda:open_form(e,data=e.draft.data)),
                      ("Dodaj pole formularza…",lambda:publish(e,"field")),
                      ("Kompresja bez utraty jakości…",lambda:publish(e,"compress")),
                      ("Podpisz kopię certyfikatem PFX…",lambda:publish(e,"sign")),

@@ -1,25 +1,25 @@
-<img src="../src/wallfice/resources/wallfice-logo.png" width="148" alt="Wallfice">
+<img src="../src/wallfice/resources/wallfice-logo.png" width="124" alt="Wallfice">
 
-# Wallfice 3.0.0 · release candidate for testing
+# Wallfice
 
-Create documents, compare offers and keep your files and deadlines together in a Polish desktop workspace. You can edit local documents without registering, installing a language model or connecting a mailbox.
+A Polish desktop workspace for documents, spreadsheets, presentations, PDF files, video and projects. Editing local files requires no account or language model. Gmail synchronization requires an internet connection and separate consent.
 
-[Get the Windows x64 test installers](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49836982469/artifacts/17018628703) · [Polski](../README.md) · [Tool catalog](rc3/KATALOG.md) · [Test report for c1eb460 (PL)](rc3/QA-c1eb460.md)
+[Polski](../README.md) · [Installation and user guide in Polish](Instrukcja.md) · [Test evidence and limitations](Ocena.md)
 
-![Wallfice desktop with sample documents and calendar entries in Qt on Linux](site/desk.webp)
+![Wallfice running in Qt on a test profile](site/desk.webp)
 
-## Create a local project
+## Getting started
 
-Select **Utwórz projekt**. Enter a description, optionally request an outline with the local model and check each line. Select the files you need. The same reviewed PLN estimate can feed an editable spreadsheet, presentation, document and PDF. Prices are excluded from the generated website unless selected separately. Each export gets its own folder. The files are independent after export.
+Press Ctrl+K to find a tool or a document. Select a result with the arrow keys and press Enter. Press Esc to dismiss. Open a file with Ctrl+O and save with Ctrl+S. Files includes project drafts. Settings controls shortcuts, appearance and motion.
 
-## First steps
+Drop a video into the search field and enter “Dodaj napisy po polsku, angielsku i hiszpańsku”. Review the transcript and timing before exporting sidecar subtitles, an MKV with selectable tracks or a new MP4 with captions. Translation starts from Polish, English or Spanish. The synthesized voice is a computer voice.
 
-Open a file with Ctrl+O. Save with Ctrl+S. Use Ctrl+K to find a tool or a document. Choose a result with the arrow keys, press Enter to open it and Esc to dismiss the list. Use Files to find drafts, and Settings to change the theme or disable the landscape.
+A business project can include a budget, editable plan, presentation, product catalogue, logo, static website and forecast. Supply prices and check totals. Keep the ZIP private as it includes financial information. Use only the reviewed HTML and SVG for hosting.
 
-## Installation and privacy
+## Test installation and privacy
 
-GitHub requires sign-in for this temporary download. Extract the archive, run **Wallfice-3.0.0-Windows-x64.exe** and click **Instaluj**. Online setup downloads about 3.06 GB with Qwen3 selected or 562 MB without it. It checks files and opens the app automatically. Offline includes local OCR, speech and translation components. Allow 2 GB for Offline or 5 GB for Full plus space for your work. Full uses the same Offline executable named **Wallfice-3.0.0-Full-Offline-x64.exe**, with all five verified Wallfice-Qwen.001 through .005 parts beside it. Keep their original names. Run only the executable. Model weights are separate from the GitHub archive. Gmail sync needs an internet connection.
+This review build is unsigned. Clean Windows 10 and 11 x64 tests are pending. Keep system protections enabled. Use a disposable profile and back up your documents. [Download Windows setup](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-3.0.0-Windows-x64.exe) or [prepare a complete offline folder](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-3.0.0-USB.exe) on an internet-connected PC.
 
-The packages are unsigned. Keep system protections enabled. Use a disposable profile and separate backups of your files. Complex document elements may change during editing. Check AI and OCR output against the original. Installation was tested on Windows Server 2022. Clean Windows 10 and 11 x64 tests and fully disconnected installation are still pending.
+Place Wallfice-Instaluj.exe, the five Wallfice-Qwen parts and four Wallfice-Mowa parts together. Keep the original file names. Verify SHA256SUMS.txt before launching only the EXE. Choose **Instaluj**. Allow 5 GB on USB and at least 7 GB free on the computer plus room for your work. The suggested 16 GB RAM for long jobs is a planning estimate. Complex document elements may change during editing. Check AI and OCR output against the original. The vault creates a separate encrypted copy and cannot reset forgotten passwords.
 
-[Build](BUILD.md) · [Test evidence in Polish](rc3/README.md) · [Privacy](PRIVACY.en.md) · [Security](../SECURITY.md) · [License](../LICENSE) · [Third-party notices](../THIRD-PARTY-NOTICES.md) · [Report a problem](https://github.com/JakubKownacki/Wallfice-Desktop/issues)
+[Build](BUILD.md) · [Privacy](PRIVACY.en.md) · [Security](../SECURITY.md) · [License](../LICENSE) · [Third-party notices](../THIRD-PARTY-NOTICES.md) · [Report a problem](https://github.com/JakubKownacki/Wallfice-Desktop/issues)

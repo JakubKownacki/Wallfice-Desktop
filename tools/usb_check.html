@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Wallfice · Sprawdź pendrive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px 4%;background:#eef6fa;color:#142738;font:16px/1.5 'Segoe UI',sans-serif}
+main{max-width:880px;margin:auto}header{font-weight:bold;font-size:23px;display:flex;align-items:center;gap:12px}
+h1{font-size:clamp(28px,5vw,40px);margin:24px 0 0;letter-spacing:-.03em}
+p{margin:10px 0 18px;max-width:78ch}section{border:1px solid #c8dfe6;background:#fff;border-radius:20px;padding:clamp(14px,3vw,26px)}
+button{font:inherit;font-weight:bold;background:#006e73;color:white;padding:11px 20px;border:0;border-radius:12px;cursor:pointer}
+button:disabled{opacity:.55}button:focus-visible{outline:3px solid #2160c1;outline-offset:3px}aside{font-size:.92em;color:#435c72;margin-top:12px}
+progress{width:100%;height:12px;margin:12px auto;accent-color:#00878b}
+details{border-top:1px solid #e3edf3;padding:10px 0}summary{cursor:pointer;overflow-wrap:anywhere}
+span{float:right;color:#456278}code{overflow-wrap:anywhere;font-size:13px;color:#40576a}
+strong{display:block;margin-top:12px}b{color:#00696e}#out{font-weight:bold;display:block;padding-bottom:14px}
+[data-status=error]{color:#a72917}[data-status=good]{color:#03734c}
+@media(max-width:570px){span{float:none;display:block;margin-top:5px}}
+</style>
+<main>
+<header><svg width="48" height="32" viewBox="0 6 62 38" aria-hidden="true"><path d="M6 13L18 37L31 13L44 37L55 13" fill="none" stroke="#00858e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>Wallfice</header>
+<h1>Sprawdź pendrive</h1>
+<p>Umieść nowy instalator i dziewięć części modeli w jednym folderze. Otwórz ten folder przyciskiem poniżej, zaznacz pliki skrótem <b>Ctrl+A</b> i wybierz <b>Otwórz</b>. Możesz też przeciągnąć pliki na tę stronę.</p>
+<section>
+<input id="picker" hidden multiple type="file"><button id="choose" type="button">Wybierz pliki z jednego folderu</button>
+<aside>Tylko odczyt na tym komputerze. Strona niczego nie wysyła. Przy 4,54 GB danych sprawdzanie może chwilę potrwać. Rozwiń nazwę, aby zobaczyć oczekiwaną sumę SHA-256.</aside>
+<progress id="done" value="0" max="10" aria-label="Sprawdzanie zestawu"></progress>
+<output id="out" aria-live="polite">Czekam na pliki</output>
+<div id="items"></div>
+</section>
+<aside>Porównanie z dołączoną listą wykrywa różnice w plikach. Instalator jest niepodpisany. Sprawdź pochodzenie zestawu i zachowaj kopię dokumentów. Test instalacji na czystym Windows pozostaje do wykonania.</aside>
+</main>
+<script>
+'use strict';
+const data=/*PACKS*/[];
+const byId=id=>document.getElementById(id);
+const choice=byId('choose'), input=byId('picker'), output=byId('out'), progress=byId('done');
+const statuses=data.map(item=>{
+  const det=document.createElement('details'), label=document.createElement('summary'), note=document.createElement('code');
+  const state=document.createElement('span');
+  state.textContent='Do sprawdzenia';
+  label.append(item.name,state);
+  note.textContent=item.size.toLocaleString('pl-PL')+' B · '+item.sha;
+  det.append(label,note);byId('items').append(det);
+  return state;
+});
+function report(el,status,text){el.dataset.status=status;el.textContent=text}
+async function matches(file,item){
+  const sha=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+  return Array.from(new Uint8Array(sha),x=>x.toString(16).padStart(2,'0')).join('')===item.sha;
+}
+async function run(files){
+  if(choice.disabled||!files.length)return;
+  choice.disabled=true;
+  let ok=0;
+  progress.value=0;
+  statuses.forEach(s=>report(s,'','Czekam'));
+  try{
+    for(const [i,item] of data.entries()){
+      const line=statuses[i], found=files.filter(f=>f.name===item.name);
+      report(output,'','Sprawdzam '+(i+1)+' z 10 · '+item.name);
+      if(!found.length)report(line,'error','Brakuje pliku');
+      else if(found.length>1)report(line,'error','Wybierz tylko jedną kopię');
+      else if(found[0].size!==item.size)report(line,'error','Niewłaściwy rozmiar');
+      else{
+        report(line,'','Sprawdzam…');
+        try{
+          if(await matches(found[0],item)){ok++;report(line,'good','Zgodny')}
+          else report(line,'error','Inna zawartość');
+        }catch(e){report(line,'error','Błąd odczytu. Spróbuj w Edge lub Chrome.')}
+      }
+      progress.value=i+1;
+    }
+    const extra=files.filter(f=>!data.some(x=>x.name===f.name)&&/\.exe$/i.test(f.name));
+    if(ok===10&&extra.length)report(output,'error','Dziesięć zgodnych plików. Zaznaczono też inny program. Do osobnego folderu skopiuj wyłącznie zestaw z listy.');
+    else if(ok===10)report(output,'good','10 z 10 plików zgodnych. Jeśli są razem w jednym folderze, do instalacji służy wyłącznie Wallfice-Instaluj.exe.');
+    else report(output,'error',ok+' z 10 zgodnych. Przed instalacją popraw oznaczone pozycje i sprawdź ponownie cały zestaw.');
+  }finally{choice.disabled=false;input.value=''}
+}
+choice.onclick=()=>input.click();
+input.onchange=()=>run(Array.from(input.files));
+window.ondragover=e=>e.preventDefault();
+window.ondrop=e=>{e.preventDefault();run(Array.from(e.dataTransfer.files))};
+if(data.length!==10){choice.disabled=true;report(output,'error','Brakuje listy kontrolnej. Otwórz plik dołączony do zestawu.')}
+</script>
+</html>

@@ -13,14 +13,18 @@ InstallDir "${BASE}\${VERSION}"
 ; Keep files independently decompressible for the 7-Zip verification gate.
 SetCompressor zlib
 ShowInstDetails show
-BrandingText "Wallfice ${VERSION} • wersja testowa"
+BrandingText "Wallfice • wydanie do sprawdzenia"
 VIProductVersion "3.0.0.0"
 VIAddVersionKey "ProductName" "Wallfice"
 VIAddVersionKey "ProductVersion" "${VERSION}.0"
 VIAddVersionKey "FileDescription" "Instalator Wallfice dla Windows x64"
 VIAddVersionKey "FileVersion" "${VERSION}.0"
 VIAddVersionKey "LegalCopyright" "Wallfice contributors"
+!ifndef OFFLINE
 Var ModelArgs
+Var AIChoice
+!endif
+Var ReuseModels
 Var PrivacyButton
 AutoCloseWindow true
 
@@ -28,7 +32,6 @@ AutoCloseWindow true
 !define MUI_UNICON "${PAYLOAD}/src/wallfice/resources/wallfice.ico"
 !include "nsDialogs.nsh"
 !include "Sections.nsh"
-Var AIChoice
 Var DesktopChoice
 Var ExplorerChoice
 Page custom OptionsPage OptionsLeave
@@ -41,6 +44,14 @@ Page custom OptionsPage OptionsLeave
 Var Stage
 Var Previous
 
+!ifdef ALL_MODELS
+!macro VerifyPart PART
+  IfFileExists "$EXEDIR\${PART}" +3 0
+  MessageBox MB_OK "Brakuje pliku ${PART}. Skopiuj wszystkie części do folderu z instalatorem. Obecna instalacja pozostaje bez zmian." /SD IDOK
+  Abort
+!macroend
+!endif
+
 Function .onInit
   ${IfNot} ${RunningX64}
     MessageBox MB_OK "Wallfice wymaga systemu Windows x64."
@@ -50,10 +61,36 @@ Function .onInit
     MessageBox MB_OK "Wallfice wymaga Windows 10 lub nowszego."
     Abort
   ${EndIf}
+  !ifdef ALL_MODELS
+    StrCpy $ReuseModels "0"
+    ; Reuse only if no loose part is present. Partial sets must fail.
+    IfFileExists "$EXEDIR\Wallfice-Qwen.*" supplied 0
+    IfFileExists "$EXEDIR\Wallfice-Mowa.*" supplied 0
+    IfFileExists "$EXEDIR\Qwen3-4B-Instruct-2507-Q4_K_M.gguf" supplied 0
+    IfFileExists "$INSTDIR\Wallfice.exe" 0 supplied
+    IfFileExists "$INSTDIR\models\Qwen3-4B-Instruct-2507-Q4_K_M.gguf" 0 supplied
+    IfFileExists "$INSTDIR\speech\Wallfice-Mowa.001" 0 supplied
+    IfFileExists "$INSTDIR\speech\Wallfice-Mowa.002" 0 supplied
+    IfFileExists "$INSTDIR\speech\Wallfice-Mowa.003" 0 supplied
+    IfFileExists "$INSTDIR\speech\Wallfice-Mowa.004" 0 supplied
+    StrCpy $ReuseModels "1"
+    Goto parts_ok
+    supplied:
+    !insertmacro VerifyPart Wallfice-Qwen.001
+    !insertmacro VerifyPart Wallfice-Qwen.002
+    !insertmacro VerifyPart Wallfice-Qwen.003
+    !insertmacro VerifyPart Wallfice-Qwen.004
+    !insertmacro VerifyPart Wallfice-Qwen.005
+    !insertmacro VerifyPart Wallfice-Mowa.001
+    !insertmacro VerifyPart Wallfice-Mowa.002
+    !insertmacro VerifyPart Wallfice-Mowa.003
+    !insertmacro VerifyPart Wallfice-Mowa.004
+    parts_ok:
+  !endif
 FunctionEnd
 
 Function OptionsPage
-  !insertmacro MUI_HEADER_TEXT "Zainstaluj Wallfice 3.0" "Po instalacji program otworzy się automatycznie."
+  !insertmacro MUI_HEADER_TEXT "Zainstaluj Wallfice" "Po instalacji program otworzy się automatycznie."
   InitPluginsDir
   File /oname=$PLUGINSDIR\Prywatnosc.txt "${PAYLOAD}/PRIVACY.md"
   nsDialogs::Create 1018
@@ -62,7 +99,11 @@ Function OptionsPage
     Abort
   ${EndIf}
   !ifdef OFFLINE
-    ${NSD_CreateLabel} 0 0 100% 42u "Instalacja lokalna bez pobierania. Przygotuj 2 GB lub 5 GB z modelem Qwen z tego folderu. Wariant Full wymaga modelu. Zamknij Wallfice."
+    ${If} $ReuseModels == "1"
+      ${NSD_CreateLabel} 0 0 100% 42u "Zamknij Wallfice. Sprawdzę i skopiuję już zainstalowane modele. Przygotuj 7 GB wolnego miejsca."
+    ${Else}
+      ${NSD_CreateLabel} 0 0 100% 42u "Zamknij Wallfice i przygotuj 7 GB wolnego miejsca. Zostaw wszystkie części pakietu obok instalatora. Zainstaluję program i sprawdzę składniki bez połączenia z internetem."
+    ${EndIf}
     Pop $0
   !else
     ${NSD_CreateLabel} 0 0 100% 42u "Pobieranie z PyPI, GitHub, Argos i Hugging Face (3,06 GB lub 562 MB bez AI). Dostawcy zobaczą adres IP. Przygotuj 5 GB i zamknij Wallfice."
@@ -109,7 +150,12 @@ Section "Wallfice • Centrum pracy" Main
   IfErrors failed
   !ifdef OFFLINE
     DetailPrint "Sprawdzanie sum SHA-256 lokalnych składników."
-    nsExec::ExecToLog '"$Stage\runtime\python.exe" -I -B -X utf8 -u "$Stage\components.py" "$EXEPATH"'
+    ${If} $ReuseModels == "1"
+      DetailPrint "Weryfikacja modeli z poprzedniej instalacji."
+      nsExec::ExecToLog '"$Stage\runtime\python.exe" -I -B -X utf8 -u "$Stage\components.py" "$EXEPATH" --reuse "$INSTDIR"'
+    ${Else}
+      nsExec::ExecToLog '"$Stage\runtime\python.exe" -I -B -X utf8 -u "$Stage\components.py" "$EXEPATH"'
+    ${EndIf}
   !else
   DetailPrint "Pobieranie i sprawdzanie składników Wallfice. Poczekaj na zakończenie."
   nsExec::ExecToLog '"$Stage\runtime\python.exe" -I -B -X utf8 -u "$Stage\components.py" $ModelArgs'
@@ -157,7 +203,7 @@ Section "Wallfice • Centrum pracy" Main
   CreateShortCut "$SMPROGRAMS\Wallfice\Wallfice - Zdjęcie do dokumentu.lnk" "$INSTDIR\Wallfice.exe" "--portrait" "$INSTDIR\Wallfice.exe" 0
   CreateShortCut "$SMPROGRAMS\Wallfice\Wallfice - Pracownia książek.lnk" "$INSTDIR\Wallfice.exe" "--write" "$INSTDIR\Wallfice.exe" 0
   CreateShortCut "$SMPROGRAMS\Wallfice\Instrukcja.lnk" "$INSTDIR\Pierwsze-kroki.txt"
-  WriteRegStr HKCU "${REMOVEKEY}" "DisplayName" "Wallfice 3.0.0"
+  WriteRegStr HKCU "${REMOVEKEY}" "DisplayName" "Wallfice"
   WriteRegStr HKCU "${REMOVEKEY}" "Publisher" "Wallfice"
   WriteRegStr HKCU "${REMOVEKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${REMOVEKEY}" "InstallLocation" "$INSTDIR"

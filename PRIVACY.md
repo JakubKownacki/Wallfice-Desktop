@@ -35,3 +35,9 @@ Nie umieszczaj dokumentów, wiadomości, profili, tokenów ani danych osobowych 
 ## Instalacja z nośnika w 3.0.0
 
 Wariant Offline ma własny weryfikator i kompletny lokalny zestaw zależności. Full wymaga ponadto pliku GGUF lub jego pięciu części obok instalatora. Weryfikator nie pobiera brakujących danych. Ochrona operacji Pythona nie zastępuje zapory systemowej i nie izoluje wszystkich bibliotek natywnych ani procesów potomnych.
+
+## Sejf i transkrypcja
+
+Sejf jest narzędziem do szyfrowania osobnych kopii. Nie dodaje ścieżek do historii Wallfice. Do indeksu nie trafia odszyfrowana treść z sejfu. Jawne kopie umieszczone przez użytkownika w monitorowanym folderze mogą być indeksowane. Oryginał pozostaje na miejscu. Program nie kontroluje historii okien systemowych, kopii systemowych, pamięci wirtualnej ani cudzych aplikacji. Hasło jest usuwane z pól po operacji, zamknięciu lub po 90 sekundach od ostatniej edycji. Nie zapewniamy fizycznego wymazania pamięci.
+
+Pliki transkrypcji zawierają jawny tekst. JSON obejmuje nazwę i SHA-256 źródła, czasy, języki i teksty. Pracuj tylko na nagraniach, do których masz uprawnienia. Aplikacja nie uruchamia mikrofonu przy przepisywaniu pliku. Zestaw firmowy ZIP zawiera również poufne kwoty, nawet jeśli pominięto je na stronie.

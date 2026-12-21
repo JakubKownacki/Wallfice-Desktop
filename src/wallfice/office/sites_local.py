@@ -1,6 +1,7 @@
 """Static sites. The language model supplies structured copy. The renderer owns the HTML."""
 import html,re,zipfile,io,json
 from .intent import clean
+from . import site_profiles as profiles
 
 PALETTES={'Sosna':('#133e38','#f5f4e9','#d6f694'),'Atrament':('#192755','#f0f3ff','#98e4ee'),
           'Terakota':('#502b30','#fff6e8','#ffb17a'),'Śliwka':('#362446','#faf3fb','#f2b1dd')}
@@ -18,10 +19,12 @@ STYLES.update({
  'Książka':('Pierwsze strony','Poznaj historię od środka','Zajrzyj za kulisy powstawania książki. Poznaj bohaterów, przeczytaj fragment i porozmawiaj z autorem.','Fabuła','Fragment','Autor','Napisz do autora'),
  'Pracownia':('Forma','Rzeczy do życia','Odkryj przedmioty, które powstają od pierwszego szkicu po ostatni detal.','Kolekcja','Materiały','Na zamówienie','Opowiedz o swoim pomyśle')})
 PALETTES.update({'Bałtyk':('#0c3443','#eaf5f3','#ffbd89'),'Papier':('#201f22','#fbf7f0','#ffc449'),'Róża':('#40182c','#fff0e8','#ffadb3')})
+STYLES.update(profiles.STYLES)
+
 def plan(prompt,kind='Automatycznie'):
     c=clean(prompt)
     if kind not in STYLES:
-        kind=next((k for word,k in [('domek','Noclegi'),('nocleg','Noclegi'),('apartament','Noclegi'),('ksiazk','Książka'),('powies','Książka'),('pracowni','Pracownia'),('ceramik','Pracownia'),('kawiar','Kawiarnia'),('cafe','Kawiarnia'),('portfolio','Portfolio'),('wydarz','Wydarzenie'),('koncert','Wydarzenie'),('restaur','Restauracja'),('pizz','Restauracja')] if word in c),'Usługi')
+        kind=profiles.choose(c) or next((k for word,k in [('domk','Noclegi'),('domek','Noclegi'),('nocleg','Noclegi'),('apartament','Noclegi'),('ksiazk','Książka'),('powies','Książka'),('pracowni','Pracownia'),('ceramik','Pracownia'),('kawiar','Kawiarnia'),('cafe','Kawiarnia'),('portfolio','Portfolio'),('wydarz','Wydarzenie'),('koncert','Wydarzenie'),('restaur','Restauracja'),('pizz','Restauracja')] if word in c),'Usługi')
     data=dict(zip(SCHEMA['required'],STYLES[kind]))
     m=re.search(r'[„"«](.{2,65}?)[”"»]',prompt)
     if m:data['brand']=m[1]
@@ -33,6 +36,7 @@ def plan(prompt,kind='Automatycznie'):
             data['brand']=name[0].upper()+name[1:62]
     if data['brand'].lower().endswith(' www'):data['brand']=STYLES[kind][0]
     data['_style']=kind
+    if 'bez formularza' in c and clean(data['brand']).startswith('bez formularza'):data['brand']=STYLES[kind][0]
     return facts(prompt,data)
 
 def render(data,palette,mail=''):
@@ -88,5 +92,17 @@ def facts(prompt,data):
         out.update(line=out['brand'],hours=date[1]+('  ·  '+time[1] if time else ''),tag='Wydarzenie')
         if place and not addr:out['location']=place[1].strip()
         out['intro']='  ·  '.join(v for v in (out['hours'],out.get('location')) if v)
+    if find(r'\b(kalkulator\w*|katalog\w*|wycen\w*)\b'):
+        out['_layout']='Katalog z kalkulatorem'
+    elif find(r'\b(karta menu|jadłospis|menu restauracji)\b'):
+        out['_layout']='Karta menu'
+    elif find(r'\bgaleri\w* (prac|realizacji)\b'):
+        out['_layout']='Galeria prac'
+    if out.get('_layout')=='Katalog z kalkulatorem' and 'offer' not in out.get('_order',['offer']):
+        out['_order']=['offer',*out['_order']]
+    if re.search(r'\b(?:bez formularza|nie dodawaj formularza)',clean(prompt)):
+        out['_noform']=True
+    if 'bez galerii' in clean(prompt):
+        out['_order']=[k for k in out.get('_order',['offer','story','questions']) if k!='gallery']
     return out
 

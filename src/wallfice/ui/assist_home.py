@@ -73,11 +73,12 @@ def kit(s):
     from ..ai import engine
     p=comparison.model_path(s.store.home)
     if not p.is_file():return comparison.settings(s.h.w)
-    exe=QFileDialog.getOpenFileName(s,'Wybierz instalator offline Wallfice 3.0.0','','Instalator (Wallfice-3.0.0-Offline-x64.exe)')[0]
+    exe=QFileDialog.getOpenFileName(s,'Wybierz instalator offline Wallfice','','Instalator (Wallfice-Instaluj.exe Wallfice-3.0.0-Offline-x64.exe)')[0]
     if not exe:return
-    if Path(exe).name.casefold()!='wallfice-3.0.0-offline-x64.exe':
+    full=Path(exe).name.casefold()=='wallfice-instaluj.exe'
+    if not full and Path(exe).name.casefold()!='wallfice-3.0.0-offline-x64.exe':
         from PySide6.QtWidgets import QMessageBox
-        QMessageBox.warning(s,'Instalator offline','Wybierz Wallfice-3.0.0-Offline-x64.exe. Instalator internetowy nie zawiera wszystkich bibliotek.')
+        QMessageBox.warning(s,'Instalator offline','Wybierz Wallfice-Instaluj.exe. Instalator internetowy nie zawiera wszystkich bibliotek.')
         return
     folder=QFileDialog.getExistingDirectory(s,'Gdzie umieścić instalator i model?')
     if not folder:return
@@ -87,7 +88,13 @@ def kit(s):
         dest=Path(tempfile.mkdtemp(prefix='Wallfice-model-',dir=folder))
         try:
             manifest=[]
-            for src,name in [(p,engine.MODEL),(Path(exe),'Wallfice-3.0.0-Full-Offline-x64.exe')]:
+            sources=[(p,engine.MODEL),(Path(exe),'Wallfice-Instaluj.exe' if full else 'Wallfice-3.0.0-Full-Offline-x64.exe')]
+            if full:
+                from ..office import speech,lingua
+                for fname,(_,_,pairs) in lingua.PACKS.items():
+                    with lingua.archive(pairs.split()[0]):
+                        sources.append((speech.ROOT/fname,fname))
+            for src,name in sources:
                 check(c);msg('Kopiuję '+name)
                 with src.open('rb') as f,(dest/(name+'.part')).open('xb') as out:
                     while data:=f.read(4<<20):check(c);out.write(data)

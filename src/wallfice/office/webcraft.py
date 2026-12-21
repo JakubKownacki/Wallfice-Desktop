@@ -1,6 +1,7 @@
 """Static, offline-ready website renderer. Model output is treated as plain text."""
 import html,re,io,base64
-from . import sites_local as sites
+from . import site_profiles as profiles
+from . import sites_local as sites, site_layouts as variants
 
 COPY={
  'Kawiarnia':('Przy naszym stole','Karta dnia','U nas','Kawa, która ma swój czas.',
@@ -27,6 +28,7 @@ COPY={
  'Usługi':('Co możemy zrobić','Oferta','Jak pracujemy','Od rozmowy do realizacji.',
     ['Opowiedz o swoim celu i terminie. Wspólnie określimy zakres prac.','Ustalamy kolejne kroki i przekazujemy propozycję do oceny.','Omawiamy uwagi, uzgadniamy szczegóły i przekazujemy rezultat.'],
     'Przy pierwszym kontakcie wystarczy kilka zdań. Napisz, na czym najbardziej Ci zależy i co już zostało zrobione.')}
+COPY.update(profiles.COPY)
 SECTIONS={'offer':'Oferta','story':'Historia','questions':'Pytania','gallery':'Galeria'}
 def defaults(data):
     kind=data.get('_style','Usługi')
@@ -68,6 +70,7 @@ def art(kind,colors):
     'Pracownia':'<path d="M193 59H326Q316 182 369 219T331 355H190Q96 263 155 219T193 59Z" fill="INK"/><path d="M149 243Q206 304 260 240T371 243M151 280Q211 338 260 280T373 280" stroke="ACCENT" fill="none" stroke-width="13"/><ellipse cx="259" cy="60" rx="66" ry="11" fill="PAPER" stroke="INK" stroke-width="6"/>',
     'Książka':'<path d="M65 100Q180 80 260 149Q341 81 454 100V317Q338 302 260 367Q170 304 65 317Z" stroke="INK" fill="PAPER" stroke-width="10"/><path d="M260 146V361M96 148L213 174M96 188L213 214M96 228L213 254M306 175L420 147M306 215L420 185M306 255L420 225" stroke="INK" stroke-width="8"/>',
     'Restauracja':'<circle cx="260" cy="210" r="136" fill="PAPER" stroke="INK" stroke-width="7"/><circle cx="260" cy="210" r="107" fill="none" stroke="INK" stroke-width="4"/><path d="M255 208Q235 93 316 144Q343 208 255 208Q129 156 203 242Q269 299 255 208M257 214Q357 198 317 259Q261 289 257 214" fill="INK"/><circle cx="256" cy="211" r="19" fill="ACCENT"/><path d="M80 83V334M56 83V141Q79 175 103 141V83M442 330V89Q411 144 415 213H442" stroke="INK" fill="none" stroke-width="10"/>'}
+    paths.update(profiles.ART)
     raw='<svg viewBox="0 0 520 420" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="window"><rect width="520" height="420" rx="204"/></clipPath></defs><g clip-path="url(#window)"><path fill="ACCENT" d="M0 0H520V420H0Z"/><circle cx="263" cy="213" r="184" fill="none" stroke="INK" stroke-opacity=".22" stroke-width="2"/>'+paths[kind]+'</g></svg>'
     return raw.replace('INK',ink).replace('PAPER',paper).replace('ACCENT',accent)
 def validate(d,mail):
@@ -115,25 +118,28 @@ def build(data,palette,mail=''):
     t={k:e(v.strip()) for k,v in src.items() if not k.startswith('_') and isinstance(v,str)}
     style=list(COPY).index(kind)
     serif=kind in ('Kawiarnia','Restauracja','Książka','Noclegi','Pracownia')
-    shape=src.get('_layout','Automatyczny')
-    layout={'Magazyn':'mag','Plakat':'poster','Klasyczny':'split','Odwrócony':'mirror'}.get(shape,{'Książka':'mag','Portfolio':'mirror','Pracownia':'mirror','Wydarzenie':'poster','Restauracja':'mag'}.get(kind,'split'))
+    layout=variants.resolve(src)
     hero=art(kind,colors);photos=src['_photos']
     def photo_tag(i):
         b64,alt=photos[i]
         fmt='png' if b64.startswith('iVBORw0KGgo') else 'jpeg'
         return f'<img src="data:image/{fmt};base64,{b64}" alt="{e(alt)}">'
     if photos:hero=photo_tag(0)
-    cards=''
+    cards='';items=[]
     for i,k in enumerate(['first','second','third'],1):
         desc=t.get('desc'+str(i),'')
         if not t[k] and not desc:continue
+        items.append((i,t[k],desc))
         cards+=f'<article><span class="num">0{i}</span><div><h3>{t[k]}</h3><p>{desc}</p></div></article>\n'
-    blocks={'offer':(t['heading'],f'<h2>{t["heading"]}</h2><div class="grid">{cards}</div>'),
+    blocks={'offer':(t['heading'],f'<h2>{t["heading"]}</h2>{variants.offer(layout,items,cards)}'),
         'story':(COPY[kind][2],f'<div class="stamp" aria-hidden="true">✳</div><div><h2>{t["storytitle"]}</h2><p>{t["about"]}</p></div>')}
     if src.get('_prices'):
         prices=''.join('<tr><th scope="row">'+e(k)+'</th><td>'+e(v)+'</td></tr>' for k,v in src['_prices'].items())
-        blocks['offer']=(blocks['offer'][0],blocks['offer'][1]+'<table class="prices"><caption>Cennik</caption>'+prices+'</table>')
+        blocks['offer']=(blocks['offer'][0],blocks['offer'][1]+'<table class="prices"><caption>Cennik</caption>'+prices+'</table>'+(variants.calculator(src['_prices']) if layout=='catalog' else ''))
     elif not cards:blocks.pop('offer',None)
+    if 'offer' in blocks and not src.get('_noform'):
+        title,body=blocks['offer']
+        blocks['offer']=(title,body+profiles.widget(kind,items))
     if not t['about']:blocks.pop('story',None)
     if len(photos)>1:
         blocks['gallery']=('Galeria','<h2>Galeria</h2><div class="photos">'+''.join(f'<button type="button" class="photo" aria-label="Powiększ zdjęcie {i}">{photo_tag(i)}</button>' for i in range(1,len(photos)))+'</div>')
@@ -152,6 +158,7 @@ def build(data,palette,mail=''):
 <label for="msg">Treść wiadomości</label><textarea id="msg" name="message" rows="3" maxlength="850" required placeholder="Napisz, w czym możemy pomóc"></textarea>
 <button type="submit" class="cta">Otwórz pocztę ↗</button>
 <small>Wiadomość wyślesz w swoim programie pocztowym.</small></form>'''
+    if src.get('_noform'):form=''
     button=f'<a class="cta" href="#{order[0]}">{blocks[order[0]][0]} &nbsp; ↓</a>' if order else '<a class="cta" href="#kontakt">Kontakt ↓</a>'
     logo='<svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="14" fill="currentColor"/><path d="M8 21Q21 -2 34 21Q21 44 8 21Z" fill="'+accent+'"/><circle cx="21" cy="21" r="5" fill="currentColor"/></svg>'
     page=f'''<!doctype html>
@@ -173,11 +180,7 @@ def build(data,palette,mail=''):
 <button id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
 <nav id="nav" aria-label="Główna">{links}<a href="#kontakt">Kontakt ↗</a></nav></header>
 <main id="glowna">
-<section class="hero"><div class="lead">
-<small class="tag">{t['tag']}</small>
-<h1>{t['line']}</h1>
-<p>{t['intro']}</p>{button}{calendar_link(src)}
-</div><div class="art">{hero}</div></section>
+<section class="hero">{variants.masthead(layout,t,hero,button,calendar_link(src))}</section>
 {sections}
 </main>
 <footer id="kontakt"><div><h2>{t['contact']}</h2>{contact}</div>{form}
@@ -186,9 +189,9 @@ def build(data,palette,mail=''):
 <dialog id="light"><button type="button" id="close">Zamknij ×</button><div></div></dialog>
 </body></html>'''
     css=CSS.replace('PAPER',paper).replace('INK',ink).replace('ACCENT',accent)
-    return dict(zip(sites.FILES,(page,css,JS)))
+    return dict(zip(sites.FILES,(page,css+variants.CSS+profiles.CSS,JS+variants.JS+"\n"+profiles.JS)))
 
-CSS=""":root{--paper:PAPER;--ink:INK;--accent:ACCENT;--margin:max(6vw,(100vw - 1260px)/2);--font:system-ui,sans-serif}
+CSS=""":root{--paper:PAPER;--ink:INK;--accent:ACCENT;--margin:max(6vw,(100vw - 1260px)/2);--font:system-ui,"DejaVu Sans",Arial,sans-serif}
 *{box-sizing:border-box}
 .prices{border-collapse:collapse;width:100%;margin-top:42px}
 .prices caption{font-size:1.55em;text-align:left;font-weight:bold}
@@ -223,8 +226,8 @@ h1,h2,h3{line-height:1.02;letter-spacing:-.048em;text-wrap:balance;margin:0;font
 h1{font-size:clamp(46px,6.2vw,98px);margin:.29em 0}
 h2{font-size:clamp(36px,4.2vw,66px);margin-bottom:.75em}
 h3{font-size:clamp(26px,2.4vw,42px);margin:.7em 0 .45em}
-p{max-width:51ch;margin:1em 0;white-space:pre-line}
-.lead p{font-size:clamp(17px,1.35vw,22px);max-width:41ch}
+p{max-width:28em;margin:1em 0;white-space:pre-line}
+.lead p{font-size:clamp(17px,1.35vw,22px);max-width:23em}
 .cta{display:inline-block;background:var(--accent);color:var(--ink);padding:.84em 1.65em;margin-top:12px;font-weight:650;border-radius:40px;line-height:1.35}
 .cta:hover{background:white}
 .grid,.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}

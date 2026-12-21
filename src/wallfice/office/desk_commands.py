@@ -37,6 +37,7 @@ class Plan:
     private: bool = False
     public: bool = False
     recipient: str = ""
+    quoted: str = ""
 
 
 def unit(value):
@@ -50,9 +51,71 @@ def unit(value):
     return text
 
 
+RATE=re.compile(r'(?<!\w)(?:po|x|×|\*|cena(?: jednostkowa)?\s*[:=]?)\s*(\d{1,6}(?:[.,]\d{1,2})?)\s*(zł|zl|pln)\b(?:\s*(?:/\s*|za )(szt\.?|kg|m[²2³3]?|l|h))?',re.I)
+AMOUNT=re.compile(COUNT.pattern,re.I)
+
+
+def positions(prompt):
+    """Parse only literal quantity + unit + description + explicit unit price in PLN."""
+    from wallfice.sheets import estimate
+    text=prompt.replace('\xa0',' ').strip()
+    q=fold(text)
+    if not re.search(r'\b(?:kosztorys\w*|wycen\w*|policz|oblicz)\b',q) or re.search(
+            r'\b(?:nie|lub|albo|rab[a-z]*|eur|usd|vat|minus|bez|gdyby|cena calkowita|razem|zamiast|wyslij|nadpisz|usun)\b|[-–−]\s*\d|\d\s*(?:do|[-–])\s*\d|[%€$]',q):
+        return []
+    if 'netto' in q and 'brutto' in q:return []
+    matches=list(AMOUNT.finditer(text))
+    if not 1<=len(matches)<=100:return []
+    prefix=text[:matches[0].start()]
+    if re.search(r'\d',prefix):return []
+    rows=[]
+    # Carry a label only when the previous item has already been fully accounted for.
+    lead=re.sub(r'^.*?\b(?:kosztorys\w*|wyce[nń]\w*|policz|oblicz)\b\s*(?:dla\s+)?','',prefix,flags=re.I).strip(' .,:–-')
+    for i,m in enumerate(matches):
+        if not re.fullmatch(r'(?:\d{1,6}|\d{1,3} \d{3})(?:[,.]\d{1,3})?',m[1]):return []
+        qty=m[1].replace(' ','').replace(',','.')
+        if float(qty)<=0:return []
+        part=text[m.end():matches[i+1].start() if i+1<len(matches) else None].strip(' .,\t\n;:')
+        part=re.sub(r'(?:^|\s)(?:i|oraz|plus)$','',part,flags=re.I).strip()
+        price=RATE.search(part)
+        if not price:return []
+        if price[3]:
+            # Never multiply a square-metre count by an hourly price.
+            def canonical(raw):
+                return unit(raw).replace('²','2').replace('³','3')
+            if canonical(price[3]) != canonical(m[2]):return []
+        after=part[:price.start()].strip(' .,:–-')
+        if after and lead and i>0:return []
+        name=after or lead
+        if not name or len(name)>100 or re.search(r'[=+@*/]|\d\s*(?:zł|zl|PLN)',name,re.I):return []
+        tail=re.sub(r'^\s*(?:netto|brutto)\b','',part[price.end():],flags=re.I)
+        lead=''
+        if tail.strip(' .,;\n'):
+            # Both "20 m² paneli po 40 zł" and "panele 20 m² po 40 zł" are valid.
+            if i==len(matches)-1:return []
+            extra=re.fullmatch(r'(?:\s*[,;\n]\s*(?:(?:i|oraz|plus)\s+)?|\s+(?:i|oraz|plus)\s+)(.+)',tail,re.I)
+            if not extra:return []
+            lead=extra[1].strip(' .,:–-')
+            if not lead or re.search(r'\d|\b(?:od|do|po|cena|koszt|stawka|netto|brutto|zaliczka|dolicz)\b',lead,re.I):return []
+        rows.append((name,qty,unit(m[2]),price[1].replace(',','.'),estimate.category(name)))
+    return rows
+
+
+def specified(prompt):
+    from . import project_pack as pack
+    rows=positions(prompt)
+    if not rows:raise ValueError('Sprawdź każdą ilość i cenę jednostkową.')
+    entries=pack.items(rows)
+    basis='netto' if 'netto' in prompt.lower() else 'brutto'
+    return pack.spreadsheet(entries,basis), f'Z polecenia · {len(entries)} poz. · {pack.cash(sum(x.cost for x in entries))} zł {basis}. Zmień ilość lub stawkę w arkuszu.'
+
+
 def plan(prompt):
     from dataclasses import replace
     text, folder = scope.split_folder(fold(prompt.strip()).rstrip(" .!?"))
+    rows=positions(prompt) if not folder else []
+    if rows:
+        return Plan("estimate", rows[0][0],float(rows[0][1]),rows[0][2],quoted=prompt)
     result = parse_request(text)
     if folder and result and result.kind in ("report", "compare", "estimate"):
         return replace(result, folder=folder)
@@ -392,6 +455,10 @@ def restricted(docs,request):
     return rows
 
 def create(store, project, request, stop=lambda: False):
+    if request.quoted:
+        if stop():raise InterruptedError('Zatrzymano kosztorys.')
+        data,_=specified(request.quoted)
+        return "xlsx",Draft.create(store,project,'Kosztorys',data).id
     if request.kind == "project_estimate":
         from wallfice.sheets.workspace import estimate_draft
         draft,_=estimate_draft(store,project,request.topic,require_rows=True,folder=request.folder,stop=stop)

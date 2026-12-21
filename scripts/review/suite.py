@@ -10,11 +10,11 @@ from tempfile import TemporaryDirectory
 
 ROOT=Path(__file__).resolve().parents[2]
 
-def run(test,out):
+def run(test,out,stage):
     with TemporaryDirectory() as home:
         start=time.monotonic()
         env=dict(os.environ,WALLFICE_HOME=home,QT_QPA_PLATFORM='offscreen',
-                 PYTHONPATH=os.pathsep.join([str(ROOT/'src'),str(ROOT)]),
+                 PYTHONPATH=os.pathsep.join([str(stage/'src'),str(ROOT)]),
                  OMP_NUM_THREADS='2',OPENBLAS_NUM_THREADS='1')
         with (out/(test.stem+'.log')).open('wb') as log:
             try:
@@ -34,13 +34,18 @@ if __name__=='__main__':
     args=argparse.ArgumentParser()
     args.add_argument('out',type=Path)
     args.add_argument('--jobs',type=int,default=2)
+    args.add_argument('--stage',type=Path,default=ROOT)
     ns=args.parse_args()
+    stage=ns.stage.resolve()
+    if not (stage/'src/wallfice/__init__.py').is_file():
+        raise ValueError('Brak aplikacji w wybranym katalogu')
+    print('Źródło testów',stage,flush=True)
     files=sorted((ROOT/'tests').glob('test*.py'))
     out=ns.out.resolve()
     out.mkdir(parents=True,exist_ok=False)
     if not files:
         raise SystemExit('Brak testów')
     with ThreadPoolExecutor(ns.jobs) as pool:
-        results=list(pool.map(lambda test:run(test,out),files))
+        results=list(pool.map(lambda test:run(test,out,stage),files))
     print('modules',len(results),'failed',sum(bool(x) for x in results))
     raise SystemExit(int(any(results)))

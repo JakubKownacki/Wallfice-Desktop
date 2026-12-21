@@ -55,12 +55,84 @@ try {
             if proc.returncode or not target.exists() or not target.stat().st_size:
                 raise ValueError("Brak rozpoznanej mowy. Sprawdź dostępność lokalnego mechanizmu System.Speech i domyślny język rozpoznawania Windows.")
 
-def record(s):
-    d=QDialog(s);d.setWindowTitle("Nagrywanie");d.resize(610,280)
+def screen_image(screen,area,mask):
+    from PIL import Image,ImageDraw
+    from PySide6.QtGui import QImage
+    rect=screen.geometry()
+    x,y,w,h=area or (0,0,rect.width(),rect.height())
+    raw=screen.grabWindow(0,x,y,w,h).toImage().convertToFormat(QImage.Format_RGB888)
+    if raw.isNull():raise ValueError("Ekran niedostępny.")
+    img=Image.frombytes('RGB',(raw.width(),raw.height()),bytes(raw.constBits()),'raw','RGB',raw.bytesPerLine())
+    if mask:
+        left,top,width,height=mask
+        fx,fy=img.width/w,img.height/h
+        ImageDraw.Draw(img).rectangle((int((left-x)*fx)-2,int((top-y)*fy)-2,int((left+width-x)*fx)+2,int((top+height-y)*fy)+2),fill='#142338')
+    return img
+
+
+def record(s,initial=0):
+    from .design.theme import bind
+    from .dom_widgets import STYLE
+    from PySide6.QtWidgets import QCheckBox,QWidget
+    from PySide6.QtCore import QRect
+    from PySide6.QtWidgets import QRubberBand
+    class Region(QDialog):
+        def __init__(self,parent,screen):
+            super().__init__(parent,Qt.FramelessWindowHint|Qt.WindowStaysOnTopHint|Qt.Dialog)
+            self.selection=None
+            self.setGeometry(screen.geometry())
+            self.setWindowOpacity(.45)
+            self.setStyleSheet('background:#142338;')
+            self.setCursor(Qt.CrossCursor)
+            self.band=QRubberBand(QRubberBand.Rectangle,self)
+            self.anchor=None
+        def mousePressEvent(self,ev):
+            self.anchor=ev.position().toPoint()
+            self.band.setGeometry(QRect(self.anchor,self.anchor));self.band.show()
+        def mouseMoveEvent(self,ev):
+            if self.anchor is not None:self.band.setGeometry(QRect(self.anchor,ev.position().toPoint()).normalized().intersected(self.rect()))
+        def mouseReleaseEvent(self,ev):
+            self.mouseMoveEvent(ev)
+            rect=self.band.geometry()
+            if rect.width()<12 or rect.height()<12:return self.reject()
+            self.selection=rect.getRect()
+            self.accept()
+
+    d=QDialog(s);d.setWindowTitle("Nagrywanie");d.resize(610,280);d.setWindowFlag(Qt.WindowStaysOnTopHint,True)
+    bind(d,STYLE)
     box=QVBoxLayout(d)
     box.addWidget(label("Wybierz źródło","heading"))
     mode=combo(['Dyktuj polecenie lokalnie w Windows','Mikrofon do WAV','Nagrywaj ekran bez dźwięku','Napisy z pliku audio lub wideo'])
     box.addWidget(mode)
+    settings=QWidget();layout=QVBoxLayout(settings);layout.setContentsMargins(0,0,0,0)
+    screens=QApplication.screens()
+    monitor=combo([f'Ekran {i+1}   ·   {scr.name()}   ·   {scr.size().width()} × {scr.size().height()}' for i,scr in enumerate(screens)])
+    monitor.setCurrentIndex(screens.index(s.screen()) if s.screen() in screens else 0)
+    layout.addWidget(monitor)
+    regions=[None,None]
+    def pick(j):
+        dialog=Region(d,screens[monitor.currentIndex()])
+        if dialog.exec():regions[j]=dialog.selection
+        dialog.deleteLater();refresh()
+    def refresh(reset=False):
+        if reset:regions[:]=[None,None]
+        info.setText(('Kadr '+str(regions[0]) if regions[0] else 'Cały ekran')+'    ·    '+('Maska '+str(regions[1]) if regions[1] else 'Bez maski'))
+    info=label('','mini',True)
+    layout.addLayout(row(btn('Wybierz obszar',lambda:pick(0)),btn('Zakryj prywatny fragment',lambda:pick(1)),btn('Wyczyść',lambda:refresh(True))))
+    layout.addWidget(info)
+    monitor.currentIndexChanged.connect(lambda *_:refresh(True));refresh()
+    layout.addWidget(label('Zaznacz prostokąt myszą. Maska pozostaje w miejscu. Nie przesuwaj chronionego okna. Limit 15 minut.', 'mini', True))
+    guide=QCheckBox('Po zapisie przygotuj również instrukcję z kadrów')
+    layout.addWidget(guide)
+    box.addWidget(settings)
+    settings.setVisible(False)
+    mode.currentIndexChanged.connect(lambda n:settings.setVisible(n==2))
+    mode.setCurrentIndex(initial)
+    consent=QCheckBox('Mam zgodę na nagranie')
+    box.addWidget(consent)
+    consent.setVisible(initial!=3)
+    mode.currentIndexChanged.connect(lambda n:consent.setVisible(n!=3))
+    elapsed=[0]
     box.addWidget(label("Nagrywaj tylko za zgodą uczestników. Dyktowanie korzysta z pakietu mowy Windows. Napisy PL i EN działają lokalnie z dołączonym modelem.","mini",True))
     state=label("Nagrywanie jest wyłączone.","title",True);box.addWidget(state)
     timer=QTimer(d);timebox=QElapsedTimer();live=[None];out=[None]
@@ -83,17 +155,15 @@ def record(s):
         finish();d.accept()
     def tick():
         try:
-            t=timebox.elapsed()
+            t=timebox.elapsed()+elapsed[0]
             state.setText(f"Trwa nagranie   ·   {t//60000:02}:{t//1000%60:02}")
             if t>=(60000 if mode.currentIndex()==0 else 900000):return stop()
             if live[0]=='mic':return
             import av
-            from PIL import Image
-            from PySide6.QtGui import QImage
-            dest,stream,screen,prev=live[0]
-            raw=screen.grabWindow(0).toImage().convertToFormat(QImage.Format_RGB888)
-            if raw.isNull():raise ValueError("Ekran niedostępny.")
-            img=Image.frombytes('RGB',(raw.width(),raw.height()),bytes(raw.constBits()),'raw','RGB',raw.bytesPerLine())
+            dest,stream,screen,prev,geometry=live[0]
+            if screen.geometry()!=geometry[0] or screen.devicePixelRatio()!=geometry[1]:
+                raise ValueError('Zmieniono wymiary ekranu. Sprawdź obszar i maskę.')
+            img=screen_image(screen,*regions)
             frame=av.VideoFrame.from_image(img).reformat(width=stream.width,height=stream.height,format='yuv420p')
             frame.pts=live[0][3]=max(prev+1,round(t/100))
             for packet in stream.encode(frame):dest.mux(packet)
@@ -102,6 +172,7 @@ def record(s):
             finally:d.reject();notice(s,str(exc))
     def go():
         if mode.currentIndex()==3:d.accept();return
+        if not consent.isChecked():raise ValueError('Najpierw potwierdź zgodę na nagranie.')
         if mode.currentIndex()<2:
             if os.name!='nt':raise ValueError("Mikrofon jest dostępny w wersji Windows.")
             out[0]=quick.free_path(s.h.temp,'Nagranie','.wav')
@@ -112,19 +183,50 @@ def record(s):
         else:
             import av
             out[0]=quick.free_path(s.h.temp,'Ekran','.mp4')
-            screen=s.screen();w,h=screen.size().width(),screen.size().height()
+            screen=screens[monitor.currentIndex()];w,h=screen.size().width(),screen.size().height()
+            if regions[0]:w,h=regions[0][2:]
+            if min(w,h)<32:raise ValueError('Powiększ obszar nagrania.')
+
             dest=av.open(str(out[0]),mode='w',format='mp4')
-            stream=dest.add_stream('libx264',rate=10);stream.width=min(1600,w)//2*2;stream.height=round(stream.width*h/w)//2*2
-            stream.pix_fmt='yuv420p';stream.options={'preset':'ultrafast','crf':'24'}
-            live[0]=[dest,stream,screen,-1]
-        mode.setEnabled(False);start.setEnabled(False);end.setEnabled(True);timebox.start();timer.start(100);tick()
+            try:
+                scale=min(1.,1600/max(w,h))
+                stream=dest.add_stream('libx264',rate=10)
+                stream.width=max(2,int(w*scale)//2*2)
+                stream.height=max(2,int(h*scale)//2*2)
+                stream.pix_fmt='yuv420p';stream.options={'preset':'ultrafast','crf':'24'}
+            except Exception:
+                dest.close()
+                out[0].unlink(missing_ok=True)
+                raise
+            settings.hide();consent.hide()
+            pause.show()
+            d.adjustSize()
+            live[0]=[dest,stream,screen,-1,(screen.geometry(),screen.devicePixelRatio())]
+        consent.setEnabled(False);mode.setEnabled(False);start.setEnabled(False);end.setEnabled(True);timebox.start();timer.start(100);tick()
+    def toggle():
+        if timer.isActive():
+            elapsed[0]+=timebox.elapsed()
+            timer.stop();pause.setText("Wznów")
+            state.setText("Pauza   ·   ekran nie jest rejestrowany")
+        elif live[0]:
+            timebox.restart();timer.start(100);pause.setText("Pauza");tick()
+    pause=btn('Pauza',toggle);pause.hide()
     timer.timeout.connect(tick)
     start=btn('Rozpocznij',go,'Mic','go');end=btn('Zatrzymaj',stop,'Square');end.setEnabled(False)
-    box.addLayout(row(btn('Anuluj',d.reject),None,start,end))
+    def update_start():
+        file_mode=mode.currentIndex()==3
+        start.setText('Wybierz plik…' if file_mode else 'Rozpocznij')
+        start.setEnabled(not live[0] and (file_mode or consent.isChecked()))
+    consent.toggled.connect(update_start)
+    mode.currentIndexChanged.connect(update_start)
+    update_start()
+    box.addLayout(row(btn('Anuluj',d.reject),None,start,pause,end))
     try:accepted=d.exec()
     finally:finish()
-    k=mode.currentIndex();d.deleteLater()
-    if not accepted:return
+    k=mode.currentIndex();want_guide=guide.isChecked();d.deleteLater()
+    if not accepted:
+        if out[0]:out[0].unlink(missing_ok=True)
+        return
     if k==3:return s.run('captions')
     if k==0:
         def job(c,p):
@@ -132,7 +234,17 @@ def record(s):
             transcribe(out[0],target,c.is_set,p)
             return ' '.join(x for x in target.read_text('utf8').splitlines() if x and '-->' not in x)
         return comparison.run_job(s.h.w,s.h,'Dyktowanie',job,lambda t:(s.input.setText(t),s.input.setFocus()))
-    return save(s,'Nagranie',out[0].suffix,out[0])
+    if k==2:
+        import av
+        with av.open(str(out[0])) as movie:
+            if not movie.streams.video or not next(movie.decode(video=0),None):raise ValueError('Nie odczytano nagrania. Spróbuj ponownie.')
+    dest=save(s,'Nagranie',out[0].suffix,out[0])
+    if dest:
+        out[0].unlink(missing_ok=True)
+        if k==2 and want_guide:
+            from .walkthrough import from_film
+            from_film(s,[dest])
+    return dest
 
 def media(s,k,paths):
     if k=='record':return record(s)

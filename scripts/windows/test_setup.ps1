@@ -25,7 +25,7 @@ $ready = $false
 for ($i=0; $i -lt 60; $i++) {
     Start-Sleep -Seconds 1
     $app = Get-Process -Name pythonw -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $pythonw -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
-    if ($app -and $app.Responding -and $app.MainWindowTitle -like 'Wallfice 3.0.0*Wersja testowa*') {
+    if ($app -and $app.Responding -and $app.MainWindowTitle -eq 'Wallfice') {
         Write-Host "Otwarto okno $($app.MainWindowTitle)"
         $ready = $true
         $null = $app.CloseMainWindow()

@@ -278,7 +278,6 @@ def build(e):
     r.page('Pokaz i plik')
     b('Od początku','Expand',lambda:e.showtime(False));b('Od bieżącego','Eye',lambda:e.showtime(True),'Shift+F5')
     b('Prelegent','PanelsTopLeft',lambda:play(e,True,True))
-    from . import presentation_review as review
     b('Przygotuj pokaz','ListChecks',menu=[('Sprawdź skład slajdów',lambda:review.review(e)),('Próba z pomiarem czasu',lambda:review.rehearsal(e)),('PDF z notatkami prelegenta',lambda:review.notes_pdf(e)),('PDF dla widzów bez notatek',lambda:e.export(True))])
     b('Efekty','Expand',menu=[('Zanikanie na tym slajdzie',lambda:set_transition(e,True)),
         ('Zanikanie na wszystkich slajdach',lambda:set_transition(e,True,True)),

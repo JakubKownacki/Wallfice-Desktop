@@ -139,9 +139,9 @@ def compare(kind, before, after):
     return "\n".join(output) or "Tekst i wartości są zgodne. Porównanie pomija formatowanie i grafikę."
 
 
-def recent(store,p):
+def recent(store,p,limit=3):
     return store.db.execute("""WITH docs AS (
         SELECT id,kind,title,revision FROM editor_files WHERE project=?
         UNION ALL SELECT id,'xlsx',title,revision FROM sheet_drafts WHERE project=?)
         SELECT d.* FROM docs d LEFT JOIN recent_work r ON r.kind=d.kind AND r.draft=d.id AND r.project=?
-        ORDER BY r.seq DESC,d.id DESC LIMIT 3""",(p,p,p)).fetchall()
+        ORDER BY r.seq DESC,d.id DESC LIMIT ?""",(p,p,p,limit)).fetchall()

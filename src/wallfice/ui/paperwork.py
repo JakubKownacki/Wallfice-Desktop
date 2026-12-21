@@ -4,7 +4,7 @@ from PySide6.QtCore import Qt
 from .dom_widgets import row,label,btn,save,confirm,guarded,notice
 from . import comparison
 from wallfice.office import planner,personal,paperwork as pw,organizer
-def reviewed(s,rows):
+def reviewed(s,rows,calendar=None):
     if not rows:return notice(s,'Nie znaleziono rachunków w tym okresie. Sprawdź daty lub wybierz inne pliki.')
     dlg=QDialog(s);dlg.setWindowTitle('Rachunki  ·  potwierdź kwoty przed zapisem');dlg.resize(960,532);v=QVBoxLayout(dlg)
     v.addWidget(label('Sprawdź daty i kwoty. Puste pole oznacza niepewny odczyt. Wpisz kwotę lub wyłącz wiersz.','mini',True))
@@ -32,8 +32,18 @@ def reviewed(s,rows):
         try:total.setText(('Rachunki.xlsx   ·   suma %.2f zł'%(sum(x[2] for x in values())/100)).replace('.',','))
         except ValueError as exc:total.setText(str(exc))
     t.itemChanged.connect(update);update()
+    if calendar is not None:
+        v.addWidget(label('Po zapisie XLSX pokażę wybrane dokumenty w kalendarzu. Zatwierdzisz terminy osobno.','mini',True))
     def finish():
-        if save(dlg,'Rachunki','.xlsx',pw.workbook(values())):dlg.accept()
+        if not save(dlg,'Rachunki','.xlsx',pw.workbook(values())):return
+        dlg.accept()
+        if calendar is not None:
+            checked=[calendar[i] for i in range(len(rows)) if t.item(i,0).checkState()==Qt.Checked]
+            from .agenda import Agenda
+            window=s.open_window('agenda',lambda:Agenda(s))
+            candidates=[(path,*event) for path,events in checked for event in events]
+            if candidates:window.proposals(candidates)
+            else:notice(window,'Arkusz zapisany. Brak jednoznacznych terminów płatności. Dodaj termin ręcznie.')
     v.addLayout(row(btn('Anuluj',dlg.reject),None,btn('Zapisz XLSX',finish,'Save','go')));dlg.exec();dlg.deleteLater()
 def bills(s,paths,text):
     if not paths:
@@ -41,13 +51,22 @@ def bills(s,paths,text):
         if not root:return
         paths=[p for p in personal.files(organizer.check_root(s.store,Path(root))) if p.suffix.lower() in ('.pdf','.txt','.docx','.jpg','.png','.jpeg')]
     if len(paths)>100:raise ValueError('Zaznacz do 100 rachunków.')
+    from ..office.intent import clean
+    import re
     period=pw.month(text)
+    with_dates=bool(re.search(r'termin|kalendar|przypomn',clean(text)) and not re.search(r'\b(?:bez|nie|pomin)\b',clean(text)))
+    calendar={}
     def job(cancel,p):
         found=[]
         for path in paths:
             if cancel.is_set():raise InterruptedError('Anulowano.')
             p('Odczytuję  ·  '+path.name)
-            try:r=pw.bill(path,personal.text_from(path,cancel.is_set),period)
+            try:
+                raw=personal.text_from(path,cancel.is_set)
+                r=pw.bill(path,raw,period)
+                if with_dates and r:
+                    events=[event for event in planner.candidates(raw) if re.search(r'platnos|zaplac|zaplata|uregulow|wplac',clean(event[2])) and 'wystawi' not in clean(event[2])]
+                    calendar[id(r)]=(str(path),events)
             except InterruptedError:raise
             except Exception:r=(path.name,'',None,'Nie odczytano dokumentu. Sprawdź go ręcznie.')
             if r:found.append(r)
@@ -59,7 +78,7 @@ def bills(s,paths,text):
             year,ok=QInputDialog.getItem(s,'Wybierz rok','Wyniki obejmują różne lata. Który rok podsumować?',years+['Wszystkie lata'],0,False)
             if not ok:return
             if year in years:rows=[r for r in rows if r[1].startswith(year) or r[2] is None]
-        reviewed(s,rows)
+        reviewed(s,rows,[calendar.get(id(r),('',[])) for r in rows] if with_dates else None)
     comparison.run_job(s.h.w,s.h,'Zestawienie rachunków',job,lambda rows:guarded(s,lambda:choose(rows))())
 def compare(s,paths):
     if len(paths)!=2:paths=list(map(Path,QFileDialog.getOpenFileNames(s,'Wybierz dwie wersje','','Pisma (*.docx)')[0]))

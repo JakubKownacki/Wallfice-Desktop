@@ -1,6 +1,7 @@
-Wallfice Desktop 1.2.1 • local release candidate • GPLv3
-Source: https://github.com/JakubKownacki/Wallfice-Desktop
-The source of the application is also installed in src. See LICENSE, PRIVACY.md,
-THIRD-PARTY-NOTICES.md, docs/Zaleznosci.md and runtime/LICENSE.txt.
-This build has no verified Authenticode signature. Do not redistribute until
-the remaining asset, native library and clean Windows checks are complete.
+Wallfice • pakiet lokalny dla Windows x64 • GPLv3
+https://github.com/JakubKownacki/Wallfice-Desktop
+
+Kod aplikacji znajduje się w katalogu src. Uwagi o składnikach zawierają
+LICENSE, PRIVACY.md, THIRD-PARTY-NOTICES.md, docs/Zaleznosci.md i runtime/LICENSE.txt.
+Pakiet nie ma podpisu Authenticode. Nie zakończono niezależnej kontroli składników
+i testów na czystych Windows 10 i 11. Wydanie przekazano do weryfikacji prywatnej.

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piec · Przy wspólnym stole</title>
+<meta name="description" content="Sprawdź naszą kartę i wybierz coś dla siebie.">
+<meta name="theme-color" content="#502b30">
+<meta property="og:title" content="Piec">
+<meta property="og:description" content="Sprawdź naszą kartę i wybierz coś dla siebie.">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body class="menu k2 serif" id="start">
+<a class="skip" href="#glowna">Przejdź do treści</a>
+<header><a class="brand" href="#start"><svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="14" fill="currentColor"/><path d="M8 21Q21 -2 34 21Q21 44 8 21Z" fill="#ffb17a"/><circle cx="21" cy="21" r="5" fill="currentColor"/></svg><b>Piec</b></a>
+<button id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
+<nav id="nav" aria-label="Główna"><a href="#offer">Nasza karta</a><a href="#story">Kuchnia</a><a href="#questions">Pytania</a><a href="#kontakt">Kontakt ↗</a></nav></header>
+<main id="glowna">
+<section class="hero"><div class="menu-title"><small class="tag">Sezon na smak</small>
+<h1>Przy wspólnym stole</h1><p>Sprawdź naszą kartę i wybierz coś dla siebie.</p><a class="cta" href="#offer">Nasza karta &nbsp; ↓</a></div><div class="art"><svg viewBox="0 0 520 420" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="window"><rect width="520" height="420" rx="204"/></clipPath></defs><g clip-path="url(#window)"><path fill="#ffb17a" d="M0 0H520V420H0Z"/><circle cx="263" cy="213" r="184" fill="none" stroke="#502b30" stroke-opacity=".22" stroke-width="2"/><circle cx="260" cy="210" r="136" fill="#fff6e8" stroke="#502b30" stroke-width="7"/><circle cx="260" cy="210" r="107" fill="none" stroke="#502b30" stroke-width="4"/><path d="M255 208Q235 93 316 144Q343 208 255 208Q129 156 203 242Q269 299 255 208M257 214Q357 198 317 259Q261 289 257 214" fill="#502b30"/><circle cx="256" cy="211" r="19" fill="#ffb17a"/><path d="M80 83V334M56 83V141Q79 175 103 141V83M442 330V89Q411 144 415 213H442" stroke="#502b30" fill="none" stroke-width="10"/></g></svg></div></section>
+<section id="offer"><h2>Nasza karta</h2><dl class="dishes"><div><dt>Przystawki</dt><dd>Małe porcje na otwarcie kolacji i do dzielenia się przy stole.</dd></div><div><dt>Dania główne</dt><dd>Zapytaj o dzisiejszy wybór kuchni i skład wybranej potrawy.</dd></div><div><dt>Desery</dt><dd>Coś słodkiego na zakończenie, z kawą albo herbatą.</dd></div></dl></section>
+<section id="story"><div class="stamp" aria-hidden="true">✳</div><div><h2>Przy wspólnym stole.</h2><p>Lubimy długie kolacje. Jeśli planujesz spotkanie w większym gronie, podaj w wiadomości liczbę osób, dzień i godzinę.</p></div></section>
+<section id="questions"><h2>Pytania i odpowiedzi</h2><details><summary>Jak uzyskać więcej informacji?</summary><p>W wiadomości podaj temat i szczegóły pytania. Dane do kontaktu znajdziesz poniżej.</p></details><details><summary>Co warto przygotować?</summary><p>Jeśli zależy Ci na konkretnym terminie, uwzględnij go w pierwszej wiadomości.</p></details></section>
+</main>
+<footer id="kontakt"><div><h2>Zapytaj o wolny stolik</h2><a href="mailto:test@example.org">test@example.org</a></div><form id="compose" data-mail="test@example.org">
+<label for="msg">Treść wiadomości</label><textarea id="msg" name="message" rows="3" maxlength="850" required placeholder="Napisz, w czym możemy pomóc"></textarea>
+<button type="submit" class="cta">Otwórz pocztę ↗</button>
+<small>Wiadomość wyślesz w swoim programie pocztowym.</small></form>
+<div class="fine"><span>© <span id="year"></span> Piec</span><a href="#start">Do góry ↑</a></div>
+</footer>
+<dialog id="light"><button type="button" id="close">Zamknij ×</button><div></div></dialog>
+</body></html>
