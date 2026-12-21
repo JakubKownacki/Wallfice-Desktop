@@ -23,7 +23,7 @@ python scripts/review/test_installation.py -v
 
 The inventory check reads the tagged source from Git. A shallow clone may lack that commit. The tests cover the signing templates and version metadata, repository hygiene, installer downloads and integrity checks. They use synthetic inputs. They do not request a certificate or install Wallfice.
 
-For Windows development, use Python 3.12 x64 and [Start_dev.cmd](Start_dev.cmd) in a separate working copy. It creates a virtual environment and downloads dependencies and caption models. Set `WALLFICE_HOME` to an empty test directory before launching. The development environment differs from the packaged runtime. See [the build guide](docs/BUILD.md) and [Windows workflow](.github/workflows/test-windows.yml) for packaging and integration tests. Some older scenarios in tests require private historical fixtures that are intentionally omitted.
+For Windows development, use Python 3.12 x64 and [Start_dev.cmd](scripts/Start_dev.cmd) in a separate working copy. It creates a virtual environment and downloads dependencies and caption models. Set `WALLFICE_HOME` to an empty test directory before launching. The development environment differs from the packaged runtime. See [the build guide](docs/BUILD.md) and [Windows workflow](.github/workflows/test-windows.yml) for packaging and integration tests. Some older scenarios in tests require private historical fixtures that are intentionally omitted.
 
 ## Community standards
 

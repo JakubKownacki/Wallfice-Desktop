@@ -11,7 +11,7 @@
 </p>
 <p align="center"><a href="https://jakubkownacki.github.io/Wallfice-Desktop/">Strona programu</a> · <a href="#odzyskiwanie-plików">Odzyskiwanie plików</a> · <a href="docs/Funkcje.md">119 narzędzi</a> · <a href="docs/USB.md">Na pendrive</a> · <a href="docs/README.en.md">English</a></p>
 
-**Windows 10 i 11 x64 · Wydanie przedpremierowe RC1.** Pliki EXE są niepodpisane. Przed aktualizacją zachowaj kopię dokumentów i profilu. [Wyniki testów i ograniczenia](docs/RELEASE.md) · [Sumy SHA-256](releases/SHA256SUMS.txt)
+**Windows x64 · Wydanie przedpremierowe RC1.** Pliki EXE są niepodpisane. Instalację sprawdzono na Windows Server 2022. Pełne próby na Windows 10 i 11 pozostają otwarte. Przed aktualizacją wykonaj kopię dokumentów i profilu. [Wyniki testów i ograniczenia](docs/RELEASE.md) · [Sumy SHA-256](releases/SHA256SUMS.txt)
 
 [![Pulpit Wallfice z ostatnimi plikami, dzisiejszymi zadaniami i czterema edytorami](docs/site/desk.webp)](https://jakubkownacki.github.io/Wallfice-Desktop/#galeria)
 
@@ -49,6 +49,8 @@ Obraz i wyniki zapisuj na **innym dysku fizycznym**. Odzyskanie danych zależy o
 | Chcę pełny zestaw na pendrive | [Instaluj pełną wersję offline](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-3.0.0-USB.exe) | Na komputerze z internetem uruchom kreator i wskaż folder. Przenieś wszystkie 10 plików. Na docelowym komputerze uruchom tylko **Wallfice-Instaluj.exe**. Zostaw 7 GB miejsca. |
 
 Wersja offline zawiera również dodatkowe pary językowe i lektora. [Jak pobrać pliki ręcznie](docs/USB.md) · [Pełna instrukcja](docs/Instrukcja.md)
+
+[Zobacz test obu instalatorów na Windows Server 2022](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/50876436833)
 
 ## Co jeszcze potrafi Wallfice?
 
