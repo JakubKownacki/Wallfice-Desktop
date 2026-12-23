@@ -8,13 +8,13 @@
 <meta name="theme-color" content="#006e73">
 <meta property="og:title" content="Wallfice 3.0.0 RC2 · Twoje biuro na Windows">
 <meta property="og:description" content="Pisz, licz i twórz na swoim komputerze. Poznaj 119 narzędzi do pracy z plikami.">
-<meta property="og:image" content="https://jakubkownacki.github.io/Wallfice-Desktop/site/desk.webp?rc2">
-<meta property="og:image:alt" content="Pulpit Wallfice z dokumentami i planem dnia">
+<meta property="og:image" content="https://jakubkownacki.github.io/Wallfice-Desktop/spot/Wallfice-3.0.0.png">
+<meta property="og:image:alt" content="Wallfice. Twoje biuro. Na Twoim dysku. Dokumenty, arkusze, prezentacje i PDF.">
 <meta property="og:url" content="https://jakubkownacki.github.io/Wallfice-Desktop/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="site/wallfice.png?rc2">
-<link rel="stylesheet" href="site/wallfice.css?rc2">
-<script defer src="site/wallfice.js?rc2"></script>
+<link rel="stylesheet" href="site/wallfice.css?spot">
+<script defer src="site/wallfice.js?spot"></script>
 </head>
 <body>
 <a class="skip" href="#pobierz">Przejdź do pobierania</a>
@@ -25,8 +25,8 @@
 <main>
 <section id="pobierz" class="hero"><div class="wrap split">
 <div><span class="tag">Wallfice 3.0.0 RC2 &nbsp; / &nbsp; Windows x64</span>
-<h1>Twoje biuro.<br><em>Na Twoim dysku.</em></h1>
-<p>Pisz dokumenty, licz w arkuszach i pracuj z PDF-ami. W jednym miejscu masz też kalendarz, montaż wideo i odzyskiwanie plików. Po polsku, bez konta.</p>
+<h1>Polskie biuro<br><em>na Windows.</em></h1>
+<p>Napisz ofertę, policz koszty w arkuszu i wyślij klientowi PDF. W Wallfice możesz też dodać napisy do filmu i poszukać usuniętych plików. Pracujesz lokalnie, bez konta.</p>
 <div class="downloads">
 <a class="button" href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.2/Wallfice-3.0.0-Windows-x64.exe"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Pobierz na Windows</a>
 <small>22,3 MB · instalator wymaga internetu</small>
@@ -36,7 +36,16 @@
 </div>
 <p class="notice">Wydanie testowe RC2 bez podpisu · <a href="#instalacja">Jak zainstalować?</a></p>
 </div>
-<figure><a href="site/desk.webp?rc2" class="shot"><img fetchpriority="high" src="site/desk.webp?rc2" alt="Pulpit Wallfice z terminarzem, plikami i czterema edytorami" width="1536" height="864"></a><figcaption>Pulpit Wallfice 3.0.0 RC2 &nbsp; · &nbsp; <a href="#galeria">Zobacz 27 ekranów</a></figcaption></figure>
+<figure id="film">
+<div class="cinema">
+<video controls playsinline preload="none" width="1920" height="1080" poster="spot/Wallfice-3.0.0.webp" aria-label="Wallfice w 36 sekund. Film z muzyką i polskim tekstem na ekranie.">
+<source src="spot/Wallfice-3.0.0.mp4" type="video/mp4">
+<a href="spot/Wallfice-3.0.0.mp4">Obejrzyj film o Wallfice</a>
+</video>
+<button type="button" class="play-spot" hidden aria-label="Odtwórz film o Wallfice, 36 sekund"><span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1 15 8 3 15Z"/></svg>Obejrzyj film · 0:36</span></button>
+</div>
+<figcaption><a href="spot/Wallfice-3.0.0.mp4" download>Pobierz film (MP4)</a> · <a href="spot/Wallfice-3.0.0.png" download>Grafika (PNG)</a> · <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/Film.md">Opis filmu</a> · <a href="#galeria">27 zrzutów ekranu</a></figcaption>
+</figure>
 </div></section>
 <section id="package" class="wrap" hidden><h2>Pliki na pendrive</h2>
 <p id="source" role="status"></p><button id="get" hidden>Pobierz zestaw do folderu</button><button id="stop" hidden>Przerwij</button>

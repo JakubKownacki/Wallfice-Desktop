@@ -73,3 +73,22 @@ if (modal.showModal) {
   photo.onclick = () => photo.classList.toggle('actual');
   modal.addEventListener('close', () => photo.classList.remove('actual'));
 }
+
+// Przy wyłączonym JavaScripcie przeglądarka wyświetla własne sterowanie.
+const movie=document.querySelector('#film video');
+const playSpot=document.querySelector('.play-spot');
+if(movie && playSpot && movie.canPlayType('video/mp4')){
+  movie.controls=false;
+  playSpot.hidden=false;
+  playSpot.addEventListener('click',async()=>{
+    playSpot.hidden=true;
+    movie.controls=true;
+    movie.focus({preventScroll:true});
+    try{
+      await movie.play();
+    }catch{
+      // Przy blokadzie odtwarzania pozostaw sterowanie i link do MP4.
+      movie.controls=true;
+    }
+  });
+}

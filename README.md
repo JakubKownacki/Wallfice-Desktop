@@ -10,15 +10,19 @@
   Kreator 11,6 MB · pobiera zestaw 4,53 GB z AI i pakietami mowy<br><br>
   <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.2/Wallfice-3.0.0-9-ulepszen-Windows-x64.zip"><strong>Pobierz ZIP bez instalacji · 499 MB</strong></a>
 </p>
-<p align="center"><a href="https://jakubkownacki.github.io/Wallfice-Desktop/">Strona programu</a> · <a href="#odzyskiwanie-plików">Odzyskiwanie plików</a> · <a href="docs/Funkcje.md">119 narzędzi</a> · <a href="docs/Galeria.md">27 zrzutów ekranu</a> · <a href="docs/USB.md">Na pendrive</a> · <a href="docs/README.en.md">English</a></p>
+<p align="center"><a href="https://jakubkownacki.github.io/Wallfice-Desktop/">Strona programu</a> · <a href="https://jakubkownacki.github.io/Wallfice-Desktop/#film">Obejrzyj film</a> · <a href="#odzyskiwanie-plików">Odzyskiwanie plików</a> · <a href="docs/Funkcje.md">119 narzędzi</a> · <a href="docs/Galeria.md">27 zrzutów ekranu</a> · <a href="docs/USB.md">Na pendrive</a> · <a href="docs/README.en.md">English</a></p>
 
 **Windows x64 · Wydanie przedpremierowe RC2.** Pliki EXE są niepodpisane. [Status instalatorów i audytu bibliotek](docs/RELEASE.md). Pełne próby na Windows 10 i 11 pozostają otwarte. Przed aktualizacją wykonaj kopię dokumentów i profilu. [Sumy SHA-256](releases/SHA256SUMS.txt)
 
-[![Pulpit Wallfice z ostatnimi plikami, dzisiejszymi zadaniami i czterema edytorami](docs/site/desk.webp)](https://jakubkownacki.github.io/Wallfice-Desktop/#galeria)
+[![Obejrzyj spot Wallfice. Twoje biuro. Na Twoim dysku.](docs/spot/Wallfice-3.0.0.webp)](https://jakubkownacki.github.io/Wallfice-Desktop/#film)
+
+<p align="center"><a href="https://jakubkownacki.github.io/Wallfice-Desktop/#film"><strong>▶ Obejrzyj film · 36 s</strong></a> · <a href="https://jakubkownacki.github.io/Wallfice-Desktop/spot/Wallfice-3.0.0.mp4">MP4 w Full HD</a> · <a href="docs/spot/Wallfice-3.0.0.png">Grafika PNG</a> · <a href="docs/Film.md">Opis filmu</a></p>
 
 ## Co nowego w RC2?
 
 Pulpit ma nowe logo, kolorowe ikony i animacje. W katalogu nadal znajdziesz 119 narzędzi. Dziewięć zmian dotyczy trzech miejsc, do których wracasz w ciągu dnia.
+
+[![Pulpit Wallfice z ostatnimi plikami, dzisiejszymi zadaniami i czterema edytorami](docs/site/desk.webp)](https://jakubkownacki.github.io/Wallfice-Desktop/#galeria)
 
 | [Narzędzia](docs/site/tools.webp) | [Pliki](docs/site/files.webp) | [Kalendarz](docs/site/calendar.webp) |
 | --- | --- | --- |

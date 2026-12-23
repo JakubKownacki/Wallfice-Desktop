@@ -129,3 +129,20 @@ dialog img{max-width:90vw;max-height:79vh;display:block;cursor:zoom-in}
 dialog img.actual{cursor:zoom-out;max-width:none;max-height:none}
 @media(min-width:781px){.hero .split{padding-block:52px;grid-template-columns:36% minmax(0,1fr)}.hero h1{font-size:clamp(2.4rem,3.8vw,3.4rem)}.hero p{font-size:1rem}.showcase .shot{min-height:min(34vw,440px)}}
 @media(max-width:780px){.three{grid-template-columns:1fr;gap:33px}.three .shot{margin-bottom:17px}.gallerybar div{margin-left:auto}.hero h1{font-size:clamp(2rem,7.8vw,3rem)}}
+
+#film{min-width:0;container-type:inline-size}
+.cinema{position:relative;background:#021321;border-radius:18px;box-shadow:0 24px 54px -21px #082a45a1}
+.cinema video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:inherit}
+.play-spot{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 0 2%;border:0;border-radius:inherit;background:transparent}
+.play-spot:hover{background:transparent}
+.play-spot span{display:inline-flex;align-items:center;gap:10px;padding:10px 21px;border-radius:60px;color:#fff;background:#062238;box-shadow:0 4px 20px #0005;border:1px solid #6affec90;line-height:1.28}
+.play-spot svg{color:#40f2dc}
+.play-spot:hover span,.play-spot:focus-visible span{background:#064c57;border-color:#76ffed}
+#film figcaption{line-height:2;margin-top:18px}
+#film figcaption a{display:inline-block}
+@container (max-width:620px){
+  .play-spot{padding-bottom:0}
+  .play-spot span{transform:translateY(50%);font-size:.84rem;gap:7px;padding:8px 16px}
+  .play-spot svg{width:13px;height:13px}
+  #film figcaption{margin-top:30px}
+}

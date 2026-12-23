@@ -4,7 +4,7 @@
 
 A Polish desktop workspace for documents, spreadsheets, presentations, PDF files, video and projects. Editing local files requires no account or language model. Gmail synchronization requires an internet connection and separate consent.
 
-[Polski](../README.md) · [Installation and user guide in Polish](Instrukcja.md) · [Test evidence and limitations](RELEASE.md)
+[Watch the 36-second film in Polish](https://jakubkownacki.github.io/Wallfice-Desktop/#film) · [Poster (PNG)](spot/Wallfice-3.0.0.png) · [Polski](../README.md) · [Installation and user guide in Polish](Instrukcja.md) · [Test evidence and limitations](RELEASE.md)
 
 ![Wallfice running in Qt on a test profile](site/desk.webp)
 
