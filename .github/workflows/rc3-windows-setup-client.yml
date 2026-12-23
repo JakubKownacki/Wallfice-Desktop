@@ -1,0 +1,64 @@
+name: Test the RC3 installation on Windows 11 Arm64 (x64 emulation)
+on:
+  push:
+    branches: ['qa/rc3-windows-setup']
+permissions:
+  contents: read
+jobs:
+  setup:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop'
+    strategy:
+      fail-fast: false
+      matrix:
+        setup: [Windows-x64, USB]
+    runs-on: windows-11-arm
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check client OS and disk
+        shell: pwsh
+        run: |
+          $os = Get-CimInstance Win32_OperatingSystem
+          Write-Host "$($os.Caption) $($os.BuildNumber) on $env:PROCESSOR_ARCHITECTURE"
+          if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000) {throw 'Expected Windows 11'}
+          Get-PSDrive -Name C | Select-Object Name,Free
+      - name: Pobierz, zweryfikuj, zainstaluj, otwórz i odinstaluj
+        shell: pwsh
+        env:
+          SETUP: ${{ matrix.setup }}
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.3'
+          $hashes = @{}
+          foreach ($line in Get-Content releases/SHA256SUMS.txt) {
+            if ($line -notmatch '^([a-f0-9]{64})  ([a-z0-9.-]+)$') { throw 'Invalid checksum entry' }
+            $hashes[$Matches[2]] = $Matches[1]
+          }
+          function Confirm-WallficeAsset([string]$Path) {
+            $name = Split-Path -Leaf $Path
+            if ((Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -ne $hashes[$name]) { throw "SHA-256 $name" }
+          }
+          $program = "Wallfice-3.0.0-$env:SETUP.exe"
+          $file = Join-Path $env:RUNNER_TEMP $program
+          curl.exe -fsSL --retry 3 "$url/$program" -o $file
+          if ($LASTEXITCODE) { throw 'Download failed' }
+          Confirm-WallficeAsset $file
+          if ($env:SETUP -eq 'USB') {
+            $folder = Join-Path $env:RUNNER_TEMP 'Zestaw USB'
+            $wizard = Start-Process -FilePath $file -ArgumentList "/S /D=$folder" -PassThru -Wait
+            if ($wizard.ExitCode) { throw 'USB download failed' }
+            $items = @(Get-ChildItem -LiteralPath $folder -File)
+            if ($items.Count -ne 10) { throw 'Incomplete kit' }
+            foreach ($item in $items) { Confirm-WallficeAsset $item.FullName }
+            $file = Join-Path $folder 'Wallfice-Instaluj.exe'
+            Confirm-WallficeAsset $file
+          }
+          $dir = Join-Path $env:RUNNER_TEMP 'manifest'
+          7z x -y "-o$dir" $file -r components.json
+          if ($LASTEXITCODE) { throw 'Manifest extraction failed' }
+          $manifest = (Get-ChildItem $dir -Recurse -Filter components.json).FullName
+          if ((Get-FileHash $manifest -Algorithm SHA256).Hash -ne '2b8e06e02f84abedfa9d653178c893e272d386d62ba63afc4146b1bba301b9f6') { throw 'Manifest mismatch' }
+          ./scripts/windows/test_setup.ps1 -Installer $file -Manifest $manifest
