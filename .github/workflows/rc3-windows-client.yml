@@ -1,0 +1,27 @@
+name: Wallfice RC3 portable on Windows 11 Arm64
+on:
+  push:
+    branches: ['qa/rc3-windows-client']
+    paths:
+      - '.github/workflows/rc3-windows-client.yml'
+      - 'Test-Wallfice.ps1'
+permissions:
+  contents: read
+jobs:
+  portable:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop'
+    runs-on: windows-11-arm
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check Windows 11 workstation edition
+        shell: pwsh
+        run: |
+          $os = Get-CimInstance Win32_OperatingSystem
+          Write-Host "$($os.Caption) $($os.BuildNumber)"
+          if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000) {throw 'Windows 11 client required'}
+      - name: Verify published ZIP, run UI and office tests on x64 emulation
+        shell: pwsh
+        run: ./Test-Wallfice.ps1
