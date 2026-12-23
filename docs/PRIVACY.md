@@ -1,4 +1,6 @@
-# Prywatność w Wallfice 3.0.0
+# Prywatność w Wallfice 3.0.0 RC2
+
+[Informacja dołączona do paczki](../PRIVACY.md) · [Wydanie RC2](RELEASE.md) · [Instalacja offline](USB.md)
 
 [English privacy notice](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.en.md) · [Bezpieczeństwo](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/SECURITY.md)
 
@@ -24,7 +26,7 @@ Domyślny katalog danych w Windows to `%LOCALAPPDATA%\Wallfice`. Zmienna WALLFIC
 
 ## Zmiany w systemie
 
-Instalator zapisuje program w katalogu użytkownika, dodaje skróty w menu Start i rejestruje deinstalator. Integracja z Eksploratorem, skrót na pulpicie i pobieranie modelu tekstowego są opcjonalne. Włączenie przypomnień poza otwartym programem wymaga osobnego potwierdzenia. [Zadanie w Harmonogramie Windows](src/wallfice/ui/alarm_task.py) może wtedy sprawdzać terminy co pięć minut po zalogowaniu. Możesz je usunąć za pomocą tego samego ustawienia.
+Instalator zapisuje program w katalogu użytkownika, dodaje skróty w menu Start i rejestruje deinstalator. Integracja z Eksploratorem, skrót na pulpicie i pobieranie modelu tekstowego są opcjonalne. Włączenie przypomnień poza otwartym programem wymaga osobnego potwierdzenia. [Zadanie w Harmonogramie Windows](../src/wallfice/ui/alarm_task.py) może wtedy sprawdzać terminy co pięć minut po zalogowaniu. Możesz je usunąć za pomocą tego samego ustawienia.
 
 ## Kontrola nad danymi
 
@@ -32,7 +34,13 @@ Aby przerwać import, wyłącz powiązane źródła i synchronizację w programi
 
 Nie umieszczaj dokumentów, wiadomości, profili, tokenów ani danych osobowych w publicznych zgłoszeniach. Do opisania problemu użyj sztucznych danych.
 
-## Instalacja z nośnika w 3.0.0
+## Zestaw USB i wersja przenośna RC2
+
+Kreator USB łączy się z GitHub Releases. Pobiera instalator RC2, cztery części pakietów mowy oraz pięć części modelu Qwen. GitHub i dostawcy dystrybucji plików otrzymują m.in. adres IP oraz nazwy pobieranych plików. Kreator zapisuje komplet w wybranym folderze i sprawdza jego sumy. W przypadku ponownego użycia poprawnego pliku może pominąć pobieranie tej części.
+
+Na komputer docelowy przenieś wszystkie 10 plików. Wallfice-Instaluj.exe sprawdza je lokalnie. Wersja ZIP jest oddzielną paczką. Uruchomienie jej z folderu nadal pozwala aplikacji zapisać ustawienia i historię w lokalnym profilu. Usunięcie rozpakowanego folderu nie usuwa automatycznie profilu.
+
+## Pozostałe warianty kompilacji 3.0.0
 
 Wariant Offline ma własny weryfikator i kompletny lokalny zestaw zależności. Full wymaga ponadto pliku GGUF lub jego pięciu części obok instalatora. Weryfikator nie pobiera brakujących danych. Ochrona operacji Pythona nie zastępuje zapory systemowej i nie izoluje wszystkich bibliotek natywnych ani procesów potomnych.
 

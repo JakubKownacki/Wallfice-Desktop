@@ -79,6 +79,6 @@ Wersja offline zawiera również dodatkowe pary językowe i lektora. [Jak pobra�
 
 Kod programu jest w katalogu <code>src</code>. Testy i narzędzia programistyczne zostają w repozytorium. Do instalacji wystarczy wybrany powyżej wariant. Archiwa „Source code” służą do pracy z kodem.
 
-[Wydanie 3.0.0](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/v3.0.0-rc.2) · [Budowanie](docs/BUILD.md) · [Weryfikacja](docs/RELEASE.md) · [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues/new/choose) · [Prywatność](PRIVACY.md) · [Bezpieczeństwo](SECURITY.md) · [GPLv3](LICENSE) · [Składniki](THIRD-PARTY-NOTICES.md)
+[Wydanie 3.0.0](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/v3.0.0-rc.2) · [Budowanie](docs/BUILD.md) · [Weryfikacja](docs/RELEASE.md) · [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues/new/choose) · [Prywatność](docs/PRIVACY.md) · [Bezpieczeństwo](SECURITY.md) · [GPLv3](LICENSE) · [Składniki](THIRD-PARTY-NOTICES.md)
 
 </details>

@@ -13,10 +13,14 @@ python3 -m venv ../rc2-env
 python -m pip install --only-binary=:all: --require-hashes -r tools/compiler.txt
 export PYTHONPATH="$PWD/src:$PWD"
 . tools/installer-tools.sh
+python tools/prepare.py --graphics-only
+python scripts/windows/demo_data.py
 python scripts/review/resources.py
 python scripts/windows/test_usb_download.py
 python tools/preview_rc2.py ../Wallfice-3.0.0-9-ulepszen-Windows-x64.zip ../rc2-output
 ```
+
+The preparation step restores 160 images from tools/graphics.zip. The demo data generator recreates the sample resources checked against the portable distribution. It writes into the checkout. Use a disposable working directory.
 
 [The packager](../tools/preview_rc2.py) checks the ZIP, component manifest, application sources, icons and licences. It builds and extracts the web installer, offline installer and USB wizard. Compare extracted content because binary timestamps may differ. The wizard uses fixed release URLs. A newly built carrier with a different hash needs its own hosted URL, manifest, wizard and verification.
 
