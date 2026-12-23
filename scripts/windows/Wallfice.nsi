@@ -43,6 +43,7 @@ Page custom OptionsPage OptionsLeave
 !insertmacro MUI_LANGUAGE "Polish"
 Var Stage
 Var Previous
+Var ActivateRetries
 
 !ifdef ALL_MODELS
 !macro VerifyPart PART
@@ -181,9 +182,19 @@ Section "Wallfice • Centrum pracy" Main
   Rename "$INSTDIR" "$Previous"
   IfErrors failed
   activate:
+  ; Windows 11 on Arm may briefly lock the stage after x64 Python exits.
+  ; Retry only the final rename. Keep the existing rollback on failure.
+  StrCpy $ActivateRetries 30
+  activate_retry:
   ClearErrors
   Rename "$Stage" "$INSTDIR"
-  IfErrors rollback
+  IfErrors 0 activate_done
+  IfFileExists "$INSTDIR\*.*" rollback
+  StrCmp $ActivateRetries 0 rollback
+  IntOp $ActivateRetries $ActivateRetries - 1
+  Sleep 100
+  Goto activate_retry
+  activate_done:
   StrCpy $Stage ""
   ${If} $Previous != ""
     StrCpy $0 "$Previous"
