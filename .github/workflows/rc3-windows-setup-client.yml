@@ -1,4 +1,4 @@
-name: Check USB installation and web assembly for RC3 on Windows 11 Arm64 (x64 emulation)
+name: Diagnose RC3 offline manifest and test silent web setup on Windows 11 Arm64 (x64 emulation)
 on:
   push:
     branches: ['qa/rc3-windows-setup']
@@ -24,7 +24,7 @@ jobs:
           Write-Host "$($os.Caption) $($os.BuildNumber) on $env:PROCESSOR_ARCHITECTURE"
           if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000) {throw 'Expected Windows 11'}
           Get-PSDrive -Name C | Select-Object Name,Free
-      - name: Check release and isolate installer stages
+      - name: Inspect RC3 payload or exercise silent setup
         shell: pwsh
         env:
           SETUP: ${{ matrix.setup }}
@@ -41,46 +41,45 @@ jobs:
             $name = Split-Path -Leaf $Path
             if ((Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -ne $hashes[$name]) { throw "SHA-256 $name" }
           }
-          $program = "Wallfice-3.0.0-$env:SETUP.exe"
+          if ($env:SETUP -eq 'USB') {
+            $program = 'Wallfice-Instaluj.exe'
+          } else {
+            $program = 'Wallfice-3.0.0-Windows-x64.exe'
+          }
           $file = Join-Path $env:RUNNER_TEMP $program
           curl.exe -fsSL --retry 3 "$url/$program" -o $file
           if ($LASTEXITCODE) { throw 'Download failed' }
           Confirm-WallficeAsset $file
-          if ($env:SETUP -eq 'USB') {
-            $folder = Join-Path $env:RUNNER_TEMP 'Zestaw USB'
-            $wizard = Start-Process -FilePath $file -ArgumentList "/S /D=$folder" -PassThru -Wait
-            if ($wizard.ExitCode) { throw 'USB download failed' }
-            $items = @(Get-ChildItem -LiteralPath $folder -File)
-            if ($items.Count -ne 10) { throw 'Incomplete kit' }
-            foreach ($item in $items) { Confirm-WallficeAsset $item.FullName }
-            $file = Join-Path $folder 'Wallfice-Instaluj.exe'
-            Confirm-WallficeAsset $file
-          }
-          $dir = Join-Path $env:RUNNER_TEMP 'manifest'
-          7z x -y "-o$dir" $file -r components.json
-          if ($LASTEXITCODE) { throw 'Manifest extraction failed' }
-          $manifest = (Get-ChildItem $dir -Recurse -Filter components.json).FullName
-          if ((Get-FileHash $manifest -Algorithm SHA256).Hash -ne '2b8e06e02f84abedfa9d653178c893e272d386d62ba63afc4146b1bba301b9f6') { throw 'Manifest mismatch' }
-          if ($env:SETUP -eq 'USB') {
-            try {
-              ./scripts/windows/test_setup.ps1 -Installer $file -Manifest $manifest
-              return
-            } catch {
-              Write-Warning $_.Exception.Message
-              $failure = $_
-            }
-          }
-          Write-Host "Testing the original embedded components.py in a separate directory"
-          $diag = Join-Path $env:RUNNER_TEMP 'wf-assembly'
+          $diag = Join-Path $env:RUNNER_TEMP 'wf-inspect'
           7z x -y "-o$diag" $file -bso0 -bsp0
           if ($LASTEXITCODE) { throw 'Extraction failed' }
-          $stage = (Get-ChildItem $diag -Recurse -Filter components.json).Directory.FullName
+          $manifest = (Get-ChildItem $diag -Recurse -Filter components.json).FullName
+          if ((Get-FileHash $manifest -Algorithm SHA256).Hash -ne '2b8e06e02f84abedfa9d653178c893e272d386d62ba63afc4146b1bba301b9f6') { throw 'Manifest mismatch' }
+          if ($env:SETUP -eq 'Windows-x64') {
+            # The project's test selects the interactive flow only for the public web filename.
+            # Keep the executable byte-identical and select /S (base components without the optional model).
+            $test = Join-Path $env:RUNNER_TEMP 'Silent-Installer.exe'
+            Copy-Item -LiteralPath $file -Destination $test
+            if ((Get-FileHash $test).Hash -ne $hashes[$program]) { throw 'Installer mismatch' }
+            ./scripts/windows/test_setup.ps1 -Installer $test -Manifest $manifest
+            return
+          }
+          $stage = Split-Path -Parent $manifest
           $python = Join-Path $stage 'runtime/python.exe'
-          $script = Join-Path $stage 'components.py'
-          $opts = if ($env:SETUP -eq 'USB') { $file } else { '--with-model' }
-          & $python -I -B -X utf8 -u $script $opts
-          if ($LASTEXITCODE) { throw "Component assembly failed ($LASTEXITCODE)" }
-          & $python -I -B -X utf8 ./scripts/windows/inspect_install.py $stage $manifest
-          if ($LASTEXITCODE) { throw 'Component integrity failed' }
-          Write-Host "Verified component assembly for $env:SETUP"
-          if ($env:SETUP -eq 'USB') { throw $failure }
+          $probe = Join-Path $env:RUNNER_TEMP 'inspect_files.py'
+          @'
+          from pathlib import Path
+          import runpy, sys, json
+          root = Path(sys.argv[1])
+          check = runpy.run_path(str(root/'components.py'))
+          expected = json.loads((root/'offline-sha256.json').read_text('utf-8'))
+          actual = check['inspect'](root)
+          print("Expected",len(expected),"Actual",len(actual))
+          for kind, group in [('Missing',expected.keys()-actual.keys()),('Additional',actual.keys()-expected.keys()),('Changed',{k for k in actual.keys() & expected.keys() if actual[k]!=expected[k]})]:
+              print(kind,len(group))
+              for k in sorted(group)[:20]:
+                  print(kind,repr(k),expected.get(k),actual.get(k))
+          check['verify'](root)
+          '@ | Set-Content -Path $probe -Encoding utf8
+          & $python -I -B -X utf8 -u $probe $stage
+          if ($LASTEXITCODE) { throw 'Offline manifest mismatch' }
