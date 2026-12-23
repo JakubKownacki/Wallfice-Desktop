@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lokalna AI po polsku na Windows. Jak pracować offline? | Wallfice</title>
+<meta name="description" content="Przygotuj Wallfice z lokalnym modelem Qwen na Windows. Przetestuj pytania do projektu po odłączeniu sieci i porównaj odpowiedź z dokumentem źródłowym.">
+<link rel="canonical" href="https://jakubkownacki.github.io/Wallfice-Desktop/poradniki/lokalna-ai/">
+<meta name="theme-color" content="#00645e">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Wallfice">
+<meta property="og:title" content="Lokalna AI po polsku na Windows. Jak pracować offline? | Wallfice">
+<meta property="og:description" content="Przygotuj Wallfice z lokalnym modelem Qwen na Windows. Przetestuj pytania do projektu po odłączeniu sieci i porównaj odpowiedź z dokumentem źródłowym.">
+<meta property="og:url" content="https://jakubkownacki.github.io/Wallfice-Desktop/poradniki/lokalna-ai/">
+<meta property="og:image" content="https://jakubkownacki.github.io/Wallfice-Desktop/site/projects.webp">
+<meta property="og:image:alt" content="Okno projektu z narzędziami do pracy na materiałach w Wallfice">
+<link rel="icon" href="../../site/wallfice.png">
+<link rel="stylesheet" href="../../site/wallfice.css?rc2web">
+<link rel="stylesheet" href="../../site/poradniki.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "name": "Lokalna AI po polsku na Windows. Jak pracować offline? | Wallfice",
+  "headline": "Jak korzystać z AI po polsku bez internetu?",
+  "description": "Przygotuj Wallfice z lokalnym modelem Qwen na Windows. Przetestuj pytania do projektu po odłączeniu sieci i porównaj odpowiedź z dokumentem źródłowym.",
+  "inLanguage": "pl-PL",
+  "url": "https://jakubkownacki.github.io/Wallfice-Desktop/poradniki/lokalna-ai/",
+  "image": "https://jakubkownacki.github.io/Wallfice-Desktop/site/projects.webp",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Wallfice",
+    "url": "https://jakubkownacki.github.io/Wallfice-Desktop/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Wallfice",
+    "url": "https://jakubkownacki.github.io/Wallfice-Desktop/"
+  }
+}
+</script>
+</head>
+<body class="guide g-ai">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header><nav class="wrap" aria-label="Nawigacja">
+  <a class="brand" href="../../"><img width="40" height="40" alt="" src="../../site/wallfice.png"><span>Wallfice</span></a>
+  <a href="../../#poradniki">Poradniki</a>
+  <a href="../../#instalacja" class="top">Pobierz<span> Wallfice</span></a>
+</nav></header>
+<main id="tresc">
+<article>
+  <div class="g-lead">
+  <div class="wrap g-split">
+    <div>
+      <div class="g-topic"><span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12v12H6zM9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4M10 10h4v4h-4z"/></svg></span><span class="tag">AI na komputerze</span></div>
+      <h1>Jak korzystać z AI po polsku bez internetu?</h1>
+      <p>Do pytania o treść projektu potrzebujesz w Wallfice lokalnego modelu Qwen i silnika llama.cpp. Przygotuj je wcześniej. Do samego otwierania dokumentów model AI jest opcjonalny.</p>
+      <a class="g-textlink" href="#instalacja">Przygotuj komputer <span aria-hidden="true">↓</span></a>
+    </div>
+    <figure class="g-figure">
+      <a href="../../site/projects.webp"><img width="1536" height="864" src="../../site/projects.webp" alt="Okno projektu z narzędziami do pracy na materiałach w Wallfice">
+      <span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M4 14v6h6M4 20l7-7"/></svg> Otwórz pełny zrzut</span></a>
+    </figure>
+  </div>
+  </div>
+  <div class="wrap g-columns">
+    <nav aria-label="Spis treści" class="g-toc">
+      <span class="tag">W tym poradniku</span>
+      <a href="#instalacja">Składniki lokalne</a>
+      <a href="#pytanie">Przykład pytania</a>
+      <a href="#dane">Pliki i prywatność</a>
+      <a href="#pobieranie">Pobierz Wallfice</a>
+    </nav>
+    <div class="g-prose">
+      <section id="instalacja"><h2>Co pobrać przed odłączeniem internetu?</h2><p><strong>Na komputerze z internetem</strong> uruchom instalator i pozostaw zaznaczoną opcję pobrania modelu Qwen. Jeśli program już działa, naciśnij <kbd>Ctrl</kbd> + <kbd>K</kbd> i znajdź <strong>Lokalne AI</strong>. Sprawdź obecność modelu i silnika.</p>
+<p><strong>Na komputer bez internetu</strong> przenieś kompletny folder przygotowany przez <a href="../../#instalacja">kreator zestawu offline</a> na innym urządzeniu. Zachowaj nazwy plików. Postępuj według instrukcji instalacji z pendrive’a.</p>
+<p>Po instalacji odłącz sieć i zacznij od krótkiego tekstu. Przetwarzanie całego rozdziału na procesorze może zająć sporo czasu. W oknie <strong>Lokalne AI</strong> możesz zmienić obciążenie procesora. Zmiana zadziała przy następnym uruchomieniu modelu.</p>
+</section>
+<section id="pytanie"><h2>Jak sprawdzić, czy AI korzysta z projektu?</h2><p>Utwórz projekt testowy. Dodaj do jego materiałów krótką notatkę z dwoma szczegółami, które łatwo sprawdzić. Przykładowa treść to „Pomiar w środę o 14.30. Klient wybrał tkaninę w kolorze piaskowym”.</p>
+<p>Wyszukaj <strong>Zapytaj AI o projekt</strong> i wpisz poniższe pytanie.</p>
+<blockquote>Kiedy odbędzie się pomiar, jaki kolor wybrał klient i ile kosztuje tkanina? Przy każdej odpowiedzi wskaż fragment notatki. Jeśli brakuje informacji, napisz „brak danych”.</blockquote>
+<p>Spodziewany wynik to środa o 14.30 i kolor piaskowy. Cena pozostaje nieznana. Jeśli model wymyśli kwotę, odrzuć ją. Nawet przy lokalnym przetwarzaniu warto sprawdzać odpowiedzi w źródłach.</p>
+</section>
+<section id="dane"><h2>Co zostaje na komputerze?</h2><p>Analiza z użyciem lokalnego modelu odbywa się na komputerze. Projekt może przechowywać treść plików, ścieżki, historię i wyniki analizy. Na współdzielonym urządzeniu zacznij od przykładu bez poufnych danych.</p>
+<p>Instalacja internetowa, pobieranie dodatkowych składników i synchronizacja poczty wymagają sieci. Zakres połączeń opisano w <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.md">informacji o prywatności Wallfice</a>.</p>
+</section>
+    </div>
+  </div>
+</article>
+<section id="pobieranie" class="deep">
+  <div class="wrap g-download">
+    <div>
+      <span class="tag">Bezpłatnie · Windows 10 i 11 x64</span>
+      <h2>Wallfice na Twoim komputerze</h2>
+      <p>Wersja testowa bez podpisu cyfrowego. Przy pierwszej próbie pracuj na kopiach własnych plików. <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/RELEASE.md">Sprawdź ograniczenia wydania</a>.</p>
+    </div>
+    <a class="button" href="../../#instalacja">Wybierz wersję do pobrania <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+  </div>
+</section>
+<section class="wrap area g-related">
+  <h2>Przyda Ci się też</h2>
+  <div class="g-list">
+  <a class="g-card g-doc" href="../otwieranie-docx-xlsx-pptx/">
+    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H5V2h1m8 0v6h5M9 12h6m-6 4h6"/></svg></span>
+    <span><strong>Jak otworzyć DOCX, XLSX i PPTX bez Office?</strong><span>Sprawdź, co warto porównać po zapisaniu pliku.</span></span>
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+  </a>
+  <a class="g-card g-film" href="../napisy-do-filmu/">
+    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h20v14H2zM5 12h2m3 0h5m-10 3h6m3 0h5"/></svg></span>
+    <span><strong>Jak dodać polskie napisy do filmu?</strong><span>Wybierz między plikiem SRT, ścieżką MKV a napisami w MP4.</span></span>
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+  </a>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><b>Wallfice</b><a href="../../">Strona główna</a><a href="../../#poradniki">Wszystkie poradniki</a><a href="../../#katalog">Katalog narzędzi</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/Instrukcja.md">Instrukcja</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.md">Prywatność</a></div></footer>
+</body>
+</html>

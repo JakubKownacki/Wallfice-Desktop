@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator kosztów malowania pokoju – farba i robocizna | Wallfice</title>
+<meta name="description" content="Darmowy kalkulator malowania ścian. Podaj powierzchnię, cenę za m², ilość i cenę farby. Pobierz kosztorys CSV bez logowania lub przenieś dane do Wallfice.">
+<link rel="canonical" href="https://jakubkownacki.github.io/Wallfice-Desktop/poradniki/kalkulator-malowania/">
+<meta name="theme-color" content="#00645e">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wallfice">
+<meta property="og:title" content="Kalkulator kosztów malowania pokoju – farba i robocizna | Wallfice">
+<meta property="og:description" content="Darmowy kalkulator malowania ścian. Podaj powierzchnię, cenę za m², ilość i cenę farby. Pobierz kosztorys CSV bez logowania lub przenieś dane do Wallfice.">
+<meta property="og:url" content="https://jakubkownacki.github.io/Wallfice-Desktop/poradniki/kalkulator-malowania/">
+<meta property="og:image" content="https://jakubkownacki.github.io/Wallfice-Desktop/site/estimate.webp">
+<meta property="og:image:alt" content="Przykładowy kosztorys w arkuszu Wallfice">
+<link rel="icon" href="../../site/wallfice.png">
+<link rel="stylesheet" href="../../site/wallfice.css?rc2web">
+<link rel="stylesheet" href="../../site/poradniki.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Kalkulator kosztów malowania pokoju – farba i robocizna | Wallfice",
+  "headline": "Ile kosztuje malowanie pokoju?",
+  "description": "Darmowy kalkulator malowania ścian. Podaj powierzchnię, cenę za m², ilość i cenę farby. Pobierz kosztorys CSV bez logowania lub przenieś dane do Wallfice.",
+  "inLanguage": "pl-PL",
+  "url": "https://jakubkownacki.github.io/Wallfice-Desktop/poradniki/kalkulator-malowania/",
+  "image": "https://jakubkownacki.github.io/Wallfice-Desktop/site/estimate.webp",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Wallfice",
+    "url": "https://jakubkownacki.github.io/Wallfice-Desktop/"
+  }
+}
+</script>
+<script defer src="../../site/malowanie.js?v=1"></script>
+</head>
+<body class="guide g-calc">
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header><nav class="wrap" aria-label="Nawigacja">
+  <a class="brand" href="../../"><img width="40" height="40" alt="" src="../../site/wallfice.png"><span>Wallfice</span></a>
+  <a href="../../#poradniki">Poradniki</a>
+  <a href="../../#instalacja" class="top">Pobierz<span> Wallfice</span></a>
+</nav></header>
+<main id="tresc">
+<article>
+  <div class="g-lead">
+  <div class="wrap g-split">
+    <div>
+      <div class="g-topic"><span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h14v20H5zM9 6h6v3H9zM9 13h.1m3 0h.1m3 0h.1M9 17h.1m3 0h.1m3 0h.1"/></svg></span><span class="tag">Kalkulator online</span></div>
+      <h1>Ile kosztuje malowanie pokoju?</h1>
+      <p>Wpisz własne stawki brutto i ilość farby. Policzysz koszt materiału i pracy bez instalowania programu. Kalkulator działa w Twojej przeglądarce.</p>
+      <a class="g-textlink" href="#metry">Jak obliczyć powierzchnię ścian? <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="paint" id="kalkulator">
+  <noscript>Włącz JavaScript, aby przeliczać kwoty i pobrać CSV. Poniżej znajdziesz przykład obliczeń.</noscript>
+  <div id="paint-fields" hidden>
+    <div class="paint-head"><span class="tag">Twój kosztorys</span><button type="button" id="sample">Przywróć przykład</button></div>
+    <div class="paint-fields">
+      <label>Powierzchnia (m²)<input inputmode="decimal" type="text" id="meters" maxlength="10" value="20"></label>
+      <label>Stawka za m² (zł)<input inputmode="decimal" type="text" id="rate" maxlength="10" value="40"></label>
+      <label>Ilość farby (l)<input inputmode="decimal" type="text" id="liters" maxlength="10" value="5"></label>
+      <label>Cena za litr (zł)<input inputmode="decimal" type="text" id="price" maxlength="10" value="30"></label>
+    </div>
+    <p id="bad-input" role="alert" hidden>Wpisz w każdym polu liczbę od 0 do 99 999,99 z maksymalnie dwiema cyframi po przecinku.</p>
+    <div class="paint-values">
+      <span>Robocizna <b id="labor"></b></span><span>Farba <b id="paint"></b></span>
+    </div>
+    <div class="paint-total">Razem <output for="meters rate liters price" aria-label="Razem w złotych"></output></div>
+    <button type="button" id="csv" class="button">Pobierz CSV</button>
+    <details><summary>Polecenie do Wallfice</summary>
+      <p id="command"></p><button id="copy" type="button">Kopiuj polecenie</button>
+      <p role="status" id="copied"></p>
+    </details>
+  </div>
+  <p>Kwoty początkowe to przykład. Zastąp je swoimi cenami brutto. Odświeżenie strony może usunąć zmiany.</p>
+</div>
+
+  </div>
+  </div>
+  <div class="wrap g-columns">
+    <nav aria-label="Spis treści" class="g-toc">
+      <span class="tag">W tym poradniku</span>
+      <a href="#metry">Pomiar ścian</a>
+      <a href="#farba">Liczba litrów</a>
+      <a href="#arkusz">Kosztorys w Wallfice</a>
+      <a href="#pobieranie">Pobierz Wallfice</a>
+    </nav>
+    <div class="g-prose">
+      <section id="metry"><h2>Jak obliczyć powierzchnię do malowania?</h2><p>Zmierz obwód pokoju i pomnóż przez wysokość ścian. Odejmij powierzchnię okien i drzwi, których nie malujesz. Jeśli malujesz sufit, dodaj jego powierzchnię. W prostokątnym pokoju jest ona równa długości pomnożonej przez szerokość.</p>
+<p class="g-note"><strong>Przykład.</strong> Pokój ma 4 m długości, 3 m szerokości i 2,5 m wysokości. Ściany mają łącznie 2 × (4 + 3) × 2,5 = 35 m². Po odjęciu 5 m² otworów do pomalowania zostaje 30 m². Z sufitem byłoby to 42 m².</p>
+</section>
+<section id="farba"><h2>Ile litrów farby wpisać?</h2><p>Podziel powierzchnię przez wydajność farby na jedną warstwę i pomnóż przez liczbę warstw. Dla 30 m², dwóch warstw i przykładowej wydajności 10 m² z litra otrzymasz 6 litrów.</p>
+<p>Sprawdź wydajność na puszce. Jeśli kupujesz tylko pełne opakowania, wpisz łączną liczbę kupowanych litrów i cenę jednego litra. Sprawdź też, ile warstw obejmuje stawka wykonawcy. Nie doliczaj robocizny drugi raz, jeśli ustalona cena dotyczy całej pracy.</p>
+</section>
+<section id="arkusz"><h2>Jak przenieść wycenę do Wallfice?</h2><p>Przy danych początkowych koszt pracy wynosi 20 × 40 zł, a koszt farby 5 × 30 zł. Całość to 950 zł. Kalkulator uwzględnia tylko te dwie pozycje. Grunt, zabezpieczenie mebli lub naprawę tynku dodaj osobno.</p>
+<p>Skopiuj polecenie z kalkulatora. W aktywnym projekcie Wallfice naciśnij <kbd>Ctrl</kbd> + <kbd>K</kbd> i wklej tekst. Wybierz <strong>Kosztorys</strong>. Sprawdź, czy program rozpoznał obie pozycje, jednostki i ceny brutto. W razie potrzeby popraw wiersze ręcznie i porównaj sumę.</p>
+<p>Jeśli wystarczy Ci tabela, wybierz <strong>Pobierz CSV</strong>. Przy imporcie użyj kodowania UTF-8 i średnika jako separatora kolumn. Plik zawiera aktualne liczby i wynik obliczeń.</p>
+</section>
+    </div>
+  </div>
+</article>
+<section id="pobieranie" class="deep">
+  <div class="wrap g-download">
+    <div>
+      <span class="tag">Bezpłatnie · Windows 10 i 11 x64</span>
+      <h2>Wallfice na Twoim komputerze</h2>
+      <p>Wersja testowa bez podpisu cyfrowego. Przy pierwszej próbie pracuj na kopiach własnych plików. <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/RELEASE.md">Sprawdź ograniczenia wydania</a>.</p>
+    </div>
+    <a class="button" href="../../#instalacja">Wybierz wersję do pobrania <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+  </div>
+</section>
+<section class="wrap area g-related">
+  <h2>Przyda Ci się też</h2>
+  <div class="g-list">
+  <a class="g-card g-doc" href="../otwieranie-docx-xlsx-pptx/">
+    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H5V2h1m8 0v6h5M9 12h6m-6 4h6"/></svg></span>
+    <span><strong>Jak otworzyć DOCX, XLSX i PPTX bez Office?</strong><span>Sprawdź, co warto porównać po zapisaniu pliku.</span></span>
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+  </a>
+  <a class="g-card g-pdf" href="../laczenie-pdf/">
+    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10v14H5zM9 21h10V7M8 7h4m-4 3h4"/></svg></span>
+    <span><strong>Jak połączyć kilka PDF-ów w jeden plik?</strong><span>Ułóż strony, dołącz skan i sprawdź gotowy dokument.</span></span>
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+  </a>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><b>Wallfice</b><a href="../../">Strona główna</a><a href="../../#poradniki">Wszystkie poradniki</a><a href="../../#katalog">Katalog narzędzi</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/Instrukcja.md">Instrukcja</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.md">Prywatność</a></div></footer>
+</body>
+</html>
