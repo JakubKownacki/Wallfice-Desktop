@@ -8,7 +8,7 @@ from PySide6.QtGui import QPixmap,QKeySequence
 from .dom_widgets import *
 from . import dom_tools as tools, comparison
 from .dom_files import Files
-from .design import dashboard,theme,icons
+from .design import dashboard,theme,icons,motion
 from wallfice.office import hub,personal,quick,guard
 
 TABS=[("Szybkie pliki","Files","Przygotuj pliki do wysłania"),("Tekst i nauka","BookOpen","Czytaj, tłumacz i powtarzaj"),
@@ -83,9 +83,11 @@ class Home(QWidget):
 
     def resize_rail(self):
         compact=self.w.width()<1150 or self.w.mode_stack.currentIndex()==0
+        self.logo.setVisible(self.w.mode_stack.currentIndex()!=0)
         if self.compact==compact:return
         self.compact=compact
-        self.logo.setVisible(not compact)
+        logo = icons.brand(dark=True, compact=compact)
+        self.logo.setPixmap(logo.scaledToWidth(84, Qt.SmoothTransformation) if compact else logo)
         for b,name,_ in self.routes.values():
             b.setText('' if compact else '  '+name)
         self.rail.setFixedWidth(82 if compact else max(230,max(b.sizeHint().width() for b,_,_ in self.routes.values())+37))
@@ -93,13 +95,11 @@ class Home(QWidget):
 
     def refresh_theme(self):
         c=self.colours
-        self.motion=hub.get(self.w.store,0,'motion3','1')=='1'
-        self.show_lake=c!=theme.HIGH and hub.get(self.w.store,0,'lake3','1')=='1'
-        self.logo.setPixmap(icons.brand(c!=theme.LIGHT))
-        for b,_,art in self.routes.values():
-            b.setIcon(dashboard.glyph(art,c.ink))
+        self.motion=c!=theme.HIGH and hub.get(self.w.store,0,'motion3','1')=='1'
+        self.show_lake=c!=theme.HIGH and hub.get(self.w.store,0,'lake3','0')=='1'
+        motion.set_enabled(self.motion)
+        self.start.dashboard.hero.update()
         self.rail.setStyleSheet(theme.dashboard(c))
-        for k,b in self.start.catalog.buttons.items():b.setIcon(dashboard.glyph(dashboard.metadata(k)[1],c.accent))
         self.start.dashboard.shortcuts()
         self.start.dashboard.refresh()
         self.compact=None
@@ -119,8 +119,10 @@ class Home(QWidget):
         self.active=2;self.sync()
 
     def sync(self):
-        for i,(b,name,_) in self.routes.items():
+        for i,(b,name,art) in self.routes.items():
             b.setChecked(i==self.active if i!=10 else self.colours!=theme.LIGHT)
+            ink = icons.INK if b.isChecked() and self.colours != theme.HIGH else "#ffffff"
+            b.setIcon(dashboard.glyph(art, ink))
         if getattr(self,'_offline',None)==guard.offline:return
         self._offline=guard.offline
         self.connection.setText('  Praca lokalna  ' if guard.offline else '  Sieć dozwolona  ')

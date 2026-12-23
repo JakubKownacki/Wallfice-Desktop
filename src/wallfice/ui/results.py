@@ -7,7 +7,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QHBoxLayout,
     QLabel,
-    QPushButton,
     QSplitter,
     QWidget,
     QTableWidget,
@@ -23,11 +22,13 @@ from PySide6.QtWidgets import (
     QScrollArea,
 )
 from wallfice.office import actions, work
+from .design.motion import Heading, HoverButton
 from wallfice.readers.files import pdf_attachment
 
 
 def label(text, name=None):
-    v = QLabel(str(text))
+    v = Heading() if name == "title" else QLabel()
+    v.setText(str(text))
     v.setTextFormat(Qt.PlainText)
     v.setWordWrap(True)
     if name:
@@ -36,7 +37,8 @@ def label(text, name=None):
 
 
 def btn(text, fn):
-    b = QPushButton(text)
+    b = HoverButton(text)
+    b.setCursor(Qt.PointingHandCursor)
     b.clicked.connect(lambda _: fn())
     return b
 

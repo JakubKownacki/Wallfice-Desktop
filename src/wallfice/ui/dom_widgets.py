@@ -4,6 +4,7 @@ from PySide6.QtGui import QDesktopServices, QPixmap
 from PySide6.QtWidgets import (QApplication,QWidget,QLabel,QFrame,QVBoxLayout,QHBoxLayout,QPushButton,QMessageBox,
     QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QListWidget,QFileDialog,QScrollArea,QDialog,QDialogButtonBox)
 from .word_icons import glyph
+from .design.motion import Heading, HoverButton
 from wallfice.office import quick
 
 STYLE="""
@@ -52,7 +53,7 @@ def guarded(parent,func):
     return go
 
 def btn(title,fn,art='',role=''):
-    w=QPushButton(title);w.setCursor(Qt.PointingHandCursor)
+    w=HoverButton(title);w.setCursor(Qt.PointingHandCursor)
     w.setProperty('role',role);w.clicked.connect(guarded(w,fn))
     if art:
         from .design.theme import mark
@@ -61,7 +62,8 @@ def btn(title,fn,art='',role=''):
     return w
 
 def label(text,role='',wrap=False):
-    w=QLabel();w.setTextFormat(Qt.PlainText);w.setText(text)
+    w=Heading() if role == "heading" else QLabel()
+    w.setTextFormat(Qt.PlainText);w.setText(text)
     w.setWordWrap(wrap);w.setProperty('role',role)
     return w
 

@@ -342,7 +342,10 @@ class Home(QScrollArea):
         layout.setContentsMargins(24, 14, 24, 16)
         layout.setSpacing(8)
         top = QHBoxLayout()
-        top.addWidget(label("Co chcesz zrobić?", "title"), 1)
+        from PySide6.QtWidgets import QLabel
+        heading = QLabel("Co chcesz zrobić?")
+        heading.setObjectName("title")
+        top.addWidget(heading, 1)
         larger = btn("Większy tekst", lambda: office.w.scale_text(10))
         top.addWidget(larger)
         layout.addLayout(top)
@@ -513,7 +516,8 @@ class Home(QScrollArea):
         shape, color = {"docx": ("file","#235a9f"), "xlsx": ("table","#21674e"), "pdf": ("file","#9b3d31"), "pptx": ("file","#623b89"),
                         "mail": ("mail","#27496d"), "sort": ("folder","#27496d"),
                         "help": ("search","#27496d"), "estimate": ("table","#27496d")}[action]
-        b.setIcon(icon(shape,color))
+        from .design.icons import TONES, paper
+        b.setIcon(paper(action) if action in TONES else icon(shape,color))
         b.setIconSize(QSize(26,26))
         b.setObjectName("homeTile")
         b.setProperty("action",action)

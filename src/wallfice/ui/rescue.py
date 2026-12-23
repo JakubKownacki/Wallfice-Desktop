@@ -2,6 +2,7 @@ import os,sys,subprocess,base64,json,threading,ctypes
 from pathlib import Path
 from .design.theme import bind as bind_theme, fit, polish_dialogs, current
 from .word_icons import glyph
+from .design import icons, theme, motion
 from PySide6.QtCore import Qt,Signal,QThread
 from PySide6.QtWidgets import (QWidget,QDialog,QLabel,QLineEdit,QComboBox,QTableWidget,QTableWidgetItem,
     QHeaderView,QScrollArea,QMessageBox,QVBoxLayout,QHBoxLayout,QFrame,QAbstractItemView,QFileDialog,QApplication,QPlainTextEdit)
@@ -72,7 +73,10 @@ class Rescue(QWidget):
             tile=QFrame();tile.setObjectName('rescueStep');col=QVBoxLayout(tile)
             col.setContentsMargins(14,14,14,14);col.setSpacing(10)
             no=label('');no.setObjectName('stepNum');no.setFixedSize(38,38);no.setAlignment(Qt.AlignCenter)
-            no.setPixmap(glyph(('FileSearch','Trash2','FolderOpen')[i-1],current().ink).pixmap(21,21))
+            art = ('FileSearch','Trash2','FolderOpen')[i-1]
+            colours = (icons.SEA, icons.LILAC, icons.SUN)
+            no.setPixmap(motion.badge(glyph(art, icons.INK), colours[i-1]).pixmap(38, 38)
+                         if current() != theme.HIGH else glyph(art,current().accent).pixmap(21,21))
             col.addLayout(row(no,(label(title,'accent',True),1)))
             detail=label(help_text,'mini',True)
             detail.setAlignment(Qt.AlignLeft|Qt.AlignTop)

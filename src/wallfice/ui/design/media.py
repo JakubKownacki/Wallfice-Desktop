@@ -30,7 +30,7 @@ class Media(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Wallfice   /   Napisy i lektor")
         self.setObjectName("projectCreator")
-        bind(self, "QLabel#mediaTitle{font-size:23px;font-weight:700} QLabel#film{background:#122335;color:white;border-radius:12px;padding:8px}")
+        bind(self, "QLabel#mediaTitle{font-size:23px;font-weight:700} QLabel#film{background:#0d2a41;color:white;border-radius:12px;padding:8px}")
         area = self.screen().availableGeometry()
         self.resize(min(1024,area.width()-24), min(758,area.height()-48))
         self.path = self.source = self.result = None
@@ -39,7 +39,7 @@ class Media(QDialog):
         self.setAcceptDrops(True)
         root = QVBoxLayout(self)
         root.setContentsMargins(18,16,18,16)
-        title = label("Napisy i lektor")
+        title = label("Napisy i lektor", "heading")
         title.setObjectName("mediaTitle")
         self.name = label("Przeciągnij nagranie", "mini")
         root.addLayout(row(title, None, (self.name,1), btn("Wybierz plik",self.pick,"FolderOpen")))

@@ -4,10 +4,16 @@ from .design.theme import bind as bind_theme
 from PySide6.QtCore import QDate,QTime,QTimer,Qt,QLocale
 from PySide6.QtGui import QTextCharFormat,QColor
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QListWidget,QListWidgetItem,QCalendarWidget,
-    QDateEdit,QTimeEdit,QDialog,QPlainTextEdit,QSystemTrayIcon,QCheckBox,QFileDialog,QInputDialog,QFormLayout)
+    QDateEdit,QTimeEdit,QDialog,QPlainTextEdit,QSystemTrayIcon,QCheckBox,QFileDialog,QInputDialog,QFormLayout,QMenu)
 from wallfice.office import planner as plan,hub,personal,intent
 from .dom_widgets import row,label,btn,edit,card,combo,num,guarded,notice,confirm,save,STYLE
 from . import comparison
+
+def _lead_label(days):
+    if not days:
+        return "W dniu wydarzenia"
+    return "1 dzień wcześniej" if days == 1 else f"{days} dni wcześniej"
+
 
 def tick(home):
     if not hasattr(home,'start'):return
@@ -41,7 +47,10 @@ class Agenda(QWidget):
             QTimeEdit{border:1px solid #d6e0e9;background:white;border-radius:6px;padding:7px;color:#163247}""")
         root=QVBoxLayout(self);root.setContentsMargins(18,16,18,16)
         root.addLayout(row(label('Kalendarz','heading'),None,btn('Folder terminów',self.inbox,'FolderOpen'),btn('Zapisz ICS',self.ics,'Save'),btn('Odczytaj plik',self.choose,'Scan'),btn('Dodaj termin',lambda:self.form(),'Calendar','go')))
-        self.info=label('','accent',True);root.addWidget(self.info)
+        self.info = label("", "accent", True)
+        self.today_filter = btn("Dzisiaj", lambda: self.filter_dates(5), role="tag")
+        self.overdue_filter = btn("Zaległe", lambda: self.filter_dates(6), role="tag")
+        root.addLayout(row((self.info, 1), self.today_filter, self.overdue_filter))
         left,a=card('card',14);right,b=card('card',14);root.addLayout(row((left,5),(right,6)),1)
         self.cal=QCalendarWidget();self.cal.setLocale(QLocale('pl_PL'));self.cal.setVerticalHeaderFormat(QCalendarWidget.NoVerticalHeader)
         a.addWidget(self.cal,1)
@@ -56,14 +65,25 @@ class Agenda(QWidget):
         a.addWidget(label('System obsługuje alerty. Sprawdź też ustawienia powiadomień w Windows.' if QSystemTrayIcon.isSystemTrayAvailable() and QSystemTrayIcon.supportsMessages() else 'Brak powiadomień systemowych. Zaległości są na liście.', 'mini',True))
         self.costs=label('','accent',True);a.addWidget(self.costs)
         self.search=edit('Szukaj w tytułach i źródłach');self.search.setClearButtonEnabled(True)
-        self.mode=combo(['Aktywne','Wybrany dzień','Miesiąc','7 dni i zaległe','Załatwione']);self.mode.setMinimumWidth(146)
+        self.mode=combo(['Aktywne','Wybrany dzień','Miesiąc','7 dni i zaległe','Załatwione','Dzisiaj','Zaległe']);self.mode.setMinimumWidth(146)
         b.addLayout(row((self.search,1),self.mode));self.list=QListWidget();b.addWidget(self.list,1)
         self.details=QPlainTextEdit();self.details.setReadOnly(True);self.details.setMaximumHeight(120);b.addWidget(self.details)
-        b.addLayout(row(btn('Edytuj',lambda:self.form(self.selected())),btn('Odłóż o 1 h',self.later),btn('Zakończ / wznów',self.finish),btn('Usuń datę',self.remove)))
+        self.snooze = btn("Odłóż", lambda: None)
+        self.snooze.setAccessibleName("Odłóż przypomnienie")
+        menu = QMenu(self.snooze)
+        self.snooze.setMenu(menu)
+        for text, delay in [("O 15 minut", 15), ("O godzinę", 60), ("O 3 godziny", 180), ("Do jutra, 09:00", None)]:
+            menu.addAction(text, guarded(self, lambda delay=delay: self.later(delay)))
+        b.addLayout(row(btn('Edytuj',lambda:self.form(self.selected())),self.snooze,
+                        btn('Zakończ / wznów',self.finish),btn('Usuń datę',self.remove)))
         self.mode.currentIndexChanged.connect(self.refresh);self.search.textChanged.connect(self.refresh)
         self.cal.clicked.connect(self.day);self.cal.currentPageChanged.connect(self.page)
         self.list.currentItemChanged.connect(self.detail);self.list.itemDoubleClicked.connect(guarded(self,lambda:self.form(self.selected())))
         self.refresh()
+    def filter_dates(self, index):
+        self.search.clear()
+        self.mode.setCurrentIndex(0 if self.mode.currentIndex() == index else index)
+
     def today(self):self.cal.setSelectedDate(QDate.currentDate());self.day()
     def day(self,*_):self.mode.setCurrentIndex(1);self.refresh()
     def page(self,*_):
@@ -72,10 +92,12 @@ class Agenda(QWidget):
         if not self.list.currentItem():raise ValueError('Wybierz termin z listy.')
         return self.list.currentItem().data(Qt.UserRole)
     def detail(self,*_):
+        self.snooze.setEnabled(bool(self.list.currentItem()) and not self.selected()["done"])
         if not self.list.currentItem():self.details.clear();return
         r=self.selected()
-        self.details.setPlainText('\n'.join(filter(None,[f"{r['kind']}   ·   {r['day']}   ·   {r['at_time']}   ·   {r['lead']} dni wcześniej",('Powtarzaj co '+str(r['cycle'])+' mies. po potwierdzeniu' if r['cycle'] else ''),('Odłożone do '+r['later'].replace('T',' ') if r['later'] else ''),'Dodatkowe alarmy (dni)  ·  '+r['extra'] if r['extra'] else '',('%.2f zł'%(r['cents']/100)) if r['cents'] else '',r['path'],r['body']])))
+        self.details.setPlainText('\n'.join(filter(None,[f"{r['kind']}   ·   {r['day']}   ·   {r['at_time']}   ·   {_lead_label(r['lead'])}",('Powtarzaj co '+str(r['cycle'])+' mies. po potwierdzeniu' if r['cycle'] else ''),('Odłożone do '+r['later'].replace('T',' ') if r['later'] else ''),'Dodatkowe alarmy (dni)  ·  '+r['extra'] if r['extra'] else '',('%.2f zł'%(r['cents']/100)) if r['cents'] else '',r['path'],r['body']])))
     def refresh(self,*_):
+        selected_id = self.selected()["id"] if self.list.currentItem() else None
         self.list.clear();day=self.cal.selectedDate().toString('yyyy-MM-dd');now=date.today()
         rows=plan.entries(self.db);self.shown=[]
         mth,yr,once=plan.budget(rows)
@@ -90,13 +112,25 @@ class Agenda(QWidget):
             if m==2 and not r['day'].startswith(f'{self.cal.yearShown():04}-{self.cal.monthShown():02}'):continue
             gap=(date.fromisoformat(r['day'])-now).days
             if m==3 and gap>7:continue
+            if m==5 and gap!=0:continue
+            if m==6 and gap>=0:continue
             if key and not personal.score(' '.join([r['title'],r['kind'],r['body'],r['day']]),key):continue
             self.shown.append(r)
             desc='załatwione' if r['done'] else 'zaległy' if gap<0 else 'dzisiaj' if gap==0 else 'jutro' if gap==1 else f'za {gap} dni'
             item=QListWidgetItem(r['title']+f"\n{r['day']}   ·   {r['at_time']}   ·   {desc}")
             item.setData(Qt.UserRole,r);self.list.addItem(item)
-        self.info.setText(f'Na liście · {len(self.shown)}      Zaległe · {sum(not r["done"] and r["day"]<now.isoformat() for r in rows)}      Dzisiaj · {sum(not r["done"] and r["day"]==now.isoformat() for r in rows)}' if self.shown else 'Brak pasujących terminów. Dodaj datę ręcznie lub odczytaj dokument.')
-        if self.shown:self.list.setCurrentRow(0)
+        today_count = sum(not r["done"] and r["day"] == now.isoformat() for r in rows)
+        overdue_count = sum(not r["done"] and r["day"] < now.isoformat() for r in rows)
+        self.today_filter.setText(f"Dzisiaj  ·  {today_count}")
+        self.overdue_filter.setText(f"Zaległe  ·  {overdue_count}")
+        self.info.setText(f"Na liście  ·  {len(self.shown)}" if self.shown else
+                          "Brak pasujących terminów. Zmień filtr lub dodaj termin.")
+        if self.shown:
+            pos = next((i for i, r in enumerate(self.shown) if r["id"] == selected_id), 0)
+            self.list.setCurrentRow(pos)
+        else:
+            self.snooze.setEnabled(False)
+            self.details.clear()
     def inbox(self):
         from PySide6.QtCore import QFileSystemWatcher
         from wallfice.office import personal,organizer
@@ -208,10 +242,49 @@ class Agenda(QWidget):
         dt=QDateEdit();dt.setCalendarPopup(True);dt.setDisplayFormat('dd.MM.yyyy')
         dt.setDate(QDate.fromString(r['day'] if r else day,'yyyy-MM-dd'));tm=QTimeEdit();tm.setDisplayFormat('HH:mm')
         tm.setTime(QTime.fromString(r['at_time'] if r else at,'HH:mm'))
-        before=num(0,365,r['lead'] if r else 1,' dni');cycle=combo(['Jednorazowo','Co miesiąc','Co kwartał','Co rok'])
+        before = num(0, 365, r['lead'] if r else 1)
+        before.setSpecialValueText("W dniu wydarzenia")
+
+        def day_unit(days):
+            before.setSuffix(" dzień" if days == 1 else " dni")
+
+        before.valueChanged.connect(day_unit)
+        day_unit(before.value())
+        cycle=combo(['Jednorazowo','Co miesiąc','Co kwartał','Co rok'])
         cycle.setCurrentIndex([0,1,3,12].index(r['cycle'] if r else 0))
         v=QVBoxLayout(d);v.addWidget(label('Co ma się wydarzyć?','title'));v.addWidget(title)
         form=QFormLayout();v.addLayout(form);form.addRow('Rodzaj',ks);form.addRow('Kiedy',row(dt,tm));form.addRow('Przypomnij wcześniej',before);form.addRow('Po oznaczeniu jako załatwione',cycle)
+        warning = label("", "accent", True)
+        warning.setObjectName("timeWarning")
+        suggest = btn("", lambda: pick_time(), role="tag")
+        suggest.setObjectName("nextTime")
+        form.insertRow(2, row((warning, 1), suggest))
+
+        def check_time(*_):
+            conflicts, alternative = plan.time_conflicts(
+                self.db, dt.date().toString("yyyy-MM-dd"), tm.time().toString("HH:mm"),
+                ks.currentText(), r["id"] if r else None
+            )
+            warning.setVisible(bool(conflicts))
+            suggest.setVisible(bool(alternative))
+            if conflicts:
+                names = ", ".join(conflicts[:2])
+                warning.setText("Ten sam termin · " + names[:110] +
+                                ("…" if len(names) > 110 or len(conflicts) > 2 else ""))
+                warning.setToolTip("\n".join(conflicts))
+            if alternative:
+                suggest.setText("Wybierz " + alternative)
+            return conflicts, alternative
+
+        def pick_time():
+            _, alternative = check_time()
+            if alternative:
+                tm.setTime(QTime.fromString(alternative, "HH:mm"))
+
+        dt.dateChanged.connect(check_time)
+        tm.timeChanged.connect(check_time)
+        ks.currentIndexChanged.connect(check_time)
+        check_time()
         cost=edit('Kwota w zł');extra=edit('Np. 30, 7')
         if r:
             cost.setText('%.2f'%(r['cents']/100) if r['cents'] else '')
@@ -222,6 +295,8 @@ class Agenda(QWidget):
         def apply():
             day=dt.date().toString('yyyy-MM-dd')
             money=plan.amount(cost.text());periods=plan.leads(extra.text())
+            if check_time()[0] and not confirm(d, "Inny termin zaczyna się o tej samej godzinie. Zapisać oba?"):
+                return
             ident=plan.put(self.db,title.text(),ks.currentText(),day,tm.time().toString('HH:mm'),before.value(),[0,1,3,12][cycle.currentIndex()],body.toPlainText(),path,r['id'] if r else None,r['anchor'] if r and r['day']==day else None)
             with self.db:
                 self.db.execute('UPDATE dom_items SET cents=? WHERE id=?',(money,ident))
@@ -231,11 +306,17 @@ class Agenda(QWidget):
         ok=d.exec();d.deleteLater()
         if ok:self.mode.setCurrentIndex(0);self.search.clear();self.sync()
         return ok
-    def sync(self):self.s.side.refresh();self.refresh();self.s.h.reload_archive()
-    def later(self):
+    def sync(self):
+        self.s.side.refresh()
+        self.refresh()
+        self.s.h.reload_archive()
+        self.s.dashboard.refresh()
+
+    def later(self, minutes=60):
         r=self.selected()
         if r['done']:raise ValueError('Wznów termin.')
-        plan.snooze(self.db,r);self.sync()
+        plan.snooze(self.db, r, minutes=minutes)
+        self.sync()
     def finish(self):
         r=self.selected()
         if r['cycle'] and not confirm(self,'Zakończyć bieżący termin i wyznaczyć kolejny?'):return

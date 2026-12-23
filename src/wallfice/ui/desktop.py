@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (QApplication,QWidget,QLabel,QFrame,QMainWindow,QT
     QDialog,QLineEdit,QPlainTextEdit,QListWidget,QListWidgetItem,QMenu,QMessageBox,
     QVBoxLayout,QHBoxLayout,QToolButton,QCheckBox,QSizePolicy)
 from .results import label,btn
+from .design.motion import FilmTabs
 from .word_icons import glyph
 from wallfice.office import hub,memory,versions
 from wallfice.domain.language import fold
@@ -54,7 +55,7 @@ def commit(e):
     else:e.commit()
 
 
-class TabBar(QTabBar):
+class TabBar(FilmTabs):
     def __init__(self,tabs):
         super().__init__(tabs)
         self.tabs=tabs
@@ -410,6 +411,11 @@ def install(w,shell,header):
     find.setIcon(glyph("FileSearch","#125464"))
     header.insertWidget(1,find)
     def toggle_side():
+        from .design import motion
+        if not motion.enabled():
+            w.side.setMaximumWidth(346)
+            w.side.setVisible(w.side.isHidden())
+            return
         a=QPropertyAnimation(w.side,b"maximumWidth",w)
         w.side.motion=a
         a.setDuration(170)

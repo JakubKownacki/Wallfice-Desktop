@@ -3,6 +3,7 @@ from PySide6.QtCore import Qt, QSize
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QScrollArea, QWidget
 from .icons import paper
 from .theme import mark
+from .motion import HoverButton
 from .toolbox import Categories
 
 
@@ -35,7 +36,7 @@ def compact(e, layout, kind):
     strip.hide()
 
     def action(name, icon, callback):
-        button = QPushButton(name)
+        button = HoverButton(name)
         button.setAutoDefault(False)
         mark(button,icon)
         button.setIconSize(QSize(18, 18))

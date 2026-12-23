@@ -19,8 +19,13 @@ from PySide6.QtWidgets import (
     QSizePolicy,
 )
 from wallfice.office import hub, guard
+from wallfice.domain.language import fold
 from ..dom_widgets import label, btn, row, guarded, confirm
 from .icons import paper, TONES
+
+
+MISSING = "Brak pliku"
+CHANGED = "Zmieniono poza aplikacją"
 
 
 def read_list(store, project, key):
@@ -86,9 +91,9 @@ def entries(w, limit=500):
         path = Path(raw)
         info = stamp(path)
         status = (
-            "Brak pliku"
+            MISSING
             if not info
-            else "Zmieniono poza aplikacją"
+            else CHANGED
             if info != prev.get(raw)
             else ""
         )
@@ -117,6 +122,56 @@ def entries(w, limit=500):
     return sorted(rows, key=lambda item: item[0] not in pinned)
 
 
+def update_reference(w, project, old, target=None):
+    """Update recent paths, pins and file stamps together. Never modify a document."""
+    if w.project != project:
+        raise ValueError("Projekt się zmienił. Wybierz dokument ponownie.")
+    paths = read_list(w.store, project, "files3")
+    if not local(old) or old not in paths:
+        raise ValueError("Tego pliku nie ma już w historii projektu.")
+    pins = read_list(w.store, project, "pinned3")
+    info = metadata(w.store, project)
+    info.pop(old, None)
+    if target is not None:
+        target = Path(target)
+        if not local(target) or not local(target.resolve()) or not target.is_file():
+            raise ValueError("Wybierz istniejący plik na dysku lokalnym.")
+        if target.suffix.casefold() != Path(old).suffix.casefold():
+            raise ValueError("Nowy plik musi mieć takie samo rozszerzenie jak poprzedni.")
+        if stamp(Path(old)):
+            raise ValueError("Pierwotny plik jest znowu dostępny. Odśwież listę.")
+        new = str(target)
+        current = stamp(target)
+        if not current:
+            raise ValueError("Nie udało się odczytać informacji o pliku.")
+        info[new] = current
+        paths = list(dict.fromkeys(new if x == old else x for x in paths))
+        pins = list(dict.fromkeys(new if x == old else x for x in pins))
+    else:
+        paths = [x for x in paths if x != old]
+        pins = [x for x in pins if x != old]
+    values = {"files3": paths, "pinned3": pins, "filemeta3": info}
+    with w.store.db:
+        w.store.db.executemany(
+            "INSERT OR REPLACE INTO hub_setting(project,key,value) VALUES(?,?,?)",
+            [(project, k, json.dumps(v)) for k, v in values.items()],
+        )
+
+
+def relocate(s, project, key):
+    old = Path(key)
+    selected, _ = QFileDialog.getOpenFileName(
+        s, "Wskaż nowe położenie dokumentu", str(old.parent) if old.parent.is_dir() else ""
+    )
+    if not selected:
+        return None
+    if not confirm(s, f"Podmienić ścieżkę w historii tego projektu?\n\n{key}\n→ {selected}"):
+        return None
+    update_reference(s.h.w, project, key, selected)
+    s.dashboard.refresh_files()
+    return Path(selected)
+
+
 def open_entry(s, p, entry):
     w = s.h.w
     if w.project != p:
@@ -133,7 +188,10 @@ def open_entry(s, p, entry):
             s, "Plik przeniesiono lub usunięto. Wskazać jego nowe położenie?"
         ):
             return
-        return s.h.openfile()
+        path = relocate(s, p, key)
+        if path is None:
+            return
+        key = str(path)
     if stamp(path) != metadata(w.store, p).get(key) and not confirm(
         s, "Plik zmienił się poza Wallfice. Otworzyć aktualną wersję z dysku?"
     ):
@@ -172,7 +230,8 @@ class Recent(QTreeWidget):
         self.setHeaderLabels(["Nazwa", "Zmieniono", "Rozmiar", ""])
         self.header().setStretchLastSection(False)
         self.header().setSectionResizeMode(0, QHeaderView.Stretch)
-        for i, width in [(1, 158), (2, 84), (3, 44)]:
+        date_width = max(158, self.fontMetrics().horizontalAdvance(CHANGED) + 32) if self.full else 158
+        for i, width in [(1, date_width), (2, 84), (3, 44)]:
             self.setColumnWidth(i, width)
         self.setMinimumHeight(155)
         self.itemActivated.connect(guarded_item(self, self.open))
@@ -191,14 +250,18 @@ class Recent(QTreeWidget):
         w = self.s.h.w
         self.project = w.project
         pins = read_list(w.store, w.project, "pinned3")
+        terms = fold(query).split()
         for e in entries(w, -1 if self.full else 8):
             key, title, kind, when, size, status = e
-            if query.casefold() not in (title + " " + kind).casefold():
+            haystack = fold(title + " " + kind)
+            if not all(word in haystack for word in terms):
                 continue
             if (
                 (mode == 1 and not local(key))
                 or (mode == 2 and local(key))
                 or (mode == 3 and key not in pins)
+                or (mode == 4 and status != MISSING)
+                or (mode == 5 and status != CHANGED)
             ):
                 continue
             pretty = (
@@ -219,6 +282,7 @@ class Recent(QTreeWidget):
             it.setToolTip(
                 0, (key if local(key) else title + " · szkic projektu") + " " + status
             )
+            it.setToolTip(1, status or when)
             it.setIcon(
                 0,
                 paper("xlsx" if kind == "xlsm" else kind if kind in TONES else "docx"),
@@ -245,16 +309,30 @@ class Recent(QTreeWidget):
             return
         pins = read_list(store, p, "pinned3")
 
+        def reload_view():
+            if self.full:
+                self.reload()
+            else:
+                self.refresh()
+
+        def move():
+            if relocate(self.s, p, key) is not None and self.full:
+                self.reload()
+
+        def forget():
+            if confirm(self, f"Usunąć z ostatnich plików i przypiętych w tym projekcie? Plik pozostanie na dysku.\n\n{key}"):
+                update_reference(self.s.h.w, p, key)
+                reload_view()
+
         def pin():
+            if self.s.h.w.project != p:
+                return
             if key in pins:
                 pins.remove(key)
             else:
                 pins.append(key)
             hub.put(store, p, "pinned3", json.dumps(pins))
-            if self.full:
-                self.reload()
-            else:
-                self.refresh()
+            reload_view()
 
         m = QMenu(self)
         m.addAction("Otwórz", guarded(self, lambda: self.open(it)))
@@ -266,6 +344,11 @@ class Recent(QTreeWidget):
                     QUrl.fromLocalFile(str(Path(key).parent))
                 ),
             )
+        if local(key):
+            if not stamp(Path(key)):
+                m.addAction("Wskaż nowe położenie…", guarded(self, move))
+            m.addSeparator()
+            m.addAction("Usuń z ostatnich…", guarded(self, forget))
         m.exec(self.viewport().mapToGlobal(self.visualItemRect(it).bottomRight()))
         m.deleteLater()
 
@@ -286,16 +369,21 @@ def library(s):
     query.setAccessibleName("Filtruj pliki i szkice")
     mode = QComboBox()
     mode.setAccessibleName("Pokaż pliki")
-    mode.addItems(["Wszystkie", "Pliki na dysku", "Szkice projektu", "Przypięte"])
-    v.addLayout(row((query, 1), mode))
+    mode.addItems(["Wszystkie", "Pliki na dysku", "Szkice projektu", "Przypięte",
+                   "Brakujące pliki", "Zmienione poza Wallfice"])
+    v.addLayout(row((query, 1), mode, btn("Odśwież", lambda: reload(), "Repeat2")))
     t = Recent(s, True)
     v.addWidget(t, 1)
-    empty = label("Brak plików w tym widoku.", "mini")
-    v.addWidget(empty)
+    info = label("", "mini", True)
+    v.addWidget(info)
 
     def reload():
         t.refresh(query.text(), mode.currentIndex())
-        empty.setVisible(not t.topLevelItemCount())
+        count = t.topLevelItemCount()
+        help_text = {4: "W menu ••• wskaż nowe położenie lub usuń wpis z historii.",
+                     5: "Przed otwarciem potwierdź, że chcesz użyć wersji z dysku."}
+        info.setText((f"Liczba wyników  ·  {count}     " + help_text.get(mode.currentIndex(), ""))
+                     if count else "Brak plików w tym widoku.")
 
     t.reload = reload
     query.textChanged.connect(reload)

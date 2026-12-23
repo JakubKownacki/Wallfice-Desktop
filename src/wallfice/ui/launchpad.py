@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (QWidget,QFrame,QVBoxLayout,QHBoxLayout,QGridLayou
 from wallfice.office import hub,quick,intent
 from .dom_widgets import label,btn,guarded,confirm,notice,card,row
 from .word_icons import glyph
+from .design import icons, theme, motion
 
 TOOLS={
  'docx':('Dokument','FileText','Napisz pismo w DOCX','#2665b8'),
@@ -83,7 +84,46 @@ def tool_matches(key,query):
     haystack=_INDEX[key]
     return all(word in haystack for word in intent.clean(query).split())
 
-class Tile(QPushButton):
+# Restrict typo correction to tool names and aliases. The full descriptions
+# remain available in literal search and never trigger a guessed action.
+_TOOL_WORDS = {
+    key: set(re.findall(r"[a-z0-9]+", intent.clean(title + " " + ALIASES.get(key, ""))))
+    for key, title in ALL.items()
+}
+
+
+def _one_edit(a, b):
+    """One insertion, deletion, substitution or adjacent transposition."""
+    if abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) > len(b):
+        a, b = b, a
+    i = next((i for i in range(len(a)) if a[i] != b[i]), len(a))
+    if len(a) < len(b):
+        return a[i:] == b[i + 1:]
+    return a[i + 1:] == b[i + 1:] or (
+        i + 1 < len(a) and a[i:i+2] == b[i:i+2][::-1] and a[i+2:] == b[i+2:]
+    )
+
+
+def tool_results(query, candidates=None):
+    """Return matching keys and whether the user should confirm a suggestion."""
+    keys = list(ALL if candidates is None else candidates)
+    exact = [k for k in keys if tool_matches(k, query)]
+    words = intent.clean(query).split()
+    if exact or len(words) > 4 or not any(5 <= len(w) <= 32 for w in words):
+        return exact, False
+    near = []
+    for key in keys:
+        missing = [word for word in words if word not in _INDEX[key]]
+        if len(missing) != 1 or not 5 <= len(missing[0]) <= 32:
+            continue
+        if any(_one_edit(missing[0], candidate) for candidate in _TOOL_WORDS[key]):
+            near.append(key)
+    return near, bool(near)
+
+
+class Tile(motion.HoverButton):
     def __init__(self,k,callback):
         super().__init__()
         t,art,desc,color=TOOLS[k]
@@ -92,20 +132,28 @@ class Tile(QPushButton):
         self.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Preferred)
         self.setMinimumHeight(113);self.setMinimumWidth(126)
         self.clicked.connect(guarded(self,lambda:callback(k)))
-        self.k=k;self.pic=glyph(art,color);self.large=False
+        self.k=k;self.pic=glyph(art,icons.INK);self.large=False
+        self.tint = icons.GROUP_COLOURS[list(TOOLS).index(k) % len(icons.GROUP_COLOURS)]
     def paintEvent(self,ev):
         p=QPainter(self);p.setRenderHint(QPainter.Antialiasing)
         r=QRectF(self.rect()).adjusted(2,2,-2,-2)
         t,_,desc,color=TOOLS[self.k];hot=self.hasFocus() or self.underMouse()
-        p.setPen(QPen(QColor(color if hot else '#d8e4ed'),2 if hot else 1))
-        p.setBrush(QColor('#eff8f8' if self.isDown() else '#ffffff'));p.drawRoundedRect(r,15,15)
-        c=QColor(color);c.setAlpha(23);p.setPen(Qt.NoPen);p.setBrush(c)
-        p.drawRoundedRect(QRectF(16,14,38,38),11,11);self.pic.paint(p,24,22,22,22)
-        p.setPen(QPen(QColor(color if hot else '#8ca1b4'),1.8))
+        c = theme.current()
+        p.setPen(QPen(QColor(c.accent if hot else c.line),2 if hot else 1))
+        p.setBrush(QColor(c.hover if self.isDown() else c.paper));p.drawRoundedRect(r,15,15)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(c.rail if c == theme.HIGH else self.tint))
+        p.save()
+        p.translate(0, -3 * self.lift())
+        p.drawRoundedRect(QRectF(16,14,38,38),11,11)
+        pic = glyph(TOOLS[self.k][1], c.accent) if c == theme.HIGH else self.pic
+        pic.paint(p,24,22,22,22)
+        p.restore()
+        p.setPen(QPen(QColor(c.accent if hot else c.muted),1.8))
         x=self.width()-24;p.drawLine(x-3,26,x+1,30);p.drawLine(x+1,30,x-3,34)
         for i,(v,size,y) in enumerate([(t,18 if self.large else 16,60),(desc,15 if self.large else 13,84)]):
-            f=QFont('Segoe UI');f.setPixelSize(size);f.setBold(i==0)
-            p.setPen(QColor('#112f4b' if not i else '#48657e'));p.setFont(f)
+            f=QFont(icons.family());f.setPixelSize(size);f.setBold(i==0)
+            p.setPen(QColor(c.ink if not i else c.muted));p.setFont(f)
             while p.fontMetrics().horizontalAdvance(v)>self.width()-30 and f.pixelSize()>11:
                 f.setPixelSize(f.pixelSize()-1);p.setFont(f)
             p.drawText(16,y,self.width()-24,24,Qt.AlignLeft|Qt.AlignVCenter,p.fontMetrics().elidedText(v,Qt.ElideRight,self.width()-24))

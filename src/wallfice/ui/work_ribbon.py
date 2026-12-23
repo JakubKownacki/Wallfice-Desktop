@@ -1,9 +1,10 @@
 """Compact command strip and lazy page previews shared by the document editors."""
 from .design.theme import bind as bind_theme, mark
+from .design.motion import FilmTabs
 from PySide6.QtCore import Qt,QSize,QTimer
 from PySide6.QtGui import QKeySequence,QShortcut,QIcon
 from PySide6.QtWidgets import (QFrame,QWidget,QLabel,QHBoxLayout,QVBoxLayout,QToolButton,QMenu,
-    QTabBar,QStackedWidget,QScrollArea,QListWidget,QListWidgetItem,QAbstractItemView,QSizePolicy)
+    QStackedWidget,QScrollArea,QListWidget,QListWidgetItem,QAbstractItemView,QSizePolicy)
 import logging
 from .word_icons import glyph
 
@@ -28,7 +29,7 @@ class Strip(QFrame):
         """.replace('ACCENT',accent),True)
         root=QVBoxLayout(self);root.setSpacing(0);root.setContentsMargins(2,1,2,1)
         self.top=QHBoxLayout();self.top.setSpacing(2);root.addLayout(self.top)
-        self.tabs=QTabBar();self.tabs.setExpanding(False);self.tabs.setDrawBase(False)
+        self.tabs=FilmTabs();self.tabs.setExpanding(False);self.tabs.setDrawBase(False)
         self.stack=QStackedWidget();self.tabs.currentChanged.connect(self.stack.setCurrentIndex)
         self.stack.setFixedHeight(52);root.addWidget(self.stack)
         self.hotkeys=[];self.bar=self.top
@@ -94,8 +95,7 @@ class Strip(QFrame):
         b.setToolButtonStyle(Qt.ToolButtonIconOnly if tiny else Qt.ToolButtonTextBesideIcon)
         b.setFocusPolicy(Qt.NoFocus);b.setAutoRaise(True)
         if primary:b.setObjectName('saveButton')
-        if primary:b.setIcon(glyph(icon,'white'))
-        else:mark(b,icon)
+        mark(b,icon)
         b.setIconSize(QSize(18,18))
         if fn:b.clicked.connect(lambda _:self.e.safe(fn))
         if key:self.hot(key,fn)

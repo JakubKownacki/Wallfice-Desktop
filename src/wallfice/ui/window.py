@@ -24,7 +24,6 @@ from PySide6.QtWidgets import (
     QMenu,
     QMessageBox,
     QProgressDialog,
-    QPushButton,
     QSizePolicy,
     QSplitter,
     QTableView,
@@ -45,6 +44,7 @@ from . import comparison
 from .office import Office
 from .icons import icon
 from .style import STYLE
+from .design.motion import HoverButton
 from .table_model import OfferTableModel
 
 
@@ -56,7 +56,7 @@ def label(text, name=None):
 
 
 def button(text, action=None, art=None, name=None):
-    b = QPushButton(text)
+    b = HoverButton(text)
     if art:
         b.setIcon(icon(art, "#ffffff" if name == "primary" else "#34465c"))
         b.setIconSize(QSize(20, 20))

@@ -11,7 +11,13 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from components import check, download
 
-BASE = 'https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/'
+BASE = 'https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/'
+
+
+def asset_url(name):
+    # The speech and Qwen files stay pinned to their original release.
+    tag = 'v3.0.0-rc.2' if name == 'Wallfice-Instaluj.exe' else 'v3.0.0-rc.1'
+    return BASE + tag + '/' + name
 
 
 def plain(path):
@@ -45,7 +51,7 @@ def transfer(folder, items, fetch=download):
         print(f'[{i}/{len(missing)}] {name}', flush=True)
         with tempfile.TemporaryDirectory(dir=folder) as temp:
             path = Path(temp)/'download.part'
-            fetch(dict(item, url=BASE+name), path)
+            fetch(dict(item, url=asset_url(name)), path)
             check(path, item['size'], item['sha256'])
             target = folder / name
             plain(target)

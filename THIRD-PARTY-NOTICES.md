@@ -20,3 +20,8 @@ Krajobraz jeziora wygenerowano na potrzeby Wallfice przy użyciu OpenAI. Ikony d
 * Sejf wykorzystuje istniejącą bibliotekę cryptography. Informacje o licencjach zainstalowanych pakietów pozostają w runtime/Lib/site-packages.
 
 Zestaw do oceny. Przed publiczną dystrybucją trzeba udokumentować komplet odpowiadających źródeł i warunki każdego modelu i składnika natywnego, w tym silnika mowy oraz zależności wskazanych w dotychczasowym audycie.
+
+### DM Sans
+
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts).
+Czcionki interfejsu DM Sans Regular i Bold są rozpowszechniane na licencji SIL Open Font License 1.1. Pełny tekst zawiera plik `src/wallfice/resources/DMSans-OFL.txt`.

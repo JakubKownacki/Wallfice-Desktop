@@ -56,11 +56,51 @@ def complete(db,r):
         with db:
             db.execute("INSERT OR IGNORE INTO home_alarm(item,stamp,lead,at_time,cycle,anchor) VALUES(?,?,?,?,0,?)",(r['id'],r['day'],r['lead'],r['at_time'],int(r['day'][-2:])))
             db.execute("UPDATE home_alarm SET done=1-done,later='',last='' WHERE item=?",(r['id'],))
-def snooze(db,r,now=None):
-    now=now or datetime.now()
+def time_conflicts(db, day, at, kind, ident=None):
+    """Match active appointments by start time. A bill's alert is not a meeting."""
+    if kind not in ("Spotkanie", "Termin"):
+        return [], None
+    slots = list(db.execute("""
+        SELECT d.title, coalesce(a.at_time, '09:00') AS start
+        FROM dom_items d LEFT JOIN home_alarm a ON a.item=d.id AND a.stamp=d.day
+        WHERE d.day=? AND d.id!=? AND d.kind IN ('Spotkanie','Termin')
+          AND coalesce(a.done, 0)=0 ORDER BY d.id
+        """, (day, ident or -1)))
+    conflicts = [title for title, start in slots if start == at]
+    if not conflicts:
+        return [], None
+    occupied = {start for _, start in slots}
+    hour, minute = map(int, at.split(":"))
+    for offset in range(hour * 60 + minute + 30, 24 * 60, 30):
+        later = f"{offset // 60:02}:{offset % 60:02}"
+        if later not in occupied:
+            return conflicts, later
+    return conflicts, None
+
+
+def snooze(db, r, now=None, *, minutes=60):
+    """Change only the alarm. The event, cycle and early warnings stay intact."""
+    now = now or datetime.now()
+    if minutes is None:
+        until = (now + timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0)
+    elif minutes in (15, 60, 180):
+        until = now + timedelta(minutes=minutes)
+    else:
+        raise ValueError("Wybierz dostępny czas odłożenia przypomnienia.")
     with db:
-        db.execute("INSERT OR IGNORE INTO home_alarm(item,stamp,lead,at_time,cycle,anchor) VALUES(?,?,?,?,0,?)",(r['id'],r['day'],r['lead'],r['at_time'],int(r['day'][-2:])))
-        db.execute("UPDATE home_alarm SET later=?,last='',done=0 WHERE item=?",((now+timedelta(hours=1)).isoformat(timespec='minutes'),r['id']))
+        current = db.execute("""
+            SELECT d.day, coalesce(a.done,0)
+            FROM dom_items d LEFT JOIN home_alarm a ON a.item=d.id AND a.stamp=d.day
+            WHERE d.id=?
+            """, (r["id"],)).fetchone()
+        if not current or current[0] != r["day"] or current[1]:
+            raise ValueError("Termin zmienił się lub jest załatwiony. Odśwież kalendarz.")
+        db.execute("INSERT OR IGNORE INTO home_alarm(item,stamp,lead,at_time,cycle,anchor) VALUES(?,?,?,?,0,?)",
+                   (r['id'], r['day'], r['lead'], r['at_time'], int(r['day'][-2:])))
+        db.execute("UPDATE home_alarm SET later=?,last='' WHERE item=?",
+                   (until.isoformat(timespec='minutes'), r['id']))
+
+
 def pending(db,now=None):
     now=now or datetime.now();arr=[]
     for r in entries(db):

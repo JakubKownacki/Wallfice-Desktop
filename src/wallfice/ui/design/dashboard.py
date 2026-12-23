@@ -3,11 +3,10 @@
 from datetime import date, timedelta
 import json
 from pathlib import Path
-from PySide6.QtCore import Qt, QSize, QTimer, QEvent, QVariantAnimation, QDate
+from PySide6.QtCore import Qt, QSize, QTimer, QEvent, QDate
 from PySide6.QtGui import (
     QPainter,
     QColor,
-    QLinearGradient,
     QPen,
     QPixmap,
     QKeySequence,
@@ -37,7 +36,7 @@ from wallfice.office import hub, planner, guard, intent, memory
 from ..dom_widgets import label, btn, row, guarded, notice
 from ..word_icons import glyph
 from ..tool_catalog import metadata, GROUPS
-from . import theme, icons
+from . import theme, icons, motion
 from .library import Recent, library, entries, open_entry, read_list
 
 DEFAULTS = ("scan", "pdf", "cleanup", "project_estimate")
@@ -90,7 +89,7 @@ def title(text):
     return t
 
 
-class Tile(QPushButton):
+class Tile(motion.HoverButton):
     def __init__(self, s, key):
         super().__init__()
         self.s = s
@@ -100,67 +99,37 @@ class Tile(QPushButton):
         self.setToolTip(metadata(key)[2])
         self.setObjectName("create_" + key)
         self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Expanding)
-        self.setMinimumHeight(124)
+        self.setProperty("role", "create")
         self.clicked.connect(guarded(self, lambda: s.h.new_doc(NEW[key])))
-        self.anim = QVariantAnimation(self)
-        self.anim.setDuration(145)
-        self.anim.setStartValue(0.0)
-        self.anim.setEndValue(1.0)
-        self.anim.valueChanged.connect(lambda _: self.update())
-
-    def enterEvent(self, e):
-        if self.s.h.motion:
-            self.anim.setDirection(QVariantAnimation.Direction.Forward)
-            self.anim.start()
-        super().enterEvent(e)
-
-    def leaveEvent(self, e):
-        self.anim.setDirection(QVariantAnimation.Direction.Backward)
-        self.anim.start()
-        super().leaveEvent(e)
 
     def paintEvent(self, e):
         c = self.s.h.colours
+        kind = NEW[self.key]
+        lift = self.lift() if not self.isDown() else 0
+        hot = self.hasFocus() or self.underMouse()
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        r = self.rect().adjusted(2, 2, -2, -2)
-        tint = QColor(icons.TONES[NEW[self.key]][1])
-        g = QLinearGradient(0, 0, 0, self.height())
-        g.setColorAt(0, QColor(c.paper))
-        g.setColorAt(1, QColor(c.rail))
-        p.setBrush(g)
-        p.setPen(
-            QPen(
-                QColor(c.accent if self.hasFocus() or self.underMouse() else c.line),
-                2 if self.hasFocus() else 1,
-            )
-        )
-        p.drawRoundedRect(r, 16, 16)
-        tint.setAlpha(13 + int(21 * (self.anim.currentValue() or 0)))
-        p.setBrush(tint)
-        p.setPen(Qt.NoPen)
-        p.drawRoundedRect(r, 16, 16)
-        n = min(104, self.height() - 47, self.width() - 20)
-        icons.paper(NEW[self.key]).paint(
-            p,
-            (self.width() - n) // 2,
-            (self.height() - n - 26) // 2 - int(3 * (self.anim.currentValue() or 0)),
-            n,
-            n,
-        )
-        f = p.font()
-        f.setPixelSize(15 if self.width() > 123 else 13)
-        f.setBold(True)
-        p.setFont(f)
+        r = self.rect().adjusted(2, 4 - round(2 * lift), -2, -2 - round(2 * lift))
+        p.setPen(QPen(QColor(c.accent if hot else c.line), 2 if hot else 1))
+        p.setBrush(QColor(c.rail))
+        p.drawRoundedRect(r, 15, 15)
+        if c != theme.HIGH:
+            tint = QColor(icons.TONES[kind][0])
+            tint.setAlpha((47 if c == theme.LIGHT else 26) + round(34 * lift))
+            p.setBrush(tint)
+            p.setPen(Qt.NoPen)
+            p.drawRoundedRect(r, 15, 15)
+        n = max(8, min(106, self.height() - 52, self.width() - 24))
+        center = self.height() / 2
+        p.save()
+        p.translate(self.width() / 2, center - 14 - lift * 4)
+        p.rotate(-7 * lift)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        icons.paper(kind).paint(p, -n // 2, -n // 2, n, n)
+        p.restore()
+        p.setFont(icons.display_font(15 if self.width() > 123 else 13))
         p.setPen(QColor(c.ink))
-        p.drawText(
-            0,
-            self.height() - 42,
-            self.width(),
-            30,
-            Qt.AlignCenter,
-            self.accessibleName(),
-        )
+        p.drawText(0, round(center + n / 2 - 9), self.width(), 28, Qt.AlignCenter, self.accessibleName())
         p.end()
 
 
@@ -172,9 +141,9 @@ class Dashboard(QWidget):
         box = QVBoxLayout(self)
         box.setContentsMargins(2, 4, 2, 4)
         box.setSpacing(14)
-        self.hero = QWidget()
+        self.hero = motion.Hero(self.h)
         v = QVBoxLayout(self.hero)
-        v.setContentsMargins(8, 4, 0, 8)
+        v.setContentsMargins(27, 15, 18, 18)
         v.setSpacing(5)
         heading = label("Twoje biuro")
         heading.setObjectName("headline")
@@ -182,15 +151,17 @@ class Dashboard(QWidget):
         sub = label("Wszystko, czego potrzebujesz do pracy")
         sub.setObjectName("tagline")
         v.addWidget(sub)
-        v.addSpacing(9)
+        v.addSpacing(6)
         op = btn("  Otwórz plik     ›", self.h.openfile, "FolderOpen", "go")
         op.setIconSize(QSize(23, 23))
         op.setObjectName("openLocal")
         def project():
             from .project import open_project
             open_project(s, self.h.w)
-        self.new_project = btn("Utwórz projekt", project, "Grid2X2")
+        self.new_project = btn("  Utwórz projekt", project)
         self.new_project.setObjectName("newLocalProject")
+        self.new_project.setIcon(glyph("Grid2X2", "#ffffff"))
+        self.new_project.setIconSize(QSize(18, 18))
         self.new_project.setToolTip("Z jednego opisu utwórz prezentację, stronę, kosztorys i dokumenty.")
         v.addLayout(row(op, self.new_project, None))
         box.addWidget(self.hero)
@@ -215,10 +186,9 @@ class Dashboard(QWidget):
         mid.addLayout(row((self.headline, 1), self.resume, self.all))
         self.recents = Recent(s)
         mid.addWidget(self.recents, 1)
-        self.empty = label(
+        self.empty = motion.EmptyPanel(label(
             "Otwarte pliki i szkice projektu pojawią się tutaj.", "mini", True
-        )
-        self.empty.setAlignment(Qt.AlignCenter)
+        ), files=True)
         mid.addWidget(self.empty, 1)
         quick, q = frame()
         edit = btn("•••", self.customize, role="link")
@@ -229,6 +199,10 @@ class Dashboard(QWidget):
         self.quick.setSpacing(10)
         q.addLayout(self.quick, 1)
         self.panels = [new, day, files, quick]
+        for panel in self.panels:
+            panel.setMaximumHeight(430)
+        self.hero.setMaximumHeight(265)
+        box.addStretch(0)
         self.mode = None
         self.reflow(1050)
         self.shortcuts()
@@ -268,6 +242,7 @@ class Dashboard(QWidget):
     def resizeEvent(self, e):
         super().resizeEvent(e)
         self.reflow(self.width())
+        self.hero.setMinimumHeight(min(250, self.height() // 5) if self.mode[0] else 0)
 
     def shortcuts(self):
         from ..launchpad import ALL
@@ -289,20 +264,28 @@ class Dashboard(QWidget):
             b.setAccessibleName(name)
             b.setToolTip(name + " · " + desc)
             b.setObjectName("quick_" + key)
-            b.setIcon(
-                glyph(
-                    art,
-                    ("#00868a", "#d53f5c", "#9853ca", "#cd8b13")[i]
-                    if self.h.colours == theme.LIGHT
-                    else self.h.colours.accent,
-                )
-            )
-            b.setIconSize(QSize(29, 29))
+            b.setProperty("shortcutTile", True)
+            tone = (icons.SEA, icons.CORAL, icons.LILAC, icons.SUN)[i]
+            b.setIcon(motion.badge(glyph(art, icons.INK), tone)
+                      if self.h.colours != theme.HIGH else glyph(art, theme.HIGH.accent))
+            b.setIconSize(QSize(35, 35))
             b.setMinimumHeight(65)
             b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Expanding)
             if key not in CAPTIONS:
                 b.setText(b.fontMetrics().elidedText(name, Qt.ElideRight, 114))
             self.quick.addWidget(b, i // 2, i % 2)
+
+    def set_shortcut(self, key, slot):
+        """Swap existing shortcuts instead of duplicating or losing one."""
+        from ..launchpad import ALL
+        keys = list(self.keys)
+        if key not in ALL or not 0 <= slot < len(keys):
+            raise ValueError("Wybierz narzędzie i miejsce na pulpicie.")
+        if key in keys:
+            keys[keys.index(key)] = keys[slot]
+        keys[slot] = key
+        hub.put(self.s.store, 0, "quick3", json.dumps(keys))
+        self.shortcuts()
 
     def customize(self):
         from ..launchpad import ALL
@@ -398,21 +381,15 @@ class Dashboard(QWidget):
         self._empty_tasks = not items
         if not items:
             t = label("Nie masz obecnie spraw wymagających uwagi", "mini", True)
-            t.setAlignment(Qt.AlignCenter)
-            self.tasks.addWidget(t, 1)
+            self.tasks.addWidget(motion.EmptyPanel(t), 1)
         for i, (name, detail, art, fn) in enumerate(items[:3]):
             b = btn("", fn, role="item")
             b.setMinimumHeight(46)
             b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-            b.setIcon(
-                glyph(
-                    art,
-                    ("#a7710a", "#286ac1", "#9356c1")[i]
-                    if self.h.colours == theme.LIGHT
-                    else self.h.colours.accent,
-                )
-            )
-            b.setIconSize(QSize(25, 25))
+            tone = (icons.LIME, icons.SKY, icons.LILAC)[i]
+            b.setIcon(motion.badge(glyph(art, icons.INK), tone)
+                      if self.h.colours != theme.HIGH else glyph(art, theme.HIGH.accent))
+            b.setIconSize(QSize(32, 32))
             b.setText(
                 "\n".join(
                     b.fontMetrics()
@@ -442,7 +419,7 @@ def settings(s):
     v.addWidget(title("Ustawienia"))
     controls = QHBoxLayout()
     for name, key, default in [
-        ("Krajobraz na pulpicie", "lake3", "1"),
+        ("Krajobraz na pulpicie", "lake3", "0"),
         ("Animacje", "motion3", "1"),
     ]:
         b = QCheckBox(name)
@@ -513,6 +490,7 @@ def navigation(h, root):
     v.setSpacing(6)
     h.rail.setWidget(rail)
     h.logo = QLabel()
+    h.logo.setAccessibleName("Wallfice")
     h.logo.setAlignment(Qt.AlignCenter)
     v.addWidget(h.logo)
     v.addSpacing(15)
@@ -586,8 +564,10 @@ def navigation(h, root):
     h.search.setAccessibleName("Szukaj plików, narzędzi i poleceń · Ctrl+K")
     h.search.addAction(glyph("Search", "#487789"), QLineEdit.LeadingPosition)
     h.connection = btn("Praca lokalna", lambda: h.start.run("project_privacy"))
+    h.connection.setObjectName("connection")
     h.connection.setAccessibleName("Prywatność i połączenia")
     h.options = btn("•••", lambda: None)
+    h.options.setObjectName("commandMenu")
     h.options.setAccessibleName("Pliki i polecenia")
     h.options.setToolTip("Załączniki, dyktowanie i profile skrótów")
     menu = QMenu(h.options)
@@ -634,7 +614,7 @@ def changed(h, text):
 
 
 def suggest(h):
-    from ..launchpad import ALL, tool_matches
+    from ..launchpad import ALL, tool_results
     from ..simple_home import source_view
 
     s = h.start
@@ -660,16 +640,21 @@ def suggest(h):
     if any(w in needle.split() for w in ("sejf","sejfu","zaszyfruj","odszyfruj","szyfrowanie")):
         from .vault import show as vault
         add("Prywatność", "Sejf · szyfruj lub otwórz kopię", lambda:vault(s))
-    keys = [key for key in ALL if tool_matches(key, q)]
+    keys, corrected = tool_results(q)
+    h.suggested_tools = set()
+    favorites = read_list(s.store, 0, "favorite3")
     recent = read_list(s.store, 0, "local_actions")
     for key in sorted(
-        keys, key=lambda k: (intent.clean(ALL[k]) != needle, k not in recent)
+        keys, key=lambda k: (intent.clean(ALL[k]) != needle, k not in favorites, k not in recent)
     )[:15]:
         add(
-            "Ostatnio" if key in recent else "Narzędzie",
+            "Czy chodziło o" if corrected else "★ Ulubione" if key in favorites
+            else "Ostatnio" if key in recent else "Narzędzie",
             ALL[key],
             lambda k=key: s.run(k),
         )
+        if corrected:
+            h.suggested_tools.add(h.selection[-1])
     for name, *keys in SETTINGS:
         if all(word in intent.clean(name + " ustawienia") for word in needle.split()):
             add("Ustawienia", name, lambda name=name: show_settings(s, name))
@@ -737,7 +722,7 @@ def activate(h):
     if not h.matches.isVisible() or not h.selection:
         return
     idx = h.matches.currentRow()
-    if idx < 0 and len(h.selection) > 1:
+    if idx < 0 and (len(h.selection) > 1 or h.selection[0] in getattr(h, "suggested_tools", ())):
         h.matches.setCurrentRow(0)
         return
     if h.search_project != h.w.project:
@@ -751,30 +736,5 @@ def activate(h):
 
 def backdrop(h):
     p = QPainter(h)
-    c = h.colours
-    g = QLinearGradient(0, 0, h.width(), h.height())
-    g.setColorAt(0, QColor(c.base))
-    g.setColorAt(1, QColor("#b2dfe8" if c == theme.LIGHT else c.rail))
-    p.fillRect(h.rect(), g)
-    if (
-        h.show_lake
-        and h.tabs.currentIndex() == 6
-        and h.start.pages.currentWidget() == h.start.dashboard
-    ):
-        height = max(250, min(370, h.height() // 3 + 40))
-        p.drawPixmap(0, 0, h.width(), height, h.lake)
-        fade = QLinearGradient(0, 0, h.width(), 0)
-        left = QColor(c.base)
-        fade.setColorAt(0, left)
-        left.setAlpha(215)
-        fade.setColorAt(0.24, left)
-        left.setAlpha(0 if c == theme.LIGHT else 140)
-        fade.setColorAt(0.66, left)
-        p.fillRect(0, 0, h.width(), height, fade)
-        fade = QLinearGradient(0, height * 0.72, 0, height)
-        left = QColor(c.base)
-        fade.setColorAt(1, left)
-        left.setAlpha(0)
-        fade.setColorAt(0, left)
-        p.fillRect(0, 0, h.width(), height, fade)
+    p.fillRect(h.rect(), QColor(h.colours.base))
     p.end()

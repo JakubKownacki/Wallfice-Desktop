@@ -48,7 +48,7 @@ class ProjectDialog(QDialog):
         body = QVBoxLayout(self)
         body.setContentsMargins(18, 14, 18, 16)
         body.setSpacing(10)
-        head = label("Utwórz projekt" if not sheet else "Z kosztorysu do gotowych plików")
+        head = label("Utwórz projekt" if not sheet else "Z kosztorysu do gotowych plików", "heading")
         head.setObjectName("projectHeading")
         body.addWidget(head)
         area = QScrollArea()

@@ -16,4 +16,4 @@ wallfice = "wallfice.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-wallfice = ["resources/word-icons/*.png", "resources/slownik/*", "resources/*.html", "resources/*.png", "resources/*.jpg", "resources/*.txt", "resources/*.ico", "resources/*.pdf", "resources/*.eml", "resources/tessdata/*.traineddata", "resources/fala/*.wav"]
+wallfice = ["resources/word-icons/*.png", "resources/slownik/*", "resources/*.html", "resources/*.png", "resources/*.jpg", "resources/*.txt", "resources/*.ttf", "resources/*.ico", "resources/*.pdf", "resources/*.eml", "resources/tessdata/*.traineddata", "resources/fala/*.wav"]

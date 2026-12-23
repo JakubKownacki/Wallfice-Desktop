@@ -3,7 +3,7 @@ import hashlib
 from pathlib import Path
 import tempfile
 import unittest
-from download_usb import transfer
+from download_usb import transfer, asset_url
 
 class Download(unittest.TestCase):
     def setUp(self):
@@ -16,6 +16,11 @@ class Download(unittest.TestCase):
     def fetch(self, meta, path):
         self.calls.append(meta['name'])
         path.write_bytes(b'abc')
+
+    def test_rc2_sources(self):
+        self.assertIn('/v3.0.0-rc.2/Wallfice-Instaluj.exe', asset_url('Wallfice-Instaluj.exe'))
+        for name in ('Wallfice-Mowa.001', 'Wallfice-Qwen.005'):
+            self.assertIn('/v3.0.0-rc.1/' + name, asset_url(name))
 
     def test_resume(self):
         transfer(self.dest, self.items[:1], self.fetch)

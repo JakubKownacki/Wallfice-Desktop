@@ -3,11 +3,16 @@
 The catalog presents applets and editor families. Individual editing commands
 stay in their editors; opening a tool never grants AI permission to run it.
 """
+import json
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,
-    QComboBox,QLineEdit,QScrollArea,QPushButton,QSizePolicy)
+    QComboBox,QLineEdit,QScrollArea,QSizePolicy)
 from .dom_widgets import label,btn,guarded
 from .design.guides import GUIDES
+from .design.library import read_list
+from wallfice.office import hub
+from .design import icons, motion, theme
+from .word_icons import glyph
 
 PROJECT_TOOLS={
  'project_question':('Zapytaj AI o projekt','MessageSquarePlus','Pytania i praca z dokumentami projektu'),
@@ -108,10 +113,9 @@ def requirements(key):
     if key.startswith('project_'):return 'Aktywny projekt lokalny'
     return 'Na komputerze'
 
-class ToolCard(QPushButton):
+class ToolCard(motion.HoverButton):
     """Native button semantics, full text for screen readers and two visible lines."""
-    def __init__(self, key, start):
-        from .design import theme
+    def __init__(self, key, start, group=0):
         from PySide6.QtCore import QSize
         name,art,desc=metadata(key)
         super().__init__(name)
@@ -122,16 +126,36 @@ class ToolCard(QPushButton):
         self.setCursor(Qt.PointingHandCursor)
         self.setIconSize(QSize(23,23))
         self.setMinimumHeight(64)
-        theme.mark(self,art)
+        self.tone = icons.GROUP_COLOURS[group % len(icons.GROUP_COLOURS)]
+        self.art = art
+        self.setIcon(glyph(art, icons.INK))
         self.clicked.connect(guarded(self,lambda:start.run(key)))
+        from PySide6.QtWidgets import QToolButton
+        self.star = QToolButton(self)
+        self.star.setObjectName("favoriteStar")
+        self.star.setCheckable(True)
+        self.star.setFixedSize(30, 30)
+        self.star.setCursor(Qt.PointingHandCursor)
+        self.star.setFocusPolicy(Qt.ClickFocus)
+        self.set_favorite(False)
+
+    def set_favorite(self, active):
+        self.star.setChecked(active)
+        self.star.setText("★" if active else "☆")
+        prompt = "Usuń z ulubionych" if active else "Dodaj do ulubionych"
+        self.star.setAccessibleName(prompt + " · " + self.text())
+        self.star.setToolTip(prompt + "   Ctrl+D")
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.star.move(self.width() - 38, (self.height() - 30) // 2)
 
     def sizeHint(self):
         from PySide6.QtCore import QSize
         m=self.fontMetrics()
-        return QSize(max(340,m.horizontalAdvance(self.text())+80),max(62,m.height()*2+24))
+        return QSize(max(340,m.horizontalAdvance(self.text())+111),max(62,m.height()*2+24))
 
     def paintEvent(self, ev):
-        from .design.theme import current
         from PySide6.QtWidgets import QStyleOptionButton,QStylePainter,QStyle
         from PySide6.QtGui import QIcon,QColor
         from PySide6.QtCore import QRect
@@ -141,13 +165,19 @@ class ToolCard(QPushButton):
         opt.icon=QIcon()
         painter=QStylePainter(self)
         painter.drawControl(QStyle.CE_PushButton,opt)
-        c=current()
+        c=theme.current()
         y=self.height()//2
         painter.setPen(Qt.NoPen)
-        painter.setBrush(QColor(c.active if self.underMouse() else c.rail))
-        painter.drawRoundedRect(QRect(11,y-19,38,38),11,11)
-        self.icon().paint(painter,QRect(19,y-11,22,22))
-        width=max(0,self.width()-73)
+        painter.setRenderHint(QStylePainter.Antialiasing)
+        painter.save()
+        painter.translate(31, y - 2*self.lift())
+        painter.rotate(-6*self.lift())
+        painter.setBrush(QColor(c.rail if c == theme.HIGH else self.tone))
+        painter.drawRoundedRect(QRect(-19,-19,38,38),12,12)
+        icon = glyph(self.art,c.accent) if c == theme.HIGH else self.icon()
+        icon.paint(painter,QRect(-11,-11,22,22))
+        painter.restore()
+        width=max(0,self.width()-105)
         font=self.font()
         for title,txt in ((True,self.text()),(False,self.guide)):
             font.setBold(title)
@@ -164,6 +194,7 @@ class Catalog(QWidget):
         super().__init__(start)
         from .launchpad import ALL
         self.start=start
+        self.store = getattr(start, "store", None)
         self.groups=groups_for(ALL)
         self.buttons={}
         self.blocks=[]
@@ -171,7 +202,7 @@ class Catalog(QWidget):
         self.setObjectName('completeCatalog')
         root=QVBoxLayout(self);root.setContentsMargins(0,0,0,0);root.setSpacing(8)
         head=QHBoxLayout()
-        head.addWidget(label('Wszystkie narzędzia','title'),1)
+        head.addWidget(label('Wszystkie narzędzia','heading'),1)
         self.total=label('','mini');head.addWidget(self.total);root.addLayout(head)
         filters=QHBoxLayout()
         self.search=QLineEdit();self.search.setClearButtonEnabled(True)
@@ -180,7 +211,8 @@ class Catalog(QWidget):
         self.category=QComboBox();self.category.setAccessibleName('Kategoria narzędzi')
         self.category.addItem('Wszystkie kategorie')
         for title,_ in self.groups:self.category.addItem(title)
-        self.category.addItems(['Ulubione','Ostatnio używane'])
+        if self.store is not None:
+            self.category.addItems(['Ulubione','Ostatnio używane'])
         filters.addWidget(self.search,1);filters.addWidget(self.category);root.addLayout(filters)
         self.scroll=QScrollArea();self.scroll.setWidgetResizable(True)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -188,7 +220,7 @@ class Catalog(QWidget):
         self.scroll.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding)
         content=QWidget();self.scroll.setWidget(content)
         content.setObjectName('surface');body=QVBoxLayout(content);body.setContentsMargins(6,5,6,6);body.setSpacing(9)
-        for title,keys in self.groups:
+        for group,(title,keys) in enumerate(self.groups):
             section=QWidget();section.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Maximum)
             stack=QVBoxLayout(section);stack.setContentsMargins(0,0,0,0);stack.setSpacing(5)
             stack.addWidget(label(title,'accent'))
@@ -196,11 +228,15 @@ class Catalog(QWidget):
             stack.addLayout(grid)
             for key in keys:
                 name,art,desc=metadata(key)
-                b=ToolCard(key,start)
+                b=ToolCard(key,start,group)
                 b.setObjectName('catalog_'+key)
-                b.setToolTip(name+'\n'+GUIDES[key]+' · '+requirements(key)+'\nPrawy przycisk myszy — ulubione')
-                b.setContextMenuPolicy(Qt.CustomContextMenu)
+                b.setToolTip(name+'\n'+GUIDES[key]+' · '+requirements(key)+'\nPrawy przycisk myszy — szybkie działania')
+                if self.store is None:
+                    b.star.hide()
+                else:
+                    b.setContextMenuPolicy(Qt.CustomContextMenu)
                 b.customContextMenuRequested.connect(lambda pt,k=key:self.favorite(k,pt))
+                b.star.clicked.connect(guarded(self, lambda k=key: self.toggle_favorite(k)))
                 b.installEventFilter(self)
                 b.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
                 self.buttons[key]=b
@@ -208,7 +244,7 @@ class Catalog(QWidget):
         body.addStretch();root.addWidget(self.scroll)
         self.empty=label('Nie znaleziono narzędzia. Zmień wyszukiwanie lub kategorię.','mini',True)
         root.addWidget(self.empty)
-        self.info=label('Wskaż narzędzie, aby sprawdzić wymagania. Prawy przycisk myszy zmienia ulubione.','mini',True)
+        self.info=label('Gwiazdka dodaje do ulubionych. Prawym przyciskiem myszy przypiszesz skrót na pulpicie.','mini',True)
         root.addWidget(self.info)
         from PySide6.QtGui import QShortcut
         QShortcut("Ctrl+F",self,activated=self.focus,context=Qt.WidgetWithChildrenShortcut)
@@ -218,24 +254,48 @@ class Catalog(QWidget):
         self.refresh()
     def eventFilter(self,obj,event):
         from PySide6.QtCore import QEvent
+        if event.type() == QEvent.KeyPress and event.key() == Qt.Key_D and event.modifiers() == Qt.ControlModifier:
+            if not event.isAutoRepeat():
+                self.toggle_favorite(obj.objectName()[8:])
+            return True
         if event.type() in (QEvent.Enter,QEvent.FocusIn) and hasattr(self,'info'):
             k=obj.objectName()[8:]
             if k in self.buttons:self.info.setText(GUIDES[k]+'   ·   '+requirements(k))
         return False
 
-    def favorite(self,key,pos):
+    def toggle_favorite(self, key):
+        store = self.store
+        if store is None:
+            return
+        pins = read_list(store, 0, 'favorite3')
+        if key in pins:
+            pins.remove(key)
+        else:
+            pins.append(key)
+        hub.put(store, 0, 'favorite3', json.dumps(pins))
+        self.buttons[key].set_favorite(key in pins)
+        self.refresh()
+
+    def favorite(self, key, pos):
         from PySide6.QtWidgets import QMenu
-        from wallfice.office import hub
-        from .design.library import read_list
-        import json
-        store=self.start.store
-        pins=read_list(store,0,'favorite3')
-        m=QMenu(self);a=m.addAction('Usuń z ulubionych' if key in pins else 'Dodaj do ulubionych')
-        if m.exec(self.buttons[key].mapToGlobal(pos))==a:
-            if key in pins:pins.remove(key)
-            else:pins.append(key)
-            hub.put(store,0,'favorite3',json.dumps(pins));self.refresh()
-        m.deleteLater()
+        card = self.buttons[key]
+        menu = QMenu(self)
+        favorite = menu.addAction("Usuń z ulubionych" if card.star.isChecked() else "Dodaj do ulubionych")
+        slots = menu.addMenu("Szybkie działania na pulpicie")
+        dashboard = self.start.dashboard
+        choices = {}
+        for i, current in enumerate(dashboard.keys):
+            choice = slots.addAction(f"{i+1}.  {metadata(current)[0]}")
+            choice.setEnabled(key != current)
+            choices[choice] = i
+        selected = menu.exec(card.mapToGlobal(pos))
+        menu.deleteLater()
+        if selected == favorite:
+            self.toggle_favorite(key)
+        elif selected in choices:
+            i = choices[selected]
+            dashboard.set_shortcut(key, i)
+            self.info.setText(f"Na pulpicie w miejscu {i+1} jest teraz „{card.text()}”.")
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -246,24 +306,32 @@ class Catalog(QWidget):
             self.columns=columns
             self.refresh()
     def refresh(self,*_):
-        from .launchpad import ALL,tool_matches
+        from .launchpad import ALL,tool_results
         query=self.search.text();category=self.category.currentIndex()
         special=None
         if category>len(self.groups):
-            from .design.library import read_list
-            special=read_list(self.start.store,0,'favorite3' if category==len(self.groups)+1 else 'local_actions')
+            special=read_list(self.store,0,'favorite3' if category==len(self.groups)+1 else 'local_actions')
         state=(query,category,self.columns,tuple(special or ()))
         if getattr(self,'last_filter',None)==state:
             return
         self.last_filter=state
         self.visible_keys=[]
+        pins = set(read_list(self.store, 0, "favorite3")) if self.store is not None else set()
+        candidates = [k for i, (_, keys) in enumerate(self.groups, 1)
+                      if not category or special is not None or category == i
+                      for k in keys if special is None or k in special]
+        results, self.corrected = tool_results(query, candidates)
+        matches = set(results)
+        for k in results:
+            if self.buttons[k].star.isChecked() != (k in pins):
+                self.buttons[k].set_favorite(k in pins)
         # Retain the grid when a whole group is filtered out. Hiding the parent
         # is enough. Reflow individual buttons only if their positions change.
         for i,(section,grid,keys) in enumerate(self.blocks,1):
             if category and special is None and category!=i:
                 section.hide()
                 continue
-            shown=tuple(k for k in keys if (special is None or k in special) and tool_matches(k,query))
+            shown=tuple(k for k in keys if k in matches)
             if not shown:
                 section.hide()
                 continue
@@ -284,11 +352,12 @@ class Catalog(QWidget):
             section.positions=current
             section.show()
             self.visible_keys.extend(shown)
-        self.total.setText(f'{len(self.visible_keys)} / {len(ALL)}')
+        prefix = "Podobne wyniki   ·   " if self.corrected else ""
+        self.total.setText(prefix + f'{len(self.visible_keys)} / {len(ALL)}')
         self.empty.setVisible(not self.visible_keys)
         self.scroll.verticalScrollBar().setValue(0)
     def activate_first(self):
-        if len(self.visible_keys)==1:self.buttons[self.visible_keys[0]].click()
+        if not self.corrected and len(self.visible_keys)==1:self.buttons[self.visible_keys[0]].click()
         elif self.visible_keys:
             b=self.buttons[self.visible_keys[0]];self.scroll.ensureWidgetVisible(b);b.setFocus()
     def focus(self):
