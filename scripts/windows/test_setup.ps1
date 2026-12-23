@@ -101,12 +101,12 @@ if ((Test-Path (Join-Path $root 'Sprawdz-Wallfice.cmd')) -or (Test-Path (Join-Pa
 if ($LASTEXITCODE -ne 0) { throw 'Nieudany test programu na Windows' }
 & $python -I -B -X utf8 (Join-Path $PSScriptRoot '../review/resources.py') $root
 if ($LASTEXITCODE -ne 0) { throw 'Błędny zasób po instalacji' }
-$env:QT_QPA_PLATFORM = 'offscreen'
-& $python -I -B -X utf8 (Join-Path $PSScriptRoot '../../tests/test_candidate_integrity.py') -v
-if ($LASTEXITCODE -ne 0) { throw 'Nieudane testy kandydata po instalacji' }
-# Use the native Windows font backend for searchable PDF text and UI rendering.
+# Candidate layout assertions depend on the Windows font backend, like PDF rendering.
+# The separate Ubuntu regression job still covers Qt offscreen.
 $env:QT_QPA_PLATFORM = 'windows'
 try {
+    & $python -I -B -X utf8 (Join-Path $PSScriptRoot '../../tests/test_candidate_integrity.py') -v
+    if ($LASTEXITCODE -ne 0) { throw 'Nieudane testy kandydata po instalacji' }
     & $python -I -B -X utf8 (Join-Path $PSScriptRoot '../../tests/test_wallfice12.py') -v
     if ($LASTEXITCODE -ne 0) { throw 'Testy regresji nie powiodły się' }
     & $python -I -B -X utf8 (Join-Path $PSScriptRoot '../../tests/test_final_candidate.py') -v
