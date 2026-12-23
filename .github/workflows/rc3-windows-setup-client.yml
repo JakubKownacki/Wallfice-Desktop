@@ -1,4 +1,4 @@
-name: Check RC3 assembly order and inspect web setup dialog on Windows 11 Arm64 (x64 emulation)
+name: Check directory activation timing after x64 Python exits on Windows 11 Arm64 (x64 emulation)
 on:
   push:
     branches: ['qa/rc3-windows-setup']
@@ -7,10 +7,6 @@ permissions:
 jobs:
   setup:
     if: github.repository == 'JakubKownacki/Wallfice-Desktop'
-    strategy:
-      fail-fast: false
-      matrix:
-        setup: [Windows-x64, USB]
     runs-on: windows-11-arm
     timeout-minutes: 35
     steps:
@@ -18,16 +14,15 @@ jobs:
         with:
           persist-credentials: false
       - name: Check client OS and disk
-        shell: powershell
+        shell: pwsh
         run: |
           $os = Get-CimInstance Win32_OperatingSystem
           Write-Host "$($os.Caption) $($os.BuildNumber) on $env:PROCESSOR_ARCHITECTURE"
           if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000) {throw 'Expected Windows 11'}
           Get-PSDrive -Name C | Select-Object Name,Free
-      - name: Check deployment state in the installer UI
-        shell: powershell
+      - name: Compare moves of temporary test folders with and without x64 Python
+        shell: pwsh
         env:
-          SETUP: ${{ matrix.setup }}
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: |
           $ErrorActionPreference = 'Stop'
@@ -41,78 +36,42 @@ jobs:
             $name = Split-Path -Leaf $Path
             if ((Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -ne $hashes[$name]) { throw "SHA-256 $name" }
           }
-          if ($env:SETUP -eq 'USB') {
-            $program = 'Wallfice-Instaluj.exe'
-          } else {
-            $program = 'Wallfice-3.0.0-Windows-x64.exe'
-          }
+          $program = 'Wallfice-3.0.0-Windows-x64.exe'
           $file = Join-Path $env:RUNNER_TEMP $program
           curl.exe -fsSL --retry 3 "$url/$program" -o $file
           if ($LASTEXITCODE) { throw 'Download failed' }
           Confirm-WallficeAsset $file
-          if ($env:SETUP -eq 'USB') {
-            # Include only the stage that NSIS produces BEFORE WriteUninstaller.
-            $diag = Join-Path $env:RUNNER_TEMP 'wf-inspect'
-            7z x -y "-o$diag" $file -bso0 -bsp0 '-xr!Odinstaluj.exe'
-            if ($LASTEXITCODE) { throw 'Extraction failed' }
-            $stage = (Get-ChildItem $diag -Recurse -Filter components.json).Directory.FullName
+          # Never touch an installation. Only move throwaway copies of the RC3 web runtime.
+          $root = Join-Path $env:RUNNER_TEMP ("wf-stage-" + [guid]::NewGuid().ToString("N"))
+          New-Item -ItemType Directory -Path $root | Out-Null
+          $diag = Join-Path $root 'input'
+          7z x -y "-o$diag" $file -bso0 -bsp0
+          if ($LASTEXITCODE) { throw 'Extraction failed' }
+          $source = (Get-ChildItem $diag -Recurse -Filter components.json).Directory.FullName
+          $failures = 0
+          for ($i=0; $i -lt 4; $i++) {
+            $stage = Join-Path $root "sample-$i.tmp"
+            $target = Join-Path $root "target-$i"
+            Copy-Item -Recurse -LiteralPath $source -Destination $stage
             $python = Join-Path $stage 'runtime/python.exe'
-            & $python -I -B -X utf8 -c "from pathlib import Path; import runpy,sys; root=Path(sys.argv[1]); runpy.run_path(str(root/'components.py'))['verify'](root)" $stage
-            if ($LASTEXITCODE) { throw 'Offline manifest mismatch' }
-            return
-          }
-          Add-Type -AssemblyName UIAutomationClient
-          Add-Type -AssemblyName UIAutomationTypes
-          Add-Type -TypeDefinition @'
-          using System;
-          using System.Runtime.InteropServices;
-          using System.Text;
-          public static class SetupButton {
-              [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h, int id);
-              [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
-              [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
-          }
-          '@
-          $install = Start-Process -FilePath $file -PassThru
-          $clicked = $false
-          for ($i=0; $i -lt 120; $i++) {
-              Start-Sleep -Milliseconds 250
-              $install.Refresh()
-              if ($install.HasExited) { break }
-              $button = [SetupButton]::GetDlgItem($install.MainWindowHandle,1)
-              if ($button -eq [IntPtr]::Zero) { continue }
-              $label = [Text.StringBuilder]::new(120)
-              $null = [SetupButton]::GetWindowText($button,$label,120)
-              if ($label.ToString().Replace('&','') -eq 'Instaluj') {
-                  $clicked = [SetupButton]::PostMessage($button,0xF5,[IntPtr]::Zero,[IntPtr]::Zero)
-                  break
-              }
-          }
-          if (!$clicked) { throw 'Brak przycisku Instaluj' }
-          Write-Host 'OK single Install click'
-          $hostWindow = [System.Windows.Automation.AutomationElement]::FromHandle($install.MainWindowHandle)
-          $condition = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $install.Id)
-          for ($i=0; $i -lt 240; $i++) {
-            if ($install.WaitForExit(3000)) { break }
-            $windows = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, $condition)
-            if ($windows.Count -gt 1 -or !$hostWindow.Current.IsEnabled) {
-              Start-Sleep -Seconds 2
-              if ($install.HasExited) { break }
-              $base = Join-Path $env:LOCALAPPDATA 'Programs\Wallfice'
-              if (Test-Path $base) {
-                foreach ($d in (Get-ChildItem $base -Directory)) {
-                  foreach ($f in @('components.py','Odinstaluj.exe','models','Wallfice.exe','components.json')) {
-                    Write-Host "Present $f $(Test-Path (Join-Path $d.FullName $f))"
-                  }
-                  Write-Host "File count $(($d | Get-ChildItem -File -Recurse | Measure-Object).Count)"
-                }
-              }
-              foreach ($w in $windows) {
-                $items = $w.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
-                $items | ForEach-Object { $_.Current.Name } | Where-Object { $_ -and $_ -notmatch 'https?://|token=|password' } | Select-Object -Last 14 | ForEach-Object { Write-Host "Setup text $($_.Substring(0,[Math]::Min(180,$_.Length)))" }
-              }
-              throw 'Installer is awaiting user attention'
+            if ($i -gt 0) {
+              & $python -I -B -X utf8 -c "import hashlib, json, ssl, shutil, zipfile; print('Runtime ready')"
+              if ($LASTEXITCODE) { throw 'Runtime failed' }
             }
+            $clock = [Diagnostics.Stopwatch]::StartNew()
+            $tries = 0
+            do {
+              $tries++
+              try {
+                [IO.Directory]::Move($stage,$target)
+                Write-Host "Move sample=$i attempt=$tries elapsedMS=$($clock.ElapsedMilliseconds) OK"
+                break
+              } catch {
+                $ex = $_.Exception.GetBaseException()
+                if ($tries -le 3) { Write-Host "Move sample=$i attempt=$tries elapsedMS=$($clock.ElapsedMilliseconds) error=$($ex.HResult) $($ex.GetType().Name)" }
+                if ($clock.ElapsedMilliseconds -gt 10000) { $failures++; break }
+                Start-Sleep -Milliseconds 100
+              }
+            } while ($true)
           }
-          if (!$install.HasExited -or $install.ExitCode) { throw 'Installer did not succeed' }
-          Write-Host 'Setup exited normally'
+          if ($failures) { throw 'One or more sample folders could not be moved within ten seconds' }
