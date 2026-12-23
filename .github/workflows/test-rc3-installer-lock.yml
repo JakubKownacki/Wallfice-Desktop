@@ -1,0 +1,88 @@
+name: RC3 temporary and persistent directory locks
+on:
+  push:
+    branches: ['qa/rc3-installer-lock']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop'
+    strategy:
+      fail-fast: false
+      matrix:
+        lock: [temporary, persistent]
+    runs-on: windows-11-arm
+    timeout-minutes: 18
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: rc3-installer-test
+          path: candidate
+          run-id: 51463672684
+          github-token: ${{ github.token }}
+      - name: Simulate an open staging directory on a disposable Windows 11 machine
+        env:
+          HOLD: ${{ matrix.lock }}
+          HOSTED: ${{ runner.environment }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $os = Get-CimInstance Win32_OperatingSystem
+          Write-Host "$($os.Caption) $($os.BuildNumber) on $env:PROCESSOR_ARCHITECTURE"
+          if ($env:HOSTED -ne 'github-hosted' -or $os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000) { throw 'Disposable Windows 11 runner required' }
+          $exe = (Resolve-Path 'candidate/Wallfice-3.0.0-Windows-x64.exe').Path
+          if ((Get-FileHash $exe).Hash -ne '4c9ab6db5ca520f78c9f47ce19ed475737a8afb86f2e0422241a48d363f6f7f2') { throw 'Unexpected installer' }
+          $base = Join-Path $env:LOCALAPPDATA 'Programs/Wallfice'
+          if (Test-Path $base) { throw 'A clean profile is required' }
+          $env:WALLFICE_HOME = Join-Path $env:RUNNER_TEMP 'wfqa-profile'
+          $root = Join-Path $base '3.0.0'
+          $app = Join-Path $root 'Wallfice.exe'
+          $remove = Join-Path $root 'Odinstaluj.exe'
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Wallfice-3.0.0'
+          $initial = Start-Process $exe -ArgumentList '/S' -Wait -PassThru
+          if ($initial.ExitCode -or !(Test-Path $app) -or !(Test-Path $key)) { throw 'Initial installation failed' }
+          $before = (Get-FileHash $app).Hash
+          $birth = (Get-Item $root).CreationTimeUtc
+          $profile = New-Item -ItemType Directory -Force $env:WALLFICE_HOME
+          $userFile = Join-Path $profile.FullName 'test-user-data.txt'
+          Set-Content $userFile 'proof'
+          $process = Start-Process $exe -ArgumentList '/S' -PassThru
+          $origin = [Environment]::CurrentDirectory
+          $stage = $null
+          for ($i=0; $i -lt 900; $i++) {
+            Start-Sleep -Milliseconds 100
+            if ($process.HasExited) { break }
+            $stage = Get-ChildItem -LiteralPath $base -Directory | Where-Object { $_.FullName -ne $root -and (Test-Path (Join-Path $_.FullName 'components.py')) } | Select-Object -First 1
+            if ($stage) { break }
+          }
+          if (!$stage) { throw 'Could not observe installer staging' }
+          try {
+            [Environment]::CurrentDirectory = $stage.FullName
+            $deadline = (Get-Date).AddMinutes(10)
+            while ([IO.Directory]::Exists($root) -and !$process.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 25 }
+            if ($process.HasExited -or [IO.Directory]::Exists($root)) { throw 'Did not observe the switch to a new directory' }
+            $timer = [Diagnostics.Stopwatch]::StartNew()
+            if ($env:HOLD -eq 'temporary') {
+              Start-Sleep -Milliseconds 850
+              if ($process.HasExited -or [IO.Directory]::Exists($root)) { throw 'Did not retain the transient lock' }
+            } elseif (!$process.WaitForExit(20000)) { throw 'Exceeded deadline for rollback' }
+          } finally {
+            [Environment]::CurrentDirectory = $origin
+          }
+          if (!$process.WaitForExit(60000)) { throw 'Installer did not exit' }
+          Write-Host "Switch observed. Mode=$env:HOLD Duration=$($timer.ElapsedMilliseconds)ms Exit=$($process.ExitCode)"
+          if ($env:HOLD -eq 'persistent') {
+            if ($process.ExitCode -ne 1 -or $timer.ElapsedMilliseconds -lt 2800) { throw 'Expected bounded retry and rollback' }
+            if ((Get-Item $root).CreationTimeUtc -ne $birth) { throw 'Original folder was not restored' }
+          } else {
+            if ($process.ExitCode -ne 0) { throw 'Temporary lock caused failure' }
+          }
+          if (!(Test-Path $key) -or (Get-FileHash $app).Hash -ne $before -or !(Test-Path $remove)) { throw 'Installation inconsistent' }
+          $python = Join-Path $root 'runtime/python.exe'
+          & $python -I -B -X utf8 -c "import json,sys,hashlib,pathlib;root=pathlib.Path(sys.executable).parents[1];m=json.loads((root/'components.json').read_text('utf8'));rows=[r for v in m.values() for r in v['files']];assert len(rows)==2189 and all(hashlib.sha256((root/r[0]).read_bytes()).hexdigest()==r[3] for r in rows);print('OK 2189 files')"
+          if ($LASTEXITCODE) {throw 'Component verification failed'}
+          Start-Sleep -Seconds 2
+          $un = Start-Process $remove -ArgumentList '/S' -Wait -PassThru
+          if ($un.ExitCode -or (Test-Path $app) -or (Test-Path $key) -or (Get-Content $userFile) -ne 'proof') { throw 'Profile or uninstallation failure' }
+          Write-Host "OK profile and uninstall after $env:HOLD lock"
