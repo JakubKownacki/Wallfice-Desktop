@@ -10,7 +10,7 @@ Privately include the affected version, Windows version, expected and observed b
 
 ## Supported scope
 
-Reports are welcome for the current source on main and the [public 3.0.0 RC2 prerelease](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/v3.0.0-rc.2). The prerelease is unsigned. Older private prototypes are outside the public release process. There is no guaranteed response time.
+Reports are welcome for the current source on main and the [public 3.0.0 RC3 prerelease](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/v3.0.0-rc.3). The prerelease is unsigned. Older private prototypes are outside the public release process. There is no guaranteed response time.
 
 ## Verifying a download
 

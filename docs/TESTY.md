@@ -1,8 +1,10 @@
-# Jak sprawdzić Wallfice 3.0.0 RC2
+# Jak sprawdzić Wallfice 3.0.0 RC3
 
 [Wyniki testów](RELEASE.md) · [Pobieranie](../README.md) · [Instrukcja](Instrukcja.md)
 
 Użyj osobnego projektu i kopii przykładowego dokumentu. Pliki EXE są niepodpisane. Zachowaj włączoną ochronę systemu. Testy nie wymagają podłączania poczty ani dużego modelu AI.
+
+[Próby nowego pulpitu, podziału, okien, Skupienia i samouczka](Proby-pracy-z-plikami.md)
 
 ## Katalog i pulpit
 

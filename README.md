@@ -5,27 +5,24 @@ Twórz dokumenty, arkusze i prezentacje, edytuj pliki PDF i dodawaj napisy do fi
 Pracuj na swoim komputerze, bez konta i bez Microsoft Office.</p>
 
 <p align="center">
-  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.2/Wallfice-3.0.0-Windows-x64.exe"><img src="docs/site/pobierz.svg" width="294" alt="Pobierz na Windows x64"></a>
-  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.2/Wallfice-3.0.0-USB.exe"><img src="docs/site/offline.svg" width="294" alt="Instaluj pełną wersję offline"></a>
+  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.3/Wallfice-3.0.0-Windows-x64.exe"><img src="docs/site/pobierz.svg" width="294" alt="Pobierz na Windows x64"></a>
+  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.3/Wallfice-3.0.0-USB.exe"><img src="docs/site/offline.svg" width="294" alt="Instaluj pełną wersję offline"></a>
 </p>
 
-<p align="center">3.0.0 RC2 · Windows x64 · Wersja testowa bez podpisu<br>
+<p align="center">3.0.0 RC3 · Windows x64 · Wersja testowa bez podpisu<br>
 <a href="https://jakubkownacki.github.io/Wallfice-Desktop/">Strona programu</a> · <a href="#którą-wersję-pobrać">Instalacja</a> · <a href="docs/RELEASE.md">Znane ograniczenia</a> · <a href="docs/README.en.md">English</a></p>
 
 https://github.com/user-attachments/assets/3e622f54-4259-40f7-b133-0f66aa2e9fc0
 
-## Co nowego w RC2?
+## Co nowego w RC3?
 
-Na nowym pulpicie ustawisz własne skróty. W plikach sprawdzisz, co się zmieniło, a w kalendarzu znajdziesz wolną godzinę.
+Otwórz cennik PDF, a obok niego ofertę. W menu karty wybierz **Pokaż obok**. Przesuń separator lub przenieś dokument do drugiego okna. Gdy chcesz zająć się pisaniem, włącz **Skupienie** skrótem Ctrl+Alt+J. Esc przywraca podział.
 
-[![Pulpit Wallfice z ostatnimi plikami, dzisiejszymi zadaniami i czterema edytorami](docs/site/desk.webp)](https://jakubkownacki.github.io/Wallfice-Desktop/#galeria)
+[![Cennik i oferta obok siebie w Wallfice](docs/site/rc3-obok.png)](docs/site/rc3-obok.png)
 
-| [Narzędzia](docs/site/tools.webp) | [Pliki](docs/site/files.webp) | [Kalendarz](docs/site/calendar.webp) |
-| --- | --- | --- |
-| [![Ulubione](docs/site/tools.webp)](docs/site/tools.webp) | [![Stan plików](docs/site/files.webp)](docs/site/files.webp) | [![Plan dnia](docs/site/calendar.webp)](docs/site/calendar.webp) |
-| Wyszukiwarka rozpozna literówkę. Gwiazdka oznaczy ulubione. Prawym przyciskiem przypiszesz skrót do jednego z czterech miejsc na pulpicie. | Sprawdzisz, których dokumentów brakuje i które się zmieniły. Wskażesz nowe położenie po przeniesieniu. Usuniesz wpis z historii bez kasowania pliku. | Zobaczysz dzisiejsze i zaległe sprawy. Przy dwóch terminach o tej samej godzinie dostaniesz inną propozycję. Przypomnienie odłożysz nawet do jutra. |
+Wybierz **Dostosuj pulpit**, żeby zmienić kolejność, widoczność i szerokość sekcji. W menu **Pomoc → Poznaj nowe funkcje** przećwiczysz pracę na przykładowych plikach.
 
-[Instrukcja](docs/Instrukcja.md#nowości-w-rc2) · [Galeria](docs/Galeria.md)
+[Instrukcja](docs/Instrukcja.md#nowości-w-rc3) · [Galeria](docs/Galeria.md)
 
 ## Od pomysłu do gotowych plików
 
@@ -55,13 +52,13 @@ Obraz i wyniki zapisuj na **innym dysku fizycznym**. Odzyskanie danych zależy o
 
 ## Którą wersję pobrać?
 
-Instalatory RC2 nie mają podpisu cyfrowego. Przed aktualizacją zrób kopię dokumentów i profilu. [Sprawdź ograniczenia i wyniki audytu](docs/RELEASE.md) · [Sumy kontrolne](releases/SHA256SUMS.txt)
+Instalatory RC3 nie mają podpisu cyfrowego. Przed aktualizacją zrób kopię dokumentów i profilu. [Sprawdź ograniczenia i wyniki audytu](docs/RELEASE.md) · [Sumy kontrolne](releases/SHA256SUMS.txt)
 
 | Sytuacja | Wybierz | Co dalej |
 | --- | --- | --- |
-| Ten komputer ma internet | [Instalator 22,3 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.2/Wallfice-3.0.0-Windows-x64.exe) | Uruchom instalator. Pobierze ok. 562 MB składników lub 3,06 GB z modelem Qwen. Zostaw 5 GB miejsca. |
-| Chcę pełny zestaw na pendrive | [Kreator offline 11,6 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.2/Wallfice-3.0.0-USB.exe) | Na komputerze z internetem wybierz folder, do którego kreator pobierze 4,53 GB. Przenieś wszystkie 10 plików. Na docelowym komputerze uruchom tylko **Wallfice-Instaluj.exe**. Zostaw 7 GB miejsca. |
-| Chcę uruchomić program z folderu | [Wersja przenośna ZIP, 499 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.2/Wallfice-3.0.0-9-ulepszen-Windows-x64.zip) | Rozpakuj cały ZIP i otwórz **Wallfice.exe**. Duży model AI pobiera się oddzielnie. |
+| Ten komputer ma internet | [Instalator 22,3 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.3/Wallfice-3.0.0-Windows-x64.exe) | Uruchom instalator. Pobierze ok. 562 MB składników lub 3,06 GB z modelem Qwen. Zostaw 5 GB miejsca. |
+| Chcę pełny zestaw na pendrive | [Kreator offline 11,6 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.3/Wallfice-3.0.0-USB.exe) | Na komputerze z internetem wybierz folder, do którego kreator pobierze 4,53 GB. Przenieś wszystkie 10 plików. Na docelowym komputerze uruchom tylko **Wallfice-Instaluj.exe**. Zostaw 7 GB miejsca. |
+| Chcę uruchomić program z folderu | [Wersja przenośna ZIP, 501 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.3/Wallfice-3.0.0-Praca-Windows-x64.zip) | Rozpakuj cały ZIP i otwórz **Wallfice.exe**. Duży model AI pobiera się oddzielnie. |
 
 Wersja offline zawiera również dodatkowe pary językowe i lektora. [Jak pobrać pliki ręcznie](docs/USB.md) · [Pełna instrukcja](docs/Instrukcja.md)
 
@@ -79,6 +76,6 @@ Wersja offline zawiera również dodatkowe pary językowe i lektora. [Jak pobra�
 
 Kod programu jest w katalogu <code>src</code>. Testy i narzędzia programistyczne zostają w repozytorium. Do instalacji wystarczy wybrany powyżej wariant. Archiwa „Source code” służą do pracy z kodem.
 
-[Wydanie 3.0.0](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/v3.0.0-rc.2) · [Budowanie](docs/BUILD.md) · [Weryfikacja](docs/RELEASE.md) · [Scenariusze testów](docs/TESTY.md) · [Testy instalatorów](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/verify-3.yml) · [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues/new/choose) · [Prywatność](docs/PRIVACY.md) · [Bezpieczeństwo](SECURITY.md) · [GPLv3](LICENSE) · [Składniki](THIRD-PARTY-NOTICES.md)
+[Wydanie 3.0.0](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/v3.0.0-rc.3) · [Budowanie](docs/BUILD.md) · [Weryfikacja](docs/RELEASE.md) · [Scenariusze testów](docs/TESTY.md) · [Testy instalatorów](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/verify-3.yml) · [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues/new/choose) · [Prywatność](docs/PRIVACY.md) · [Bezpieczeństwo](SECURITY.md) · [GPLv3](LICENSE) · [Składniki](THIRD-PARTY-NOTICES.md)
 
 </details>

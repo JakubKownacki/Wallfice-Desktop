@@ -1,4 +1,4 @@
-# Wallfice 3.0.0 RC2 · Instrukcja
+# Wallfice 3.0.0 RC3 · Instrukcja
 
 [Pobierz program](../README.md) · [27 zrzutów ekranu](Galeria.md) · [Katalog narzędzi](Funkcje.md) · [Wyniki i ograniczenia](RELEASE.md)
 
@@ -8,7 +8,13 @@
 * **ZIP** zawiera gotowy program bez dużego modelu AI. Rozpakuj całe archiwum do nowego folderu i otwórz Wallfice.exe. Zachowaj podfoldery obok pliku EXE.
 * **Pełny zestaw offline** przygotujesz kreatorem na komputerze z internetem. [Instrukcja USB i lista plików](USB.md).
 
-## Nowości w RC2
+## Nowości w RC3
+
+Kliknij **Dostosuj pulpit** i rozmieść widżety. Otwórz dwie karty. Naciśnij Shift+F10 i wybierz **Pokaż obok** lub **Przenieś do nowego okna**. Skrót Ctrl+Alt+J włącza **Skupienie**, a Esc przywraca podział. W menu **Pomoc → Poznaj nowe funkcje** znajdziesz ćwiczenie z cennikiem i ofertą.
+
+[Praca z kilkoma plikami krok po kroku](Praca-z-plikami.md)
+
+## Skróty, pliki i terminy
 
 ### Pulpit i narzędzia
 
@@ -38,7 +44,7 @@
 
 To niepodpisany pakiet do testów. Nie ukończono weryfikacji na czystych Windows 10 i 11 x64. Nie wyłączaj ochrony systemu. Przed aktualizacją zrób kopię projektów i dokumentów. Użyj osobnego środowiska do prób.
 
-1. Przy pierwszej instalacji pobierz komplet z [kreatora RC2](USB.md). Jeśli masz już zainstalowany pełny pakiet z tymi modelami, możesz uruchomić nowy EXE z osobnego folderu. Instalator spróbuje użyć lokalnej kopii modeli i ponownie sprawdzi sumy. W razie braku plików wskaż folder z modelami lub uruchom instalator z pełnego zestawu. W jednym miejscu mają być Wallfice-Instaluj.exe, pięć części Wallfice-Qwen.001–005 i cztery części Wallfice-Mowa.001–004. Zostaw nazwy bez zmian. Jeśli pobrano archiwum, rozpakuj je.
+1. Przy pierwszej instalacji pobierz komplet z [kreatora RC3](USB.md). Jeśli masz już zainstalowany pełny pakiet z tymi modelami, możesz uruchomić nowy EXE z osobnego folderu. Instalator spróbuje użyć lokalnej kopii modeli i ponownie sprawdzi sumy. W razie braku plików wskaż folder z modelami lub uruchom instalator z pełnego zestawu. W jednym miejscu mają być Wallfice-Instaluj.exe, pięć części Wallfice-Qwen.001–005 i cztery części Wallfice-Mowa.001–004. Zostaw nazwy bez zmian. Jeśli pobrano archiwum, rozpakuj je.
 2. Skopiuj folder na pendrive z co najmniej 5 GB wolnego miejsca. Dodatkowe instrukcje, manifesty i sumy kontrolne warto zachować przy paczce. Na komputerze docelowym przygotuj co najmniej 7 GB wolnego miejsca dla programu oraz osobne miejsce na projekty i eksport. Modele działają na CPU. Dla dłuższych prac przewiduj 16 GB RAM. Nie wyznaczono minimalnej wydajności sprzętu.
 3. Zamknij Wallfice. Uruchom tylko Wallfice-Instaluj.exe. Po sprawdzeniu pochodzenia i sum wybierz Instaluj. Poszczególnych części nie trzeba otwierać, rozpakowywać ani łączyć. Sprawdzenie i kopiowanie kilku gigabajtów może potrwać. Brakująca część zatrzyma instalację. Skopiuj komplet ponownie.
 4. Naprawa polega na powtórzeniu instalacji z kompletu. W celu usunięcia użyj listy zainstalowanych aplikacji Windows. Program i dane użytkownika mają oddzielne katalogi. Zachowanie profilu podczas naprawy i usuwania wymaga próby na docelowym systemie.

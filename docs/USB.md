@@ -1,26 +1,26 @@
-# Wallfice 3.0.0 RC2 na pendrivie
+# Wallfice 3.0.0 RC3 na pendrivie
 
-**[Instaluj pełną wersję offline](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.2/Wallfice-3.0.0-USB.exe)** · Windows x64 · kreator 11,6 MB
+**[Instaluj pełną wersję offline](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.3/Wallfice-3.0.0-USB.exe)** · Windows x64 · kreator 11,6 MB
 
 1. Na komputerze z internetem uruchom pobrany kreator. Wskaż folder na pendrivie z co najmniej 5 GB wolnego miejsca i wybierz **Pobierz**.
-2. Poczekaj na potwierdzenie. Komplet to 10 plików o łącznym rozmiarze 4 534 009 369 bajtów. Kreator sprawdza każdą sumę SHA-256. Po przerwie wybierz ponownie ten sam folder. Poprawne, ukończone pliki zostaną pominięte.
+2. Poczekaj na potwierdzenie. Komplet to 10 plików o łącznym rozmiarze 4 534 024 861 bajtów. Kreator sprawdza każdą sumę SHA-256. Po przerwie wybierz ponownie ten sam folder. Poprawne, ukończone pliki zostaną pominięte.
 3. Na komputerze bez internetu przygotuj 7 GB miejsca. Zamknij Wallfice. Otwórz folder i uruchom tylko **Wallfice-Instaluj.exe**. Zostaw pliki modeli obok niego. Instalator połączy je samodzielnie.
 
 Wydanie przedpremierowe bez podpisu. Przed aktualizacją wykonaj kopię profilu i dokumentów. Zachowaj włączoną ochronę systemu.
 
-## Masz już komplet RC1?
+## Masz już komplet RC1 lub RC2?
 
-Wybierz nowy folder. Skopiuj do niego cztery pliki Mowa i pięć części Qwen ze sprawdzonego zestawu RC1. Uruchom kreator RC2 i wskaż ten folder. Kreator zweryfikuje sumy i pobierze brakujący instalator. Wcześniejszy plik Wallfice-Instaluj.exe zostaw w starym folderze.
+Wybierz nowy folder. Skopiuj do niego cztery pliki Mowa i pięć części Qwen ze sprawdzonego zestawu RC1 lub RC2. Uruchom kreator RC3 i wskaż ten folder. Kreator zweryfikuje sumy i pobierze brakujący instalator. Wcześniejszy plik Wallfice-Instaluj.exe zostaw w starym folderze.
 
 ## Pobieranie ręczne
 
-Program i kreator pochodzą z RC2. Dziewięć niezmienionych plików modeli jest nadal hostowanych w RC1. O zgodności decydują sumy z [manifestu RC2](../releases/usb-3.0.0.json).
+Program i kreator pochodzą z RC3. Dziewięć niezmienionych plików modeli jest nadal hostowanych w RC1. O zgodności decydują sumy z [manifestu RC3](../releases/usb-3.0.0.json).
 
 Jeśli nie używasz kreatora, pobierz poniższe pliki do jednego pustego folderu. Pozostaw oryginalne nazwy. Sprawdź [sumy SHA-256](../releases/SHA256SUMS.txt). Sam plik instalatora nie wystarczy do pierwszej instalacji offline.
 
 | Plik | Rozmiar | Zawartość |
 | --- | ---: | --- |
-| [Wallfice-Instaluj.exe](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.2/Wallfice-Instaluj.exe) | 497,0 MB | Program i instalator |
+| [Wallfice-Instaluj.exe](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.3/Wallfice-Instaluj.exe) | 497,0 MB | Program i instalator |
 | [Wallfice-Mowa.001](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-Mowa.001) | 363,5 MB | Tłumaczenia i mowa |
 | [Wallfice-Mowa.002](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-Mowa.002) | 370,5 MB | Tłumaczenia i mowa |
 | [Wallfice-Mowa.003](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-Mowa.003) | 362,5 MB | Tłumaczenia i mowa |
@@ -31,6 +31,6 @@ Jeśli nie używasz kreatora, pobierz poniższe pliki do jednego pustego folderu
 | [Wallfice-Qwen.004](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-Qwen.004) | 500,0 MB | Model Qwen |
 | [Wallfice-Qwen.005](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/Wallfice-Qwen.005) | 497,3 MB | Model Qwen |
 
-Aby sprawdzić sumy samodzielnie, w PowerShell otwartym w folderze z plikami uruchom `Get-FileHash -Algorithm SHA256 .\Wallfice-*`. Jeśli rozmiar lub skrót jest inny, pobierz tę część ponownie do pustego folderu. Używaj wyłącznie części zgodnych z manifestem RC2.
+Aby sprawdzić sumy samodzielnie, w PowerShell otwartym w folderze z plikami uruchom `Get-FileHash -Algorithm SHA256 .\Wallfice-*`. Jeśli rozmiar lub skrót jest inny, pobierz tę część ponownie do pustego folderu. Używaj wyłącznie części zgodnych z manifestem RC3.
 
 [Powrót do pobierania](../README.md) · [Pierwsze kroki](Instrukcja.md#pierwsze-kroki) · [Zakres testów](RELEASE.md)

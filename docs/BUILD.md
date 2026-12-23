@@ -1,10 +1,22 @@
 # Build and verify Wallfice for Windows x64
 
-## Public preview 3.0.0 RC2
+## Public preview 3.0.0 RC3
+
+Use a clean RC3 checkout and the [published portable archive](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.3/Wallfice-3.0.0-Praca-Windows-x64.zip). Its SHA-256 is `33f188fdbc8c0b572cd70eb432c425064ce638aecccae67788cca58b24ea358c`. The Windows runtime and launcher were retained from RC2. The [workspace packager](../scripts/windows/package_workspace.py) replaces Python sources and includes the multi-file guide. Regenerating a ZIP changes timestamps. Rebuild the installers from the published ZIP to match the pinned input.
+
+Follow the environment and preparation commands below through `test_usb_download.py`, then run this command in place of the RC2 packaging step.
+
+```bash
+python tools/preview_rc3.py ../Wallfice-3.0.0-Praca-Windows-x64.zip ../rc3-output
+```
+
+The [RC3 installer checks](../.github/workflows/verify-3.yml) use the [release checksums](../releases/SHA256SUMS.txt). The USB wizard uses the RC3 carrier and the nine original model files hosted in RC1. Keep the release assets together with their original checksums.
+
+## Historical preview 3.0.0 RC2
 
 The application version is 3.0.0. The release tag is [v3.0.0-rc.2](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/v3.0.0-rc.2). The native Windows test harness on main includes a [subsequent change](https://github.com/JakubKownacki/Wallfice-Desktop/commit/3446d71e8f19935c3c68cbe155c416f0a4619a51). The published binaries are unchanged.
 
-Use a clean checkout of the tag, Linux x86_64, Python 3.12 with venv, curl, dpkg-deb and sha256sum. The packaging step reuses the exact [portable ZIP](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.2/Wallfice-3.0.0-9-ulepszen-Windows-x64.zip), including its Windows runtime and launcher. Save the original ZIP beside the checkout. The output directory must be new. Run these commands from the repository root.
+Use a clean checkout of the RC2 tag, Linux x86_64, Python 3.12 with venv, curl, dpkg-deb and sha256sum. The packaging step reuses the exact [portable ZIP](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.2/Wallfice-3.0.0-9-ulepszen-Windows-x64.zip), including its Windows runtime and launcher. Save the original ZIP beside the checkout. The output directory must be new. Run these commands from the repository root.
 
 ```bash
 set -eu

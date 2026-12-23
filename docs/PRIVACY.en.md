@@ -2,7 +2,7 @@
 
 [Polski](PRIVACY.md) · [Release record](RELEASE.md) · [Report a concern](../SECURITY.md)
 
-This summary describes Wallfice 3.0.0 RC2 for Windows x64. The installer links to the [Polish notice shipped in this release](../PRIVACY.md) before installation.
+This summary describes Wallfice 3.0.0 RC3 for Windows x64. The installer links to the [Polish notice shipped in this release](../PRIVACY.md) before installation.
 
 ## Installation
 
@@ -37,7 +37,7 @@ GitHub issues are public. Use synthetic data for reports. Do not share mail, pro
 
 ### Offline installation
 
-The [USB wizard](USB.md) uses GitHub Releases to download the RC2 installer, four speech parts and five Qwen parts. GitHub and its delivery networks receive the IP address and file requests. The wizard checks the files in the selected folder and can reuse verified parts. Transfer the whole folder to the destination computer. Wallfice-Instaluj.exe checks files locally.
+The [USB wizard](USB.md) uses GitHub Releases to download the RC3 installer, four speech parts and five Qwen parts. GitHub and its delivery networks receive the IP address and file requests. The wizard checks the files in the selected folder and can reuse verified parts. Transfer the whole folder to the destination computer. Wallfice-Instaluj.exe checks files locally.
 
 The separate ZIP can still save settings and file history in the local profile. Removing its extracted folder does not clear that profile. The Python network guard does not sandbox native code or child processes.
 

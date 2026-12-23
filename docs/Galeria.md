@@ -1,8 +1,12 @@
-# Wallfice 3.0.0 RC2 · Galeria
+# Wallfice 3.0.0 RC3 · Galeria
 
-Wszystkie 27 ekranów pochodzi z aplikacji uruchomionej na profilu testowym. Widać przykładowe dane pracowni. Wygląd kontrolek i czcionek w Windows może się różnić. Kliknij obraz, aby go powiększyć.
+Poniższe 27 ekranów pochodzi z aplikacji uruchomionej na profilu testowym. Widać przykładowe dane pracowni. Wygląd kontrolek i czcionek w Windows może się różnić. Kliknij obraz, aby go powiększyć.
 
 [Pobieranie](../README.md) · [Instrukcja](Instrukcja.md) · [119 narzędzi](Funkcje.md)
+
+## Praca z plikami w RC3
+
+[Dostosowany pulpit](site/rc3-pulpit.png) · [PDF i oferta](site/rc3-obok.png) · [Skupienie](site/rc3-skupienie.png)
 
 ## Pulpit i wygląd
 
