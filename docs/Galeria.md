@@ -2,7 +2,7 @@
 
 Wszystkie 27 ekranów pochodzi z aplikacji uruchomionej na profilu testowym. Widać przykładowe dane pracowni. Wygląd kontrolek i czcionek w Windows może się różnić. Kliknij obraz, aby go powiększyć.
 
-[Obejrzyj film · 36 s](https://jakubkownacki.github.io/Wallfice-Desktop/#film) · [Grafika i opis filmu](Film.md) · [Pobieranie](../README.md) · [Instrukcja](Instrukcja.md) · [119 narzędzi](Funkcje.md)
+[Pobieranie](../README.md) · [Instrukcja](Instrukcja.md) · [119 narzędzi](Funkcje.md)
 
 ## Pulpit i wygląd
 

@@ -34,11 +34,10 @@ p{color:var(--sub);margin-block:1em}
 .button svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .button:hover,.choices [aria-pressed=true]{color:white;background:#005b62}
 .alt{background:#ffffffb8;border:1px solid #6ab8bd;color:var(--sea);box-shadow:none}
-.downloads small,figcaption,.hero p.notice{display:block;font-size:.81rem;text-align:center;color:var(--sub);margin:6px 0 17px}
+.downloads small,.hero p.notice{display:block;font-size:.81rem;text-align:center;color:var(--sub);margin:6px 0 17px}
 .hero p.notice{max-width:358px;margin-bottom:0}
 .shot{display:block;cursor:zoom-in}
 .shot img{display:block;max-width:100%;height:auto;width:100%;border-radius:16px;box-shadow:0 20px 46px -14px #214a6340,0 0 0 1px #bcd4dd}
-figcaption{margin:24px 0 0}
 .area{padding-block:clamp(55px,6.6vw,94px)}
 .choices{flex-wrap:wrap;gap:8px;margin-bottom:26px}
 button,input,select{background:white;border:1px solid #bed4dc;font:inherit;color:var(--ink);min-height:44px;padding:8px 15px;border-radius:10px;min-width:0}
@@ -100,10 +99,10 @@ footer b{margin-right:auto}
   button{font-size:.88rem;padding:8px 12px}
   footer b{width:100%}
 }
+@media(max-width:420px){nav .brand span{display:none}}
 @media(max-width:370px){nav{gap:8px}.brand{font-size:1.05rem}.button{font-size:.94rem}.top{padding:5px 9px}}
 :root{--ink:#0c2940;--sea:#00645e;--mist:#f1f7f6;--teal:#00726b}
 .hero{background:radial-gradient(ellipse at 87% 55%,#a7f2e7,transparent 58%),linear-gradient(122deg,#fbfcfa,#d8f6ef)}
-.hero .portable{display:block;text-align:center;font-size:.88rem}
 .hero p.notice{margin-top:13px}
 .hero .tag{letter-spacing:.085em}
 .downloads .alt{border-color:#449d98}
@@ -138,11 +137,9 @@ dialog img.actual{cursor:zoom-out;max-width:none;max-height:none}
 .play-spot span{display:inline-flex;align-items:center;gap:10px;padding:10px 21px;border-radius:60px;color:#fff;background:#062238;box-shadow:0 4px 20px #0005;border:1px solid #6affec90;line-height:1.28}
 .play-spot svg{color:#40f2dc}
 .play-spot:hover span,.play-spot:focus-visible span{background:#064c57;border-color:#76ffed}
-#film figcaption{line-height:2;margin-top:18px}
-#film figcaption a{display:inline-block}
 @container (max-width:620px){
+  .cinema{margin-bottom:18px}
   .play-spot{padding-bottom:0}
   .play-spot span{transform:translateY(50%);font-size:.84rem;gap:7px;padding:8px 16px}
   .play-spot svg{width:13px;height:13px}
-  #film figcaption{margin-top:30px}
 }

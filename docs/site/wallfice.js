@@ -87,7 +87,7 @@ if(movie && playSpot && movie.canPlayType('video/mp4')){
     try{
       await movie.play();
     }catch{
-      // Przy blokadzie odtwarzania pozostaw sterowanie i link do MP4.
+      // Przy blokadzie odtwarzania pozostaw sterowanie przeglądarki.
       movie.controls=true;
     }
   });
