@@ -21,6 +21,13 @@ jobs:
         run: |
           set -eo pipefail
           source tools/installer-tools.sh
+          python3 -m venv "$RUNNER_TEMP/wf-build"
+          source "$RUNNER_TEMP/wf-build/bin/activate"
+          python3 -m pip install --only-binary=:all: --require-hashes -r tools/compiler.txt
+          export PYTHONPATH="$PWD/src:$PWD"
+          python3 -B tools/prepare.py --graphics-only
+          python3 -B scripts/windows/demo_data.py
+          python3 -B scripts/review/resources.py
           python3 -B scripts/windows/test_usb_download.py -v
           archive=Wallfice-3.0.0-Praca-Windows-x64.zip
           curl -fsSL --retry 3 "https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.3/$archive" -o "$archive"
