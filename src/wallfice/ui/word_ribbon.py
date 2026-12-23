@@ -63,11 +63,23 @@ QDialog#wordWindow QMenu::item:selected {background:#48647e;}
 """
 
 
+class DocumentTitle(QFrame):
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, "details"):
+            for widget in self.details:
+                widget.setVisible(self.width() >= 700)
+            for button, title in self.commands:
+                if not button.icon().isNull():
+                    button.setText(title if self.width() >= 520 else "")
+
+
 def quickbar(e, bar):
     e.setObjectName("wordWindow")
     from .design.theme import bind
     bind(e,STYLE,True)
-    panel = QFrame()
+    panel = DocumentTitle()
+    panel.commands = []
     panel.setObjectName("wordTitle")
     bar.addWidget(panel)
     row = QHBoxLayout(panel)
@@ -78,6 +90,9 @@ def quickbar(e, bar):
     row.addWidget(badge)
     for title, action in [("Zapisz", e.save_file), ("Cofnij", lambda:e.history(False)), ("Ponów",lambda:e.history(True))]:
         b = e.button(row, title, action)
+        b.setAccessibleName(title)
+        b.setToolTip(title)
+        panel.commands.append((b,title))
         if title=="Zapisz": b.setObjectName("saveLocal")
         mark(b,LABELS.get((title).rstrip("…")))
         b.setIconSize(QSize(16,16))
@@ -99,6 +114,7 @@ def quickbar(e, bar):
     state = QLabel("Autozapis w projekcie")
     state.setObjectName("wordState")
     row.addWidget(state)
+    panel.details = (state, badge, e.document_name)
 
 
 class Group:
@@ -276,6 +292,12 @@ def build(e):
             for title,run in choices:
                 if title:
                     commands[title+"  ·  "+tab]=(i,run)
+    def focus_document():
+        if getattr(e,"tabhost",None):
+            e.tabhost.space.focus_mode(e.tabhost)
+        else:
+            e.status.setText("Otwórz dokument w karcie, aby włączyć skupienie.")
+    commands["Skupienie · Ctrl+Alt+J"]=(0,focus_document)
     completion=QCompleter(sorted(commands),e.command_search)
     completion.setFilterMode(Qt.MatchContains)
     completion.setCaseSensitivity(Qt.CaseInsensitive)

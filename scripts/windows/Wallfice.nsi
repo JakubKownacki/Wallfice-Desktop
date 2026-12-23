@@ -13,7 +13,7 @@ InstallDir "${BASE}\${VERSION}"
 ; Keep files independently decompressible for the 7-Zip verification gate.
 SetCompressor zlib
 ShowInstDetails show
-BrandingText "Wallfice • wydanie do sprawdzenia"
+BrandingText "Wallfice • 3.0.0 RC3"
 VIProductVersion "3.0.0.0"
 VIAddVersionKey "ProductName" "Wallfice"
 VIAddVersionKey "ProductVersion" "${VERSION}.0"

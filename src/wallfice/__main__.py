@@ -75,6 +75,9 @@ def main():
     home=dom.install(w, not (basic and not quick and preferred=="office"))
     dom.listen(home,root)
     w.show()
+    if not paths and not quick and not setup:
+        from wallfice.ui.tour import offer
+        offer(home.start.dashboard,new)
     from wallfice.ui.resume import start as start_desk
     start_desk(w)
     from PySide6.QtCore import QTimer

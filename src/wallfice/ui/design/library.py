@@ -295,7 +295,7 @@ class Recent(QTreeWidget):
                 break
 
     def open(self, it):
-        if self.full:
+        if self.full and self is not self.s.dashboard.pins:
             self.window().accept()
         open_entry(self.s, self.project, it.data(0, Qt.UserRole))
 
@@ -333,6 +333,7 @@ class Recent(QTreeWidget):
                 pins.append(key)
             hub.put(store, p, "pinned3", json.dumps(pins))
             reload_view()
+            if self is not self.s.dashboard.pins:self.s.dashboard.refresh_files()
 
         m = QMenu(self)
         m.addAction("Otwórz", guarded(self, lambda: self.open(it)))

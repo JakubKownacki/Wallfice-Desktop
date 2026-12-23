@@ -2,6 +2,7 @@
 import json
 from PySide6.QtGui import QTextCursor
 from datetime import date
+from .workpanes import hosts
 from PySide6.QtCore import QTimer,QItemSelection,QItemSelectionModel
 from PySide6.QtWidgets import QDialog,QVBoxLayout,QHBoxLayout,QListWidget,QCheckBox,QMessageBox
 from wallfice.office import hub
@@ -10,12 +11,12 @@ from .results import label,btn
 KEY="workbench_rc3"
 def capture(w):
     entries=[]
-    for host in [w.views]+[win.tabs for win in w.satellites]:
+    for host in hosts(w):
         for idx in range(host.fixed,host.count()):
             e=host.widget(idx)
             if e.project!=w.project or not e.draft.id:continue
             kind=getattr(e,"kind","xlsx")
-            item=dict(kind=kind,id=e.draft.id,title=e.draft.title,active=host is w.views and idx==host.currentIndex())
+            item=dict(kind=kind,id=e.draft.id,title=e.draft.title,active=host is w.views.space.active and idx==host.currentIndex())
             if kind=="xlsx":
                 view,item["sheet"],item["cell"]=e.current()
                 if view and view.selectionModel():
@@ -50,7 +51,7 @@ def restore(w):
     selected=None
     try:
         opened={}
-        for host in [w.views]+[win.tabs for win in w.satellites]:
+        for host in hosts(w):
             for idx in range(host.fixed,host.count()):
                 node=host.widget(idx)
                 if node.project==w.project:opened[(getattr(node,'kind','xlsx'),node.draft.id)]=(node,host)

@@ -16,7 +16,7 @@ BASE = 'https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/'
 
 def asset_url(name):
     # The speech and Qwen files stay pinned to their original release.
-    tag = 'v3.0.0-rc.2' if name == 'Wallfice-Instaluj.exe' else 'v3.0.0-rc.1'
+    tag = 'v3.0.0-rc.3' if name == 'Wallfice-Instaluj.exe' else 'v3.0.0-rc.1'
     return BASE + tag + '/' + name
 
 

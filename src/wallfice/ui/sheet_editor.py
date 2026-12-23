@@ -137,7 +137,7 @@ class Cells(QAbstractTableModel):
             key = book.sheets[self.name].styles.get(addr,0)
             if key not in self.font_cache:
                 font = QFont(visual.get('family') or 'Calibri')
-                font.setPointSizeF(max(1,visual['size']))
+                font.setPointSizeF(max(1,visual['size']*getattr(self,'view_scale',1)))
                 font.setBold(visual['bold'])
                 font.setItalic(visual['italic'])
                 font.setStrikeOut(visual.get('strike',False))

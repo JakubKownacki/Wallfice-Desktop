@@ -147,7 +147,12 @@ class Dashboard(QWidget):
         v.setSpacing(5)
         heading = label("Twoje biuro")
         heading.setObjectName("headline")
-        v.addWidget(heading)
+        from ..desk_layout import LayoutDialog, read
+        from ..tour import help_menu
+        self.arrangement=read(s.store)
+        self.adjust_desk=btn("Dostosuj pulpit",lambda:LayoutDialog(self).exec())
+        self.guide=btn("Pomoc",lambda:help_menu(self))
+        v.addLayout(row((heading,1),self.guide))
         sub = label("Wszystko, czego potrzebujesz do pracy")
         sub.setObjectName("tagline")
         v.addWidget(sub)
@@ -163,7 +168,7 @@ class Dashboard(QWidget):
         self.new_project.setIcon(glyph("Grid2X2", "#ffffff"))
         self.new_project.setIconSize(QSize(18, 18))
         self.new_project.setToolTip("Z jednego opisu utwórz prezentację, stronę, kosztorys i dokumenty.")
-        v.addLayout(row(op, self.new_project, None))
+        v.addLayout(row(op, self.new_project, None, self.adjust_desk))
         box.addWidget(self.hero)
         grid = self.grid = QGridLayout()
         box.addLayout(grid, 1)
@@ -198,7 +203,22 @@ class Dashboard(QWidget):
         self.quick = QGridLayout()
         self.quick.setSpacing(10)
         q.addLayout(self.quick, 1)
-        self.panels = [new, day, files, quick]
+        self.edit_quick=edit
+        pins,pl=frame()
+        pl.addWidget(title("Przypięte pliki"))
+        self.pins=Recent(s,full=True)
+        self.pins.reload=self.refresh_files
+        self.pins.setAccessibleName("Przypięte pliki")
+        pl.addWidget(self.pins)
+        self.pin_tip=btn("Przypnij plik w widoku Pliki",lambda:library(s))
+        pl.addWidget(self.pin_tip)
+        fav,self.favbox=frame()
+        self.favbox.addWidget(title("Ulubione narzędzia"))
+        back,bl=frame()
+        bl.addWidget(title("Wznów pracę"))
+        self.back_btn=btn("Wznów ostatnią pracę",lambda:self.resume_work() if self.recents.topLevelItemCount() else self.h.openfile())
+        bl.addWidget(self.back_btn)
+        self.panels = [new, day, files, quick,pins,fav,back]
         for panel in self.panels:
             panel.setMaximumHeight(430)
         self.hero.setMaximumHeight(265)
@@ -230,9 +250,19 @@ class Dashboard(QWidget):
         wide, small = mode
         self.all.setText("Wszystkie  ›" if small else "Zobacz wszystkie  ›")
         self.resume.setText("Wznów" if small else " Wznów pracę")
-        for i, panel in enumerate(self.panels):
+        for panel in self.panels:
             self.grid.removeWidget(panel)
-            self.grid.addWidget(panel, i // 2 if wide else i, i % 2 if wide else 0)
+        r=c=0
+        visible=[(i,big) for i,on,big in self.arrangement if on]
+        for i,on,big in self.arrangement:self.panels[i].setVisible(on)
+        for pos,(i,big) in enumerate(visible):
+            panel=self.panels[i]
+            alone=not c and (pos+1==len(visible) or visible[pos+1][1])
+            if wide and big and c:r+=1;c=0
+            panel.setMinimumHeight((320 if i in (1,2,4) else 205) if big else 0)
+            self.grid.addWidget(panel,r,c,1,2 if wide and (big or alone) else 1)
+            if not wide or big or alone or c:r+=1;c=0
+            else:c=1
         self.grid.setColumnStretch(0, 59)
         self.grid.setColumnStretch(1, 41 if wide else 0)
         for i, b in enumerate(self.tiles):
@@ -406,7 +436,19 @@ class Dashboard(QWidget):
         self.refresh_files()
 
     def refresh_files(self):
+        from ..launchpad import ALL
+        enabled = {i for i, on, big in self.arrangement if on}
+        if 4 in enabled:
+            self.pins.refresh(mode=3)
+            self.pin_tip.setVisible(not self.pins.topLevelItemCount())
+        if 5 in enabled:
+            while self.favbox.count()>1:
+                self.favbox.takeAt(1).widget().deleteLater()
+            for k in [x for x in read_list(self.s.store,0,"favorite3") if isinstance(x,str) and x in ALL][:4]:
+                self.favbox.addWidget(btn(ALL[k],lambda key=k:self.s.run(key)))
+            self.favbox.addWidget(btn("Wybierz ulubione ★",self.s.show_catalog))
         self.recents.refresh()
+        self.back_btn.setText("Wznów ostatnią pracę" if self.recents.topLevelItemCount() else "Otwórz pierwszy plik")
         empty = not self.recents.topLevelItemCount()
         self.recents.setVisible(not empty)
         self.empty.setVisible(empty)
@@ -632,6 +674,13 @@ def suggest(h):
         h.matches.addItem(group + "    ·    " + name)
         h.selection.append(fn)
 
+    if "skupienie".startswith(needle) and w.views.count()>2:
+        def focus():
+            h.change(False,False)
+            if w.views.currentIndex()<2:w.views.setCurrentIndex(w.views.count()-1)
+            space=w.views.space
+            space.focus_mode(space.active)
+        add("Edytor","Skupienie · Ctrl+Alt+J",focus)
     if any(t in needle for t in ("formularz","ankiet","kwestionariusz")):
         add("Dokumenty","Formularze · utwórz lub wypełnij PDF",lambda:s.run("smart_forms",q))
     if "sprawdz zmiany" in needle or "kontrola projektu" in needle:

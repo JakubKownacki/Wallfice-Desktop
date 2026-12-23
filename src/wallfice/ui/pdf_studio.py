@@ -161,6 +161,7 @@ def build(e):
     e.find_text.returnPressed.connect(lambda:e.safe(lambda:tools.find(e)))
     r.bar.addWidget(e.find_text)
     def focus():
+        if r.isHidden():return file_search.open_search(e,'pdf')
         r.stack.show();r.tabs.setCurrentIndex(0);e.find_text.setFocus();e.find_text.selectAll()
     r.hot('Ctrl+F',focus)
     b('Poprzedni wynik','ChevronLeft',lambda:tools.find(e,True),'Shift+F3',tiny=True)

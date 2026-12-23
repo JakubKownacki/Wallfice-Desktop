@@ -17,8 +17,8 @@ class Download(unittest.TestCase):
         self.calls.append(meta['name'])
         path.write_bytes(b'abc')
 
-    def test_rc2_sources(self):
-        self.assertIn('/v3.0.0-rc.2/Wallfice-Instaluj.exe', asset_url('Wallfice-Instaluj.exe'))
+    def test_rc3_sources(self):
+        self.assertIn('/v3.0.0-rc.3/Wallfice-Instaluj.exe', asset_url('Wallfice-Instaluj.exe'))
         for name in ('Wallfice-Mowa.001', 'Wallfice-Qwen.005'):
             self.assertIn('/v3.0.0-rc.1/' + name, asset_url(name))
 

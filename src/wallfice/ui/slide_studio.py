@@ -3,7 +3,7 @@ from PySide6.QtCore import Qt,QPointF,QRectF,QSize,QTimer,QEvent
 from PySide6.QtGui import (QPixmap,QPainter,QPen,QColor,QFont,QTextDocument,QTextCursor,QTextBlockFormat,
     QTextCharFormat,QTextOption,QKeySequence,QShortcut)
 from PySide6.QtWidgets import (QWidget,QDialog,QHBoxLayout,QVBoxLayout,QComboBox,QSpinBox,QColorDialog,QMenu,
-    QInputDialog,QSplitter,QTableWidget,QTableWidgetItem,QDialogButtonBox,QPlainTextEdit,QLineEdit,QApplication)
+    QInputDialog,QScrollArea,QSplitter,QTableWidget,QTableWidgetItem,QDialogButtonBox,QPlainTextEdit,QLineEdit,QApplication)
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.enum.text import PP_ALIGN,MSO_ANCHOR
 from pptx.util import Pt
@@ -209,6 +209,16 @@ def build(e):
     b('Ponów','Redo2',lambda:e.undo(True),'Ctrl+Y',tiny=True)
     from . import file_search
     b('Szukaj w pliku','FileSearch',lambda:file_search.open_search(e,'pptx'),'Ctrl+Shift+F',tiny=True)
+    def print_slides():
+        from .slides import pdf_copy
+        from .pdf_studio import print_pages
+        from PySide6.QtPrintSupport import QPrinter,QPrintDialog
+        printer=QPrinter(QPrinter.HighResolution)
+        prompt=QPrintDialog(printer,e)
+        if prompt.exec()==QDialog.Accepted:
+            print_pages(pdf_copy(e.prs),printer,range(len(e.prs.slides)))
+    r.hot('Ctrl+F',lambda:file_search.open_search(e,'pptx'))
+    r.hot('Ctrl+P',print_slides)
     r.title()
     b('Pokaz','Expand',lambda:e.showtime(False),'F5')
     r.page("Narzędzia główne")
@@ -289,7 +299,11 @@ def build(e):
     split=QSplitter(Qt.Horizontal)
     e.pages=Thumbnails(lambda a,d:e.safe(lambda:e.move(d-a)))
     e.canvas=Canvas(e);e.canvas.setFocusPolicy(Qt.StrongFocus)
-    split.addWidget(e.pages);split.addWidget(e.canvas);split.setStretchFactor(1,1);split.setSizes([175,970])
+    e.slide_scroll=QScrollArea()
+    e.slide_scroll.setWidgetResizable(True)
+    e.slide_scroll.setWidget(e.canvas)
+    e.slide_scroll.setFrameShape(QScrollArea.NoFrame)
+    split.addWidget(e.pages);split.addWidget(e.slide_scroll);split.setStretchFactor(1,1);split.setSizes([175,970])
     layout.addWidget(split,1)
     e.note=label('','sub');layout.addWidget(e.note)
     e.pages.currentRowChanged.connect(e.choose)

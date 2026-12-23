@@ -4,6 +4,7 @@ from html import escape
 from pathlib import Path
 from threading import Event
 
+from .workpanes import hosts,finish
 from PySide6.QtCore import QDate, QSize, Qt, QThread, QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
@@ -356,7 +357,7 @@ class Window(QMainWindow):
     def refresh(self, key=None, col=1):
         previous=getattr(self,"visible_project",self.project)
         if previous!=self.project and self.tabbed and hasattr(self,"side"):
-            panes=[self.views]+[win.tabs for win in self.satellites]
+            panes=hosts(self)
             if getattr(self,"ai_worker",None) or not all(t.finish_all() for t in panes):
                 self.project=previous
                 self.notify("Zakończ pracę asystenta i zapisz dokumenty przed zmianą projektu.")
@@ -1188,7 +1189,7 @@ class Window(QMainWindow):
             event.ignore()
         elif getattr(self,"dom",None) and any(x.document().isModified() for x in (self.dom.form,self.dom.source,self.dom.atext,self.dom.output)) and QMessageBox.question(self,"Dom","Masz niezapisane zmiany w tekstach trybu Dom. Zamknąć bez zapisu?",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)!=QMessageBox.Yes:
             event.ignore()
-        elif self.tabbed and not (self.views.finish_all() and all(win.tabs.finish_all() for win in self.satellites)):
+        elif self.tabbed and not (finish(self.views) and all(finish(win.tabs) for win in self.satellites)):
             event.ignore()
         elif not self.office.stop():
             self.notify("Zamykanie po zakończeniu bieżącego odczytu…")
@@ -1198,8 +1199,12 @@ class Window(QMainWindow):
                 from .resume import save
                 try:save(self,True)
                 except Exception as exc:self.notify("Nie zapisano pozycji kart · "+str(exc))
+                self.closing_all=True
                 for win in list(self.satellites):win.close()
+                self.closing_all=False
             if start:
+                lesson=getattr(start.dashboard,"lesson",None)
+                if lesson and not lesson.done:lesson.stop()
                 for k in ('fala','portrait','casepack','devices','subs','memories','trace','outbox'):
                     if k in start.windows:start.windows[k].close()
             super().closeEvent(event)

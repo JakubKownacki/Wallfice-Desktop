@@ -1,0 +1,121 @@
+"""Reproduce the two RC3 installers and the USB wizard from the portable archive."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT/'src')]
+from scripts.review.resources import check
+from scripts.windows.build_installer import build
+from scripts.windows import offline_verify as ov
+from scripts.windows.inspect_install import inspect
+from scripts.windows.verify_stage import verify
+from wallfice.office.media_lock import PACKS
+
+PORTABLE = '33f188fdbc8c0b572cd70eb432c425064ce638aecccae67788cca58b24ea358c'
+COMPONENTS = '2b8e06e02f84abedfa9d653178c893e272d386d62ba63afc4146b1bba301b9f6'
+CARRIER = 'Wallfice-Instaluj.exe'
+
+
+def unpack(file, dest):
+    subprocess.run([os.environ.get('SEVENZIP', '7z'), 'x', '-y', '-bso0',
+                    str(file), '-o'+str(dest)], check=True)
+
+
+def package(archive, output, work):
+    if ov.digest(archive) != PORTABLE:
+        raise ValueError('Expected the published RC3 portable archive')
+    with zipfile.ZipFile(archive) as z:
+        z.extractall(work)
+    stage = work/'Wallfice'
+    manifest = stage/'components.json'
+    if ov.digest(manifest) != COMPONENTS:
+        raise ValueError('Wrong vendor manifest')
+    inspect(stage, manifest)
+    check(stage)
+    check(ROOT)
+    for base in ('src', 'rozszerzenie-gmail'):
+        for f in (stage/base).rglob('*'):
+            if f.is_file() and ov.digest(f) != ov.digest(ROOT/f.relative_to(stage)):
+                raise ValueError(f)
+    for f in (ROOT/'src').rglob('*.py'):
+        if not (stage/f.relative_to(ROOT)).is_file():
+            raise ValueError(f)
+    for file in ('start.py', 'THIRD-PARTY-NOTICES.md', 'LICENSE', 'PRIVACY.md'):
+        if ov.digest(stage/file) != ov.digest(ROOT/file):
+            raise ValueError(file)
+    packages = json.loads(manifest.read_text('utf8'))
+    external = {Path(file[0]) for item in packages.values() for file in item['files']}
+    web = work/'web'
+    if (stage/'components.py').read_bytes() != (ROOT/'scripts/windows/components.py').read_bytes():
+        raise ValueError('Downloader mismatch')
+    for f in stage.rglob('*'):
+        rel = f.relative_to(stage)
+        if f.is_file() and rel not in external:
+            (web/rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(f, web/rel)
+    setup = output/'Wallfice-3.0.0-Windows-x64.exe'
+    build(web, setup, installed=stage)
+    unpack(setup, work/'web-test')
+    verify(web, work/'web-test')
+    print('Web', setup.stat().st_size, ov.digest(setup), flush=True)
+
+    shutil.copyfile(ROOT/'scripts/windows/offline_verify.py', stage/'components.py')
+    (stage/'full-install.json').write_text(json.dumps(PACKS, indent=2)+'\n', 'utf8')
+    (stage/ov.MANIFEST).write_text(json.dumps(ov.inspect(stage), indent=1)+'\n', 'utf8')
+    ov.verify(stage)
+    carrier = output/CARRIER
+    build(stage, carrier, installed=stage, offline=True)
+    unpack(carrier, work/'usb-test')
+    verify(stage, work/'usb-test')
+    installed, = (p.parent for p in (work/'usb-test').rglob(ov.MANIFEST))
+    ov.verify(installed)
+    inspect(installed, manifest)
+    print('USB', carrier.stat().st_size, ov.digest(carrier), flush=True)
+
+    # Rebuild the checksum list from the new carrier, retaining the nine frozen model hashes.
+    usb = 'releases/usb-3.0.0.json'
+    files = json.loads((ROOT/usb).read_text('utf8'))
+    item, = (v for v in files if v['name'] == CARRIER)
+    item.update(size=carrier.stat().st_size, sha256=ov.digest(carrier))
+    if {v['name'] for v in files} != set(PACKS) | set(ov.PARTS) | {CARRIER} or len(files) != 10:
+        raise ValueError('USB parts mismatch')
+    for v in files:
+        if v['name'] in PACKS and tuple(PACKS[v['name']][:2]) != (v['size'], v['sha256']):
+            raise ValueError(v['name'])
+    kit = work/'wizard'
+    for f in ('scripts/windows/components.py','scripts/windows/download_usb.py','LICENSE'):
+        (kit/f).parent.mkdir(exist_ok=True, parents=True)
+        shutil.copyfile(ROOT/f, kit/f)
+    (kit/'releases').mkdir()
+    (kit/usb).write_text(json.dumps(files, ensure_ascii=False, indent=2)+'\n','utf8')
+    shutil.copyfile(kit/usb, output/'usb-3.0.0.json')
+    subprocess.run(['makensis', '-V2', f'-DROOT={kit}', f'-DWEB={web}', f'-DOUT={output}',
+                    str(ROOT/'scripts/windows/USB.nsi')], check=True)
+    wizard = output/'Wallfice-3.0.0-USB.exe'
+    unpack(wizard, work/'wizard-test')
+    for f in (kit/usb, kit/'scripts/windows/download_usb.py', kit/'scripts/windows/components.py'):
+        copy, = (work/'wizard-test').rglob(f.name)
+        if ov.digest(copy) != ov.digest(f):
+            raise ValueError(f.name)
+    hashes = {v['name']:v['sha256'] for v in files}
+    hashes.update({f.name:ov.digest(f) for f in (wizard, setup, archive)})
+    (output/'SHA256SUMS.txt').write_text(''.join(f'{d}  {n}\n' for n,d in sorted(hashes.items())), 'utf8')
+    print('Wizard', wizard.stat().st_size, 'USB total', sum(i['size'] for i in files), flush=True)
+
+
+if __name__ == '__main__':
+    args = argparse.ArgumentParser()
+    args.add_argument('archive', type=Path)
+    args.add_argument('output', type=Path)
+    ns = args.parse_args()
+    ns.output.mkdir(parents=True, exist_ok=False)
+    with tempfile.TemporaryDirectory() as work:
+        package(ns.archive.resolve(), ns.output.resolve(), Path(work))

@@ -30,6 +30,8 @@ def commands(e):
             b=r.top.itemAt(i).widget()
             if isinstance(b,QToolButton) and b.isEnabled() and b.accessibleName()!='Polecenia':
                 add(-1,b.accessibleName(),b.click,b.icon())
+    if getattr(e,'tabhost',None):
+        add(-1,'Skupienie · Ctrl+Alt+J',lambda:e.tabhost.space.focus_mode(e.tabhost),e.windowIcon())
     return options
 
 def search(e):

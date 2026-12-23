@@ -170,6 +170,7 @@ class SectionHeader(QHeaderView):
         e = self.view.editor
         _,name,addr = e.current()
         axis = 'col' if self.orientation()==Qt.Horizontal else 'row'
+        pixels /= getattr(self.view.model(),'view_scale',1)
         size = min(255,max(0.1,(pixels-15)/7)) if axis=='col' else min(409,max(1,pixels*.75))
         scroll = self.view.verticalScrollBar().value(),self.view.horizontalScrollBar().value()
         e.commit_bar()

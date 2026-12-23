@@ -68,12 +68,43 @@ class TabBar(FilmTabs):
     def popup(self,pos):
         idx=self.tabAt(pos)
         if idx<self.tabs.fixed:return
+        from .workpanes import hosts,editors
+        t=self.tabs
+        e=t.widget(idx)
+        t.setCurrentIndex(idx)
+        space=t.space
+        space.activate(t)
         m=QMenu(self)
-        m.addAction("Otwórz w oddzielnym oknie",lambda:self.tabs.move_editor(idx,None))
-        if self.tabs.fixed==0:
-            m.addAction("Wróć do głównego okna",lambda:self.tabs.move_editor(idx,self.tabs.w.views))
-        m.addAction("Zamknij kartę",lambda:self.tabs.close_at(idx))
+        beside=m.addMenu("Pokaż obok")
+        for label,axis in [('Lewo – prawo',Qt.Horizontal),('Góra – dół',Qt.Vertical)]:
+            group=beside.addMenu(label)
+            for x in hosts(t.w):
+                for other in editors(x):
+                    if other is not e:
+                        group.addAction(f"{other.draft.title} · {getattr(other,'kind','xlsx').upper()} #{other.draft.id}",
+                            lambda checked=False,o=other,a=axis:space.beside(e,o,a))
+            group.addAction('Otwórz plik…',lambda checked=False,a=axis:space.from_disk(e,a))
+        if space.other.count():
+            m.addAction("Zamień strony",space.swap)
+            m.addAction("Jeden widok",space.merge)
+        m.addAction("Skupienie    Ctrl+Alt+J",lambda:space.focus_mode(t))
+        from .workpanes import zoom_menu
+        zoom_menu(m,e)
+        m.addSeparator()
+        m.addAction("Przenieś do nowego okna",lambda:t.move_editor(t.indexOf(e),None))
+        dest=m.addMenu("Przenieś do okna…")
+        for n,x in enumerate(hosts(t.w)):
+            if x is t:continue
+            label="Główne" if x.space.root is t.w.views else "Okno "+str(t.w.satellites.index(x.window())+2)
+            if x.space.other.count():label+=" · panel "+str(x.space.split.indexOf(x)+1)
+            dest.addAction(label,lambda checked=False,target=x:t.move_editor(t.indexOf(e),target))
+        dest.setEnabled(bool(dest.actions()))
+        if t is not t.w.views:m.addAction("Wróć do głównego okna",lambda:t.move_editor(t.indexOf(e),t.w.views))
+        for delta,title in ((-1,"Przesuń w lewo"),(1,"Przesuń w prawo")):
+            m.addAction(title,lambda checked=False,d=delta:self.moveTab(idx,idx+d)).setEnabled(t.fixed<=idx+delta<t.count())
+        m.addAction("Zamknij kartę",lambda:t.close_at(t.indexOf(e)))
         m.exec(self.mapToGlobal(pos))
+        m.deleteLater()
 
     def mousePressEvent(self,event):
         self.start=event.position().toPoint() if event.button()==Qt.LeftButton else None
@@ -85,46 +116,39 @@ class TabBar(FilmTabs):
         idx=self.tabAt(self.start)
         self.start=None
         if idx<self.tabs.fixed:return
-        mime=QMimeData()
-        key=uuid4().hex
-        mime.setData(MIME,key.encode())
-        self.tabs.w.dragging=(key,self.tabs,idx)
-        drag=QDrag(self)
-        drag.setMimeData(mime)
-        drag.setPixmap(self.grab(self.tabRect(idx)))
-        drag.exec(Qt.MoveAction)
-        self.tabs.w.dragging=None
+        from .workpanes import Drag
+        self.gesture=Drag(self,idx)
+        self.gesture.preview(event.globalPosition().toPoint())
 
-    def dragEnterEvent(self,event):
-        if event.mimeData().hasFormat(MIME) and event.source() is not None:event.acceptProposedAction()
-
-    def dropEvent(self,event):
-        state=getattr(self.tabs.w,"dragging",None)
-        if state and bytes(event.mimeData().data(MIME))==state[0].encode():
-            _,src,idx=state
-            dst=self.tabAt(event.position().toPoint())
-            if src is self.tabs:
-                if dst>=src.fixed:self.moveTab(idx,dst)
-            else:src.move_editor(idx,self.tabs)
-            event.acceptProposedAction()
+    def mouseReleaseEvent(self,event):
+        self.start=None
+        super().mouseReleaseEvent(event)
 
 
 class Detached(QMainWindow):
     def __init__(self,w):
         super().__init__(w,Qt.Window)
         self.tabs=Tabs(w,0)
+        self.w=w
         self.setWindowTitle("Wallfice · Dokumenty")
-        self.setCentralWidget(self.tabs)
+        from .workpanes import Space
+        self.setCentralWidget(Space(self.tabs))
         self.resize(1180,780)
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.setStyleSheet(w.styleSheet())
         w.satellites.append(self)
         self.tabs.tabBarDoubleClicked.connect(lambda i:self.tabs.move_editor(i,w.views) if i>=0 else None)
-        QShortcut(QKeySequence("Ctrl+W"),self,activated=lambda:self.tabs.close_at(self.tabs.currentIndex()))
+
     def closeEvent(self,event):
-        if not self.tabs.finish_all():
+        from .workpanes import finish
+        if not getattr(self.w,"closing_all",False) and not finish(self.tabs):
             event.ignore()
             return
+        lesson=getattr(self.w,'lesson',None)
+        if lesson and not lesson.done and lesson.bar.window() is self:
+            lesson.screen(lesson.space)
+            if self.tabs.count():
+                QTimer.singleShot(0,lesson.stop)
         windows=self.tabs.w.satellites
         if self in windows:windows.remove(self)
         super().closeEvent(event)
@@ -148,10 +172,14 @@ class Tabs(QTabWidget):
             self.setTabToolTip(i,name+" · prawy przycisk myszy, aby odłączyć kartę")
 
     def add_editor(self,e):
+        if self.space.focused:self.space.restore()
         e.setParent(self,Qt.Widget)
         e.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Ignored)
         e.setMinimumSize(0,0)
         e.tabhost=self
+        for shortcut in e.findChildren(QShortcut):
+            if shortcut.context()==Qt.WindowShortcut:
+                shortcut.setContext(Qt.WidgetWithChildrenShortcut)
         color={"pptx":"#bd5e24","docx":"#235caa","pdf":"#b94727","xlsx":"#0d7952"}[getattr(e,"kind","xlsx")]
         from .design.icons import paper
         i=self.addTab(e,paper(getattr(e,"kind","xlsx")),e.draft.title[:28])
@@ -164,21 +192,16 @@ class Tabs(QTabWidget):
         self.setCurrentIndex(i)
         e.show()
         self.update_titles()
+        self.space.focus_editor(e)
 
     def move_editor(self,i,target):
-        if i<self.fixed or i>=self.count():return
-        if target is None:
-            win=Detached(self.w)
-            win.show()
-            target=win.tabs
-        e=self.widget(i)
-        self.removeTab(i)
-        target.add_editor(e)
-        if not self.count():self.window().close()
+        from .workpanes import move
+        return move(self,i,target)
 
     def close_at(self,i):
         if not self.fixed<=i<self.count():return
         e=self.widget(i)
+        if self.space.focused:self.space.restore()
         try:commit(e)
         except Exception as exc:
             QMessageBox.warning(self,"Nie można zamknąć pliku",str(exc))
@@ -187,7 +210,7 @@ class Tabs(QTabWidget):
         self.removeTab(i)
         e.hide()
         e.deleteLater()
-        if not self.count():self.window().close()
+        self.space.tidy()
 
     def finish_all(self):
         try:
@@ -204,7 +227,8 @@ def present(office,editor):
         editor.exec()
         editor.deleteLater()
         return
-    for host in [w.views]+[win.tabs for win in w.satellites]:
+    from .workpanes import hosts
+    for host in hosts(w):
         for idx in range(host.fixed,host.count()):
             old=host.widget(idx)
             if (old.project,getattr(old,"kind","xlsx"),old.draft.id)==(editor.project,getattr(editor,"kind","xlsx"),editor.draft.id):
@@ -404,7 +428,8 @@ def install(w,shell,header):
     scroller.setFixedWidth(106)
     scroller.setWidget(rail)
     line.addWidget(scroller)
-    line.addWidget(w.views,1)
+    from .workpanes import Space
+    line.addWidget(Space(w.views),1)
     w.side=SidePanel(w)
     line.addWidget(w.side)
     find=btn("Szukaj w projekcie     Ctrl+K",lambda:palette(w))
@@ -435,7 +460,7 @@ def install(w,shell,header):
     header.addWidget(btn("Motyw",lambda:w.dom.switch_theme() if hasattr(w,"dom") else theme()))
     header.addWidget(btn("Widok",lambda:customize(w)))
     w.views.tabBarDoubleClicked.connect(lambda i:w.views.move_editor(i,None) if i>=2 else None)
-    QShortcut(QKeySequence("Ctrl+W"),w,activated=lambda:w.views.close_at(w.views.currentIndex()))
+
     w.rail=scroller
     config(w)
 
