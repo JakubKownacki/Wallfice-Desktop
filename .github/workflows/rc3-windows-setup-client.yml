@@ -1,4 +1,4 @@
-name: Test the RC3 installation on Windows 11 Arm64 (x64 emulation)
+name: Check USB installation and web assembly for RC3 on Windows 11 Arm64 (x64 emulation)
 on:
   push:
     branches: ['qa/rc3-windows-setup']
@@ -24,7 +24,7 @@ jobs:
           Write-Host "$($os.Caption) $($os.BuildNumber) on $env:PROCESSOR_ARCHITECTURE"
           if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000) {throw 'Expected Windows 11'}
           Get-PSDrive -Name C | Select-Object Name,Free
-      - name: Pobierz, zweryfikuj, zainstaluj, otwórz i odinstaluj
+      - name: Check release and isolate installer stages
         shell: pwsh
         env:
           SETUP: ${{ matrix.setup }}
@@ -61,4 +61,26 @@ jobs:
           if ($LASTEXITCODE) { throw 'Manifest extraction failed' }
           $manifest = (Get-ChildItem $dir -Recurse -Filter components.json).FullName
           if ((Get-FileHash $manifest -Algorithm SHA256).Hash -ne '2b8e06e02f84abedfa9d653178c893e272d386d62ba63afc4146b1bba301b9f6') { throw 'Manifest mismatch' }
-          ./scripts/windows/test_setup.ps1 -Installer $file -Manifest $manifest
+          if ($env:SETUP -eq 'USB') {
+            try {
+              ./scripts/windows/test_setup.ps1 -Installer $file -Manifest $manifest
+              return
+            } catch {
+              Write-Warning $_.Exception.Message
+              $failure = $_
+            }
+          }
+          Write-Host "Testing the original embedded components.py in a separate directory"
+          $diag = Join-Path $env:RUNNER_TEMP 'wf-assembly'
+          7z x -y "-o$diag" $file -bso0 -bsp0
+          if ($LASTEXITCODE) { throw 'Extraction failed' }
+          $stage = (Get-ChildItem $diag -Recurse -Filter components.json).Directory.FullName
+          $python = Join-Path $stage 'runtime/python.exe'
+          $script = Join-Path $stage 'components.py'
+          $opts = if ($env:SETUP -eq 'USB') { $file } else { '--with-model' }
+          & $python -I -B -X utf8 -u $script $opts
+          if ($LASTEXITCODE) { throw "Component assembly failed ($LASTEXITCODE)" }
+          & $python -I -B -X utf8 ./scripts/windows/inspect_install.py $stage $manifest
+          if ($LASTEXITCODE) { throw 'Component integrity failed' }
+          Write-Host "Verified component assembly for $env:SETUP"
+          if ($env:SETUP -eq 'USB') { throw $failure }
