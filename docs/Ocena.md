@@ -1,5 +1,7 @@
 # Wallfice · ocena pakietu do testów
 
+> **Archiwum.** Ten materiał opisuje wcześniejsze prace. [Aktualne wydanie 3.0.0 RC2](RELEASE.md) · [Instrukcja](Instrukcja.md) · [Galeria](Galeria.md)
+
 16 grudnia 2026 · nazwa aplikacji Wallfice · wersja techniczna 3.0.0 · Windows x64
 
 **Decyzja wydawnicza — wstrzymać publikację.** Powstał jeden niepodpisany zestaw USB z instalatorem i lokalnymi modelami. Weryfikacja obejmuje zawartość gotowego pliku instalatora oraz pracę kodu z niego wypakowanego na Linuksie. Nie wykonano czystej instalacji na Windows 10 ani 11. Nie używać jako potwierdzenia zgodności, podpisu lub pełnej gotowości do dystrybucji. Zachować kopię profilu przed próbą.

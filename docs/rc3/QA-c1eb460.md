@@ -1,5 +1,7 @@
 # Wallfice 3.0.0 • raport z 16 grudnia 2026
 
+> **Archiwum.** Ten materiał opisuje wcześniejsze prace. [Aktualne wydanie 3.0.0 RC2](../RELEASE.md) · [Instrukcja](../Instrukcja.md) · [Galeria](../Galeria.md)
+
 **Wersja do testów. Wydanie stabilne pozostaje wstrzymane.** Instalatory są niepodpisane. Próby na Windows Server 2022 nie rozstrzygają o działaniu na komputerach z Windows 10 i 11 x64. Pracuj na kopiach materiałów w osobnym profilu. W razie ostrzeżenia systemowego wstrzymaj instalację i pozostaw zabezpieczenia włączone.
 
 [Źródła kompilacji](https://github.com/JakubKownacki/Wallfice-Desktop/tree/c1eb460e1a963d2f4530f3ee8bafee81fd44a7df) · [Windows](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49836982469) · [Kontrole repozytorium](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/49837007729) · [Macierz 119 narzędzi](macierz.csv) · [Testy](testy.csv) · [Instrukcja projektu](Projekty.md) · [Pendrive](../USB.md)

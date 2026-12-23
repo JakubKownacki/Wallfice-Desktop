@@ -1,5 +1,7 @@
 # Pomiary 1.2.1 i 3.0.0 na tym samym stanowisku
 
+> **Archiwum.** Ten materiał opisuje wcześniejsze prace. [Aktualne wydanie 3.0.0 RC2](../RELEASE.md) · [Instrukcja](../Instrukcja.md) · [Galeria](../Galeria.md)
+
 Linux x86-64, Intel Xeon Platinum 8370C, dwa dostępne CPU, około 9,7 GiB pamięci środowiska, Python 3.12.16, PySide6 6.8.3, Qt Offscreen, styl Fusion. Każda próba miała nowy proces i osobny profil. Kolejność A, B, B, A, A, B. Tabela podaje mediany z trzech prób dla każdej wersji. Środowisko współdzielone powoduje znaczny rozrzut. Zestawienie zachowuje odczyty z pierwszej sesji. Po odtworzeniu środowiska surowe logi tych pomiarów nie są dostępne.
 
 | Pomiar | 1.2.1 | 3.0.0 |

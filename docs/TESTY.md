@@ -1,25 +1,27 @@
-# Wypróbuj Wallfice na przykładowych danych
+# Jak sprawdzić Wallfice 3.0.0 RC2
 
-Wersja 1.2.1 beta 1 dla Windows x64 jest **niepodpisana**. Zostaw ochronę włączoną. Gdy system odmówi uruchomienia, zakończ próbę. Możesz zgłosić sam komunikat. Na urządzeniu zarządzanym przez szkołę uzgodnij użycie aplikacji z administratorem.
+[Wyniki testów](RELEASE.md) · [Pobieranie](../README.md) · [Instrukcja](Instrukcja.md)
 
-Do testu wystarczy jeden scenariusz. Nie podłączaj prawdziwej poczty. Nie potrzebujesz dodatkowego modelu tekstowego Qwen. Jeśli korzystasz ze starszej wersji, najpierw wykonaj kopię profilu i zamknij wszystkie okna Wallfice. Wydania mogą korzystać ze wspólnych danych.
+Użyj osobnego projektu i kopii przykładowego dokumentu. Pliki EXE są niepodpisane. Zachowaj włączoną ochronę systemu. Testy nie wymagają podłączania poczty ani dużego modelu AI.
 
-## Napisy bez własnego filmu
+## Katalog i pulpit
 
-1. Wybierz **Dom → Studio filmu → Przykład PL + EN**. Poczekaj na analizę dwóch krótkich klipów.
-2. Sprawdź, czy możesz porównać tekst polski z angielskim i poprawić jeden wiersz.
-3. Zapisz projekt jako nowy plik .wfvideo i otwórz go ponownie. Poprawka powinna pozostać. Zostaw klipy źródłowe w ich pierwotnych lokalizacjach.
+1. Wpisz „arkuzs” w katalogu. Sprawdź, czy podpowiada Arkusz. Wybierz wynik świadomie.
+2. Oznacz Arkusz gwiazdką. Sprawdź filtr Ulubione, usuń gwiazdkę skrótem Ctrl+D i przywróć ją.
+3. Przypisz Kalendarz do drugiego, a potem do czwartego pola na pulpicie. Sprawdź, że zostały cztery różne skróty. Uruchom program ponownie i sprawdź zapis ustawień.
 
-## Znajdowanie słowa w dokumencie
+## Pliki
 
-1. W nowym dokumencie wpisz „Dziękuję za odpowiedź” i zapisz kopię DOCX w pustym folderze.
-2. Otwórz kopię, wciśnij **Ctrl+Shift+F** i wyszukaj „Dziekuje” bez dokładnego dopasowania.
-3. Sprawdź, czy widzisz trafienie i czy dwuklik prowadzi do właściwego akapitu.
+1. Otwórz kopię dokumentu. Zamknij edytor i zmień kopię w innym programie. W Plikach odśwież listę i sprawdź filtr zmian.
+2. Przypnij dokument. Przenieś go do innego folderu poza programem. Wyszukaj w brakujących, wskaż nową ścieżkę i sprawdź przypięcie.
+3. Usuń wpis z ostatnich. Sprawdź w Eksploratorze plików, że kopia nadal istnieje.
 
-## Odinstalowanie
+## Kalendarz
 
-Jeśli kończysz próby, zamknij aplikację. W ustawieniach Windows na liście aplikacji wybierz **Wallfice 1.2.1 → Odinstaluj**. Program powinien zniknąć z listy aplikacji, a profil i własne pliki pozostać na dysku.
+1. Dodaj trzy próbne spotkania na wczoraj, dziś i jutro. Porównaj wyniki filtrów Dzisiaj i Zaległe.
+2. Zarezerwuj dziś 14:30 i 15:00. Przy próbie dodania kolejnego spotkania na 14:30 sprawdź podpowiedź 15:30.
+3. Wybierz Odłóż i jutro na 9:00. Zobacz, czy pierwotny termin pozostał bez zmian.
 
-## Przekaż wynik
+## Zgłoszenie problemu
 
-[Opisz swoją próbę na GitHubie](https://github.com/JakubKownacki/Wallfice-Desktop/issues/new?template=test-windows.yml). Wystarczą wersja Windows, wersja Wallfice, wykonane kroki i to, co się stało. Napisz też, jeśli coś było niejasne. Zgłoszenie jest publiczne. Pomiń nazwiska, adresy e-mail, nazwę szkoły, ścieżki do katalogu użytkownika i prywatne załączniki. [Sprawy bezpieczeństwa zgłaszaj osobno](../SECURITY.md).
+Zapisz wariant instalacji, wersję Windows, skalę obrazu, kroki, oczekiwany rezultat i wynik. Przed publikacją zrzutu usuń dane osobowe, dokumenty i adresy. [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues/new/choose).

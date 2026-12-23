@@ -1,5 +1,9 @@
 # Skład paczki Windows x64
 
+## Wallfice 3.0.0 RC2
+
+W interfejsie aplikacji użyto DM Sans w odmianach Regular i Bold. Pliki i [licencja SIL Open Font License 1.1](../src/wallfice/resources/DMSans-OFL.txt) są w katalogu zasobów. [Lista zmian i kontrola zależności](RELEASE.md) · [Manifest USB](../releases/usb-3.0.0.json).
+
 ## Instalator internetowy 3.0.0
 
 Instalator Online zawiera kod Wallfice na GPLv3, program startowy, instrukcje, zasoby, licencje oraz oficjalną dystrybucję osadzoną CPython 3.13.17 dla Windows x64. W pakiecie zachowano runtime/LICENSE.txt i warunki dostawców. Zmieniono konfigurację ścieżek Pythona i dodano qt.conf. Instalator powstaje przy użyciu [NSIS](https://nsis.sourceforge.io/License). Kody i skrypty wydania znajdują się w [repozytorium](https://github.com/JakubKownacki/Wallfice-Desktop).

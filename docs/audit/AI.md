@@ -1,5 +1,7 @@
 # Asystent i praca między modułami
 
+> **Archiwum.** Ten materiał opisuje wcześniejsze prace. [Aktualne wydanie 3.0.0 RC2](../RELEASE.md) · [Instrukcja](../Instrukcja.md) · [Galeria](../Galeria.md)
+
 Próby wykonano na fikcyjnych materiałach. Lokalny model to Qwen3-4B-Instruct-2507 GGUF, serwer llama.cpp b8075 na CPU. Podczas testu sterowania wykorzystano rzeczywiste wagi. W odrębnym teście kontrolowana odpowiedź modelu proponowała także niedozwolone czynności. Operator ma zamknięty zbiór działań. Wybór narzędzia przez model nie upoważnia do wysyłki ani otwarcia dowolnej ścieżki.
 
 | Polecenie | Potwierdzony wynik | Ograniczenia |

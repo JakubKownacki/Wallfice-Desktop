@@ -1,5 +1,7 @@
 # Wallfice · ocena zestawu na pendrive
 
+> **Archiwum.** Ten materiał opisuje wcześniejsze prace. [Aktualne wydanie 3.0.0 RC2](RELEASE.md) · [Instrukcja](Instrukcja.md) · [Galeria](Galeria.md)
+
 17 grudnia 2026 · Windows 10 i 11 x64 · ocena przed wydaniem
 
 **Instalator pozostaje w testach.** Powstał rzeczywisty, niepodpisany instalator. Weryfikacja obejmuje zawartość gotowego pliku EXE, lokalną pracę modułów i wyniki zapisane na dysku. W tym środowisku nie ma czystego Windows. Nie potwierdzono poprawnej instalacji, naprawy, migracji z poprzedniego wydania, odinstalowania ani stabilności sterowników na Windows.

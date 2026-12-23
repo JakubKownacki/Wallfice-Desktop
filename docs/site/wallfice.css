@@ -101,3 +101,31 @@ footer b{margin-right:auto}
   footer b{width:100%}
 }
 @media(max-width:370px){nav{gap:8px}.brand{font-size:1.05rem}.button{font-size:.94rem}.top{padding:5px 9px}}
+:root{--ink:#0c2940;--sea:#00645e;--mist:#f1f7f6;--teal:#00726b}
+.hero{background:radial-gradient(ellipse at 87% 55%,#a7f2e7,transparent 58%),linear-gradient(122deg,#fbfcfa,#d8f6ef)}
+.hero .portable{display:block;text-align:center;font-size:.88rem}
+.hero p.notice{margin-top:13px}
+.hero .tag{letter-spacing:.085em}
+.downloads .alt{border-color:#449d98}
+.changes{border-bottom:1px solid var(--line)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px);margin-top:38px}
+.three .shot{background:#edf5f5;border-radius:15px;margin-bottom:26px}
+.three img{aspect-ratio:16/10;object-fit:contain;box-shadow:0 10px 24px #0e33400f,0 0 0 1px var(--line)}
+.three h3{font-size:1.32rem}
+.three p{font-size:.96rem;margin:.5em 0}
+.gallerybar,.gallerybar label,.gallerybar div{display:flex;align-items:center;gap:12px}
+.gallerybar{justify-content:space-between;margin-bottom:20px;flex-wrap:wrap}
+.gallerybar label{font-weight:620;max-width:100%}
+.gallerybar select{width:min(270px,64vw)}
+.gallerybar button{font-size:1.3rem;line-height:1;padding:9px 16px}
+#position{min-width:78px;text-align:center;font-variant-numeric:tabular-nums}
+.showcase article .tag{margin-bottom:14px}
+.showcase h3{font-size:clamp(1.65rem,2.2vw,2.3rem)}
+.showcase img{box-shadow:0 10px 29px #0e33401c}
+dialog{padding:10px;border:0;border-radius:14px;max-width:96vw;max-height:95dvh;color:var(--ink)}
+dialog::backdrop{background:#041a2de6}
+dialog form{position:sticky;top:0;display:flex;justify-content:end;margin-bottom:9px}
+dialog img{max-width:90vw;max-height:79vh;display:block;cursor:zoom-in}
+dialog img.actual{cursor:zoom-out;max-width:none;max-height:none}
+@media(min-width:781px){.hero .split{padding-block:52px;grid-template-columns:36% minmax(0,1fr)}.hero h1{font-size:clamp(2.4rem,3.8vw,3.4rem)}.hero p{font-size:1rem}.showcase .shot{min-height:min(34vw,440px)}}
+@media(max-width:780px){.three{grid-template-columns:1fr;gap:33px}.three .shot{margin-bottom:17px}.gallerybar div{margin-left:auto}.hero h1{font-size:clamp(2rem,7.8vw,3rem)}}

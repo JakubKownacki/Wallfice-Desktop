@@ -1,8 +1,8 @@
 'use strict';
 const search=document.querySelector('input[type=search]');
-const category=document.querySelector('select');
+const category=document.querySelector('.filter select');
 const groups=Array.from(document.querySelectorAll('.group'));
-const count=document.querySelector('output');
+const count=document.querySelector('.filter output');
 const fold=s=>s.toLocaleLowerCase('pl').normalize('NFD').replace(/\p{M}/gu,'').replaceAll('ł','l');
 for (const group of groups) {
   const name=group.querySelector('h3').textContent;
@@ -34,21 +34,42 @@ document.getElementById('reset').addEventListener('click',()=>{
   filter();
   search.focus();
 });
-const choices=document.querySelector('.choices');
-const examples=[...document.querySelectorAll('.showcase article')];
-const buttons=examples.map((item,i)=>{
-  const button=document.createElement('button');
-  button.type='button';
-  button.textContent=item.dataset.name;
-  button.addEventListener('click',()=>showExample(i));
-  choices.append(button);
-  return button;
+const views = document.getElementById('views');
+const gallery = [...document.querySelectorAll('.showcase article')];
+let group;
+gallery.forEach((screen,index) => {
+  if (!group || group.label !== screen.dataset.group) {
+    group = document.createElement('optgroup');
+    group.label = screen.dataset.group;
+    views.append(group);
+  }
+  group.append(new Option(screen.dataset.name, index));
 });
-function showExample(current){
-  examples.forEach((item,i)=>{
-    item.hidden=i!==current;
-    buttons[i].setAttribute('aria-pressed',String(i===current));
-  });
+function displayScreen(index) {
+  const pos = (index + gallery.length) % gallery.length;
+  views.selectedIndex = pos;
+  gallery.forEach((screen,i) => { screen.hidden = pos !== i; });
+  document.getElementById('position').textContent = (pos+1) + ' / ' + gallery.length;
 }
-showExample(0);
-choices.hidden=false;
+views.addEventListener('change', () => displayScreen(views.selectedIndex));
+document.getElementById('prev').onclick = () => displayScreen(views.selectedIndex - 1);
+document.getElementById('next').onclick = () => displayScreen(views.selectedIndex + 1);
+displayScreen(0);
+document.querySelector('.gallerybar').hidden = false;
+
+const modal = document.getElementById('zoom');
+if (modal.showModal) {
+  const photo = modal.querySelector('img');
+  document.querySelectorAll('.shot, .showcase article > div a').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      photo.alt = (link.querySelector('img') || link.closest('article').querySelector('img')).alt;
+      photo.src = link.href;
+      modal.showModal();
+    });
+  });
+  modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+  photo.onclick = () => photo.classList.toggle('actual');
+  modal.addEventListener('close', () => photo.classList.remove('actual'));
+}

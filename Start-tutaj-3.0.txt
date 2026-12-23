@@ -1,10 +1,18 @@
-Wallfice 3.0.0 • wydanie do testów • Windows x64
+Wallfice 3.0.0 RC2 • wydanie do testów • Windows x64
 
 Zachowaj kopię profilu przed testami. Pracuj na kopiach dokumentów.
 Pulpit pozwala utworzyć dokument, arkusz, prezentację lub PDF. Użyj Ctrl+O,
 aby otworzyć plik i Ctrl+S, aby zapisać pracę. W Plikach znajdziesz szkice.
 Ctrl+K wyszukuje narzędzia i zapisane materiały. Strzałkami wybierz wynik,
 Enter go uruchamia. Esc zamyka wyniki. Wygląd zmienisz w Ustawieniach.
+
+Nowe na pulpicie
+W katalogu kliknij gwiazdkę przy narzędziu lub użyj Ctrl+D. Prawym przyciskiem
+przypiszesz skrót na pulpicie. Wyszukiwarka podpowiada też po literówce.
+W Plikach znajdziesz filtry brakujących i zmienionych dokumentów. Użyj menu
+przy wierszu, aby poprawić ścieżkę lub usunąć wpis z historii.
+W Kalendarzu wybierz Dzisiaj lub Zaległe. Przed zapisem sprawdź kolizję
+godzin rozpoczęcia. Przycisk Odłóż zmienia tylko przypomnienie.
 
 Wybierz „Utwórz projekt” albo wpisz w Ctrl+K „Utwórz prezentację,
 kosztorys i stronę dla pracowni”. Zaznacz pliki, wpisz opis i sprawdź kwoty.

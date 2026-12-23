@@ -1,5 +1,7 @@
 # Od pomysłu do gotowych plików
 
+> **Archiwum.** Ten materiał opisuje wcześniejsze prace. [Aktualne wydanie 3.0.0 RC2](../RELEASE.md) · [Instrukcja](../Instrukcja.md) · [Galeria](../Galeria.md)
+
 ## Projekt na pulpicie
 
 Na pulpicie Wallfice wybierz **Utwórz projekt** albo naciśnij **Ctrl+K** i wpisz „Utwórz prezentację, kosztorys i stronę dla Pracowni nad jeziorem”. Wybierz podpowiedź utworzenia projektu.

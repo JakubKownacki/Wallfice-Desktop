@@ -2,6 +2,8 @@
 
 Issues and pull requests in Polish or English are welcome. **Najprostsza pomoc** to wykonanie jednego [scenariusza testowego](docs/TESTY.md) na własnych przykładowych danych i opisanie wyniku. Nie publikuj danych prywatnych. Problemy z bezpieczeństwem zgłaszaj zgodnie z [SECURITY.md](SECURITY.md).
 
+[RC2 release checks](docs/RELEASE.md) · [Build guide](docs/BUILD.md) · [Screenshot gallery](docs/Galeria.md)
+
 ## Code changes
 
 1. Start a branch from main. Keep each change focused, explain who benefits and include a regression test for a fix. Use the existing Polish interface vocabulary.
@@ -16,6 +18,9 @@ Use a clone with the history of the public beta, Python 3.12 and Git. From the r
 
 ```bash
 python -I scripts/review/check.py
+python scripts/review/site_catalog.py --check
+python scripts/review/resources.py
+python scripts/windows/test_usb_download.py
 python -I scripts/review/beta_inventory.py
 python scripts/windows/test_components.py -v
 python scripts/review/test_installation.py -v

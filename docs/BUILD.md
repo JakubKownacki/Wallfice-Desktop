@@ -1,15 +1,30 @@
 # Build and verify Wallfice for Windows x64
 
-## Public preview 3.0.0 RC1
+## Public preview 3.0.0 RC2
 
-Use the ten original [USB assets](USB.md) and check [their hashes](../releases/SHA256SUMS.txt). Prepare the pinned vendor cache with the setup below, including python tools/prepare.py. On Linux with NSIS and 7-Zip, run the following from the repository root.
+The application version is 3.0.0. The release tag is [v3.0.0-rc.2](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/v3.0.0-rc.2). The native Windows test harness on main includes a [subsequent change](https://github.com/JakubKownacki/Wallfice-Desktop/commit/3446d71e8f19935c3c68cbe155c416f0a4619a51). The published binaries are unchanged.
+
+Use a clean checkout of the tag, Linux x86_64, Python 3.12 with venv, curl, dpkg-deb and sha256sum. The packaging step reuses the exact [portable ZIP](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.2/Wallfice-3.0.0-9-ulepszen-Windows-x64.zip), including its Windows runtime and launcher. Save the original ZIP beside the checkout. The output directory must be new. Run these commands from the repository root.
 
 ```bash
-python tools/build_public.py /absolute/path/to/USB /absolute/path/to/empty-output
+set -eu
+python3 -m venv ../rc2-env
+. ../rc2-env/bin/activate
+python -m pip install --only-binary=:all: --require-hashes -r tools/compiler.txt
+export PYTHONPATH="$PWD/src:$PWD"
+. tools/installer-tools.sh
+python scripts/review/resources.py
 python scripts/windows/test_usb_download.py
+python tools/preview_rc2.py ../Wallfice-3.0.0-9-ulepszen-Windows-x64.zip ../rc2-output
 ```
 
-This produces the web installer and USB wizard. Compare extracted files, since rebuilding can change binary timestamps. The wizard embeds the manifest from releases/usb-3.0.0.json and uses the fixed RC1 download URLs. Rebuilding the offline carrier requires a new release, manifest and checks.
+[The packager](../tools/preview_rc2.py) checks the ZIP, component manifest, application sources, icons and licences. It builds and extracts the web installer, offline installer and USB wizard. Compare extracted content because binary timestamps may differ. The wizard uses fixed release URLs. A newly built carrier with a different hash needs its own hosted URL, manifest, wizard and verification.
+
+The [USB manifest](../releases/usb-3.0.0.json) combines the RC2 installer with nine unchanged model files hosted under RC1. Keep all ten assets available. Check the [published hashes](../releases/SHA256SUMS.txt) and run [the Windows verification workflow](../.github/workflows/verify-3.yml) against the published assets. See [release evidence](RELEASE.md) for limitations.
+
+## Earlier review tools
+
+The following procedures document separate review packages, development builds and signing. For the published RC2 files use the steps above.
 
 ## Review kit with speech packs
 

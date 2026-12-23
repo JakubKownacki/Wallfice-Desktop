@@ -1,8 +1,8 @@
-# Wallfice 3.0.0 · 119 narzędzi
+# Wallfice 3.0.0 RC2 · 119 narzędzi
 
 [Wyszukaj narzędzie](https://jakubkownacki.github.io/Wallfice-Desktop/#katalog) · [Pobierz program](../README.md) · [Instrukcja](Instrukcja.md)
 
-W programie naciśnij **Ctrl+K** i wpisz nazwę działania. Lista odpowiada katalogowi aplikacji. Dodatkowe funkcje w edytorach opisuje instrukcja.
+Wciśnij **Ctrl+K** i wpisz nazwę działania. W RC2 wyszukiwarka podpowiada narzędzia po literówce. Kliknij gwiazdkę, aby dodać ulubione. Prawy przycisk przypisuje skrót na pulpicie. [9 ulepszeń](Instrukcja.md#nowości-w-rc2) · [Galeria](Galeria.md)
 
 ## Dokumenty i biuro
 

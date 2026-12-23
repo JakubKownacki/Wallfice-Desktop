@@ -1,5 +1,7 @@
 # Wallfice 3.0.0 na pendrivie
 
+> **Archiwum.** Ten materiał opisuje wcześniejsze prace. [Aktualne wydanie 3.0.0 RC2](../RELEASE.md) · [Instrukcja](../Instrukcja.md) · [Galeria](../Galeria.md)
+
 To instrukcja dla niepodpisanego kandydata do testów Windows x64. Zachowaj kopię danych i pracuj na osobnym profilu testowym. W razie ostrzeżenia systemowego wstrzymaj instalację. Nie wyłączaj zabezpieczeń.
 
 1. Przygotuj pendrive z co najmniej 4 GB wolnego miejsca. Do zwykłej instalacji bez sieci skopiuj Wallfice-3.0.0-Offline-x64.exe. Wariant Online o końcówce Windows-x64.exe wymaga internetu.

@@ -1,5 +1,7 @@
 # Odtworzenie audytu Wallfice 1.2.1
 
+> **Archiwum.** Ten materiał opisuje wcześniejsze prace. [Aktualne wydanie 3.0.0 RC2](../RELEASE.md) · [Instrukcja](../Instrukcja.md) · [Galeria](../Galeria.md)
+
 Pracuj w nowym katalogu, na koncie testowym i bez prywatnej poczty. Pobierz pełną historię gałęzi z poprawkami RC1. Nie używaj płytkiej kopii do kontroli pochodzenia składników.
 
 ```bash

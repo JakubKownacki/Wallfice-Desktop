@@ -1,6 +1,6 @@
 # Wallfice 1.2.1 · audyt wydania z 15 grudnia 2026 r.
 
-> Archiwalny raport z etapu lokalnego. [Aktualny instalator, suma SHA-256 i wyniki z Windows Server](../RELEASE.md).
+> Archiwalny raport z etapu lokalnego. [Aktualne pliki, testy i ograniczenia RC2](../RELEASE.md).
 
 **NIEGOTOWA DO PUBLIKACJI.** Raport z lokalnej weryfikacji kodu RC1 przed wysłaniem na gałąź testową. Naprawiono start pulpitu z kodu, ale brakuje dowodów instalacji na dwóch docelowych systemach, zamknięcia praw do wszystkich materiałów i pełnych prób części narzędzi. Instalator nie jest podpisany. Poniższe sumy kontrolne dotyczą lokalnej kompilacji.
 

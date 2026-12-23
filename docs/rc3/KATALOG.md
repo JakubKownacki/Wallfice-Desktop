@@ -1,5 +1,7 @@
 # Katalog narzędzi 3.0.0
 
+> **Archiwum.** Ten materiał opisuje wcześniejsze prace. [Aktualne wydanie 3.0.0 RC2](../RELEASE.md) · [Instrukcja](../Instrukcja.md) · [Galeria](../Galeria.md)
+
 Zestawienie pochodzi z rejestru programu. Wyszukaj nazwę przez Ctrl+K.
 
 ## Dokumenty i biuro

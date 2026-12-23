@@ -1,10 +1,44 @@
-# Wallfice
+# Wallfice 3.0.0 RC2 · Instrukcja
+
+[Pobierz program](../README.md) · [27 zrzutów ekranu](Galeria.md) · [Katalog narzędzi](Funkcje.md) · [Wyniki i ograniczenia](RELEASE.md)
+
+## Wybierz sposób uruchomienia
+
+* **Instalator internetowy** pobiera składniki. Jeśli chcesz pominąć opcjonalny model Qwen, wyłącz jego pobieranie przed kliknięciem „Instaluj”.
+* **ZIP** zawiera gotowy program bez dużego modelu AI. Rozpakuj całe archiwum do nowego folderu i otwórz Wallfice.exe. Zachowaj podfoldery obok pliku EXE.
+* **Pełny zestaw offline** przygotujesz kreatorem na komputerze z internetem. [Instrukcja USB i lista plików](USB.md).
+
+## Nowości w RC2
+
+### Pulpit i narzędzia
+
+1. Naciśnij **Ctrl+K** albo otwórz katalog. Wpisz „kalenadrz”. Gdy nie ma dokładnego wyniku, program spróbuje rozpoznać literówkę. Zaznacz właściwą podpowiedź i potwierdź.
+2. Kliknij gwiazdkę na karcie lub użyj **Ctrl+D** po zaznaczeniu karty. Wybierz kategorię **Ulubione**.
+3. Kliknij kartę prawym przyciskiem. W menu **Szybkie działania na pulpicie** wskaż jedno z czterech miejsc. Jeśli narzędzie ma już skrót, oba skróty zamienią się miejscami.
+
+[![Gwiazdy przy narzędziach](site/tools.webp)](site/tools.webp)
+
+### Pliki
+
+1. Otwórz **Pliki**, rozwiń „Wszystkie” i wybierz **Brakujące pliki** lub **Zmienione poza Wallfice**. Po zmianie na dysku kliknij **Odśwież**.
+2. Przy przeniesionym dokumencie kliknij **••• → Wskaż nowe położenie…**. Wybierz istniejący plik z takim samym rozszerzeniem. Porównaj ścieżki i zatwierdź. Zachowasz przypięcie. Jeśli plik został usunięty, przejdź do [odzyskiwania](#kiedy-plik-zniknął).
+3. **••• → Usuń z ostatnich…** usuwa wpis i przypięcie w tym projekcie. Plik pozostaje na dysku.
+
+[![Brakujące pliki](site/missing.webp)](site/missing.webp)
+
+### Kalendarz
+
+1. Kliknij **Dzisiaj** lub **Zaległe**. Liczba obok oznacza liczbę spraw. Kliknij ponownie, żeby wrócić do aktywnych terminów.
+2. Gdy dwa aktywne wpisy typu Spotkanie lub Termin zaczynają się w tym samym czasie, formularz ostrzeże o kolizji. Sprawdza kolejne godziny rozpoczęcia co 30 minut do końca dnia. Długość spotkania oceń samodzielnie.
+3. Wybierz termin i **Odłóż**. Przesuniesz przypomnienie o 15 minut, godzinę, 3 godziny albo do jutra na 9:00. Data wydarzenia i jego powtarzanie zostają bez zmian.
+
+[![Podpowiedź wolnej godziny](site/conflict.webp)](site/conflict.webp)
 
 ## Instalacja z pendrive’a
 
 To niepodpisany pakiet do testów. Nie ukończono weryfikacji na czystych Windows 10 i 11 x64. Nie wyłączaj ochrony systemu. Przed aktualizacją zrób kopię projektów i dokumentów. Użyj osobnego środowiska do prób.
 
-1. Przy pierwszej instalacji pobierz nowy instalator i dziewięć plików modeli z wcześniejszego zestawu. Pomiń starszy instalator. Jeśli masz już zainstalowany pełny pakiet z tymi modelami, możesz uruchomić nowy EXE z osobnego folderu. Instalator spróbuje użyć lokalnej kopii modeli i ponownie sprawdzi sumy. W razie braku plików wskaż folder z modelami lub uruchom instalator z pełnego zestawu. W jednym miejscu mają być Wallfice-Instaluj.exe, pięć części Wallfice-Qwen.001–005 i cztery części Wallfice-Mowa.001–004. Zostaw nazwy bez zmian. Jeśli pobrano archiwum, rozpakuj je.
+1. Przy pierwszej instalacji pobierz komplet z [kreatora RC2](USB.md). Jeśli masz już zainstalowany pełny pakiet z tymi modelami, możesz uruchomić nowy EXE z osobnego folderu. Instalator spróbuje użyć lokalnej kopii modeli i ponownie sprawdzi sumy. W razie braku plików wskaż folder z modelami lub uruchom instalator z pełnego zestawu. W jednym miejscu mają być Wallfice-Instaluj.exe, pięć części Wallfice-Qwen.001–005 i cztery części Wallfice-Mowa.001–004. Zostaw nazwy bez zmian. Jeśli pobrano archiwum, rozpakuj je.
 2. Skopiuj folder na pendrive z co najmniej 5 GB wolnego miejsca. Dodatkowe instrukcje, manifesty i sumy kontrolne warto zachować przy paczce. Na komputerze docelowym przygotuj co najmniej 7 GB wolnego miejsca dla programu oraz osobne miejsce na projekty i eksport. Modele działają na CPU. Dla dłuższych prac przewiduj 16 GB RAM. Nie wyznaczono minimalnej wydajności sprzętu.
 3. Zamknij Wallfice. Uruchom tylko Wallfice-Instaluj.exe. Po sprawdzeniu pochodzenia i sum wybierz Instaluj. Poszczególnych części nie trzeba otwierać, rozpakowywać ani łączyć. Sprawdzenie i kopiowanie kilku gigabajtów może potrwać. Brakująca część zatrzyma instalację. Skopiuj komplet ponownie.
 4. Naprawa polega na powtórzeniu instalacji z kompletu. W celu usunięcia użyj listy zainstalowanych aplikacji Windows. Program i dane użytkownika mają oddzielne katalogi. Zachowanie profilu podczas naprawy i usuwania wymaga próby na docelowym systemie.

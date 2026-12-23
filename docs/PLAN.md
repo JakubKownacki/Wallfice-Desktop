@@ -1,5 +1,9 @@
 # Architektura Wallfice
 
+## Pulpit 3.0.0 RC2
+
+Widoki korzystają ze wspólnych elementów w [ui/design](../src/wallfice/ui/design). Warstwa [motion.py](../src/wallfice/ui/design/motion.py) odpowiada za ruch, a [theme.py](../src/wallfice/ui/design/theme.py) za wygląd. [Wyszukiwanie](../src/wallfice/ui/launchpad.py) porządkuje wyniki katalogu i pola Ctrl+K. Zmiana lokalizacji dokumentu aktualizuje listę, przypięcia i metadane w obrębie projektu. [Kalendarz](../src/wallfice/office/planner.py) przechowuje odłożenie alarmu oddzielnie od dnia i cyklu wydarzenia.
+
 ## Jedna aplikacja, jeden lokalny obszar danych
 
 Główne okno prowadzi od pliku przez liczbę do źródła i gotowego dokumentu. Desktop Qt obsługuje tabelę i skróty klawiaturowe. Reguły odczytują proste przypadki bez uruchamiania modelu. Czytnik renderuje bieżącą stronę, a tabele odczytuje na osobnym wątku dopiero przy otwarciu odpowiedniej karty lub eksporcie.

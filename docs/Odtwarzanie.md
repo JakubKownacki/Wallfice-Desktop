@@ -1,10 +1,12 @@
-# Odtworzenie prób Wallfice
+# Odtworzenie prób Wallfice 3.0.0 RC2
 
-## Użytkownik
+[Instrukcja dla użytkowników](Instrukcja.md) · [Testy zmian w RC2](TESTY.md) · [Wyniki](RELEASE.md) · [Budowanie instalatorów](BUILD.md)
 
-Wybierz Instrukcja.md. Poniższe czynności służą osobie budującej lub testującej projekt. Nie są częścią instalacji na komputerze użytkownika.
+Na osobnym profilu uruchom testy opisane w [scenariuszach RC2](TESTY.md). W kodzie sprawdza je również [test dziewięciu zmian](../tests/test_three_rounds.py). Pełny przebieg na Windows pobiera publiczne pliki z GitHub Releases. Odpowiada za to [verify-3.yml](../.github/workflows/verify-3.yml).
 
-## Repozytorium i zależności
+## Archiwum procedury dla dawnej paczki źródeł
+
+Poniższe identyfikatory, ścieżki i wyniki dotyczą historycznego archiwum. Do odtworzenia RC2 użyj powyższych odnośników.
 
 Archiwum repozytorium zawiera pojedynczy katalog Wallfice z plikami źródłowymi i ukrytym katalogiem .git. Otwórz rozpakowany katalog jako lokalne repozytorium. Nie ma ustawionego serwera docelowego. Historia gałęzi work/wallfice zawiera punkt cf15dbd z repozytorium JakubKownacki/Wallfice-Desktop i zmiany odtworzone z późniejszego archiwum. Lokalne identyfikatory ponownie zastosowanych zmian mogą różnić się od identyfikatorów w dawnych notatkach. O zgodności zawartości świadczy skrót drzewa 04244bd6b969a114c35ee4228ae68acd83f0715e po odtworzeniu trzech zmian. Nazwa produktu pozostaje Wallfice. Numer w instalatorze obsługuje zgodność techniczną.
 

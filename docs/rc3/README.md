@@ -1,5 +1,7 @@
 # Wallfice 3.0.0 • raport z 15 grudnia 2026 r.
 
+> **Archiwum.** Ten materiał opisuje wcześniejsze prace. [Aktualne wydanie 3.0.0 RC2](../RELEASE.md) · [Instrukcja](../Instrukcja.md) · [Galeria](../Galeria.md)
+
 **Decyzja o wydaniu — wyłącznie testy na osobnym profilu.** Brak podpisu i prób na czystych klientach Windows 10 oraz 11. Gałąź robocza pozostawia main, publiczne wydanie 1.2.1 i GitHub Pages bez zmian.
 
 [Pulpit jasny](../site/desk.webp) · [Pulpit ciemny](../site/night.webp) · [Wydajność](Wydajnosc.md) · [Katalog](KATALOG.md) · [Macierz 119 narzędzi](macierz.csv) · [Wyniki testów](testy.csv) · [Przeniesienie na USB](../USB.md)
