@@ -76,6 +76,15 @@ class Studio(TestCase):
         self.assertGreater(len(long.pages),1)
         self.assertEqual(len(pdf.reader(long.pdf()).pages),len(long.pages))
 
+    def test_starters_and_long_folio(self):
+        from wallfice.office.studio_samples import SLIDES,RESUMES
+        for theme,data in SLIDES.values():
+            self.assertEqual(len(Presentation(BytesIO(art.presentation(data,theme))).slides),4)
+        for theme,data in RESUMES.values():
+            self.assertTrue(Book(data,theme).pdf().startswith(b'%PDF'))
+        data=dict(art.SAMPLE_DECK,name='Jak założyć ogród – praktyczny start dla uczniów')
+        self.assertEqual(len(Presentation(BytesIO(art.presentation(data,'Romantyzm'))).slides),4)
+
     def test_proposal(self):
         class Model:
             def ask(self,prompt,fields,schema,budget):

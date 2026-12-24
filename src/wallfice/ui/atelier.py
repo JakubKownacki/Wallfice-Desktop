@@ -20,7 +20,9 @@ class Studio(QWidget):
         self.s,self.cv=start,cv
         self.project=start.h.w.project
         self.fields=art.CV if cv else art.DECK
-        self.example=art.SAMPLE_CV if cv else art.SAMPLE_DECK
+        from wallfice.office.studio_samples import RESUMES,SLIDES
+        self.examples=RESUMES if cv else SLIDES
+        self.example=next(iter(self.examples.values()))[1]
         self.inputs={}
         self.photo=b''
         self.output=self.current=None
@@ -59,6 +61,13 @@ class Studio(QWidget):
         stack.addStretch()
         stack.addWidget(label('Od czego zaczynamy?','heading',True))
         stack.addWidget(label('Po prawej widzisz przykład. Zmień styl na górze lub zacznij od własnych danych.','mini',True))
+        self.sample=QComboBox()
+        self.sample.setAccessibleName('Gotowy projekt')
+        self.sample.addItems(self.examples.keys())
+        self.sample.currentTextChanged.connect(self.pick)
+        stack.addWidget(label('Gotowy projekt','accent'))
+        stack.addWidget(self.sample)
+        stack.addSpacing(10)
         stack.addWidget(btn('Zrób sam',lambda:self.begin(False),role='go'))
         stack.addWidget(btn('Zrób z AI',lambda:self.begin(True)))
         stack.addWidget(btn('Edytuj przykład',lambda:self.begin(False,True)))
@@ -136,9 +145,16 @@ class Studio(QWidget):
         else:self.s.h.new_doc('pptx')
         self.close()
 
+    def pick(self,name):
+        theme,self.example=self.examples[name]
+        self.theme.setCurrentText(theme)
+        self.index=0
+        self.render()
+
     def begin(self,ai,example=False):
         self.work.setCurrentIndex(1)
         self.use_ai.setChecked(ai)
+        for k,w in self.inputs.items():w.setPlaceholderText(self.example.get(k,'')[:96])
         self.fill(self.example if example else {})
         self.dirty=False
         (self.source if ai else self.inputs['name']).setFocus()
