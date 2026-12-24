@@ -1,0 +1,119 @@
+name: Publish tested Wallfice Studio RC7 preview
+on:
+  push:
+    branches: ['preview/rc7-publish-verified']
+permissions:
+  contents: read
+  actions: read
+concurrency: wallfice-rc7-preview
+jobs:
+  verify:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner && github.ref == 'refs/heads/preview/rc7-publish-verified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require all installer jobs and match the exact sources to the tested build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess, base64
+          def api(url):
+              return json.loads(subprocess.check_output(['gh','api','repos/'+os.environ['GH_REPO']+'/'+url]))
+          def check(test):
+              if not test:raise SystemExit('Preview verification failed')
+          source='77503d745c3c1f8d5220c4ef54b965cfe4346190'
+          target='128373daa9d74e144faa567d32e55f527dadc45e'
+          check(api('commits/main')['sha']=='68eaf05ecec006e8613daa7965c50cbaf7b6de5b')
+          check(api('commits/'+os.environ['GITHUB_SHA'])['parents'][0]['sha']==target)
+          check(api('commits/'+target)['parents'][0]['sha']==source)
+          change=api(f'compare/{source}...{target}')
+          check(change['total_commits']==1 and len(change['files'])==18)
+          check(all(x['filename'].startswith(('docs/','releases/')) or x['filename'] in ('README.md','SECURITY.md','scripts/review/site_catalog.py','.github/workflows/verify-3.yml') for x in change['files']))
+          run=api('actions/runs/51609948283')
+          check(run['conclusion']=='success' and run['head_sha']=='ffe674a5591669fe3ab502e89c1d52a4f1e68832' and run['event']=='push')
+          check(api('commits/'+run['head_sha'])['parents'][0]['sha']==source)
+          check([x['filename'] for x in api('compare/'+source+'...'+run['head_sha'])['files']]==['.github/workflows/test-studio-rc7.yml'])
+          jobs=api('actions/runs/51609948283/jobs')['jobs']
+          check(len(jobs)==6 and all(j['conclusion']=='success' for j in jobs))
+          a=api('actions/artifacts/17777119223')
+          check(a['workflow_run']['id']==51609948283 and not a['expired'] and a['name']=='rc7-installer-test' and a['digest']=='sha256:0bcc9d5e0508f8be748369c98a192cfa29305beecfb41dceaeb8a7dd1520661c')
+          for path,sha in [('SHA256SUMS.txt','2aea44d77f471965f0b1a537701fbc9a109b3ae03b5038e247922e07c25483e6'),('usb-3.0.0.json','448bc602a05350f785650f5307a203110a18371da88a34417ed8e9e51c5be920')]:
+              raw=base64.b64decode(api('contents/releases/'+path+'?ref='+target)['content'])
+              check(hashlib.sha256(raw).hexdigest()==sha)
+          print('RC7 source, build, results, artifact and checksums match')
+          PY
+  preview:
+    needs: verify
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner && github.ref == 'refs/heads/preview/rc7-publish-verified'
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Publish only v3.0.0-rc.7 and compare public assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=v3.0.0-rc.7
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = '68eaf05ecec006e8613daa7965c50cbaf7b6de5b'
+          if gh release view "$tag" >/dev/null 2>&1 || gh api "repos/$GH_REPO/git/ref/tags/$tag" >/dev/null 2>&1; then exit 1; fi
+          gh api "repos/$GH_REPO/actions/artifacts/17777119223/zip" > verified.zip
+          echo "0bcc9d5e0508f8be748369c98a192cfa29305beecfb41dceaeb8a7dd1520661c  verified.zip" | sha256sum --strict -c -
+          mkdir assets
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          import shutil
+          expected={'Wallfice-3.0.0-RC7-Windows-x64.zip','Wallfice-3.0.0-Windows-x64.exe','Wallfice-3.0.0-USB.exe','Wallfice-Instaluj.exe','SHA256SUMS.txt','usb-3.0.0.json'}
+          with ZipFile('verified.zip') as archive:
+              if set(archive.namelist())!=expected or len(archive.namelist())!=6:raise SystemExit(1)
+              for f in expected:
+                  with archive.open(f) as src,open(Path('assets')/f,'xb') as out:
+                      shutil.copyfileobj(src,out)
+          PY
+          cd assets
+          echo "2aea44d77f471965f0b1a537701fbc9a109b3ae03b5038e247922e07c25483e6  SHA256SUMS.txt" | sha256sum --strict -c -
+          echo "448bc602a05350f785650f5307a203110a18371da88a34417ed8e9e51c5be920  usb-3.0.0.json" | sha256sum --strict -c -
+          grep -E '  Wallfice-(3\.0\.0|Instaluj)' SHA256SUMS.txt | sha256sum --strict -c -
+          mv usb-3.0.0.json ../usb-3.0.0.json
+          cat >../notes.md <<'END'
+          **[Pobierz instalator na Windows x64](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.7/Wallfice-3.0.0-Windows-x64.exe)** · [Kreator USB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.7/Wallfice-3.0.0-USB.exe) · [Wersja przenośna](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.7/Wallfice-3.0.0-RC7-Windows-x64.zip)
+
+          Na pulpicie wciśnij **Ctrl+K**. Wpisz **AI: narzędzia** lub podaj nazwę jednego ze [119 narzędzi](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v3.0.0-rc.7/docs/Funkcje.md). Polecenie może wymagać plików, dodatkowych danych lub zatwierdzenia.
+
+          Kreator dobiera rysunki z 16 grup tematycznych i może używać abstrakcyjnych kształtów. **Treść z samego tematu jest szkicem.** Podczas prób model popełniał błędy językowe i rzeczowe, w tym w przykładach o uprawie roślin. Zweryfikuj informacje przed użyciem. Aby zachować własny tekst, wpisz **Materiał:** na końcu polecenia i rozdziel notatki średnikami. Ten tryb działa także bez modelu.
+
+          > AI: Prezentacja o literaturze, styl literacki. Materiał: Punkt widzenia: Kto opowiada tę historię? Czy ufasz tej osobie?; Zmiana perspektywy: Wybierz innego bohatera. Jak on zapamięta to samo wydarzenie?
+
+          Aby uzyskać szkic na dowolny temat, wpisz np. **AI: Prezentacja | pomysły na szkolny spektakl, 8 slajdów, zielony motyw i animacje**.
+
+          Po wygenerowaniu otworzy się nowy folder w Dokumenty / Wallfice. Sprawdź treści przed użyciem. Efekty zanikania są zapisane w PPTX. Ich odtwarzanie zależy od aplikacji do pokazu.
+
+          - Przygotuj kilka plików z jednego opisu, np. prezentację, dokument, stronę i listę zadań.
+          - Utwórz CV w PDF i edytowalny projekt WCV.
+          - Połącz zdjęcia lub PDF, zmniejsz zdjęcia albo oblicz kosztorys z podanych cen bez użycia modelu.
+
+          Tworzenie tekstu wymaga lokalnego modelu Qwen. Inne narzędzia z katalogu mogą wymagać potwierdzenia lub uzupełnienia ustawień.
+
+          **Wydanie testowe bez podpisu cyfrowego.** Przed aktualizacją zamknij program, zrób kopię profilu i dokumentów. Zachowaj włączoną ochronę systemu. Testy obejmują Windows Server 2022 x64 i Windows 11 ARM64 z emulacją x64. Sprawdź treści AI przed użyciem. Odzyskiwanie nie gwarantuje kompletności plików.
+
+          Zestaw offline przygotuj kreatorem USB. Sam plik Wallfice-Instaluj.exe wymaga dodatkowo dziewięciu części modeli z RC1.
+
+          [Instrukcja](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v3.0.0-rc.7/docs/Instrukcja.md) · [Wyniki i ograniczenia](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v3.0.0-rc.7/docs/RELEASE.md) · [Sumy kontrolne](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.7/SHA256SUMS.txt)
+          END
+          gh release create "$tag" ./* --draft --prerelease --target '128373daa9d74e144faa567d32e55f527dadc45e' --title "Wallfice 3.0.0 RC7 · Polecenia i prezentacje" --notes-file ../notes.md
+          gh release download "$tag" --dir ../draft
+          diff -qr . ../draft
+          gh release edit "$tag" --prerelease --draft=false
+          gh release download "$tag" --dir ../public
+          diff -qr . ../public
+          echo 'Published preview. All five downloads verified.'
+
+
+
