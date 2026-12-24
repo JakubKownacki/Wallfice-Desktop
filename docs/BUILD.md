@@ -1,10 +1,10 @@
 # Build and verify Wallfice for Windows x64
 
-## Public preview 3.0.0 RC5
+## Public preview 3.0.0 RC6
 
-Use the RC5 checkout and the environment preparation steps in the RC2 section through the USB tests. Download the [RC4 portable base](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.4/Wallfice-3.0.0-RC4-Windows-x64.zip) outside the checkout. The build verifies its SHA-256, preserves the runtime and updates the Python application sources.
+Use the RC6 checkout and the environment preparation steps in the RC2 section through the USB tests. Download the [RC4 portable base](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.4/Wallfice-3.0.0-RC4-Windows-x64.zip) outside the checkout. The build verifies its SHA-256, preserves the runtime and updates the Python application sources.
 
-    python -B tools/preview_rc5.py ../Wallfice-3.0.0-RC4-Windows-x64.zip ../rc5-output
+    python -B tools/preview_rc6.py ../Wallfice-3.0.0-RC4-Windows-x64.zip ../rc6-output
 
 The output directory must be new. The build checks the vendor manifest and compares unpacked installer files with the staged files. Published digests refer to the CI build. Local installer timestamps may differ.
 

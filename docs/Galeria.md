@@ -1,4 +1,4 @@
-# Wallfice 3.0.0 RC5 · Galeria
+# Wallfice 3.0.0 RC6 · Galeria
 
 Poniższe 27 ekranów pochodzi z aplikacji uruchomionej na profilu testowym. Widać przykładowe dane pracowni. Wygląd kontrolek i czcionek w Windows może się różnić. Kliknij obraz, aby go powiększyć.
 

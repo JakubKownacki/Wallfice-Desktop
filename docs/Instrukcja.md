@@ -1,4 +1,4 @@
-# Wallfice 3.0.0 RC5 · Instrukcja
+# Wallfice 3.0.0 RC6 · Instrukcja
 
 [Pobierz program](../README.md) · [27 zrzutów ekranu](Galeria.md) · [Katalog narzędzi](Funkcje.md) · [Wyniki i ograniczenia](RELEASE.md)
 
@@ -7,6 +7,40 @@
 * **Instalator internetowy** pobiera składniki. Jeśli chcesz pominąć opcjonalny model Qwen, wyłącz jego pobieranie przed kliknięciem „Instaluj”.
 * **ZIP** zawiera gotowy program bez dużego modelu AI. Rozpakuj całe archiwum do nowego folderu i otwórz Wallfice.exe. Zachowaj podfoldery obok pliku EXE.
 * **Pełny zestaw offline** przygotujesz kreatorem na komputerze z internetem. [Instrukcja USB i lista plików](USB.md).
+
+## Jedno polecenie w RC6
+
+Na pulpicie naciśnij **Ctrl+K**, wpisz polecenie i naciśnij **Enter**. Wpisz **AI: pomoc**, by wybrać jeden z ośmiu przykładów, albo otwórz menu **••• → Przykłady poleceń AI**. Wstaw przykład, zmień jego treść i zatwierdź Enterem. Wallfice otworzy nowy folder w **Dokumenty / Wallfice**. Kolejne uruchomienia zachowują poprzednie wersje. Sprawdź treści, liczby i układ przed wykorzystaniem. Folder Dokumenty może być synchronizowany przez system.
+
+| Wpisz | Co otrzymasz |
+| --- | --- |
+| Stwórz profesjonalną prezentację o kosmosie, 15 slajdów, ciemny motyw, ilustracje, ciekawostki i animacje. Zapisz jako PowerPoint. | Plik PPTX z edytowalnymi kształtami, notatkami i efektami zanikania |
+| AI: przygotuj raport DOCX, PDF i HTML o uprawie ziół na balkonie | Trzy wersje tego samego tekstu, w tym prosta statyczna strona |
+| AI: CV, imię: Anna Maj; stanowisko: Grafik; kontakt: anna@example.org; w latach 2020–2023 projektowałam plakaty w studiu Forma. Znam program InDesign. | PDF i edytowalny projekt .wcv. Wybierz Utwórz CV → Wczytaj |
+| AI: Przygotuj arkusz XLSX z planem organizacji konkursu fotograficznego w szkole | Lista zadań z filtrem i licznikiem ukończonych pozycji |
+| AI: podsumuj załączone dokumenty w DOCX i PDF | Notatki na podstawie krótkich załączników |
+| AI: kosztorys netto 3 h pracy po 60 zł XLSX PDF | Arkusz z formułami i kosztorys w PDF |
+| AI: połącz w PDF | Jeden PDF z dodanych zdjęć lub PDF-ów |
+| AI: zmniejsz zdjęcia do JPG do 500 KB 1200x800 | Zmniejszone kopie dołączonych zdjęć |
+
+Generowanie treści wymaga modelu Qwen. Trzy ostatnie operacje wykonuje program bez uruchamiania modelu. Pliki dodasz z menu obok wyszukiwarki. Sprawdź listę załączników przed rozpoczęciem. Do generowania z dokumentów użyj krótkiego materiału do 2300 znaków. Polecenie może mieć do 2000 znaków.
+
+Liczba od 1 do 30 obejmuje okładkę. Domyślnie powstaje 8 slajdów. Wpisz „jasny motyw” lub „ciemny motyw”. Wzory astronomiczne i graficzne są rysowane z kształtów. Włącz pokaz w PowerPoint, żeby obejrzeć animacje. Inne przeglądarki mogą ich nie wyświetlić. Przy błędzie generowania powtórz polecenie z konkretnymi wątkami. Przed wysłaniem prezentacji zweryfikuj fakty i źródła. Zapisz osobno oryginalny PPTX przed edycją w innym programie.
+
+Dla pozostałych zadań po prefiksie **AI:** asystent może zasugerować narzędzie z katalogu. Zależnie od zadania potrzebne będą dodatkowe dane lub potwierdzenie. Generator plików nie wysyła wiadomości, nie publikuje stron i nie kasuje oryginałów.
+
+### Prezentacja oparta na źródłach
+
+Przy ogólnej prezentacji o kosmosie w PPTX do 18 slajdów bez załączników program korzysta z 18 polskich kart opracowanych na podstawie materiałów NASA Science. Model dobiera tematy. W notatkach każdej karty znajdziesz adres źródła. Rysunki są schematyczne. Dla swobodnego szkicu dopisz w poleceniu „swobodny”. Gdy zamawiasz inne formaty razem z prezentacją, program tworzy wspólny szkic. Wygenerowane fakty wymagają weryfikacji.
+
+Jeśli masz własny materiał, przygotuj plik TXT w UTF-8 z jednym wierszem na kartę. W każdym wierszu oddziel trzy pola pionowymi kreskami. Każdy tytuł może mieć 78 znaków, treść i wyróżnienie po 225. Przykład dwóch kart do samodzielnej edycji
+
+```text
+Ogród na balkonie | Zacznij od obserwacji słońca. | Zapisz porę, o której balkon jest oświetlony.
+Pierwsze doniczki | Dopasuj rośliny do warunków na balkonie. | Sprawdź wymagania na etykiecie sadzonki.
+```
+
+Dodaj TXT do wyszukiwarki i wpisz **AI: prezentacja z kart PPTX**. Program zachowa tekst i kolejność do 30 kart. Jeśli wpiszesz liczbę slajdów cyframi, może wybrać krótszy zestaw. Podaj tylko jeden format wyjściowy. Przed rozpoczęciem sprawdź, czy wybrano odpowiedni plik.
 
 ## Nowości w RC5
 
@@ -66,7 +100,7 @@ Kliknij **Dostosuj pulpit** i rozmieść widżety. Otwórz dwie karty. Naciśnij
 
 To niepodpisany pakiet do testów. Nie ukończono weryfikacji na czystych Windows 10 i 11 x64. Nie wyłączaj ochrony systemu. Przed aktualizacją zrób kopię projektów i dokumentów. Użyj osobnego środowiska do prób.
 
-1. Przy pierwszej instalacji pobierz komplet z [kreatora RC5](USB.md). Jeśli masz już zainstalowany pełny pakiet z tymi modelami, możesz uruchomić nowy EXE z osobnego folderu. Instalator spróbuje użyć lokalnej kopii modeli i ponownie sprawdzi sumy. W razie braku plików wskaż folder z modelami lub uruchom instalator z pełnego zestawu. W jednym miejscu mają być Wallfice-Instaluj.exe, pięć części Wallfice-Qwen.001–005 i cztery części Wallfice-Mowa.001–004. Zostaw nazwy bez zmian. Jeśli pobrano archiwum, rozpakuj je.
+1. Przy pierwszej instalacji pobierz komplet z [kreatora RC6](USB.md). Jeśli masz już zainstalowany pełny pakiet z tymi modelami, możesz uruchomić nowy EXE z osobnego folderu. Instalator spróbuje użyć lokalnej kopii modeli i ponownie sprawdzi sumy. W razie braku plików wskaż folder z modelami lub uruchom instalator z pełnego zestawu. W jednym miejscu mają być Wallfice-Instaluj.exe, pięć części Wallfice-Qwen.001–005 i cztery części Wallfice-Mowa.001–004. Zostaw nazwy bez zmian. Jeśli pobrano archiwum, rozpakuj je.
 2. Skopiuj folder na pendrive z co najmniej 5 GB wolnego miejsca. Dodatkowe instrukcje, manifesty i sumy kontrolne warto zachować przy paczce. Na komputerze docelowym przygotuj co najmniej 7 GB wolnego miejsca dla programu oraz osobne miejsce na projekty i eksport. Modele działają na CPU. Dla dłuższych prac przewiduj 16 GB RAM. Nie wyznaczono minimalnej wydajności sprzętu.
 3. Zamknij Wallfice. Uruchom tylko Wallfice-Instaluj.exe. Po sprawdzeniu pochodzenia i sum wybierz Instaluj. Poszczególnych części nie trzeba otwierać, rozpakowywać ani łączyć. Sprawdzenie i kopiowanie kilku gigabajtów może potrwać. Brakująca część zatrzyma instalację. Skopiuj komplet ponownie.
 4. Naprawa polega na powtórzeniu instalacji z kompletu. W celu usunięcia użyj listy zainstalowanych aplikacji Windows. Program i dane użytkownika mają oddzielne katalogi. Zachowanie profilu podczas naprawy i usuwania wymaga próby na docelowym systemie.

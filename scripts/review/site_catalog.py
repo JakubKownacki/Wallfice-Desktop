@@ -29,7 +29,7 @@ def markup():
 
 
 def github_list():
-    lines = [f"# Wallfice 3.0.0 RC5 · {len(ALL)} narzędzi", "",
+    lines = [f"# Wallfice 3.0.0 RC6 · {len(ALL)} narzędzi", "",
              "[Wyszukaj narzędzie](https://jakubkownacki.github.io/Wallfice-Desktop/#katalog) · [Pobierz program](../README.md) · [Instrukcja](Instrukcja.md)", "",
              "Wciśnij **Ctrl+K** i wpisz nazwę działania. W RC2 wyszukiwarka podpowiada narzędzia po literówce. Kliknij gwiazdkę, aby dodać ulubione. Prawy przycisk przypisuje skrót na pulpicie. [9 ulepszeń](Instrukcja.md#nowości-w-rc2) · [Galeria](Galeria.md)"]
     for category, keys in groups_for(ALL):
