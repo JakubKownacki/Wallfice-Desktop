@@ -39,13 +39,19 @@ def check_studio(model):
             assert len(slides)==15 and all(len(s.shapes)>40 and 'animEffect' in s._element.xml for s in slides)
             assert len({s.shapes[2].text for s in slides})==15
             assert all('https://science.nasa.gov/' in s.notes_slide.notes_text_frame.text for s in slides)
-            check_dir=Path(os.environ['RUNNER_TEMP'])/'rc6-output'
+            check_dir=Path(os.environ['RUNNER_TEMP'])/'rc7-output'
             check_dir.mkdir(exist_ok=True)
             (check_dir/'Kosmos-Wallfice.pptx').write_bytes(files['pptx'])
             print('OK 15 slides', [s.shapes[2].text for s in slides],flush=True)
             _,other=director.make(model,'AI: przygotuj prezentację o sadzeniu ziół na balkonie, 8 slajdów oraz DOCX',[],stop,print)
             extra=Presentation(BytesIO(other['pptx'])).slides
             assert len(extra)==len({s.shapes[2].text for s in extra})==8
+            assert all('animEffect' in s._element.xml for s in extra)
+            (check_dir/'Ziolo-Wallfice.pptx').write_bytes(other['pptx'])
+            from wallfice.ui.tool_commands import resolve
+            from wallfice.ui.launchpad import ALL
+            assert len(ALL)==119 and all(resolve('AI: '+name,ALL)==(k,'') for k,name in ALL.items())
+            print('OK 119 AI commands')
             print('OK general deck and DOCX', [s.shapes[2].text for s in extra],flush=True)
 
 

@@ -25,7 +25,7 @@ def run(start,text,keys):
         reveal(target)
     done=lambda result:guarded(start,lambda:save(result))()
     if not paths and keys & {'photos','merge'}:return notice(start,'Dodaj pliki z menu obok wyszukiwarki.')
-    if keys & {'photos','merge'} or ('xlsx' in keys and director.is_estimate(text)):
+    if keys & {'photos','merge'} or ('xlsx' in keys and 'pptx' not in keys and director.is_estimate(text)):
         return comparison.run_job(h.w,h,'Wallfice',lambda c,p:job(None,c,p),done)
     return dom_tools.ai(h,'Jedno polecenie · lokalne AI',job,done)
 
@@ -33,7 +33,8 @@ def examples(start):
     from PySide6.QtWidgets import QDialog,QVBoxLayout,QPlainTextEdit,QDialogButtonBox
     from .dom_widgets import label,combo
     items={
-        'Prezentacja PowerPoint':'AI: Stwórz prezentację o kosmosie, 15 slajdów, ciemny motyw, ilustracje, ciekawostki i animacje.',
+        'Prezentacja na własny temat':'AI: Stwórz prezentację o uprawie ziół na balkonie, 8 slajdów, ciemny zielony motyw, ilustracje i animacje.',
+        'Kosmos ze źródłami':'AI: Stwórz prezentację o kosmosie, 15 slajdów, ciemny motyw, ilustracje, ciekawostki i animacje.',
         'Dokument, prezentacja i strona':'AI: Przygotuj raport DOCX, PDF, HTML i prezentację PPTX na 6 slajdów o oszczędzaniu wody w ogrodzie.',
         'Arkusz z listą zadań':'AI: Przygotuj arkusz XLSX z planem organizacji konkursu fotograficznego w szkole.',
         'CV do dalszej edycji':'AI: CV Błękitny profil, imię: Anna Maj; stanowisko: Grafik; kontakt: anna@example.org; w latach 2020–2023 projektowałam plakaty w studiu Forma. Znam program InDesign.',
