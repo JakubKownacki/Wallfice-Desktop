@@ -8,6 +8,32 @@ from zipfile import ZipFile
 import re
 import beta_inventory as beta
 
+# RC4 updates the PDF wheel only. Keep the beta inventory and its licenses immutable.
+# Both complete locks are pinned so an unreviewed download still stops packaging.
+RC4_LOCKS = {
+    'tools/pypi.json': '73606e4272bdd8fa9a2a5ac92fb065294defbc4912fcfa6324187a70631c9afb',
+    'tools/wheels.json': 'e41b1c4a7a468c36d40143a66a806496581f3db48d59c7b8f7ef26d15330ef30',
+}
+
+
+def rc4_pdf():
+    for path, expected in RC4_LOCKS.items():
+        if digest(Path(path)) != expected:
+            raise ValueError(f'Update license and origin for changed input: {path}')
+    wheels = json.loads(Path('tools/wheels.json').read_text())
+    packages = json.loads(Path('tools/pypi.json').read_text())
+    if wheels != {n: item['sha256'] for n, item in packages.items()}:
+        raise ValueError('Wheel digest mismatch')
+    original = json.loads(beta.source('tools/pypi.json'))
+    original.pop('pypdf-6.21.4-py3-none-any.whl')
+    pdf = packages.pop('pypdf-7.4.2-py3-none-any.whl')
+    if packages != original:
+        raise ValueError('Unexpected dependency change')
+    ref = 'pkg:pypi/pypdf@' + pdf['version']
+    return beta.component(ref, 'library', 'pypdf', pdf['version'], pdf['sha256'],
+                          pdf['url'], 'BSD-3-Clause', 'installer-download', purl=ref)
+
+
 def digest(p):
     with p.open('rb') as f:
         import hashlib
@@ -32,9 +58,11 @@ def inventory(files,folder):
             return
         if sha256(actual).digest()!=sha256(beta.source(path)).digest():
             raise ValueError(f'Update license and origin for changed input: {path}')
-    for path in ('tools/prepare.py','tools/pypi.json','tools/wheels.json','src/wallfice/ai/engine.py'):
+    for path in ('tools/prepare.py','src/wallfice/ai/engine.py'):
         source(path)
     data=beta.generate()
+    pdf, = (c for c in data['components'] if c['name'] == 'pypdf')
+    data['components'][data['components'].index(pdf)] = rc4_pdf()
     package=files/'Wallfice-3.0.0-Windows-x64.exe'
     app=data['metadata']['component']
     app['hashes']=beta.hashes(digest(package))
@@ -52,6 +80,13 @@ def inventory(files,folder):
     manifest=files/'components.json'
     data['components'].append({'type':'file','name':'components.json','bom-ref':'components.json','hashes':beta.hashes(digest(manifest))})
     packages=json.loads(manifest.read_text())
+    for package in packages.values():
+        if package.get('project', '').lower() == 'pillow':
+            if any(Path(row[1]).name.lower().startswith(('imagemath.', '_imagingmath.'))
+                   for row in package['files']):
+                raise ValueError('Unexpected ImageMath in installed Pillow')
+            pillow, = (c for c in data['components'] if c['name'] == 'pillow')
+            pillow['properties'].append(dict(name='wallfice:excluded', value='PIL.ImageMath, PIL._imagingmath'))
     hashes={c['hashes'][0]['content'] for c in data['components']}
     for name,p in packages.items():
         if p['sha256'] not in hashes:
