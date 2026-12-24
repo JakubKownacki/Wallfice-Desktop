@@ -616,6 +616,7 @@ def navigation(h, root):
     h.options.setMenu(menu)
     for name, fn in [
         ("Przykłady poleceń AI", lambda: examples(h)),
+        ("Polecenia wszystkich narzędzi", lambda: catalog(h)),
         ("Dodaj pliki", lambda: h.start.attach()),
         ("Wybierz folder", lambda: h.start.attach_folder()),
         ("Wklej", lambda: h.start.paste()),
@@ -750,7 +751,13 @@ def suggest(h):
         target = ("captions" if lingua.intent(q) else
                   route(q) if not s.paths else None)
         from ...office.director import plan
-        if plan(q,s.paths):
+        if needle.startswith('ai:'):
+            from ..tool_commands import resolve
+            hit=resolve(q,ALL)
+            title=ALL[hit[0]] if hit else 'Wykonaj polecenie'
+            h.matches.insertItem(0,'AI    ·    '+title)
+            h.selection.insert(0,command)
+        elif plan(q,s.paths):
             h.matches.insertItem(0, "Utwórz pliki w Dokumenty / Wallfice    ·    "+q)
             h.selection.insert(0, command)
         elif target:
@@ -768,6 +775,10 @@ def suggest(h):
     h.matches.setFixedHeight(min(252, 12 + max(1, h.matches.count()) * 34))
     h.matches.show()
 
+
+def catalog(h):
+    from ..tool_commands import catalog_dialog
+    catalog_dialog(h.start)
 
 def examples(h):
     from ..director import examples as show

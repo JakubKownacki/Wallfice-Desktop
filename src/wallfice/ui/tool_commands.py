@@ -1,0 +1,177 @@
+"""One local command surface for the live tool registry. Never evaluate generated commands."""
+from pathlib import Path
+import re
+from ..office.intent import clean
+from .dom_widgets import notice,confirm,guarded
+
+def norm(v):
+    return ' '.join(re.findall(r'[a-z0-9]+',clean(v)))
+
+def resolve(text,catalog):
+    """Match the whole name before attempting file generation or fuzzy search."""
+    if not text.casefold().startswith('ai:'):return
+    label,_,detail=text[3:].strip().partition('|')
+    query=norm(label)
+    index={norm(v):k for k,v in catalog.items()}
+    for prefix in ('','uruchom ','otworz ','pokaz ','wlacz ','wybierz ','narzedzie '):
+        if prefix and not query.startswith(prefix):continue
+        key=index.get(query[len(prefix):])
+        if key:return key,detail.strip()
+    if detail:return
+    q=clean(label)
+    for pattern,key in (
+        (r'(?:znajdz plik|wyszukaj plik) (.+)','find'),
+        (r'(?:zapytaj o projekt|zapytaj projekt) (.+)','project_question'),
+        (r'(?:spakuj|skompresuj) (?:pliki |zalaczniki )?(?:w |do )?zip','zip'),
+        (r'rozpakuj (?:archiwum|plik zip)','unzip'),
+        (r'(?:usun|wytnij) (?:jednolite )?tlo(?: ze zdjecia)?','cut'),
+        (r'(?:odczytaj|rozpoznaj) tekst(?: ze skanu| ze zdjecia)?','ocr'),
+        (r'(?:zrob|przygotuj|utworz) fiszki(?: z plikow)?','learn'),
+        (r'(?:przygotuj|zrob) (?:quiz|sprawdzian)(?: z plikow)?','quiz'),
+        (r'(?:porownaj|zestaw) (?:dwa )?(?:dokumenty|pliki) docx','versions_doc'),
+        (r'(?:zrob|utworz) kopie projektow','project_backup'),
+        (r'(?:pokaz|otworz) skrzynke(?: pocztowa)?','mail'),
+    ):
+        m=re.fullmatch(pattern,q.strip(' .!?'))
+        if m and key in catalog:return key,label[m.start(1):m.end(1)] if m.groups() else ''
+
+def catalog_dialog(start):
+    from .launchpad import ALL
+    from PySide6.QtWidgets import QDialog,QVBoxLayout,QListWidget,QLineEdit,QDialogButtonBox
+    from .dom_widgets import label
+    dlg=QDialog(start);dlg.setWindowTitle('Polecenia AI');dlg.resize(620,520)
+    lay=QVBoxLayout(dlg)
+    lay.addWidget(label(f'Wybierz narzędzie · {len(ALL)}','heading'))
+    query=QLineEdit();query.setPlaceholderText('Filtruj po nazwie')
+    choices=QListWidget();arg=QLineEdit();arg.setPlaceholderText('Opcjonalnie · temat, tekst lub parametry')
+    for w in (query,choices,arg):lay.addWidget(w)
+    lay.addWidget(label('Wstaw polecenie i naciśnij Enter. Niektóre narzędzia zapytają o brakujące dane lub zgodę.','mini',True))
+    buttons=QDialogButtonBox(QDialogButtonBox.Ok|QDialogButtonBox.Cancel)
+    buttons.button(QDialogButtonBox.Ok).setText('Wstaw polecenie')
+    buttons.button(QDialogButtonBox.Cancel).setText('Anuluj')
+    lay.addWidget(buttons)
+    def refresh(q):
+        choices.clear()
+        choices.addItems(sorted((v for v in ALL.values() if all(t in norm(v) for t in norm(q).split())),key=norm))
+        choices.setCurrentRow(0)
+    query.textChanged.connect(refresh);refresh('')
+    choices.itemActivated.connect(lambda *_:dlg.accept())
+    buttons.accepted.connect(dlg.accept);buttons.rejected.connect(dlg.reject)
+    if dlg.exec() and choices.currentItem():
+        value='AI: '+choices.currentItem().text()+(' | '+arg.text() if arg.text().strip() else '')
+        if len(value)>start.input.maxLength():notice(start,'Skróć polecenie do 2000 znaków.')
+        else:start.input.setText(value);start.input.setFocus()
+    dlg.deleteLater()
+
+def execute(start,key,arg='',suggested=False):
+    from .launchpad import ALL
+    from ..office import director as core
+    from . import director
+    if key not in ALL:raise ValueError('Nieznane narzędzie.')
+    if suggested or key in {'project_restore','project_update','project_automation','project_rules','project_connect_mail',
+                            'project_sort','project_question','project_mail','project_folder','record','phone','migrate','mail'}:
+        if not confirm(start,'Uruchomić narzędzie „'+ALL[key]+'”?'):return
+    paths=tuple(start.paths)
+    if suggested and paths and key in {'zip','unzip','cut','improve','scan','ocr','merge','text_pdf','learn','quiz','meeting','recover','versions_doc','doc','png','webp','letters'}:
+        return copies(start,key,'',paths)
+    if not suggested:
+        if key in {'slides','gift','docx','code','sheet','cv','project_estimate'} and arg:
+            kind={'slides':'PPTX','gift':'PPTX','docx':'DOCX','code':'HTML','sheet':'XLSX','cv':'CV','project_estimate':'kosztorys XLSX'}[key]
+            command='AI: '+kind+' '+arg
+            keys=core.plan(command,paths)
+            if keys:return director.run(start,command,keys)
+        if key in {'jpg','png','webp'} and paths and arg and re.search(r'\d',arg):
+            from ..office.quick import requirements
+            fmt,kb,dims=requirements(key+' '+arg)
+            if fmt!=key:raise ValueError('Wybierz jeden format.')
+            cmd='AI: zmniejsz zdjęcia do '+fmt
+            if kb:cmd+=f' do {int(kb)} KB'
+            if dims:cmd+=' %dx%d'%dims
+            if core.plan(cmd,paths)=={'photos'}:return director.run(start,cmd,{'photos'})
+        if key=='pdf' and paths and not arg and all(p.suffix.lower()=='.pdf' for p in paths):
+            return director.run(start,'AI: połącz w PDF',{'merge'})
+        if key in {'zip','unzip','cut','improve','scan','ocr','merge','text_pdf','learn','quiz','meeting','recover','versions_doc','doc','png','webp','letters'}:
+            if paths or (arg and key in {'text_pdf','learn','quiz','meeting','merge'}):
+                return copies(start,key,arg,paths)
+        if key=='project_text_size' and norm(arg) in ('powieksz','pomniejsz'):
+            return start.h.w.scale_text(10 if norm(arg)=='powieksz' else -10)
+    if key=='translate' and arg and not paths and not suggested:
+        if start.h.put_text(arg):return start.h.translate_text(arg)
+        return
+    return start.run(key,arg)
+
+def transform(key,arg,paths,cancel,progress):
+    from ..office import personal,project_pack,quick,handy,paperwork
+    if len(paths)>60:raise ValueError('Jednorazowo wybierz do 60 plików.')
+    if key in {'cut','improve','png','webp'}:
+        files={}
+        for i,path in enumerate(paths,1):
+            if cancel.is_set():raise InterruptedError()
+            progress(f'Obraz {i} z {len(paths)}')
+            image=handy.enhance(path) if key=='improve' else quick.pic(path)
+            fmt='webp' if key=='webp' else 'png'
+            files[f'{i:03}.{fmt}']=quick.photo_bytes(image,'cut' if key=='cut' else fmt)
+            if sum(map(len,files.values()))>150_000_000:raise ValueError('Podziel serię na mniejsze części.')
+        return 'Zdjęcia',files
+    if key=='scan':return 'Skan',{'pdf':handy.scan_pdf(paths,cancel.is_set,progress)}
+    if key=='versions_doc':
+        if len(paths)!=2 or any(p.suffix.lower()!='.docx' for p in paths):raise ValueError('Dodaj dwa pliki DOCX.')
+        a,b=map(paperwork.paragraphs,paths)
+        if len(a)+len(b)>6000:raise ValueError('Wybierz mniejsze dokumenty.')
+        body='\n'.join(f'# {op} · {i} → {j}\nPrzed zmianą\n{old}\nPo zmianie\n{new}' for op,i,j,old,new in paperwork.changes(a,b))
+        return 'Porównanie',{'docx':personal.document('Porównanie tekstu',body or 'Brak różnic w tekście.')}
+    if key=='doc' and all(p.suffix.lower() in quick.PHOTOS|{'.pdf'} for p in paths):
+        return 'Strony',{'pdf':quick.pdf_bundle(quick.pages(paths),cancel=cancel.is_set,progress=progress)[0]}
+    chunks=[]
+    for path in paths:
+        if cancel.is_set():raise InterruptedError()
+        progress('Odczyt · '+path.name)
+        value=handy.restore(path) if key=='recover' else personal.text_from(path,cancel.is_set)
+        if not value.strip():raise ValueError('Brak tekstu w pliku '+path.name)
+        chunks.append(value)
+        if sum(map(len,chunks))>300000:raise ValueError('Wybierz krótsze materiały.')
+    body='\n\n'.join(chunks) if paths else arg
+    if not body.strip():raise ValueError('Dodaj tekst.')
+    if key in {'doc','text_pdf'}:return 'Tekst',{'pdf':project_pack.pdf('Tekst',body.splitlines(),[],'')}
+    label={'learn':'Fiszki','quiz':'Sprawdzian','meeting':'Notatki'}.get(key)
+    if label:body=personal.study(body,label)
+    return label or 'Tekst',{'docx':personal.document(label or 'Tekst',body)}
+
+def copies(start,key,arg,paths):
+    from . import comparison
+    from .dom_widgets import reveal
+    from ..office import director,quick,paperwork
+    from PySide6.QtCore import QStandardPaths
+    import tempfile
+    project=start.h.w.project
+    def job(c,p):
+        if key not in ('zip','unzip','letters'):return transform(key,arg,paths,c,p)
+        if any(not x.is_file() or x.is_symlink() for x in paths):raise ValueError('Wybierz zwykłe pliki.')
+        root=QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)
+        if not root:raise ValueError('Brak folderu Dokumenty.')
+        parent=Path(root)/'Wallfice'
+        parent.mkdir(parents=True,exist_ok=True)
+        dst=Path(tempfile.mkdtemp(prefix='Archiwum-',dir=parent))
+        try:
+            if key=='zip':quick.pack(paths,dst/'Pliki.zip',cancel=c.is_set)
+            elif key=='unzip':
+                if len(paths)!=1:raise ValueError('Dodaj jedno archiwum.')
+                quick.unpack(paths[0],dst/'Pliki',False,c.is_set)
+            else:
+                pair={x.suffix.lower():x for x in paths}
+                if len(paths)!=2 or set(pair)!={'.docx','.xlsx'}:raise ValueError('Dodaj szablon DOCX i arkusz XLSX.')
+                quick.write_new(dst/'Listy.zip',paperwork.letter_zip(paperwork.letters('\n'.join(paperwork.paragraphs(pair['.docx'])),pair['.xlsx'])))
+            return dst
+        except Exception:
+            dst.rmdir()
+            raise
+    def done(result):
+        if isinstance(result,Path):target=result
+        else:
+            if project!=start.h.w.project or paths!=tuple(start.paths):raise ValueError('Zmieniono projekt lub pliki. Ponów polecenie.')
+            root=QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)
+            if not root:raise ValueError('Brak folderu Dokumenty.')
+            parent=Path(root)/'Wallfice';parent.mkdir(parents=True,exist_ok=True)
+            target=director.save(parent,*result)
+        start.h.w.notify('Zapisano kopie · '+str(target));reveal(target)
+    return comparison.run_job(start.h.w,start.h,'Przygotowuję kopie',job,lambda r:guarded(start,lambda:done(r))())
