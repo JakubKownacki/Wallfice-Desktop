@@ -50,6 +50,14 @@ def check_studio(model):
             assert len(extra)==len({s.shapes[2].text for s in extra})==8
             assert all('animEffect' in s._element.xml for s in extra)
             (check_dir/'Ziolo-Wallfice.pptx').write_bytes(other['pptx'])
+            # The program receives only the ordinary command, not a built-in lesson.
+            prompt='AI: Prezentacja o literaturze, 6 slajdów, styl literacki i animacje. Materiał: Adam Mickiewicz: „Romantyczność” i spór o to, komu wierzyć. Miej serce i patrzaj w serce!; W biały dzień: W miasteczku Karusia rozmawia ze zmarłym Jasieńkiem. Ludzie widzą dziewczynę, ale kogo widzi ona?; Dwie pory dnia: Dla obserwatora jest jasno, a Karusia mówi do ukochanego, jakby przyszła noc. Które słowa przenoszą nas z ulicy do świata Karusi?; Głosy z tłumu: Zebrani proszą o modlitwę. Starzec ufa własnym oczom i odrzuca opowieść o duchu.; Kto opowiada?: Narrator zaczyna wśród obserwatorów, a potem sam płacze i się modli. W którym momencie staje po stronie Karusi?; Po lekturze: Czy trzeba wierzyć w duchy, żeby uwierzyć w cierpienie Karusi? Wybierz wers, który uzasadnia twoją odpowiedź.'
+            _,lesson=director.make(None,prompt,[],stop,print)
+            literature=Presentation(BytesIO(lesson['pptx'])).slides
+            assert len(literature)==6 and literature[0].shapes[5].text=='Miej serce i patrzaj w serce!'
+            assert all('animEffect' in s._element.xml for s in literature)
+            (check_dir/'Mickiewicz-Wallfice.pptx').write_bytes(lesson['pptx'])
+            print('OK 6 slides from literary notes')
             from wallfice.ui.tool_commands import resolve
             from wallfice.ui.launchpad import ALL
             assert len(ALL)==119 and all(resolve('AI: '+name,ALL)==(k,'') for k,name in ALL.items())

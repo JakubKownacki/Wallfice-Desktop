@@ -54,7 +54,7 @@ def paint(shape,x,kind,i,a,b,ink,bg,dark):
     def oval(dx,dy,w,h,c,angle=0):
         obj=shape(x+dx-w/2,268+dy-h/2,w,h,c)
         if angle:obj.rotation=angle
-    base='152B45' if dark else 'DFE8E9'
+    base='214741' if bg=='112F2C' else ('152B45' if dark else 'DFE8E9')
     cream='FFF3D2'
     disc(0,0,157,base)
     disc(117,-117,11,a)
@@ -102,7 +102,13 @@ def paint(shape,x,kind,i,a,b,ink,bg,dark):
         pts=[(-110,0),(-40,0),(-21,-37),(5,47),(29,-19),(47,0),(110,0)]
         for p,q in zip(pts,pts[1:]):line(*p,*q,cream,6)
     elif kind=='books':
-        if i%2:
+        if i%3==2:
+            bar(-16,0,148,193,cream)
+            for j in range(7):bar(-22,-59+j*18,83 if j<6 else 53,4,'55786F')
+            bar(69,-5,19,183,a,32)
+            bar(118,-83,19,17,b,32)
+            line(21,70,12,86,ink,6)
+        elif i%3==1:
             for j in range(5):
                 bar(0,82-j*41,190-j*9,35,(a,b,ink)[j%3])
                 bar(8,82-j*41,151-j*9,20,cream)

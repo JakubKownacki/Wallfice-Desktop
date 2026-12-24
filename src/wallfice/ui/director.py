@@ -25,7 +25,7 @@ def run(start,text,keys):
         reveal(target)
     done=lambda result:guarded(start,lambda:save(result))()
     if not paths and keys & {'photos','merge'}:return notice(start,'Dodaj pliki z menu obok wyszukiwarki.')
-    if keys & {'photos','merge'} or ('xlsx' in keys and 'pptx' not in keys and director.is_estimate(text)):
+    if ('pptx' in keys and director.slide_notes.literal(text)) or keys & {'photos','merge'} or ('xlsx' in keys and 'pptx' not in keys and director.is_estimate(text)):
         return comparison.run_job(h.w,h,'Wallfice',lambda c,p:job(None,c,p),done)
     return dom_tools.ai(h,'Jedno polecenie · lokalne AI',job,done)
 
@@ -33,6 +33,7 @@ def examples(start):
     from PySide6.QtWidgets import QDialog,QVBoxLayout,QPlainTextEdit,QDialogButtonBox
     from .dom_widgets import label,combo
     items={
+        'Własne notatki bez modelu':'AI: Prezentacja o literaturze, styl literacki. Materiał: Punkt widzenia: Kto opowiada tę historię? Czy ufasz tej osobie?; Zmiana perspektywy: Wybierz innego bohatera. Jak on zapamięta to samo wydarzenie?',
         'Prezentacja na własny temat':'AI: Stwórz prezentację o uprawie ziół na balkonie, 8 slajdów, ciemny zielony motyw, ilustracje i animacje.',
         'Kosmos ze źródłami':'AI: Stwórz prezentację o kosmosie, 15 slajdów, ciemny motyw, ilustracje, ciekawostki i animacje.',
         'Dokument, prezentacja i strona':'AI: Przygotuj raport DOCX, PDF, HTML i prezentację PPTX na 6 slajdów o oszczędzaniu wody w ogrodzie.',
