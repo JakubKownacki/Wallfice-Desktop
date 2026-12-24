@@ -187,7 +187,9 @@ class Plan:
                 z.writestr(f'Pismo-{i+1:03}.docx',buf.getvalue())
                 if pdf:
                     data=pdf_bytes(copy)
-                    if not PdfReader(BytesIO(data)).pages:raise ValueError('Pusty wydruk PDF.')
+                    pages=PdfReader(BytesIO(data)).pages
+                    if not pages or not any(p.extract_text().strip() for p in pages):
+                        raise ValueError("Brak czytelnej treści w PDF. Sprawdź czcionki lub zapisz same pliki DOCX.")
                     z.writestr(f'Pismo-{i+1:03}.pdf',data)
                 if out.tell()>LIMIT:raise ValueError('Podziel zestaw na mniejsze partie do 64 MB.')
         self.verify()

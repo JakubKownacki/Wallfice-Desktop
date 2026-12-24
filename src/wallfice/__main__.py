@@ -43,6 +43,8 @@ def main():
     app.setApplicationName("Wallfice")
     app.setWindowIcon(icon("brand"))
     app.setFont(QFont("Segoe UI", 10))
+    from .ui.design.icons import family
+    family()  # Load bundled fallback fonts on the GUI thread before any export worker.
     try:
         from .ui.guard import startup
         from .ui import dom

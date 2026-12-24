@@ -77,7 +77,12 @@ class Inbox(QDialog):
         split.addWidget(right)
         split.setSizes([325,635])
         self.status=label('');self.status.setWordWrap(True)
+        tools=QHBoxLayout()
+        tools.addWidget(btn('Asystent poczty',lambda:self.safe(self.assistant)))
+        tools.addStretch()
+        tools.addWidget(btn('Zamknij',self.accept))
         outer.addWidget(self.status)
+        outer.addLayout(tools)
         self.list.currentRowChanged.connect(lambda _:self.safe(self.pick))
         self.attach.currentIndexChanged.connect(lambda _:self.buttons())
         self.filter_timer=QTimer(self)
@@ -95,6 +100,22 @@ class Inbox(QDialog):
     def safe(self,fn):
         try:return fn()
         except Exception as exc:self.status.setText(str(exc))
+
+    def assistant(self):
+        from .maildesk import Desk
+        selected=payload(self.list)
+        dialog=Desk(self.office)
+        if selected is not None:
+            rows=dialog.incoming
+            candidates=[idx for idx in range(rows.count())
+                        if (rows.item(idx).data(Qt.UserRole) or {}).get('sid')==selected]
+            if len(candidates)==1:
+                rows.setCurrentRow(candidates[0])
+            else:
+                rows.setCurrentRow(-1)
+                dialog.status.setText("Brak jednoznacznego szkicu dla wybranej wiadomości. Wybierz właściwe konto i wątek.")
+        dialog.exec()
+        dialog.deleteLater()
 
     def connections(self):
         self.office.connections()
@@ -163,7 +184,11 @@ class Inbox(QDialog):
             from datetime import datetime
             try:date=datetime.fromisoformat(date).astimezone().strftime('%d.%m.%Y %H:%M %Z')
             except ValueError:pass
-        self.meta.setText('Od: '+meta.get('from','')+'\nDo: '+meta.get('to','')+'   '+date)
+        from email.utils import parseaddr
+        reply,_,_=inbox.reply_headers(self.store,self.project,sid)
+        sender=meta.get('from','')
+        extra=('\nInny adres odpowiedzi • '+reply) if reply and parseaddr(sender)[1].casefold()!=reply.casefold() else ''
+        self.meta.setText('Od: '+sender+'\nDo: '+meta.get('to','')+'   '+date+extra)
         self.body.setPlainText(body or 'W tej kopii wiadomości dostępne są tylko nagłówki lub pusta treść.')
         for item in self.files:
             self.attach.addItem(f'{item.name}  ·  {len(item.data)/1024:.1f} kB',item.number)

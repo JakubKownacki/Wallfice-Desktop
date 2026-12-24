@@ -46,4 +46,14 @@ def language_ok(value,brief,source):
     allowed={'LATIN'}|alphabets(brief)|alphabets(source)
     if re.search('japonsk|chinsk|koreansk|greck|arabsk|cyrylic|rosyjsk|ukrainsk|hebrajsk|wielojezycz',clean(brief)):
         return True
-    return alphabets(value)<=allowed
+    if not alphabets(value)<=allowed:return False
+    # In Polish copy preserve names from the user's material. Retry unexpected
+    # mixed orthography in common words instead of globally stripping accents.
+    if re.search(r'francusk|niemieck|hiszpansk|portugalsk|czesk|slowack|obcojezycz|angielsk',clean(brief)):
+        return True
+    source_words=set(re.findall(r"[^\W\d_]+",(brief+" "+source).casefold()))
+    for token in re.findall(r"[^\W\d_]+",unicodedata.normalize("NFC",value)):
+        if token[:1].isupper() or token.casefold() in source_words:continue
+        if any('LATIN' in unicodedata.name(ch,'') and not ch.isascii()
+               and ch.casefold() not in 'ąćęłńóśźż' for ch in token):return False
+    return True

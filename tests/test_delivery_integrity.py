@@ -36,3 +36,21 @@ def test_no_overwrite(tmp_path):
                                  {'installed':{'client_id':'abc/test.apps.googleusercontent.com'}}])
 def test_bad_credentials(cfg):
     with pytest.raises(ValueError):client_params(cfg)
+
+def test_polish_copy_preserves_source_terms():
+    from wallfice.office.slide_notes import language_ok
+    assert not language_ok('Jak działa łančuch?', 'Rower', '')
+    assert language_ok('Dziś w café.', 'Kawiarnia', 'Nasze café')
+    assert language_ok('Brno i Český Krumlov', 'Wycieczki', '')
+    assert language_ok('Łańcuch napędza koło.', 'Rower', '')
+
+def test_reject_empty_pdf_output(tmp_path):
+    from docx import Document
+    from openpyxl import Workbook
+    from wallfice.office.word_exchange import prepare_letters
+    from wallfice.editors.pdf import blank
+    d=Document();d.add_paragraph('Adres {{Imię}}');d.save(tmp_path/'a.docx')
+    w=Workbook();w.active.append(['Imię']);w.active.append(['Adam']);w.save(tmp_path/'a.xlsx')
+    p=prepare_letters(tmp_path/'a.docx',tmp_path/'a.xlsx',w.active.title)
+    with patch('wallfice.ui.word_paper.pdf_bytes',return_value=blank()),pytest.raises(ValueError,match='Brak czytelnej'):
+        p.archive(pdf=True)

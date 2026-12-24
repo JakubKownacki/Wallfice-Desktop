@@ -156,7 +156,7 @@ def mailing(s,paths):
             raise ValueError('Zmieniono pliki. Zamknij okno i wczytaj je ponownie.')
         add_pdf=pdf.isChecked()
         p=QDialog(d);p.setWindowTitle('Zatwierdź odbiorców i treść');p.resize(820,525);box=QVBoxLayout(p)
-        box.addWidget(label(f'{plan.sheet}   ·   {len(plan.rows)} odbiorców   ·   {len(plan.rows)*(1+add_pdf)} plików','title',True))
+        box.addWidget(label(f'{plan.sheet}   ·   Odbiorcy {len(plan.rows)}   ·   Pliki {len(plan.rows)*(1+add_pdf)}','title',True))
         box.addWidget(label('   ·   '.join('{{'+k+'}} → '+k for k in plan.fields),'mini',True))
         box.addWidget(label(note.text(),'mini',True))
         bar=QHBoxLayout();box.addLayout(bar,1)
