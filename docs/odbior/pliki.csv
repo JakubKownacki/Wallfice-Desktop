@@ -1,0 +1,216 @@
+﻿Ścieżka,Grupa,Decyzja,Powód lub zakres
+.github/workflows/validate-3001.yml,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+CONTRIBUTING.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+PRIVACY.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+README.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+SECURITY.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+Start-tutaj-3.0.txt,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/BUILD.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/Funkcje.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/Galeria.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/Instrukcja.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/PLAN.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/PRIVACY.en.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/PRIVACY.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/Poczta.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/README.en.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/RELEASE.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/TESTY.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/USB.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/WYDANIE.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/Zaleznosci.md,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/index.html,docs,zmiana,"Spójność opisów z wariantem testowym, warunkami wydania i ograniczeniami."
+docs/signpath/installer.xml,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+docs/signpath/parts.xml,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+scripts/review/accessibility.py,test,zmiana,"Próby regresji dla danych syntetycznych, weryfikacja dokumentów lub dystrybucji."
+scripts/review/check.py,test,zmiana,"Próby regresji dla danych syntetycznych, weryfikacja dokumentów lub dystrybucji."
+scripts/review/interop_3001.py,test,zmiana,"Próby regresji dla danych syntetycznych, weryfikacja dokumentów lub dystrybucji."
+scripts/review/mail_3001.py,test,zmiana,"Próby regresji dla danych syntetycznych, weryfikacja dokumentów lub dystrybucji."
+scripts/review/site_catalog.py,test,zmiana,"Próby regresji dla danych syntetycznych, weryfikacja dokumentów lub dystrybucji."
+scripts/review/word_cases.py,test,zmiana,"Próby regresji dla danych syntetycznych, weryfikacja dokumentów lub dystrybucji."
+scripts/windows/USB.nsi,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+scripts/windows/Wallfice.nsi,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+scripts/windows/build_msix.py,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+scripts/windows/check_documents.py,test,zmiana,"Próby regresji dla danych syntetycznych, weryfikacja dokumentów lub dystrybucji."
+scripts/windows/download_usb.py,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+scripts/windows/launcher.rc,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+scripts/windows/offline_help.py,help,zmiana,Pomoc lokalna dołączona do paczki.
+scripts/windows/stage_release.py,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+scripts/windows/test_setup.ps1,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+scripts/windows/test_usb_download.py,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+scripts/windows/vendor_filter.py,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+scripts/windows/verify_signed.ps1,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+scripts/windows/verify_stage.py,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+src/wallfice/__main__.py,ui,zmiana,"Widoczność, ograniczenie rozmiaru okien i dostęp do poleceń."
+src/wallfice/editors/files.py,store,zmiana,Ochrona poprzedniej wersji i walidacja zapisu.
+src/wallfice/editors/pdf_extra.py,pdf,zmiana,"Porównanie PDF, kontrola zapisu i podgląd."
+src/wallfice/office/director.py,model,zmiana,"Podgląd, kontrola języka i ochrona wyników pracy asystenta."
+src/wallfice/office/google_mail.py,mail,zmiana,"Jawny zakres pobierania, obsługa lokalna oraz walidacja klienta."
+src/wallfice/office/paperwork.py,word,zmiana,"Wybór arkusza, kompletność korespondencji i porównanie pól dokumentu."
+src/wallfice/office/quick.py,store,zmiana,Ochrona poprzedniej wersji i walidacja zapisu.
+src/wallfice/office/slide_notes.py,model,zmiana,"Podgląd, kontrola języka i ochrona wyników pracy asystenta."
+src/wallfice/office/word_exchange.py,word,zmiana,"Wybór arkusza, kompletność korespondencji i porównanie pól dokumentu."
+src/wallfice/ui/director.py,model,zmiana,"Podgląd, kontrola języka i ochrona wyników pracy asystenta."
+src/wallfice/ui/dom.py,ui,zmiana,"Widoczność, ograniczenie rozmiaru okien i dostęp do poleceń."
+src/wallfice/ui/inbox.py,mail,zmiana,"Jawny zakres pobierania, obsługa lokalna oraz walidacja klienta."
+src/wallfice/ui/launchpad.py,ui,zmiana,"Widoczność, ograniczenie rozmiaru okien i dostęp do poleceń."
+src/wallfice/ui/mail_connect.py,mail,zmiana,"Jawny zakres pobierania, obsługa lokalna oraz walidacja klienta."
+src/wallfice/ui/maildesk.py,mail,zmiana,"Jawny zakres pobierania, obsługa lokalna oraz walidacja klienta."
+src/wallfice/ui/offline_help.py,help,zmiana,Pomoc lokalna dołączona do paczki.
+src/wallfice/ui/paperwork.py,word,zmiana,"Wybór arkusza, kompletność korespondencji i porównanie pól dokumentu."
+src/wallfice/ui/pdf_compare.py,pdf,zmiana,"Porównanie PDF, kontrola zapisu i podgląd."
+src/wallfice/ui/pdf_extra.py,pdf,zmiana,"Porównanie PDF, kontrola zapisu i podgląd."
+src/wallfice/ui/tool_catalog.py,ui,zmiana,"Widoczność, ograniczenie rozmiaru okien i dostęp do poleceń."
+src/wallfice/ui/tool_commands.py,ui,zmiana,"Widoczność, ograniczenie rozmiaru okien i dostęp do poleceń."
+src/wallfice/ui/viewport.py,ui,zmiana,"Widoczność, ograniczenie rozmiaru okien i dostęp do poleceń."
+src/wallfice/ui/window.py,ui,zmiana,"Widoczność, ograniczenie rozmiaru okien i dostęp do poleceń."
+src/wallfice/ui/word_paper.py,word,zmiana,"Wybór arkusza, kompletność korespondencji i porównanie pól dokumentu."
+tests/test_delivery_integrity.py,test,zmiana,"Próby regresji dla danych syntetycznych, weryfikacja dokumentów lub dystrybucji."
+tests/test_msix16.py,test,zmiana,"Próby regresji dla danych syntetycznych, weryfikacja dokumentów lub dystrybucji."
+tests/test_release_documents.py,test,zmiana,"Próby regresji dla danych syntetycznych, weryfikacja dokumentów lub dystrybucji."
+tools/build.py,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+tools/build_desktop.py,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+tools/websetup.py,win,zmiana,"Wersjonowanie, przygotowanie z czystych źródeł i testy dystrybucji."
+.github/workflows/publish-wallfice.yml,odniesienie,bez zmian,Dotychczasowe procesy niezależne od testowej kompilacji. Sprawdzić ścieżkę podpisów przed publikacją.
+.github/workflows/release-1.2.1-beta.1.yml,odniesienie,bez zmian,Dotychczasowe procesy niezależne od testowej kompilacji. Sprawdzić ścieżkę podpisów przed publikacją.
+.github/workflows/review.yml,odniesienie,bez zmian,Dotychczasowe procesy niezależne od testowej kompilacji. Sprawdzić ścieżkę podpisów przed publikacją.
+.github/workflows/test-windows.yml,odniesienie,bez zmian,Dotychczasowe procesy niezależne od testowej kompilacji. Sprawdzić ścieżkę podpisów przed publikacją.
+.github/workflows/verify-3.yml,odniesienie,bez zmian,Dotychczasowe procesy niezależne od testowej kompilacji. Sprawdzić ścieżkę podpisów przed publikacją.
+.github/workflows/windows.yml,odniesienie,bez zmian,Dotychczasowe procesy niezależne od testowej kompilacji. Sprawdzić ścieżkę podpisów przed publikacją.
+docs/.nojekyll,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/Film.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/Kontrola.csv,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/Macierz.csv,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/Narzedzia.csv,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/Ocena.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/Odtwarzanie.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/Praca-z-plikami.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/Proby-pracy-z-plikami.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/Przeglad.csv,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/Raport.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/Sprawdzenie.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/Wyniki-pracy-z-plikami.csv,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/audit/AI.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/audit/BEZPIECZENSTWO.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/audit/PROCEDURA.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/audit/README.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/audit/SHA256SUMS.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/audit/candidate.cdx.json,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/audit/desktop.png,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/audit/ekrany.json,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/audit/home-1920-125.png,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/audit/macierz.csv,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/audit/napisy.png,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/audit/pakiety.csv,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/audit/pliki.csv,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/audit/testy.csv,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/audit/tools-1366-200.png,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/audit/wyniki.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/audit/zmiany.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/film/index.html,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/CC-BY-4.0.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/CTranslate2.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/GPL-2.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/GPL-3,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/licencje/LGPL-2.1.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/LGPL-3,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/licencje/LICENSE-whisper.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/LICENSE-whispercpp.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/Lucide.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/Qwen-Apache-2.0,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/licencje/SentencePiece-Apache-2.0.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/av-AUTHORS.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/av-LICENSE.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/espeakng-loader.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/lameenc-LICENSE.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/llama/LICENSE,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/licencje/llama/LICENSE-jsonhpp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/licencje/llama/OpenMP-LICENSE.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/llama/httplib-LICENSE.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/ocr/Leptonica-LICENSE,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/licencje/ocr/Tesseract-LICENSE,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/licencje/ocr/tessdata_fast-LICENSE,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/licencje/pillow_heif-LICENSE.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/pillow_heif-LICENSES_bundled.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/python-pptx.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/qrencoder-ReportLab.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/licencje/spylls.txt,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/poradniki/kalkulator-malowania/index.html,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/poradniki/laczenie-pdf/index.html,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/poradniki/lokalna-ai/index.html,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/poradniki/napisy-do-filmu/index.html,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/poradniki/odzyskiwanie-plikow/index.html,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/poradniki/otwieranie-docx-xlsx-pptx/index.html,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/rc3/KATALOG.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/rc3/Projekty.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/rc3/QA-c1eb460.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/rc3/README.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/rc3/USB-archiwum.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/rc3/Wydajnosc.md,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/rc3/macierz.csv,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/rc3/testy.csv,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/site/Logo.svg,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/calendar.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/compare-work.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/conflict.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/contrast.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/desk.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/docx.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/estimate.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/export.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/fala.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/files.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/film.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/mail.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/malowanie.js,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/media.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/missing.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/night.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/offline.svg,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/pdf.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/pobierz.svg,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/poradniki.css,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/pptx.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/pracownia.html,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/site/prefs.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/project-form.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/project-list.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/projects.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/projekty/catalog/app.js,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/projekty/catalog/index.html,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/site/projekty/catalog/style.css,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/projekty/editorial/app.js,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/projekty/editorial/index.html,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/site/projekty/editorial/style.css,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/projekty/menu/app.js,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/projekty/menu/index.html,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/site/projekty/menu/style.css,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/projekty/portfolio/app.js,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/projekty/portfolio/index.html,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/site/projekty/portfolio/style.css,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/projekty/schedule/app.js,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/projekty/schedule/index.html,odniesienie,bez zmian,Dokument odniesienia lub odrębny poradnik. Zakres zmian ograniczono do wymienionych dokumentów. Pełna korekta i zgodność otwarte.
+docs/site/projekty/schedule/style.css,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/rc3-obok.png,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/rc3-pulpit.png,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/rc3-skupienie.png,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/rescue.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/search.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/studio.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/subs.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/tools.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/usb.js,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/wallfice.css,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/wallfice.js,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/wallfice.png,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/site/xlsx.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/sitemap.xml,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/spot/Wallfice-3.0.0.mp4,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/spot/Wallfice-3.0.0.png,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+docs/spot/Wallfice-3.0.0.webp,odniesienie,bez zmian,Zasób poza zakresem zmiany wyglądu i pakietu. Brak indywidualnego odbioru.
+releases/SHA256SUMS.txt,odniesienie,bez zmian,Metadane dotychczasowych wydań. Nie podstawiać kandydata pod publiczne odnośniki.
+releases/notes-v1.2.1-beta.1.md,odniesienie,bez zmian,Metadane dotychczasowych wydań. Nie podstawiać kandydata pod publiczne odnośniki.
+releases/usb-3.0.0.json,odniesienie,bez zmian,Metadane dotychczasowych wydań. Nie podstawiać kandydata pod publiczne odnośniki.
+releases/v1.2.1-beta.1.cdx.json,odniesienie,bez zmian,Metadane dotychczasowych wydań. Nie podstawiać kandydata pod publiczne odnośniki.
+releases/v1.2.1-beta.1.sha256,odniesienie,bez zmian,Metadane dotychczasowych wydań. Nie podstawiać kandydata pod publiczne odnośniki.
+releases/v3.0.0-rc.1.sha256,odniesienie,bez zmian,Metadane dotychczasowych wydań. Nie podstawiać kandydata pod publiczne odnośniki.

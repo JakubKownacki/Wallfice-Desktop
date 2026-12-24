@@ -1,0 +1,14 @@
+﻿Zadanie,Rezultat,DOCX/PDF,Katalog 119,Nazwy poleceń AI 119,Qwen CV PDF i PPTX,10 plików USB,Reinstalacja,Usunięcie i profil,Pomoc lokalna,Przebieg
+"install (windows-11-arm, usb, 2)",success,OK,OK,—,OK,OK,OK,OK,OK,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51627813192/job/159581641847
+"install (windows-2022, usb, 1)",success,OK,OK,OK,OK,OK,OK,OK,OK,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51627813192/job/159581641895
+"install (windows-11-arm, usb, 1)",success,OK,OK,—,OK,OK,OK,OK,OK,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51627813192/job/159581641903
+"install (windows-11-arm, portable, 1)",success,OK,OK,—,—,—,—,—,OK,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51627813192/job/159581641943
+"install (windows-11-arm, web, 1)",success,OK,OK,—,OK,—,—,OK,OK,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51627813192/job/159581641953
+"install (windows-11-arm, portable, 2)",success,OK,OK,—,—,—,—,—,OK,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51627813192/job/159581641955
+"install (windows-2022, web, 1)",success,OK,OK,OK,OK,—,—,OK,OK,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51627813192/job/159581641956
+"install (windows-11-arm, web, 2)",success,OK,OK,—,OK,—,—,OK,OK,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51627813192/job/159581641975
+"install (windows-2022, portable, 2)",success,OK,OK,—,—,—,—,—,OK,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51627813192/job/159581641978
+"install (windows-2022, web, 2)",success,OK,OK,OK,OK,—,—,OK,OK,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51627813192/job/159581641996
+"install (windows-2022, portable, 1)",success,OK,OK,—,—,—,—,—,OK,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51627813192/job/159581642233
+"install (windows-11-arm, silent, 1)",success,OK,OK,—,—,—,—,OK,OK,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51627813192/job/159581642235
+"install (windows-2022, usb, 2)",success,OK,OK,OK,OK,OK,OK,OK,OK,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51627813192/job/159581642277

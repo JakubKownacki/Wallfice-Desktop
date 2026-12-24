@@ -1,0 +1,18 @@
+﻿Nazwa,Wariant,Kompilacja,Bajty,SHA-256,Podpis wydawcy,Zakres sprawdzenia
+SHA256SUMS.txt,Metadane,3.0.0.2,1127,c418b31fa70f175864f3c403a57d17c570b7447f55bf753d69669ce41d7953f6,brak,Zgodność z kompilacją i listą sum
+Wallfice-3.0.0-USB.exe,Kreator USB,3.0.0.2,11631293,f78d4e1e30f3d42aad505ca398c3a82f5c3d8dfc14cb2881c0da9c6c2319b453,brak,"PE, suma, pobranie do folderu. Wyniki USB w windows.csv"
+Wallfice-3.0.0-Windows-x64.exe,Instalator internetowy,3.0.0.2,22532771,7d25c4851965b075bdff6c402ab6062417bec0dbc43a642ea37832a0eb69a144,brak,"PE, suma, kontrola manifestu. Wyniki web i silent w windows.csv"
+Wallfice-3.0.0-Windows-x64.zip,Przenośny,3.0.0.2,499349968,fdaa2ef89138b5fdac290fa0131efbc05bf3962af524cda7385858e0b262a31c,brak,"Kontrola plików, F1 i dokumentów. Wyniki w windows.csv"
+Wallfice-Instaluj.exe,Instalator offline,3.0.0.2,497275127,4d8444d220839abf35b42d7e5a0c477dcc4a2d1a43c461ddc67aa48d84b82803,brak,"PE, skrót i manifest 10 plików. Wyniki USB w windows.csv"
+usb-3.0.0.json,Metadane,3.0.0.2,1467,d0b6a2d67d4721c1283b4466697c81bbd20ba4d2035992af8085167993811a45,brak,Zgodność z kompilacją i listą sum
+Wallfice-3002-instalator-testowy.zip,Archiwum zadania,3.0.0.2,22534192,516d9f2d0df45c9161a62cf9779164dd7f65a65ae32fe5ffcd06abc92a4aa7d8,brak,Suma ZIP z API i rozmiar oraz suma każdej pozycji
+Wallfice-3002-przygotowanie-USB.zip,Archiwum zadania,3.0.0.2,508909546,f90f1764675185c85c19d7c71c521d02aef25cf3efc323be9e6cae4de8178c63,brak,Suma ZIP z API i rozmiar oraz suma każdej pozycji
+Wallfice-Mowa.001,USB i pobieranie,3.0.0.2,363549808,fef795d4fa32dffcf6a07ea245736251f4a8ebe63371e68d70d749659968b410,brak,"Ponowne pobranie z GitHub, weryfikacja pliku i manifestu"
+Wallfice-Mowa.002,USB i pobieranie,3.0.0.2,370497767,d598c6a0ade7722ff255f1cca8f0444ce78eb613f98ae91d86a01aaf3a4f2225,brak,"Ponowne pobranie z GitHub, weryfikacja pliku i manifestu"
+Wallfice-Mowa.003,USB i pobieranie,3.0.0.2,362455089,145694018321541935b950e8e56d49d3402b27a654fce2a8c06abc4130bd4f2f,brak,"Ponowne pobranie z GitHub, weryfikacja pliku i manifestu"
+Wallfice-Mowa.004,USB i pobieranie,3.0.0.2,443204887,c3951945e35fb194ead2574cd4b12877be3864fa5990e2a851f83dc0014a9256,brak,"Ponowne pobranie z GitHub, weryfikacja pliku i manifestu"
+Wallfice-Qwen.001,USB i pobieranie,3.0.0.2,500000000,b9bda2d0093a23da3551c952bd05db3b70888d3745ff7bcae740c3fb56f900f5,brak,"Ponowne pobranie z GitHub, weryfikacja pliku i manifestu"
+Wallfice-Qwen.002,USB i pobieranie,3.0.0.2,500000000,eeab5d67088330c936e7a2e4b18beb1f0a2ed84cef9b5e5d60c577c99a9ed55a,brak,"Ponowne pobranie z GitHub, weryfikacja pliku i manifestu"
+Wallfice-Qwen.003,USB i pobieranie,3.0.0.2,500000000,2a0bcc552c80bb2cded7e6eb95266c876f61b31f31d34e54d656ca652868b8ca,brak,"Ponowne pobranie z GitHub, weryfikacja pliku i manifestu"
+Wallfice-Qwen.004,USB i pobieranie,3.0.0.2,500000000,6904905f4b87f5399f12005ed1a81139f2df14c5d7ed30dc55dad4a15401e7e6,brak,"Ponowne pobranie z GitHub, weryfikacja pliku i manifestu"
+Wallfice-Qwen.005,USB i pobieranie,3.0.0.2,497281120,905249511b0dee91f8d5357e2a55448fd47a430fd70982451f57275d44d061c3,brak,"Ponowne pobranie z GitHub, weryfikacja pliku i manifestu"
