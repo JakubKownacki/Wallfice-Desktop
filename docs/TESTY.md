@@ -1,12 +1,17 @@
-# Jak sprawdzić Wallfice 3.0.0 RC6
+# Jak sprawdzić Wallfice 3.0.0 RC7
 
 [Wyniki testów](RELEASE.md) · [Pobieranie](../README.md) · [Instrukcja](Instrukcja.md)
 
-Użyj osobnego projektu i kopii przykładowego dokumentu. Pliki EXE są niepodpisane. Zachowaj włączoną ochronę systemu. Testy nie wymagają podłączania poczty ani dużego modelu AI.
+Użyj osobnego projektu i kopii przykładowego dokumentu. Pliki EXE są niepodpisane. Zachowaj włączoną ochronę systemu. Próby generowania tekstu wymagają lokalnego modelu Qwen. Nie trzeba podłączać poczty.
 
 [Próby nowego pulpitu, podziału, okien, Skupienia i samouczka](Proby-pracy-z-plikami.md)
 
-## Jedno polecenie w RC6
+## Jedno polecenie w RC7
+
+1. Wciśnij Ctrl+K, wpisz **AI: narzędzia** i zweryfikuj liczbę 119. Wyszukaj „Porównaj dwa pisma DOCX”, dodaj dwa krótkie dokumenty i sprawdź raport z różnicami.
+2. Wpisz **AI: Przywróć kopię projektów**, anuluj i sprawdź, czy projekt pozostał bez zmian.
+3. Z modelem Qwen przygotuj pokaz i DOCX o sadzeniu ziół. Zmień temat na literaturę, wybierz ciemny zielony motyw i dopisz „bez animacji”. Porównaj ilustracje, treść, animacje i notatki.
+4. Dodaj krótki PDF. Wpisz **AI: Zrób prezentację na podstawie tego PDF**. W folderze wynikowym powinien być tylko PPTX. Dodaj „oraz DOCX” i sprawdź również dokument Word.
 
 Powtórz każdy przykład z [instrukcji](Instrukcja.md). Sprawdź liczbę slajdów i notatki oraz animacje w PowerPoint. Uruchom dwukrotnie i porównaj foldery. Anuluj przygotowanie kolejnego projektu przed zapisem.
 

@@ -29,13 +29,13 @@ def markup():
 
 
 def github_list():
-    lines = [f"# Wallfice 3.0.0 RC6 · {len(ALL)} narzędzi", "",
+    lines = [f"# Wallfice 3.0.0 RC7 · {len(ALL)} narzędzi", "",
              "[Wyszukaj narzędzie](https://jakubkownacki.github.io/Wallfice-Desktop/#katalog) · [Pobierz program](../README.md) · [Instrukcja](Instrukcja.md)", "",
-             "Wciśnij **Ctrl+K** i wpisz nazwę działania. W RC2 wyszukiwarka podpowiada narzędzia po literówce. Kliknij gwiazdkę, aby dodać ulubione. Prawy przycisk przypisuje skrót na pulpicie. [9 ulepszeń](Instrukcja.md#nowości-w-rc2) · [Galeria](Galeria.md)"]
+             "Wciśnij **Ctrl+K** i wpisz polecenie z ostatniej kolumny albo **AI: narzędzia**. [Przykłady z argumentami](Instrukcja.md#jedno-polecenie-w-rc7). Niektóre operacje wymagają plików lub potwierdzenia. Kliknij gwiazdkę, aby dodać ulubione. Prawy przycisk przypisuje skrót na pulpicie. [9 ulepszeń](Instrukcja.md#nowości-w-rc2) · [Galeria](Galeria.md)"]
     for category, keys in groups_for(ALL):
-        lines += ["", f"## {category}", "", "| Narzędzie | Co możesz zrobić | Wymagania |", "| --- | --- | --- |"]
+        lines += ["", f"## {category}", "", "| Narzędzie | Co możesz zrobić | Wymagania | Polecenie |", "| --- | --- | --- | --- |"]
         for key in keys:
-            cells = (metadata(key)[0], GUIDES[key], requirements(key))
+            cells = (metadata(key)[0], GUIDES[key], requirements(key), f"`AI: {ALL[key]}`")
             lines.append("| " + " | ".join(x.replace("|","&#124;") for x in cells) + " |")
     return "\n".join(lines)+"\n"
 
