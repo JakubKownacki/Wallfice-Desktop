@@ -6,6 +6,8 @@ from build import OUT,build,version
 from scripts.windows.offline_help import verify
 
 def package():
+    from scripts.windows.demo_data import generate
+    generate(nsis.ROOT)
     build()
     stage=OUT/'stage'
     verify(stage)

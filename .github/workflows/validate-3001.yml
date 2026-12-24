@@ -42,6 +42,26 @@ jobs:
           retention-days: 14
           compression-level: 0
           if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Wallfice-3001-web-test-unsigned
+          path: |
+            candidate/Wallfice-3.0.0-Windows-x64.exe
+            candidate/SHA256SUMS.txt
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Wallfice-3001-USB-preparation-test-unsigned
+          path: |
+            candidate/Wallfice-3.0.0-USB.exe
+            candidate/Wallfice-Instaluj.exe
+            candidate/usb-3.0.0.json
+            candidate/SHA256SUMS.txt
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
   install:
     needs: build
     strategy:
