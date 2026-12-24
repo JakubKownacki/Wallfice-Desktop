@@ -1,0 +1,69 @@
+name: Replace verified RC3 installers
+on:
+  push:
+    branches: ['release/rc3-installer-swap']
+permissions: {}
+jobs:
+  replace:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop'
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: rc3-installer-test
+          path: candidate
+          run-id: 51463672684
+          github-token: ${{ github.token }}
+      - name: Verify all uploaded copies before switching downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd candidate
+          python3 -u - <<'PY'
+          import hashlib,json,subprocess,pathlib
+          old={"SHA256SUMS.txt":[930813620,"sha256:5989631990aa918890f940e81cb78461916b0f4d10555a427953eb3d05405a50"],"Wallfice-3.0.0-USB.exe":[930810327,"sha256:e14a8be89f0221ec0ef560f15a8c0d8eb4d607d58a3fdd4e16d11eb7afd6e817"],"Wallfice-3.0.0-Windows-x64.exe":[930810179,"sha256:17992b93f7081dec7307f9334c52add8786c551ea5887dad731e56542b0fbc4c"],"Wallfice-Instaluj.exe":[930810437,"sha256:bf6f0b6733c015f09f2031a7fa6f55ce65e5a37a5414145f94b63d9d3dccec75"]}
+          fresh={"Wallfice-Instaluj.exe":"04342e6ad46b1444ff01d11c2d67ccbd2eb5fafcb61bb6d81c9f0235288d423f","Wallfice-3.0.0-USB.exe":"a2419106edeeabe223b1512bfdbe452216ecec62e289b7591dd07bfa5cce061a","Wallfice-3.0.0-Windows-x64.exe":"4c9ab6db5ca520f78c9f47ce19ed475737a8afb86f2e0422241a48d363f6f7f2","SHA256SUMS.txt":"71ead27fc48f263ebcd07ede200326e722e55e4b32ec24795b1ffe6bd77022f7"}
+          repo="JakubKownacki/Wallfice-Desktop"
+          tag="v3.0.0-rc.3"
+          def api(path,*args):
+              return subprocess.check_output(['gh','api','repos/'+repo+'/releases/'+path,*args])
+          def assets():
+              data=json.loads(api('tags/'+tag))
+              assert data['id']==495314207 and not data['immutable']
+              return {v['name']:[v['id'],v['digest']] for v in data['assets']}
+          def rename(i,n):
+              api('assets/'+str(i),'-X','PATCH','-f','name='+n)
+          state=assets()
+          assert len(old)==len(fresh)==4
+          for n,h in fresh.items():
+              with open(n,'rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==h
+              assert state[n]==old[n] and n+'.pending' not in state and n+'.previous' not in state
+          for n in fresh:
+              pathlib.Path(n).rename(n+'.pending')
+          subprocess.run(['gh','release','upload',tag,'--repo',repo,*[n+'.pending' for n in fresh]],check=True)
+          stage=assets()
+          for n,h in fresh.items():
+              assert stage[n+'.pending'][1]=='sha256:'+h and stage[n]==old[n]
+          try:
+              for n in fresh:
+                  rename(old[n][0],n+'.previous')
+                  rename(stage[n+'.pending'][0],n)
+                  print('Swapped',n)
+              final=assets()
+              for n,h in fresh.items():
+                  assert final[n]==[stage[n+'.pending'][0],'sha256:'+h] and final[n+'.previous']==old[n]
+          except Exception:
+              for n in reversed(fresh):
+                  current=assets()
+                  if current.get(n+'.previous')==old[n]:
+                      if current.get(n)==stage[n+'.pending']: rename(current[n][0],n+'.pending')
+                      rename(old[n][0],n)
+              raise
+          for n in fresh:
+              api('assets/'+str(old[n][0]),'-X','DELETE')
+          print('RC3 verified')
+          PY
