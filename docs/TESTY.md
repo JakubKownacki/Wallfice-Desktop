@@ -1,10 +1,14 @@
-# Jak sprawdzić Wallfice 3.0.0 RC5
+# Jak sprawdzić Wallfice 3.0.0 RC6
 
 [Wyniki testów](RELEASE.md) · [Pobieranie](../README.md) · [Instrukcja](Instrukcja.md)
 
 Użyj osobnego projektu i kopii przykładowego dokumentu. Pliki EXE są niepodpisane. Zachowaj włączoną ochronę systemu. Testy nie wymagają podłączania poczty ani dużego modelu AI.
 
 [Próby nowego pulpitu, podziału, okien, Skupienia i samouczka](Proby-pracy-z-plikami.md)
+
+## Jedno polecenie w RC6
+
+Powtórz każdy przykład z [instrukcji](Instrukcja.md). Sprawdź liczbę slajdów i notatki oraz animacje w PowerPoint. Uruchom dwukrotnie i porównaj foldery. Anuluj przygotowanie kolejnego projektu przed zapisem.
 
 ## Studio RC5
 

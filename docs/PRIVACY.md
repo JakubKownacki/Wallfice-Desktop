@@ -1,6 +1,8 @@
-# Prywatność w Wallfice 3.0.0 RC5
+# Prywatność w Wallfice 3.0.0 RC6
 
-[Informacja dołączona do paczki](../PRIVACY.md) · [Wydanie RC5](RELEASE.md) · [Instalacja offline](USB.md)
+Generator przetwarza polecenie i treść wybranych załączników lokalnie. Wyniki trafiają do Dokumentów w podfolderze Wallfice. System może synchronizować ten folder z chmurą.
+
+[Informacja dołączona do paczki](../PRIVACY.md) · [Wydanie RC6](RELEASE.md) · [Instalacja offline](USB.md)
 
 [English privacy notice](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.en.md) · [Bezpieczeństwo](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/SECURITY.md)
 
@@ -36,9 +38,9 @@ Aby przerwać import, wyłącz powiązane źródła i synchronizację w programi
 
 Nie umieszczaj dokumentów, wiadomości, profili, tokenów ani danych osobowych w publicznych zgłoszeniach. Do opisania problemu użyj sztucznych danych.
 
-## Zestaw USB i wersja przenośna RC5
+## Zestaw USB i wersja przenośna RC6
 
-Kreator USB łączy się z GitHub Releases. Pobiera instalator RC5, cztery części pakietów mowy oraz pięć części modelu Qwen. GitHub i dostawcy dystrybucji plików otrzymują m.in. adres IP oraz nazwy pobieranych plików. Kreator zapisuje komplet w wybranym folderze i sprawdza jego sumy. W przypadku ponownego użycia poprawnego pliku może pominąć pobieranie tej części.
+Kreator USB łączy się z GitHub Releases. Pobiera instalator RC6, cztery części pakietów mowy oraz pięć części modelu Qwen. GitHub i dostawcy dystrybucji plików otrzymują m.in. adres IP oraz nazwy pobieranych plików. Kreator zapisuje komplet w wybranym folderze i sprawdza jego sumy. W przypadku ponownego użycia poprawnego pliku może pominąć pobieranie tej części.
 
 Na komputer docelowy przenieś wszystkie 10 plików. Wallfice-Instaluj.exe sprawdza je lokalnie. Wersja ZIP jest oddzielną paczką. Uruchomienie jej z folderu nadal pozwala aplikacji zapisać ustawienia i historię w lokalnym profilu. Usunięcie rozpakowanego folderu nie usuwa automatycznie profilu.
 
