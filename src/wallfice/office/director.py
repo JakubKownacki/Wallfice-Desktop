@@ -95,7 +95,7 @@ def compose(engine,brief,n,source,cancel,progress):
         cards.extend(ready[i] for i in range(first,end))
     return cards
 
-def show(cards,brief):
+def show(cards,brief,references=()):
     from pptx import Presentation
     from pptx.util import Pt
     from pptx.dml.color import RGBColor
@@ -109,7 +109,7 @@ def show(cards,brief):
     doc=Presentation()
     doc.slide_width,doc.slide_height=Pt(960),Pt(540)
     q=clean(brief)
-    space=bool(re.search('kosmos|wszechswi|planet|astronom|galakty|ukladzie slonecz',q))
+    space=bool(any(references)) or bool(re.search('kosmos|wszechswi|planet|astronom|galakty|ukladzie slonecz',q))
     dark='jasn' not in q and (space or any(x in q for x in ('ciem','nocn','dark','czarn')))
     bg,fg,sub=('091427','FAF5E9','CAD8EA') if dark else ('F4F4ED','10213E','304768')
     rgb=RGBColor.from_string
@@ -157,7 +157,26 @@ def show(cards,brief):
             for radius in (141,172):
                 shape(cx-radius,265-radius,2*radius,2*radius,'405575' if dark else 'BCD1D9',outline=True)
             subject=clean(title)
-            if 'galakty' in subject:
+            if 'komety' in subject:
+                for k,colour in enumerate([a,b]):
+                    for step in range(24):
+                        r=21-step*.78
+                        shape(cx-70+step*8,316-step*(4+2*k),r,r,colour)
+                shape(cx-90,301,43,43,'FFF1CC')
+            elif 'jowiszu' in subject:
+                from math import sqrt
+                shape(cx-110,155,220,220,'EBCA98')
+                for j,col in enumerate(('A96447','FFEBBE','CE8F63','F6D599','BE734D','FFEECC','B97951')):
+                    y=(j-3)*26
+                    w=sqrt(110**2-y**2)
+                    shape(cx-w,255+y,2*w,20,col)
+                shape(cx+8,302,61,31,'BA3F24')
+            elif 'ksiezyc' in subject:
+                shape(cx-110,155,220,220,'B9C9D0')
+                for dx,dy,d in [(-54,-74,44),(15,26,38),(-55,18,26),(8,-24,39)]:
+                    shape(cx+dx,265+dy,d,d,'91A5AF')
+                shape(cx-25,163,163,204,bg)
+            elif 'galakty' in subject:
                 import math
                 for arm in range(3):
                     for step in range(20):
@@ -165,20 +184,23 @@ def show(cards,brief):
                         r=8+step*6
                         shape(cx+r*math.cos(angle),265+r*.75*math.sin(angle),11-step*.36,11-step*.36,a if step%3 else b)
                 shape(cx-14,251,28,28,'FFDA91')
-            elif 'slonc' in subject or 'gwiazd' in subject:
+            elif 'slonc' in subject or 'gwiazd' in subject or 'niewidoczna' in subject:
                 for r,col in ((113,'CF4E26'),(98,'F78027'),(87,'FFC659'),(66,'FFE9A7')):
                     shape(cx-r,265-r,2*r,2*r,col)
-            elif 'czarn' in subject or (i%3==2 and 'saturn' not in subject):
+                if 'niewidoczna' in subject:shape(cx+33,274,27,27,'231D36')
+            elif 'czarn' in subject:
                 for j in range(6):
                     d=226-35*j
                     shape(cx-d/2,265-d/2,d,d,[b,a,'E19265','FDE5AD',b,bg][j])
             else:
+                for name,palette in {'mars':('E27F54','A13E23'),'wenus':('FBC474','CF7F30'),'merkur':('BDAD9C','766963'),'blekitna':('359CF5','1C5FA0'),'saturn':('EAC987','996C48'),'neptun':('538BFF','2F47A1'),'uran':('79E4E2','238EA6')}.items():
+                    if name in subject:a,b=palette
                 shape(cx-108,157,216,216,b)
                 shape(cx-102,158,186,186,a)
                 for j in range(8):
                     dx=rnd.randint(-67,45);dy=rnd.randint(-59,42);r=rnd.randint(5,22)
                     shape(cx+dx,259+dy,r,r,b)
-                if i%3==0 or "saturn" in subject:shape(cx-170,232,340,66,fg,outline=True).rotation=338
+                if not i or 'saturn' in subject or 'uran' in subject:shape(cx-170,232,340,66,fg,outline=True).rotation=338
             shape(cx+99,127,37,37,a)
             shape(cx-143,331,27,27,'FFC78C')
         else:
@@ -187,7 +209,9 @@ def show(cards,brief):
                 shape(cx-d/2,270-d/2,d,d,[b,a,bg,a,b][j],
                       [MSO_SHAPE.OVAL,MSO_SHAPE.HEXAGON,MSO_SHAPE.ROUNDED_RECTANGLE][i%3]).rotation=j*9
             shape(cx+96,117,43,43,fg)
-        s.notes_slide.notes_text_frame.text=body+'\n\n'+fact
+        reference=references[i] if references else ''
+        extra='\n\nŹródło · NASA Science\nhttps://science.nasa.gov/'+reference+'/\nIlustracja schematyczna, bez zachowania skali.' if reference else ''
+        s.notes_slide.notes_text_frame.text=body+'\n\n'+fact+extra
         if 'animac' in q or 'przejsc' in q:
             s._element.append(parse_xml(f'<p:transition {nsdecls("p")} spd="med"><p:fade/></p:transition>'))
             if 'animac' in q:
@@ -235,12 +259,22 @@ def make(model,text,paths,stop,msg):
             files[f'{i:03}.{fmt}']=quick.photo_bytes(quick.pic(path),fmt,int((kb or 0)*1000),bounds or (0,0))
             if sum(map(len,files.values()))>150_000_000:raise ValueError('Wybierz mniejszą serię.')
         return 'Zdjęcia',files
+    from . import source_cards
+    if 'z kart' in clean(text) and 'pptx' in keys and (not paths or len(paths)!=1 or paths[0].suffix.lower()!='.txt'):
+        raise ValueError('Dodaj jeden plik TXT z kartami.')
     source=''
     if paths:
         from . import briefs
         sources,errors=briefs.read(paths,stop.is_set,msg)
         if errors:raise ValueError(str(errors[0]))
         source='\n'.join(line.text for item in sources for line in item.lines)
+        if 'z kart' in clean(text) and 'pptx' in keys:
+            rows=source_cards.from_text(source)
+            n=count(text) if 'slajd' in clean(text) and re.search(r'\d',text) else len(rows)
+            picked=source_cards.select(model,text,rows,n,stop,msg)
+            cards=[card[:3] for card in picked]
+            if keys!={'pptx'}:raise ValueError('Dla własnych kart wybierz tylko PPTX.')
+            return cards[0][0],{'pptx':show(cards,text)}
         if len(source)>2300:raise ValueError('Wybierz krótszy materiał do 2300 znaków lub użyj analizy dokumentów.')
     if 'xlsx' in keys and is_estimate(text):
         from .desk_commands import positions
@@ -263,12 +297,18 @@ def make(model,text,paths,stop,msg):
         project=dict(format='Wallfice Studio 1',theme=style,fields=data,photo='',order=False,source='')
         return 'CV',{'pdf':Book(data,style).pdf(),'wcv':json.dumps(project,ensure_ascii=False).encode()}
     n=count(text) if 'pptx' in keys else 5
-    cards=compose(model,text,n,source,stop,msg)
+    refs=[]
+    if not source and source_cards.overview(text) and keys=={'pptx'} and n<=len(source_cards.ATLAS):
+        chosen=source_cards.select(model,text,source_cards.ATLAS,n,stop,msg)
+        cards=[v[:3] for v in chosen]
+        refs=[v[3] for v in chosen]
+    else:
+        cards=compose(model,text,n,source,stop,msg)
     if stop.is_set():raise InterruptedError()
     msg('Składam pliki i sprawdzam zapis…')
     title=cards[0][0]
     files={}
-    if 'pptx' in keys:files['pptx']=show(cards,text)
+    if 'pptx' in keys:files['pptx']=show(cards,text,refs)
     if 'xlsx' in keys:
         files['xlsx']=workbook(cards)
     lines=[t+' — '+a+' '+b for t,a,b in cards]

@@ -18,7 +18,7 @@ class Direct(unittest.TestCase):
         for s in slides:
             self.assertIn('animEffect',s._element.xml)
             self.assertGreater(len(s.shapes),40)
-            self.assertIn('Mapa',s.notes_slide.notes_text_frame.text)
+            self.assertIn('https://science.nasa.gov/',s.notes_slide.notes_text_frame.text)
     def test_multi(self):
         for q,keys in [('AI: przygotuj raport DOCX PDF HTML PPTX',{'docx','pdf','html','pptx'}),('AI: zrób kosztorys 2 szt. okien po 500 zł XLSX PDF',{'xlsx','pdf'})]:
             t,f=d.make(Model(),q,[],Event(),print)
@@ -72,3 +72,17 @@ class Direct(unittest.TestCase):
         finally:p.end()
         self.assertGreater(sum(im.pixelColor(x,y).lightness()>170 for x in range(52,535,2)
                                for y in range(100,230,2)),350)
+    def test_source_rows(self):
+        from pathlib import Path
+        with TemporaryDirectory() as folder:
+            p=Path(folder)/'karty.txt'
+            p.write_text('Moja treść | Tylko mój tekst. | Wniosek A\nDruga | Zapisz 12,45 zł. | Wniosek B',encoding='utf8')
+            t,f=d.make(None,'AI: prezentacja z kart PPTX',[p],Event(),print)
+            slides=Presentation(BytesIO(f['pptx'])).slides
+            self.assertEqual(len(slides),2)
+            self.assertEqual(slides[1].shapes[3].text,'Zapisz 12,45 zł.')
+    def test_freeform(self):
+        t,f=d.make(Model(),'AI: prezentacja o roślinach, 15 slajdów',[],Event(),print)
+        slides=Presentation(BytesIO(f['pptx'])).slides
+        self.assertEqual(len({s.shapes[2].text for s in slides}),15)
+        self.assertTrue(all('nasa.gov' not in s.notes_slide.notes_text_frame.text for s in slides))
