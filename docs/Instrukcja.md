@@ -1,4 +1,4 @@
-# Wallfice 3.0.0 RC6 · Instrukcja
+# Wallfice 3.0.0 RC7 · Instrukcja
 
 [Pobierz program](../README.md) · [27 zrzutów ekranu](Galeria.md) · [Katalog narzędzi](Funkcje.md) · [Wyniki i ograniczenia](RELEASE.md)
 
@@ -8,12 +8,37 @@
 * **ZIP** zawiera gotowy program bez dużego modelu AI. Rozpakuj całe archiwum do nowego folderu i otwórz Wallfice.exe. Zachowaj podfoldery obok pliku EXE.
 * **Pełny zestaw offline** przygotujesz kreatorem na komputerze z internetem. [Instrukcja USB i lista plików](USB.md).
 
-## Jedno polecenie w RC6
+## Jedno polecenie w RC7
 
-Na pulpicie naciśnij **Ctrl+K**, wpisz polecenie i naciśnij **Enter**. Wpisz **AI: pomoc**, by wybrać jeden z ośmiu przykładów, albo otwórz menu **••• → Przykłady poleceń AI**. Wstaw przykład, zmień jego treść i zatwierdź Enterem. Wallfice otworzy nowy folder w **Dokumenty / Wallfice**. Kolejne uruchomienia zachowują poprzednie wersje. Sprawdź treści, liczby i układ przed wykorzystaniem. Folder Dokumenty może być synchronizowany przez system.
+Na pulpicie naciśnij **Ctrl+K**, wpisz polecenie i naciśnij **Enter**. Wpisz **AI: pomoc**, by wybrać jeden z dziesięciu przykładów, albo otwórz menu **••• → Przykłady poleceń AI**. Wstaw przykład, zmień jego treść i zatwierdź Enterem. Po automatycznym zapisie Wallfice otworzy nowy folder w **Dokumenty / Wallfice**. Kolejne uruchomienia zachowują poprzednie wersje. Sprawdź treści, liczby i układ przed wykorzystaniem. Folder Dokumenty może być synchronizowany przez system.
+
+### Jak wybrać narzędzie
+
+Wpisz **AI: narzędzia**. Przefiltruj listę, wybierz narzędzie i kliknij **Wstaw polecenie**. Jeśli pamiętasz nazwę, możesz pominąć listę i od razu wpisać jedno ze [119 poleceń](Funkcje.md). Nazwy narzędzi działają również bez pobierania modelu. Poszczególne funkcje mogą go wymagać. Przy mniej jednoznacznym opisie po **AI:** lokalny model może zaproponować narzędzie do zatwierdzenia.
+
+- `AI: Znajdź plik Kosztorys` uruchamia wyszukiwanie.
+- `AI: Porównaj dwa pisma DOCX` z dwoma dokumentami zapisuje różnice w akapitach.
+- `AI: Zamień na WebP` z dodanymi zdjęciami tworzy ich kopie.
+- `AI: Nauka | Warszawa leży nad Wisłą. Kraków także leży nad Wisłą.` przygotowuje sprawdzian z tekstu.
+- `AI: Prezentacja | o Adamie Mickiewiczu, 10 slajdów, ciemny zielony motyw i animacje` generuje plik PPTX z pomocą Qwen.
+
+Znak **|** oddziela nazwę od tematu, treści lub parametrów w obsługiwanych poleceniach. Jeśli zabraknie danych, program poprosi o nie lub otworzy właściwy edytor. Czynności takie jak podłączanie konta i przywracanie projektu wymagają potwierdzenia. Możesz wpisać **AI: Zrób prezentację na podstawie tego PDF** po dodaniu krótkiego dokumentu. Bez prefiksu AI takie zapytanie otwiera analizę dokumentu.
+
+### Jak zachować swoje dane w prezentacji
+
+Wpisz temat, wygląd i ewentualne dodatkowe formaty przed słowem **Materiał:**. Po nim podaj notatki. Oddziel każdą kolejną średnikiem. Możesz użyć np. takiego polecenia.
+
+> AI: Prezentacja o literaturze, styl literacki i DOCX. Materiał: Punkt widzenia: Kto opowiada tę historię? Czy ufasz tej osobie?; Zmiana perspektywy: Wybierz innego bohatera. Jak on zapamięta to samo wydarzenie?
+
+Powstaną dwa slajdy i DOCX. Każda notatka to jeden slajd. Tekst przed dwukropkiem i spacją stanie się tytułem, a ostatnie zdanie może trafić do wyróżnionego pola. W ten sposób zachowasz dane, cytaty i liczby. Polecenia po słowie **Materiał:** są traktowane jak treść. Program składa tekst bez uruchamiania modelu i nie dodaje własnych faktów.
+
+Dłuższe notatki umieść w pliku TXT, każdą w osobnym wierszu, dodaj go i wpisz **AI: Prezentacja z notatek dosłownie, styl literacki**. Użyj do 30 notatek, tytułów do 76 znaków i pól treści do 225 znaków. Pomiń liczbę slajdów, żeby wynik odpowiadał liczbie notatek. W stylu literackim dwuczęściowe slajdy przeplatają się z ilustracjami.
+
+### Jak wygenerować pliki
 
 | Wpisz | Co otrzymasz |
 | --- | --- |
+| AI: Przygotuj prezentację o sadzeniu ziół na balkonie, 8 slajdów oraz DOCX | Prezentacja i tekst w dokumencie Word |
 | Stwórz profesjonalną prezentację o kosmosie, 15 slajdów, ciemny motyw, ilustracje, ciekawostki i animacje. Zapisz jako PowerPoint. | Plik PPTX z edytowalnymi kształtami, notatkami i efektami zanikania |
 | AI: przygotuj raport DOCX, PDF i HTML o uprawie ziół na balkonie | Trzy wersje tego samego tekstu, w tym prosta statyczna strona |
 | AI: CV, imię: Anna Maj; stanowisko: Grafik; kontakt: anna@example.org; w latach 2020–2023 projektowałam plakaty w studiu Forma. Znam program InDesign. | PDF i edytowalny projekt .wcv. Wybierz Utwórz CV → Wczytaj |
@@ -23,9 +48,9 @@ Na pulpicie naciśnij **Ctrl+K**, wpisz polecenie i naciśnij **Enter**. Wpisz *
 | AI: połącz w PDF | Jeden PDF z dodanych zdjęć lub PDF-ów |
 | AI: zmniejsz zdjęcia do JPG do 500 KB 1200x800 | Zmniejszone kopie dołączonych zdjęć |
 
-Generowanie treści wymaga modelu Qwen. Trzy ostatnie operacje wykonuje program bez uruchamiania modelu. Pliki dodasz z menu obok wyszukiwarki. Sprawdź listę załączników przed rozpoczęciem. Do generowania z dokumentów użyj krótkiego materiału do 2300 znaków. Polecenie może mieć do 2000 znaków.
+Swobodne generowanie treści wymaga modelu Qwen. Jego wyniki bywają błędne nawet wtedy, gdy brzmią przekonująco. Program ponawia próbę, jeśli w polskim tekście pojawi się nieoczekiwany alfabet. Sprawdź język, nazwy, przykłady i liczby. Trzy ostatnie operacje wykonuje program bez uruchamiania modelu. Pliki dodasz z menu obok wyszukiwarki. Sprawdź listę załączników przed rozpoczęciem. Do generowania z dokumentów użyj krótkiego materiału do 2300 znaków. Polecenie może mieć do 2000 znaków.
 
-Liczba od 1 do 30 obejmuje okładkę. Domyślnie powstaje 8 slajdów. Wpisz „jasny motyw” lub „ciemny motyw”. Wzory astronomiczne i graficzne są rysowane z kształtów. Włącz pokaz w PowerPoint, żeby obejrzeć animacje. Inne przeglądarki mogą ich nie wyświetlić. Przy błędzie generowania powtórz polecenie z konkretnymi wątkami. Przed wysłaniem prezentacji zweryfikuj fakty i źródła. Zapisz osobno oryginalny PPTX przed edycją w innym programie.
+Liczba od 1 do 30 obejmuje okładkę. Domyślnie powstaje 8 slajdów. Wpisz „jasny motyw” lub „ciemny motyw”. Możesz też dodać kolor zielony lub fioletowy i wpisać „bez animacji”. Poza astronomią Wallfice dobiera edytowalne rysunki z 16 grup, m.in. dla literatury, historii, nauki, roślin i sportu. Dla innych tematów może dobrać abstrakcyjny wzór. Włącz pokaz w PowerPoint, żeby obejrzeć animacje. Inne przeglądarki mogą ich nie wyświetlić. Przy błędzie generowania powtórz polecenie z konkretnymi wątkami. Przed wysłaniem prezentacji zweryfikuj fakty i źródła. Zapisz osobno oryginalny PPTX przed edycją w innym programie.
 
 Dla pozostałych zadań po prefiksie **AI:** asystent może zasugerować narzędzie z katalogu. Zależnie od zadania potrzebne będą dodatkowe dane lub potwierdzenie. Generator plików nie wysyła wiadomości, nie publikuje stron i nie kasuje oryginałów.
 
@@ -100,7 +125,7 @@ Kliknij **Dostosuj pulpit** i rozmieść widżety. Otwórz dwie karty. Naciśnij
 
 To niepodpisany pakiet do testów. Nie ukończono weryfikacji na czystych Windows 10 i 11 x64. Nie wyłączaj ochrony systemu. Przed aktualizacją zrób kopię projektów i dokumentów. Użyj osobnego środowiska do prób.
 
-1. Przy pierwszej instalacji pobierz komplet z [kreatora RC6](USB.md). Jeśli masz już zainstalowany pełny pakiet z tymi modelami, możesz uruchomić nowy EXE z osobnego folderu. Instalator spróbuje użyć lokalnej kopii modeli i ponownie sprawdzi sumy. W razie braku plików wskaż folder z modelami lub uruchom instalator z pełnego zestawu. W jednym miejscu mają być Wallfice-Instaluj.exe, pięć części Wallfice-Qwen.001–005 i cztery części Wallfice-Mowa.001–004. Zostaw nazwy bez zmian. Jeśli pobrano archiwum, rozpakuj je.
+1. Przy pierwszej instalacji pobierz komplet z [kreatora RC7](USB.md). Jeśli masz już zainstalowany pełny pakiet z tymi modelami, możesz uruchomić nowy EXE z osobnego folderu. Instalator spróbuje użyć lokalnej kopii modeli i ponownie sprawdzi sumy. W razie braku plików wskaż folder z modelami lub uruchom instalator z pełnego zestawu. W jednym miejscu mają być Wallfice-Instaluj.exe, pięć części Wallfice-Qwen.001–005 i cztery części Wallfice-Mowa.001–004. Zostaw nazwy bez zmian. Jeśli pobrano archiwum, rozpakuj je.
 2. Skopiuj folder na pendrive z co najmniej 5 GB wolnego miejsca. Dodatkowe instrukcje, manifesty i sumy kontrolne warto zachować przy paczce. Na komputerze docelowym przygotuj co najmniej 7 GB wolnego miejsca dla programu oraz osobne miejsce na projekty i eksport. Modele działają na CPU. Dla dłuższych prac przewiduj 16 GB RAM. Nie wyznaczono minimalnej wydajności sprzętu.
 3. Zamknij Wallfice. Uruchom tylko Wallfice-Instaluj.exe. Po sprawdzeniu pochodzenia i sum wybierz Instaluj. Poszczególnych części nie trzeba otwierać, rozpakowywać ani łączyć. Sprawdzenie i kopiowanie kilku gigabajtów może potrwać. Brakująca część zatrzyma instalację. Skopiuj komplet ponownie.
 4. Naprawa polega na powtórzeniu instalacji z kompletu. W celu usunięcia użyj listy zainstalowanych aplikacji Windows. Program i dane użytkownika mają oddzielne katalogi. Zachowanie profilu podczas naprawy i usuwania wymaga próby na docelowym systemie.
