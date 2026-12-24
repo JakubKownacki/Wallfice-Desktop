@@ -1,0 +1,140 @@
+name: RC5 Studio • final export and installer checks
+on:
+  push:
+    branches: ['qa/rc5-studio-export']
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build from verified RC4 dependencies and current source
+        shell: bash
+        env:
+          SOURCE_DATE_EPOCH: "1798063200"
+          TZ: UTC
+        run: |
+          set -eo pipefail
+          source tools/installer-tools.sh
+          python3 -m venv "$RUNNER_TEMP/wf-build"
+          source "$RUNNER_TEMP/wf-build/bin/activate"
+          python3 -m pip install --only-binary=:all: --require-hashes -r tools/compiler.txt
+          export PYTHONPATH="$PWD/src:$PWD"
+          python3 -B tools/prepare.py --graphics-only
+          python3 -B scripts/windows/demo_data.py
+          python3 -B scripts/review/resources.py
+          python3 -B scripts/windows/test_usb_download.py -v
+          archive=Wallfice-3.0.0-RC4-Windows-x64.zip
+          curl -fsSL --retry 3 "https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.4/$archive" -o "$archive"
+          echo "b1c3307c7d2568772ddf44d0bef69c0e7946373ced14df08b4258afbe0f5bb5d  $archive" | sha256sum -c -
+          # Use a fixed file timestamp to compare NSIS output with the independent local build.
+          python3 -B -u - "$archive" candidate <<'PY'
+          import os, sys, subprocess, runpy
+          from pathlib import Path
+          run = subprocess.run
+          def normalize(argv, *args, **kw):
+              if argv[0] == 'makensis':
+                  for opt in argv:
+                      if opt.startswith(('-DPAYLOAD=', '-DWEB=', '-DROOT=')):
+                          for p in Path(opt.split('=',1)[1]).rglob('*'):
+                              if p.is_file():
+                                  os.utime(p,(int(os.environ['SOURCE_DATE_EPOCH']),)*2)
+              return run(argv,*args,**kw)
+          subprocess.run=normalize
+          sys.path.insert(0,'tools')
+          runpy.run_path('tools/preview_rc5.py',run_name='__main__')
+          PY
+          cat candidate/SHA256SUMS.txt
+          cat candidate/usb-3.0.0.json
+          ls -l candidate
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: rc5-installer-test
+          path: candidate/
+          retention-days: 2
+          compression-level: 0
+          if-no-files-found: error
+  install:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [windows-11-arm, windows-2022]
+        variant: [web, usb]
+        include:
+          - system: windows-11-arm
+            variant: silent
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: rc5-installer-test
+          path: candidate
+      - name: Install, check files, open window, test, uninstall and check profile
+        shell: pwsh
+        env:
+          VARIANT: ${{ matrix.variant }}
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+          SYSTEM_NAME: ${{ matrix.system }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $os = Get-CimInstance Win32_OperatingSystem
+          Write-Host "$($os.Caption) $($os.BuildNumber) on $env:PROCESSOR_ARCHITECTURE"
+          if ($env:SYSTEM_NAME -eq 'windows-11-arm' -and ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000 -or $env:PROCESSOR_ARCHITECTURE -ne 'ARM64')) {throw 'Expected Windows 11 ARM64'}
+          $hashes = @{}
+          foreach ($line in Get-Content candidate/SHA256SUMS.txt) {
+            if ($line -notmatch '^([a-f0-9]{64})  ([a-z0-9.-]+)$') { throw 'Invalid checksum entry' }
+            $hashes[$Matches[2]] = $Matches[1]
+          }
+          if ($hashes.Count -ne 13) { throw 'Incomplete checksums' }
+          function Confirm-WallficeAsset([string]$Path) {
+            $name = Split-Path -Leaf $Path
+            if ((Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -ne $hashes[$name]) { throw "SHA-256 $name" }
+          }
+          $dir = Join-Path $env:RUNNER_TEMP 'manifest'
+          $file = (Resolve-Path 'candidate/Wallfice-3.0.0-Windows-x64.exe').Path
+          Confirm-WallficeAsset $file
+          if ($env:VARIANT -eq 'usb') {
+            # No public release is modified. Seed only the newly built EXE. The wizard verifies it and fetches all nine parts.
+            $folder = Join-Path $env:RUNNER_TEMP 'Zestaw USB'
+            New-Item -ItemType Directory -Path $folder | Out-Null
+            $file = Join-Path $folder 'Wallfice-Instaluj.exe'
+            Copy-Item 'candidate/Wallfice-Instaluj.exe' -Destination $file
+            Confirm-WallficeAsset $file
+            $wizard = (Resolve-Path 'candidate/Wallfice-3.0.0-USB.exe').Path
+            Confirm-WallficeAsset $wizard
+            $kit = Start-Process -FilePath $wizard -ArgumentList "/S /D=$folder" -PassThru -Wait
+            if ($kit.ExitCode) { throw 'USB download failed' }
+            $items = @(Get-ChildItem -LiteralPath $folder -File)
+            if ($items.Count -ne 10) { throw 'Incomplete kit' }
+            foreach ($item in $items) { Confirm-WallficeAsset $item.FullName }
+            Write-Host 'OK USB files 10/10'
+          }
+          7z x -y "-o$dir" $file -r components.json
+          if ($LASTEXITCODE) { throw 'Manifest extraction failed' }
+          $manifest = (Get-ChildItem $dir -Recurse -Filter components.json).FullName
+          if ((Get-FileHash $manifest -Algorithm SHA256).Hash -ne '21129f43ed5c0bee3911f6a43b5a4357eeb11ab7f21a891bb900f5d26eb1a267') { throw 'Manifest mismatch' }
+          if ($env:VARIANT -eq 'silent') {
+            $renamed = Join-Path $env:RUNNER_TEMP 'silent-setup.exe'
+            Copy-Item $file $renamed
+            if ((Get-FileHash $renamed).Hash -ne (Get-FileHash $file).Hash) { throw 'Copy mismatch' }
+            $file = $renamed
+          }
+          if ($env:VARIANT -eq 'usb') {
+            # Extend the test-only reinstall case to the official USB filename. Keep all existing tests.
+            $path = (Resolve-Path 'scripts/windows/test_setup.ps1').Path
+            $old = [IO.File]::ReadAllText($path)
+            $new = $old.Replace("if (`$file -like '*-Offline-x64.exe' -and", "if (`$file -like '*Wallfice-Instaluj.exe' -and")
+            if ($old -eq $new) { throw 'Expected the reinstall case' }
+            [IO.File]::WriteAllText($path, $new)
+          }
+          ./scripts/windows/test_setup.ps1 -Installer $file -Manifest $manifest
