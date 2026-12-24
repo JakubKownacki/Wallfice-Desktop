@@ -37,6 +37,9 @@ def check_studio(model):
             result=project_pack.save(output,title,files)
             slides=Presentation(str(result['pptx'])).slides
             assert len(slides)==15 and all(len(s.shapes)>40 and 'animEffect' in s._element.xml for s in slides)
+            check_dir=Path(os.environ['RUNNER_TEMP'])/'rc6-output'
+            check_dir.mkdir(exist_ok=True)
+            (check_dir/'Kosmos-Wallfice.pptx').write_bytes(files['pptx'])
             print('OK 15 slides', [s.shapes[2].text for s in slides],flush=True)
 
 

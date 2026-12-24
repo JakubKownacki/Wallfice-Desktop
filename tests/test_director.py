@@ -61,3 +61,14 @@ class Direct(unittest.TestCase):
             out=d.save(folder,t,f)
             self.assertTrue((out/'CV.pdf').is_file())
             self.assertTrue((out/'CV.wcv').is_file())
+    def test_dark_preview(self):
+        from wallfice.ui.slides import draw
+        from PySide6.QtGui import QImage,QPainter
+        buf=d.show([('Podróż przez kosmos','Mapa nieba','Światło gwiazd')],'kosmos, ciemny motyw')
+        s=Presentation(BytesIO(buf)).slides[0]
+        im=QImage(960,540,QImage.Format_RGB32)
+        p=QPainter(im)
+        try:draw(p,s,960,540,strict=True)
+        finally:p.end()
+        self.assertGreater(sum(im.pixelColor(x,y).lightness()>170 for x in range(52,535,2)
+                               for y in range(100,230,2)),350)

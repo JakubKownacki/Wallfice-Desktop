@@ -143,6 +143,11 @@ def draw_items(p,shapes,strict=False,hidden=()):
                         p.setPen(Qt.NoPen)
                         p.drawEllipse(r)
                     else:p.fillRect(r,color)
+                elif (s.shape_type==MSO_SHAPE_TYPE.AUTO_SHAPE and s.auto_shape_type==decks.MSO_SHAPE.OVAL
+                      and s.line.fill.type==MSO_FILL_TYPE.SOLID):
+                    p.setPen(QPen(fill_color(s.line.fill,"#557985"),max(0.5,s.line.width.pt if s.line.width else 1)))
+                    p.setBrush(Qt.NoBrush)
+                    p.drawEllipse(r.adjusted(.5,.5,-.5,-.5))
                 if s.text:slide_studio.frame_text(p,s,r)
             else:raise ValueError("Obiekt")
         except Exception as exc:
