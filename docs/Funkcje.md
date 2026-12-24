@@ -1,4 +1,4 @@
-# Wallfice 3.0.0.1 · 119 narzędzi
+# Wallfice 3.0.0.2 · 119 narzędzi
 
 [Wyszukaj narzędzie](https://jakubkownacki.github.io/Wallfice-Desktop/#katalog) · [Pobierz program](../README.md) · [Instrukcja](Instrukcja.md)
 

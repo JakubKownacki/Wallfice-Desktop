@@ -14,6 +14,11 @@ def test(work):
     from wallfice.editors.files import write_file
     from PySide6.QtWidgets import QApplication
     app=QApplication.instance() or QApplication([])
+    from PySide6.QtGui import QFont
+    from wallfice.ui.design.icons import family
+    app.setStyle('Fusion')
+    app.setFont(QFont('Segoe UI',10))
+    print('Document test',app.platformName(),family(),flush=True)
     doc=Document()
     doc.sections[0].header.paragraphs[0].text='Do {{Nazwa}}'
     doc.add_paragraph('Kod {{Kod}}')
@@ -59,5 +64,5 @@ if __name__=='__main__':
     if not __debug__:raise ValueError('Run without -O')
     with tempfile.TemporaryDirectory(prefix='Łódź 01 ') as folder:
         os.environ['WALLFICE_HOME']=folder
-        os.environ['QT_QPA_PLATFORM']='offscreen'
+        os.environ['QT_QPA_PLATFORM']='windows' if os.name=='nt' else 'offscreen'
         test(Path(folder))

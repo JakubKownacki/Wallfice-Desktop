@@ -1,5 +1,9 @@
 # Build and verify Wallfice for Windows x64
 
+## Windows test build 3.0.0.2
+
+Use a fresh checkout and the pinned tools in [validate-3001.yml](../.github/workflows/validate-3001.yml). Run `python -B tools/prepare.py` and then `python -B tools/build_desktop.py` with the workflow environment. The build recompiles the launcher, uses current sources, regenerates examples and offline help and verifies every packaged file against the staged tree. The vendor manifest remains locked. A change to a dependency requires a fresh lock review. The output folder is `candidate/`. The ZIP, web installer, USB preparation executable and offline carrier are unsigned test files. The carrier needs nine matching model parts. Do not mix builds or use the preview scripts below to build the current tree.
+
 ## Public preview 3.0.0 RC7
 
 Use the RC7 checkout and the environment preparation steps in the RC2 section through the USB tests. Download the [RC4 portable base](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.4/Wallfice-3.0.0-RC4-Windows-x64.zip) outside the checkout. The build verifies its SHA-256, preserves the runtime and updates the Python application sources.

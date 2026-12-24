@@ -12,6 +12,9 @@ Pracuj na swoim komputerze, bez konta i bez Microsoft Office.</p>
 <p align="center">3.0.0 RC7 · Windows x64 · Wersja testowa bez podpisu<br>
 <a href="https://jakubkownacki.github.io/Wallfice-Desktop/">Strona programu</a> · <a href="#którą-wersję-pobrać">Instalacja</a> · <a href="docs/RELEASE.md">Znane ograniczenia</a> · <a href="docs/README.en.md">English</a></p>
 
+**W tej gałęzi** rozwijamy Wallfice 3.0.0. Kompilacja 3.0.0.2 jest testowa i niepodpisana. Przyciski powyżej prowadzą do dotychczasowej wersji publicznej. Zestaw offline przygotuj wcześniej na komputerze z internetem. [Instrukcja](docs/Instrukcja.md) · [Poczta bez konta](docs/Poczta.md) · [Stan sprawdzenia](docs/odbior/README.md)
+
+
 https://github.com/user-attachments/assets/3e622f54-4259-40f7-b133-0f66aa2e9fc0
 
 ## Co nowego w RC7?
@@ -81,7 +84,7 @@ Wersja offline zawiera również dodatkowe pary językowe i lektora. [Jak pobra�
 ## Co jeszcze potrafi Wallfice?
 
 - **Lokalna AI** pomaga ułożyć plan, napisać rozdział i przygotować materiały. Model działa na procesorze. Sprawdź treść, liczby i tłumaczenia przed użyciem.
-- **Poczta i kalendarz** pozwalają przejść od wiadomości do zadania i terminu. Synchronizacja Gmaila wymaga oddzielnej zgody i połączenia.
+- **Poczta i kalendarz** pozwalają przejść od wiadomości do zadania i terminu. Lokalnie zaimportujesz EML. Gmail wymaga konfiguracji oraz Twojej zgody.
 - **Fala i studio wideo** porządkują lokalną muzykę, kolejkę odtwarzania i montaż klipów. Z nagrania ekranu możesz zbudować instrukcję.
 - **Pliki i bezpieczeństwo** pomagają znaleźć duplikaty, zabezpieczyć kopie w sejfie i przygotować paczkę do przekazania. Pełne archiwum projektu może zawierać prywatne finanse.
 

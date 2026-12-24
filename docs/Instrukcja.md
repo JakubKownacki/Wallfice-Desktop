@@ -1,4 +1,4 @@
-# Wallfice 3.0.0.1 · test bez podpisu · Instrukcja
+# Wallfice 3.0.0.2 · test bez podpisu · Instrukcja
 
 [Pobierz program](../README.md) · [27 zrzutów ekranu](Galeria.md) · [Katalog narzędzi](Funkcje.md) · [Wyniki i ograniczenia](RELEASE.md)
 
@@ -21,6 +21,8 @@ Odzyskanie fragmentu tekstu nie odtwarza układu dokumentu. Naprawa tworzy prób
 * **Pełny zestaw offline** przygotujesz kreatorem na komputerze z internetem. [Instrukcja USB i lista plików](USB.md).
 
 ## Jedno polecenie
+
+Przed zapisem zestawu plików, prezentacji lub arkusza przez generator AI zobaczysz formaty, wielkości i użyte źródła. Dla prezentacji sprawdź tekst każdego slajdu. Anulowanie na tym ekranie pozostawia dysk bez nowego zestawu.
 
 Na pulpicie naciśnij **Ctrl+K**, wpisz polecenie i naciśnij **Enter**. Wpisz **AI: pomoc**, by wybrać jeden z dziesięciu przykładów, albo otwórz menu **••• → Przykłady poleceń AI**. Wstaw przykład, zmień jego treść i zatwierdź Enterem. Po automatycznym zapisie Wallfice otworzy nowy folder w **Dokumenty / Wallfice**. Kolejne uruchomienia zachowują poprzednie wersje. Sprawdź treści, liczby i układ przed wykorzystaniem. Folder Dokumenty może być synchronizowany przez system.
 

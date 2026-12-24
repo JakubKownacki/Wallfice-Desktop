@@ -1,5 +1,9 @@
 # Architektura Wallfice
 
+## Kompilacja 3.0.0.2
+
+Obsługa korespondencji i porównania korzysta z jednego modułu word_exchange. Porównanie sprawdza tekst w sekcjach, a nie renderowane pola. Katalog mierzy bieżącą stronę, dialogi uwzględniają obszar ekranu. F1 otwiera dołączoną pomoc. Spis otwartych wymagań, osobno dla każdego zadania, znajduje się w [rejestrze](odbior/rejestr.csv). Niżej zachowano kontekst historyczny.
+
 ## Pulpit 3.0.0 RC2
 
 Widoki korzystają ze wspólnych elementów w [ui/design](../src/wallfice/ui/design). Warstwa [motion.py](../src/wallfice/ui/design/motion.py) odpowiada za ruch, a [theme.py](../src/wallfice/ui/design/theme.py) za wygląd. [Wyszukiwanie](../src/wallfice/ui/launchpad.py) porządkuje wyniki katalogu i pola Ctrl+K. Zmiana lokalizacji dokumentu aktualizuje listę, przypięcia i metadane w obrębie projektu. [Kalendarz](../src/wallfice/office/planner.py) przechowuje odłożenie alarmu oddzielnie od dnia i cyklu wydarzenia.

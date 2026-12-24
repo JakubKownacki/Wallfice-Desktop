@@ -1,5 +1,7 @@
 # Współpraca · Contributing
 
+For the desktop build, use synthetic inputs in a temporary WALLFICE_HOME. Every change to a document transformation needs a regression that reopens its output and checks the original. Record results in [the release register](docs/odbior/README.md). Never commit OAuth clients or real mail.
+
 Issues and pull requests in Polish or English are welcome. **Najprostsza pomoc** to wykonanie jednego [scenariusza testowego](docs/TESTY.md) na własnych przykładowych danych i opisanie wyniku. Nie publikuj danych prywatnych. Problemy z bezpieczeństwem zgłaszaj zgodnie z [SECURITY.md](SECURITY.md).
 
 [RC2 release checks](docs/RELEASE.md) · [Build guide](docs/BUILD.md) · [Screenshot gallery](docs/Galeria.md)

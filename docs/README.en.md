@@ -2,6 +2,8 @@
 
 # Wallfice 3.0.0 RC7
 
+The download buttons still point to the public preview. This branch builds unsigned test build 3.0.0.2. Use F1 for the offline guide. Import EML files without an account. Google access requires a separate configuration and consent. The USB kit must be prepared on a connected computer before installation.
+
 A Polish desktop workspace for documents, spreadsheets, presentations, PDF files, video and projects. Editing local files requires no account or language model. Gmail synchronization requires an internet connection and separate consent.
 
 [Watch the 36-second film in Polish](https://jakubkownacki.github.io/Wallfice-Desktop/#film) · [Polski](../README.md) · [Installation and user guide in Polish](Instrukcja.md) · [Test evidence and limitations](RELEASE.md)

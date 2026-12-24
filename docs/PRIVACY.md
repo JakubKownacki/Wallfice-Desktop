@@ -1,5 +1,7 @@
 # Prywatność w Wallfice 3.0.0 RC7
 
+W kompilacji 3.0.0.2 lokalny import EML jest dostępny bez konta. Brakuje konfiguracji Google wydawcy. Domyślne ustawienie nie zachowuje hasła aplikacji. Odłączenie nie usuwa już pobranych kopii. [Szczegóły](Poczta.md).
+
 Generator przetwarza polecenie i treść wybranych załączników lokalnie. Wyniki trafiają do Dokumentów w podfolderze Wallfice. System może synchronizować ten folder z chmurą.
 
 [Informacja dołączona do paczki](../PRIVACY.md) · [Wydanie RC7](RELEASE.md) · [Instalacja offline](USB.md)

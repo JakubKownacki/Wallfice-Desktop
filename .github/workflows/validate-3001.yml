@@ -1,4 +1,4 @@
-name: Desktop 3.0.0.1 • unsigned build and Windows checks
+name: Desktop 3.0.0.2 • unsigned build and Windows checks
 on:
   push:
     branches: ['release/desktop-3-0']
@@ -37,14 +37,14 @@ jobs:
           ls -l candidate
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: Wallfice-3001-test-unsigned
+          name: Wallfice-3002-test-unsigned
           path: candidate/
           retention-days: 14
           compression-level: 0
           if-no-files-found: error
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: Wallfice-3001-web-test-unsigned
+          name: Wallfice-3002-web-test-unsigned
           path: |
             candidate/Wallfice-3.0.0-Windows-x64.exe
             candidate/SHA256SUMS.txt
@@ -53,7 +53,7 @@ jobs:
           if-no-files-found: error
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: Wallfice-3001-USB-preparation-test-unsigned
+          name: Wallfice-3002-USB-preparation-test-unsigned
           path: |
             candidate/Wallfice-3.0.0-USB.exe
             candidate/Wallfice-Instaluj.exe
@@ -82,7 +82,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
-          name: Wallfice-3001-test-unsigned
+          name: Wallfice-3002-test-unsigned
           path: candidate
       - name: Install, check files, open window, test, uninstall and check profile
         shell: pwsh
@@ -113,7 +113,7 @@ jobs:
             if ($LASTEXITCODE) {throw 'ZIP extraction failed'}
             $root = Join-Path $path 'Wallfice'
             $py = Join-Path $root 'runtime/python.exe'
-            if ((Get-Item "$root/Wallfice.exe").VersionInfo.ProductVersion -ne '3.0.0.1') {throw 'Wrong launcher'}
+            if ((Get-Item "$root/Wallfice.exe").VersionInfo.ProductVersion -ne '3.0.0.2') {throw 'Wrong launcher'}
             & $py -I -B -X utf8 scripts/windows/offline_help.py $root
             if ($LASTEXITCODE) {throw 'Help check failed'}
             & $py -I -B -X utf8 scripts/windows/check_documents.py
