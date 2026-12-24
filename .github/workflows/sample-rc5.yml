@@ -1,0 +1,72 @@
+name: RC5 · local model and synthetic studio projects
+on:
+  push:
+    branches: ['qa/rc5-studio-model']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sample:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop'
+    runs-on: windows-2022
+    timeout-minutes: 23
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: rc5-installer-test
+          path: candidate
+          github-token: ${{ github.token }}
+          run-id: 51562969614
+      - name: Validate portable and pinned model parts on CPU
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = 'candidate/Wallfice-3.0.0-RC5-Windows-x64.zip'
+          if ((Get-FileHash $package).Hash -ne 'c86af021c7a1b9d62fe6d786b5ce2b15678b2339ae41a4b66aa8ef7f440c06d6') { throw 'Wrong application' }
+          7z x -bso0 $package
+          if ($LASTEXITCODE) {throw 'Cannot unpack'}
+          $model = 'Wallfice/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf'
+          New-Item -ItemType Directory -Force 'Wallfice/models' | Out-Null
+          $out = [IO.File]::Open($model,[IO.FileMode]::CreateNew)
+          try {
+            foreach ($part in (Get-Content 'candidate/usb-3.0.0.json' -Raw | ConvertFrom-Json)) {
+              if ($part.name -notmatch '^Wallfice-Qwen\.00[1-5]$') { continue }
+              curl.exe --retry 3 -fsSL "https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.1/$($part.name)" -o $part.name
+              if ($LASTEXITCODE -or (Get-FileHash $part.name).Hash -ne $part.sha256) {throw 'Wrong model part'}
+              $source = [IO.File]::OpenRead($part.name)
+              try {$source.CopyTo($out)} finally {$source.Dispose()}
+            }
+          } finally {$out.Dispose()}
+          if ((Get-FileHash $model).Hash -ne '3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597') {throw 'Unexpected model'}
+          $env:WALLFICE_HOME = Join-Path $env:RUNNER_TEMP 'wf-synthetic-sample'
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          @'
+          from wallfice.ai.engine import Server, MODEL, ROOT
+          from wallfice.office.atelier import presentation,suggest
+          from wallfice.office import guard
+          from wallfice.ui.cv_print import Book
+          from PySide6.QtWidgets import QApplication
+          from pypdf import PdfReader
+          from pptx import Presentation
+          from threading import Event
+          from pathlib import Path
+          from io import BytesIO
+          import os
+          app=QApplication([])
+          stop=Event()
+          home=Path(os.environ['WALLFICE_HOME'])
+          home.mkdir(exist_ok=True)
+          guard.network(home,True)
+          with Server(ROOT/'models'/MODEL,stop,print) as model:
+              bio=suggest(model,'Projektantka. Studio Forma w latach 2020-2023. Przygotowałam plakaty i skład katalogów. Znam program InDesign i program Figma.',True,1,stop,print)
+              print('CV:',bio,flush=True)
+              raw=Book(dict(bio,name='Projekt testowy',role='Projektantka'),'Błękitny profil').pdf()
+              assert len(PdfReader(BytesIO(raw)).pages)>=1 and bio.get('bio')
+              deck=suggest(model,'Warsztaty dla uczniów: Jak założyć ogród? Zacznij od wyboru słonecznego miejsca. Przygotuj ziemię i posadź zioła. Zakończ omówieniem podlewania.',False,3,stop,print)
+              print('PPTX:',deck,flush=True)
+              ppt=presentation(deck,'Romantyzm')
+              assert len(Presentation(BytesIO(ppt)).slides)==4
+          print('OK Qwen CV PDF and PPTX')
+          '@ | Set-Content -Encoding utf8 'studio-probe.py'
+          & 'Wallfice/runtime/python.exe' -I -B -X utf8 'studio-probe.py'
+          if ($LASTEXITCODE) {throw 'Studio inference failed'}
