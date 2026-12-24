@@ -1,0 +1,45 @@
+﻿Ścieżka,Rodzaj,Obszar,Dodano wierszy,Usunięto wierszy
+.github/workflows/validate-3001.yml,zmiana w 3.0.0.3,Instalacja i aktualizacja,39,6
+PRIVACY.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+README.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+SECURITY.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+Start-tutaj-3.0.txt,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/BUILD.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/Funkcje.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/Galeria.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/Instrukcja.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",8,1
+docs/PLAN.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/PRIVACY.en.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/PRIVACY.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/Poczta.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",7,1
+docs/README.en.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/RELEASE.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/TESTY.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/USB.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/WYDANIE.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/Zaleznosci.md,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/signpath/installer.xml,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",2,2
+docs/signpath/parts.xml,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",2,2
+scripts/review/check.py,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",2,2
+scripts/review/site_catalog.py,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+scripts/windows/USB.nsi,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",5,5
+scripts/windows/Wallfice.nsi,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",4,4
+scripts/windows/build_msix.py,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+scripts/windows/check_upgrade.ps1,zmiana w 3.0.0.3,Instalacja i aktualizacja,35,0
+scripts/windows/launcher.rc,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",4,4
+scripts/windows/offline_help.py,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",2,2
+scripts/windows/test_setup.ps1,zmiana w 3.0.0.3,Instalacja i aktualizacja,6,2
+scripts/windows/upgrade_profile.py,zmiana w 3.0.0.3,Instalacja i aktualizacja,51,0
+scripts/windows/verify_signed.ps1,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+src/wallfice/office/director.py,zmiana w 3.0.0.3,Podgląd i zapis,106,14
+src/wallfice/office/mail_retention.py,zmiana w 3.0.0.3,Poczta,148,0
+src/wallfice/storage/workspace.py,zmiana w 3.0.0.3,Poczta,14,8
+src/wallfice/ui/director.py,zmiana w 3.0.0.3,Podgląd i zapis,88,19
+src/wallfice/ui/launchpad.py,zmiana w 3.0.0.3,Podgląd i zapis,1,1
+src/wallfice/ui/office.py,zmiana w 3.0.0.3,Poczta,105,7
+src/wallfice/ui/offline_help.py,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+src/wallfice/ui/tool_commands.py,zmiana w 3.0.0.3,Podgląd i zapis,43,14
+tests/test_mail_retention.py,zmiana w 3.0.0.3,Poczta,148,0
+tests/test_msix16.py,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1
+tests/test_review_exports.py,zmiana w 3.0.0.3,Podgląd i zapis,147,0
+tools/build.py,zmiana w 3.0.0.3,"Numer wersji, instrukcje i weryfikacja",1,1

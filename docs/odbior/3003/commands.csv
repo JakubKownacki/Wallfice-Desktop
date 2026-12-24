@@ -1,0 +1,31 @@
+﻿Polecenie,Załączniki,Pierwsza akcja,Języki napisów
+Odzyskaj zdjęcia z pendrive’a,,rescue,
+Przywróć usunięte zdjęcia z pendrive’a,,rescue,
+Przywróć plik z Kosza,,rescue,
+Odzyskaj tekst z uszkodzonego DOCX,DOCX,recover,
+Znajdź duplikaty zdjęć,,space,
+Otwórz ostatni dokument,,last_document,
+"Napisz książkę w edytorze dokumentów o Jakubie, który ma noże zamiast palców",,create-docx,
+Napisz książkę bez wątków romantycznych,,create-writer,
+Zrób mi kosztorys remontu mieszkania,,create-xlsx,
+Stwórz stronę dla kawiarni,,code,
+Zrób prezentację z tego PDF,PDF,brief,
+Zrób prezentację na podstawie tego PDF,PDF,brief,
+Napisz ofertę handlową w DOCX i PDF,,project_plan,
+Pokaż tabelę z tego zdjęcia,PNG,picture_table,
+Podsumuj faktury i dodaj terminy do kalendarza,PDF PDF,receipts,
+Dodaj napisy po polsku,MP4,captions,pl
+"Usuń długie przerwy, popraw dźwięk, dodaj angielskie napisy i zrób trzy krótkie filmy w pionie",MP4,shorts,
+Przetlumacz film na hiszpanski,MP4,captions,es
+Dodaj zadanie na jutro,,agenda,
+Włącz moją playlistę,,fala,
+Porównaj dwie oferty,PDF PDF,compare,
+Pokaż slajdy z kosztorysu,XLSX,brief,
+Nagraj ekran,,screen_capture,
+Przygotuj instrukcję krok po kroku z tego filmu,MP4,film_guide,
+Napisz książkę i zapisz jako PDF,,create-pdf,
+Zrób stronę o książce,DOCX,code,
+Zrób notatki z nagrania spotkania,WAV,captions,
+Weź ten filmik i daj mi napisy po języku polskim,MOV,captions,pl
+Przygotuj stronę bez formularza kontaktowego,,code,
+Przetłumacz film na hiszpański,MP4,captions,es

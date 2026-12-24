@@ -1,0 +1,16 @@
+Wallfice 3.0.0.3 • 24 grudnia 2026
+Identyfikator kodu ba162fc4d1ebb748de672b68db3f876571cd452d
+https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51662993275
+
+Otwórz README.md. Rejestr odwołuje się do plików względem głównego folderu tego archiwum. Zrzuty są z sesji automatycznych na sztucznych danych. Widoki Qt offscreen w motywie Fusion i w motywie programu nie służą do porównywania wyglądu natywnego Windows. Część plików tekstowych ma zamienione lokalne ścieżki na nazwy względne. W windows.log oraz build.log podano wybrane wiersze z dzienników zadań, w tym potwierdzenia po wykonaniu testów. W arkuszu Windows kreska oznacza brak takiego potwierdzenia w danym zadaniu.
+
+Metoda i poprawki w trakcie prób
+
+1. Test plików wymaga pełnego spisu wyników otwarcia. Pierwsze uruchomienie file_cases.py ruszyło przed zapisaniem wszystkich plików JSON i zatrzymało się na warunku wstępnym. Po zakończeniu katalogu ponowiono skrypt bez zmian. W file2.log jest wynik dla 35 przypadków.
+2. Pierwsza próba odzyskiwania zatrzymała się na zapisie zrzutu ekranu do nieistniejącego katalogu. Po utworzeniu folderu gallery skrypt zakończył się pomyślnie. Wynik znajduje się w recovery2.log.
+3. Starszy commit bety nie należał do lokalnej historii. Skrypt legacy.py pobrał archiwum wskazanego SHA, sprawdził identyfikatory plików względem drzewa GitHub i przekazał je do oryginalnego generatora. Wynik porównano bajt po bajcie z historycznym wykazem 40 pozycji. Nie jest to wykaz składników 3.0.0.3.
+4. Systemowy skrypt Chromium nie miał programu wykonywalnego. Próby zakończone sufiksem -2 użyły Chrome Headless z pakietu @sparticuz/chromium 143.0.4. Sprawdzano lokalnie wygenerowane strony. Nie zmieniano publicznego serwisu.
+5. Pierwsza próba tłumaczenia nie miała lokalnych pakietów językowych. Pobrano i sprawdzono 4 części Mowa z RC1. Pierwszy wybór filmu z lektorem bez wybranego głosu został odrzucony. Następnie sprawdzono ścieżkę napisów, bez generowania lektora, z użyciem subtitle_text.py. Wynik jest w subtitles-3.log. To nie jest pełna próba media_check.py.
+6. Weryfikacja bibliotek według nazw obejmuje warianty LICENSE i LICENCE, pliki AUTHORS, COPYING, NOTICE, informacje o prawach autorskich oraz docs/licencje. Sprawdzono skróty i obecność dokumentów. Wymaga uzupełnienia weryfikacja prawna warunków dystrybucji. pip-audit dla 28 pozycji z tools/wheels.txt zwrócił jeden alert, szczegóły w audit.log. Nie dodano wyjątku.
+7. Materiały w proba powstały z testowych notatek, w tym opis dojazdu rowerem do biblioteki. W porownanie zebrano okna sprzed i po zmianach, wygenerowane z rewizji d3d9ffa i ba162fc. Użyto tych samych fikcyjnych danych i tego samego wyglądu Qt. Widoki telefonów i urządzeń nie były badane w tym zadaniu.
+8. Skrypty uzupełniające służą odtworzeniu poszczególnych prób z katalogu głównego źródeł. Wymagają zależności projektu, osobnego katalogu prób i wskazanych danych wejściowych. Skrypt aktualizacji działa wyłącznie na jednorazowym runnerze CI. Nie uruchamiaj go na swoim komputerze.

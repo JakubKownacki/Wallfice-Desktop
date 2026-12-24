@@ -1,3 +1,7 @@
+**[Nowsza kontrola kompilacji 3.0.0.3](3003/README.md)**
+
+Poniżej zachowano historyczne wyniki dla 3.0.0.2.
+
 # Wallfice 3.0.0 • odbiór kompilacji 3.0.0.2
 
 **JESZCZE NIEGOTOWE** · 24 grudnia 2026 · niepodpisana kompilacja testowa
