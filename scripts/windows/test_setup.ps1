@@ -95,6 +95,8 @@ if ($interactive -or $file -like '*Full-Offline-x64.exe' -or $file -like '*Wallf
 }
 & $python -I -B -X utf8 (Join-Path $PSScriptRoot "offline_help.py") $root
 if ($LASTEXITCODE -ne 0) { throw "Niepełna instrukcja po instalacji" }
+& $python -I -B -X utf8 (Join-Path $PSScriptRoot "check_documents.py")
+if ($LASTEXITCODE -ne 0) { throw "Pisma po instalacji" }
 $marker = Join-Path $env:WALLFICE_HOME 'test-user-data.txt'
 New-Item -ItemType Directory -Force $env:WALLFICE_HOME | Out-Null
 Set-Content -Path $marker -Value 'test'

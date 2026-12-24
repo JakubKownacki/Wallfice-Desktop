@@ -96,6 +96,8 @@ jobs:
             if ((Get-Item "$root/Wallfice.exe").VersionInfo.ProductVersion -ne '3.0.0.1') {throw 'Wrong launcher'}
             & $py -I -B -X utf8 scripts/windows/offline_help.py $root
             if ($LASTEXITCODE) {throw 'Help check failed'}
+            & $py -I -B -X utf8 scripts/windows/check_documents.py
+            if ($LASTEXITCODE) {throw "ZIP document check failed"}
             & $py -I -B -X utf8 scripts/windows/test_release.py
             if ($LASTEXITCODE) {throw 'Portable test failed'}
             exit 0

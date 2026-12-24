@@ -8,6 +8,8 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[2]
 IGNORE = ignore_patterns("__pycache__", "*.pyc", ".git", ".DS_Store")
 def stage(portable, launcher, dest):
+    if __package__:from .vendor_filter import include_member
+    else:from vendor_filter import include_member
     if dest.exists():
         raise ValueError("Katalog docelowy musi być nowy.")
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -41,7 +43,7 @@ def stage(portable, launcher, dest):
             with ZipFile(wheel) as pkg:
                 for info in pkg.infolist():
                     name=info.filename.split(".data/platlib/")[-1]
-                    if info.is_dir():continue
+                    if info.is_dir() or not include_member(name):continue
                     if not (site/name).resolve().is_relative_to(site.resolve()):raise ValueError(name)
                     (site/name).parent.mkdir(parents=True,exist_ok=True)
                     (site/name).write_bytes(pkg.read(info))
