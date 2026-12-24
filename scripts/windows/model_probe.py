@@ -28,6 +28,16 @@ def check_studio(model):
     ppt=presentation(deck,'Romantyzm')
     assert len(Presentation(BytesIO(ppt)).slides)==4
     print('OK Qwen CV PDF and PPTX')
+    import os
+    from wallfice.office import director
+    if os.environ.get('SYSTEM_NAME')=='windows-2022':
+        prompt='Stwórz profesjonalną prezentację o kosmosie, 15 slajdów, ciemny motyw, ilustracje, ciekawostki i animacje. Zapisz jako PowerPoint.'
+        title,files=director.make(model,prompt,[],stop,print)
+        with tempfile.TemporaryDirectory() as output:
+            result=project_pack.save(output,title,files)
+            slides=Presentation(str(result['pptx'])).slides
+            assert len(slides)==15 and all(len(s.shapes)>40 and 'animEffect' in s._element.xml for s in slides)
+            print('OK 15 slides', [s.shapes[2].text for s in slides],flush=True)
 
 
 def check_manuscript(engine, home):

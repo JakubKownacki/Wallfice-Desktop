@@ -280,7 +280,7 @@ class Start(QWidget):
         super().resizeEvent(ev);self.reflow()
     def assign(self,paths):
         if len(paths)==1 and paths[0].is_dir():return self.use_folder(paths[0])
-        self.input.setPlaceholderText("Szukaj lub wpisz polecenie, np. „Utwórz kosztorys”   ·   Ctrl + K")
+        self.input.setPlaceholderText("Ctrl+K   ·   AI: stwórz prezentację o kosmosie, 15 slajdów")
         if len(paths)>500:raise ValueError("Dodaj najwyżej 500 plików.")
         if any(not p.is_file() for p in paths):raise ValueError("Do wyszukiwania w folderze wybierz Znajdź plik.")
         self.paths=list(dict.fromkeys(paths))
@@ -360,6 +360,15 @@ class Start(QWidget):
         q=intent.clean(text)
         if re.match(r'^(?:nie|anuluj|zatrzymaj)\b',q):
             notice(self,'Nie uruchomiono narzędzia. Wpisz jednoznaczne polecenie lub wybierz funkcję z katalogu.');return
+        from ..office.director import plan
+        keys=plan(text,self.paths)
+        if keys:
+            from .director import run
+            return run(self,text,keys)
+        if q.startswith('ai:'):
+            if re.search(r'\b(?:nie|bez|usun|opublikuj|wyslij|nadpisz|anuluj|zamiast)\b',q):
+                return notice(self,'Doprecyzuj polecenie. Wysyłanie i zmiany oryginałów wymagają ręcznej kontroli.')
+            return self.choose_ai()
         if re.search(r'\b(?:formularz\w*|ankiet\w*|kwestionariusz\w*)\b',q) and not re.search(r'\b(?:stron\w*|witryn\w*|opublikuj|wyslij|usun)\b',q):
             return self.run('smart_forms',text)
         if not self.paths and re.fullmatch(r'(?:otworz|pokaz|wznow)(?: mi)? ostatni(?:o (?:edytowany|otwierany))? (?:dokument|plik)[.!?]?',q):

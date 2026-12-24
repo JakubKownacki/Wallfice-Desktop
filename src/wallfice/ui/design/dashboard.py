@@ -601,7 +601,7 @@ def navigation(h, root):
     h.search.setMaximumWidth(740)
     h.search.setMaxLength(2000)
     h.search.setPlaceholderText(
-        "Szukaj lub wpisz polecenie, np. „Utwórz kosztorys”   ·   Ctrl + K"
+        "Ctrl+K   ·   AI: stwórz prezentację o kosmosie, 15 slajdów"
     )
     h.search.setAccessibleName("Szukaj plików, narzędzi i poleceń · Ctrl+K")
     h.search.addAction(glyph("Search", "#487789"), QLineEdit.LeadingPosition)
@@ -748,7 +748,11 @@ def suggest(h):
         from ...office import lingua
         target = ("captions" if lingua.intent(q) else
                   route(q) if not s.paths else None)
-        if target:
+        from ...office.director import plan
+        if plan(q,s.paths):
+            h.matches.insertItem(0, "Utwórz pliki w Dokumenty / Wallfice    ·    "+q)
+            h.selection.insert(0, command)
+        elif target:
             title = {"captions":"Napisy i lektor → Sprawdź języki", "docx":"Napisz książkę → Dokument", "pdf":"Napisz książkę → PDF",
                      "xlsx":"Kosztorys → Arkusz", "writer":"Napisz → Pracownia książek",
                      "pack":"Utwórz projekt → Wybierz pliki",
@@ -765,6 +769,12 @@ def suggest(h):
 
 
 def activate(h):
+    from ...office.director import plan
+    text=h.search.text().strip()
+    if (text.lower().startswith('ai:') or plan(text,h.start.paths)) and h.matches.currentRow()<=0:
+        h.debounce.stop()
+        h.matches.hide()
+        return h.start.go()
     if h.debounce.isActive():
         h.debounce.stop()
         suggest(h)
