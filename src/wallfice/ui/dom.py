@@ -30,6 +30,12 @@ class PageStack(QStackedWidget):
             else:node.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Ignored)
         self.updateGeometry()
 
+    def heightForWidth(self,width):
+        if self.currentWidget() and self.currentWidget().objectName()=="completeCatalog":return self.minimumSizeHint().height()
+        page=self.currentWidget()
+        if page and (page.hasHeightForWidth() or hasattr(page,"catalog")):return page.heightForWidth(width)
+        return self.minimumSizeHint().height()
+
     def minimumSizeHint(self):
         page=self.currentWidget()
         return page.minimumSizeHint() if page else super().minimumSizeHint()

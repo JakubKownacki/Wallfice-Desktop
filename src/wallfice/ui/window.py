@@ -107,6 +107,8 @@ class Window(QMainWindow):
 
     def __init__(self, store, *, dashboard=False, project=None,tabbed=False):
         super().__init__()
+        from .viewport import install
+        install()
         self.store = store
         self.project = project or store.projects()[0]["id"]
         self.active_source = None
@@ -116,6 +118,8 @@ class Window(QMainWindow):
         self.busy = False
         self.last_note = ""
         self.setWindowTitle("Wallfice · Obszar roboczy")
+        from .offline_help import show as manual
+        QShortcut(QKeySequence("F1"),self,activated=lambda:manual(self))
         self.setWindowIcon(icon("brand"))
         self.tabbed=tabbed
         self.scale_text()

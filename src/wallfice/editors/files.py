@@ -1,6 +1,7 @@
 """Atomic exports and recoverable, project-scoped document drafts."""
 from pathlib import Path
 import os
+import hashlib
 from tempfile import NamedTemporaryFile
 
 LIMIT = 64 * 1024 * 1024
@@ -24,13 +25,17 @@ def write_file(path, data):
     with NamedTemporaryFile(dir=path.parent,delete=False) as tmp:
         temp = Path(tmp.name)
         try:
-            tmp.write(data)
+            if tmp.write(data)!=len(data):raise OSError("Niepełny zapis. Sprawdź miejsce na dysku.")
             tmp.flush()
+            os.fsync(tmp.fileno())
         except BaseException:
             tmp.close()
             temp.unlink(missing_ok=True)
             raise
     try:
+        with temp.open("rb") as stream:
+            if hashlib.file_digest(stream,"sha256").digest()!=hashlib.sha256(data).digest():
+                raise OSError("Kopia różni się od przygotowanego pliku. Zapis przerwany.")
         os.replace(temp,path)
     finally:
         temp.unlink(missing_ok=True)

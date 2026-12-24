@@ -216,7 +216,7 @@ class Catalog(QWidget):
         filters.addWidget(self.search,1);filters.addWidget(self.category);root.addLayout(filters)
         self.scroll=QScrollArea();self.scroll.setWidgetResizable(True)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.scroll.setMinimumHeight(300);self.scroll.setMaximumHeight(16777215)
+        self.scroll.setMinimumHeight(48);self.scroll.setMaximumHeight(16777215)
         self.scroll.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding)
         content=QWidget();self.scroll.setWidget(content)
         content.setObjectName('surface');body=QVBoxLayout(content);body.setContentsMargins(6,5,6,6);body.setSpacing(9)
@@ -246,6 +246,7 @@ class Catalog(QWidget):
         root.addWidget(self.empty)
         self.info=label('Gwiazdka dodaje do ulubionych. Prawym przyciskiem myszy przypiszesz skrót na pulpicie.','mini',True)
         root.addWidget(self.info)
+        self.info.setAccessibleName('Opis wybranego narzędzia')
         from PySide6.QtGui import QShortcut
         QShortcut("Ctrl+F",self,activated=self.focus,context=Qt.WidgetWithChildrenShortcut)
         self.search.textChanged.connect(self.refresh)
@@ -258,6 +259,7 @@ class Catalog(QWidget):
             if not event.isAutoRepeat():
                 self.toggle_favorite(obj.objectName()[8:])
             return True
+        if event.type()==QEvent.FocusIn:self.scroll.ensureWidgetVisible(obj,2,2)
         if event.type() in (QEvent.Enter,QEvent.FocusIn) and hasattr(self,'info'):
             k=obj.objectName()[8:]
             if k in self.buttons:self.info.setText(GUIDES[k]+'   ·   '+requirements(k))

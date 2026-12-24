@@ -37,11 +37,16 @@ class Inbox(QDialog):
         filters.addWidget(self.client)
         filters.addWidget(btn("Przypomnij o wiadomości…",lambda:self.safe(self.follow_up)))
         outer.addLayout(filters)
-        split=QSplitter(Qt.Horizontal)
+        split=self.split=QSplitter(Qt.Horizontal)
+        split.setChildrenCollapsible(False)
         outer.addWidget(split,1)
         left=QWidget()
         stack=QVBoxLayout(left)
         self.list=QListWidget()
+        self.list.setAccessibleName("Wiadomości w projekcie")
+        self.list.setWordWrap(True)
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.list.setTextElideMode(Qt.ElideNone)
         stack.addWidget(self.list)
         self.more=btn('Wczytaj więcej',self.load_more)
         stack.addWidget(self.more)
@@ -50,6 +55,10 @@ class Inbox(QDialog):
         pane=QVBoxLayout(right)
         self.subject=label('','paneTitle')
         self.meta=label('')
+        for caption in (self.subject,self.meta):
+            caption.setWordWrap(True)
+            caption.setTextFormat(Qt.PlainText)
+            caption.setTextInteractionFlags(Qt.TextSelectableByMouse|Qt.TextSelectableByKeyboard)
         pane.addWidget(self.subject)
         pane.addWidget(self.meta)
         self.body=QPlainTextEdit()
@@ -67,7 +76,7 @@ class Inbox(QDialog):
         bar.addWidget(self.reply_btn)
         split.addWidget(right)
         split.setSizes([325,635])
-        self.status=label('')
+        self.status=label('');self.status.setWordWrap(True)
         outer.addWidget(self.status)
         self.list.currentRowChanged.connect(lambda _:self.safe(self.pick))
         self.attach.currentIndexChanged.connect(lambda _:self.buttons())
@@ -76,6 +85,12 @@ class Inbox(QDialog):
         self.filter_timer.timeout.connect(lambda:self.safe(self.reload))
         self.query.textChanged.connect(lambda _:self.filter_timer.start(180))
         self.reload(sid)
+
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        if hasattr(self,"split"):
+            self.split.setOrientation(Qt.Vertical if self.width()<860 else Qt.Horizontal)
+            self.list.scheduleDelayedItemsLayout()
 
     def safe(self,fn):
         try:return fn()
@@ -86,7 +101,9 @@ class Inbox(QDialog):
         self.reload()
 
     def reload(self,sid=None):
-        if sid is None:sid=payload(self.list)
+        selected=payload(self.list)
+        offset=self.list.verticalScrollBar().value()
+        if sid is None:sid=selected
         current=self.client.currentData()
         if not current:
             senders=inbox.senders(self.store,self.project)
@@ -111,6 +128,9 @@ class Inbox(QDialog):
             item_in(self.list,title+'\n'+sender,key)
             if key==sid:index=j
         self.list.setCurrentRow(index)
+        if selected is not None and payload(self.list)==selected:
+            self.list.verticalScrollBar().setValue(offset)
+            self.list.scrollToItem(self.list.currentItem())
         self.list.blockSignals(False)
         self.safe(self.pick)
 
@@ -305,7 +325,7 @@ class Reply(QDialog):
         area.setMaximumHeight(125)
         area.setVisible(bool(self.boxes))
         outer.addWidget(area)
-        self.status=label('')
+        self.status=label('');self.status.setWordWrap(True)
         outer.addWidget(self.status)
         outer.addWidget(btn('Zapisz szkic EML…',self.save))
         self.dirty=False

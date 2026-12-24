@@ -4,6 +4,7 @@ import base64
 import hashlib
 import json
 import secrets
+import re
 import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -25,9 +26,10 @@ def b64(data):
 
 
 def client_params(data):
-    spec = data.get("installed", {})
+    spec = data.get("installed") if isinstance(data,dict) else None
+    if not isinstance(spec,dict):raise ValueError("Brak konfiguracji aplikacji komputerowej Google.")
     cid = spec.get("client_id", "")
-    if not isinstance(cid, str) or not cid.endswith(".apps.googleusercontent.com"):
+    if not isinstance(cid, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,250}\.apps\.googleusercontent\.com",cid) or not isinstance(spec.get("client_secret",""),str):
         raise ValueError("Wybierz plik klienta Google typu Aplikacja komputerowa.")
     return {"client_id": cid, "client_secret": spec.get("client_secret", "")}
 

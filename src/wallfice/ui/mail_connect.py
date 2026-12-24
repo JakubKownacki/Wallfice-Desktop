@@ -37,7 +37,7 @@ class MailAccess(QDialog):
         self.setMinimumWidth(440)
         layout=QVBoxLayout(self)
         layout.addWidget(caption("Połącz Gmail","paneTitle"))
-        layout.addWidget(caption("Wallfice odczyta wiadomości i obsługiwane załączniki do tego projektu."))
+        layout.addWidget(caption("Po synchronizacji lokalne kopie trafią do projektu. Analiza i zapis szkicu są oddzielne. Wallfice nie wyśle odpowiedzi."))
         self.note=caption("")
         self.controls=QWidget()
         controls=QVBoxLayout(self.controls)
@@ -47,10 +47,15 @@ class MailAccess(QDialog):
             self.params=configured_client(self.db) if not password else None
         except (ValueError,TypeError,AttributeError,OSError) as exc:
             self.params=None
-            error=str(exc)
+            error="Nie udało się odczytać ustawień Google. Sprawdź plik klienta aplikacji komputerowej."
         self.oauth=button("Zaloguj się przez Google",self.login)
         self.oauth.setVisible(bool(self.params))
         controls.addWidget(self.oauth)
+        if not self.params and not password:
+            controls.addWidget(caption("W tej kopii nie skonfigurowano logowania wydawcy przez Google."))
+            controls.addWidget(caption("Bez konta • wróć do Poczty projektu i wybierz Importuj EML. Kopia trafi do bieżącego projektu."))
+            controls.addWidget(button("Wróć bez łączenia konta",self.reject))
+            controls.addWidget(caption("Zaawansowane • własna konfiguracja konta","paneTitle"))
         self.pw_box=QWidget()
         form=QFormLayout(self.pw_box)
         form.setContentsMargins(0,0,0,0)
@@ -63,7 +68,7 @@ class MailAccess(QDialog):
         form.addRow("Adres Gmail",self.email)
         form.addRow("16-znakowe hasło aplikacji",self.password)
         self.remember=QCheckBox("Zapamiętaj dla mojego użytkownika Windows")
-        self.remember.setChecked(os.name=="nt")
+        self.remember.setChecked(False)
         self.remember.setEnabled(os.name=="nt")
         form.addRow(self.remember)
         form.addRow(button("Podłącz konto",self.connect_password))
@@ -75,7 +80,7 @@ class MailAccess(QDialog):
             controls.addWidget(button("Mam konfigurację Google OAuth…",self.choose_client))
         layout.addWidget(self.controls)
         layout.addWidget(self.note)
-        self.note.setText(error or ("" if self.params or password else "Ta kopia nie ma firmowego logowania Google. Możesz użyć hasła aplikacji albo wrócić i wskazać folder z plikami EML."))
+        self.note.setText(error or ("" if self.params or password else "Nie wpisuj zwykłego hasła konta Google."))
         self.cancel_button=button("Anuluj",self.reject)
         self.cancel_button.setAutoDefault(False)
         layout.addWidget(self.cancel_button)
@@ -89,7 +94,7 @@ class MailAccess(QDialog):
         try:
             self.params=google_mail.client_params(json.loads(Path(path).read_text("utf-8-sig")))
         except (ValueError,TypeError,AttributeError,OSError) as exc:
-            self.note.setText(str(exc))
+            self.note.setText("Niepoprawny plik klienta aplikacji komputerowej Google.")
             return
         self.oauth.show()
         self.login()

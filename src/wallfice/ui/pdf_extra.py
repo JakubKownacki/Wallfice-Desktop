@@ -85,7 +85,7 @@ def mask(e,searchable=False):
     if not e.masks:raise ValueError("Zaznacz tekst albo przytrzymaj Ctrl i przeciągnij po stronie.")
     detail=", ".join(f"{n+1} ({len(boxes)})" for n,boxes in sorted(e.masks.items()))
     if QMessageBox.question(e,"Oddzielna kopia PDF","Strony i liczba zaznaczeń · "+detail+
-        "\nUsuniemy oryginalną warstwę tekstową, formularze i podpisy cyfrowe. " +
+        "\nWszystkie strony staną się obrazami. Oryginalny tekst, metadane, załączniki, pola, warstwy i podpisy cyfrowe nie zostaną przeniesione. Widoczna treść pól i adnotacji poza zaznaczeniem może pozostać na obrazie. " +
         ("OCR odczyta obrazy po zamazaniu i może popełnić błędy. " if searchable else "Kopia będzie zawierała wyłącznie obrazy. ") +
         "Oryginał pozostanie w projekcie. Przed udostępnieniem sprawdź każdą stronę kopii. Kontynuować?",
         QMessageBox.Yes|QMessageBox.No,QMessageBox.No)!=QMessageBox.Yes:return

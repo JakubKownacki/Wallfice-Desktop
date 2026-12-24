@@ -83,9 +83,11 @@ def bills(s,paths,text):
 def compare(s,paths):
     if len(paths)!=2:paths=list(map(Path,QFileDialog.getOpenFileNames(s,'Wybierz dwie wersje','','Pisma (*.docx)')[0]))
     if len(paths)!=2:return
-    a,b=map(pw.paragraphs,paths);changes=list(pw.changes(a,b))
+    changes=pw.compare_parts(paths)
     d=QDialog(s);d.setWindowTitle('Porównaj pisma  ·  tekst i tabele');d.resize(970,595);v=QVBoxLayout(d)
     v.addWidget(label(f'Różnice w treści  ·  {len(changes)}','title'))
+    v.addWidget(label(pw.SCOPE,'mini',True))
+    if not changes:v.addWidget(label('Brak różnic w sprawdzonym zakresie.','accent',True))
     ls=QListWidget();ls.setMaximumHeight(160);v.addWidget(ls);pair=QHBoxLayout();v.addLayout(pair)
     fields=[]
     for path in paths:
@@ -95,26 +97,87 @@ def compare(s,paths):
         if n>=0:
             for t,txt in zip(fields,changes[n][3:]):t.setPlainText(txt)
     ls.currentRowChanged.connect(display);ls.setCurrentRow(0)
+    def export():
+        result=save(d,'Porównanie','.docx',pw.report(paths,changes))
+        if result:s.h.w.notify(f'Zapisano raport · {result} · {result.stat().st_size} B')
+    v.addLayout(row(btn('Zapisz raport DOCX',export,'Save','go'),None))
     v.addLayout(row(btn('Otwórz pierwsze',lambda:(d.accept(),s.h.editor(paths[0]))),btn('Otwórz drugie',lambda:(d.accept(),s.h.editor(paths[1]))),None,btn('Zamknij',d.accept)))
     d.exec();d.deleteLater()
 def mailing(s,paths):
-    def one(ext):
-        p=next((str(f) for f in paths if f.suffix.lower()==ext),None)
-        return p or QFileDialog.getOpenFileName(s,'Wybierz '+('szablon pisma' if ext=='.docx' else 'listę adresatów'),'',f'Pliki (*{ext})')[0]
-    doc=one('.docx')
+    from PySide6.QtWidgets import QComboBox,QCheckBox
+    from ..editors.files import read_file
+    from hashlib import sha256
+    paths=list(map(Path,paths))
+    if any(p.suffix.lower() not in ('.docx','.xlsx') for p in paths) or any(
+            sum(p.suffix.lower()==ext for p in paths)>1 for ext in ('.docx','.xlsx')):
+        raise ValueError('Wskaż tylko jeden szablon DOCX i jedną listę XLSX.')
+    def one(ext,title):
+        path=next((x for x in paths if x.suffix.lower()==ext),None)
+        if path:return path
+        selected=QFileDialog.getOpenFileName(s,title,'',f'Pliki (*{ext})')[0]
+        if selected:return Path(selected)
+    doc=one('.docx','Wybierz szablon pisma')
     if not doc:return
-    sheet=one('.xlsx')
-    if not sheet:return
-    d=QDialog(s);d.setWindowTitle('Korespondencja seryjna');d.resize(730,540);v=QVBoxLayout(d)
-    v.addWidget(label('Zwykły tekst z DOCX. Wpisz {{Imię}} dla kolumny Imię. Wynik zawiera osobny PDF i DOCX dla każdego wiersza.','mini',True))
-    body=QPlainTextEdit();body.setPlainText('\n'.join(pw.paragraphs(Path(doc))));v.addWidget(body)
+    book=one('.xlsx','Wybierz listę adresatów')
+    if not book:return
+    initial=tuple(sha256(read_file(p)).digest() for p in (doc,book))
+    names=pw.sheets(book)
+    d=QDialog(s);d.setWindowTitle('Korespondencja seryjna');d.resize(740,550);v=QVBoxLayout(d)
+    v.addWidget(label(f'Szablon   ·   {doc}\nLista   ·   {book}','mini',True))
+    choice=QComboBox()
+    choice.setAccessibleName('Arkusz adresatów')
+    choice.addItem('Wybierz arkusz adresatów…',None)
+    for name,visible in names:
+        choice.addItem(name if visible else name+'  ·  ukryty',name)
+        if not visible:choice.model().item(choice.count()-1).setEnabled(False)
+    if len(names)==1 and names[0][1]:choice.setCurrentIndex(1)
+    v.addWidget(choice)
+    v.addWidget(label('Dopasuj nazwy pól do nagłówków pierwszego wiersza, np. {{Imię}}. '
+                      'Wybierz do 200 odbiorców. Dla każdej osoby powstanie osobne pismo w archiwum. Program niczego nie wysyła.','mini',True))
+    plain=QCheckBox('Uproszczony tekst zamiast kopii szablonu')
+    pdf=QCheckBox('Dołącz do każdego DOCX również wydruk PDF')
+    v.addWidget(plain);v.addWidget(pdf)
+    note=label('','mini',True);v.addWidget(note)
+    body=QPlainTextEdit();body.setAccessibleName('Treść uproszczonego pisma');v.addWidget(body)
+    body.setPlainText('\n'.join(pw.paragraphs(doc)))
+    def mode():
+        body.setVisible(plain.isChecked())
+        text=('Tylko akapity i tekst tabel. Usunięte zostaną style, obrazy, układ, nagłówki i stopki.'
+              if plain.isChecked() else 'Zachowamy układ DOCX. Sprawdź, czy szablon nie zawiera prywatnych danych i pól automatycznych.')
+        if pdf.isChecked():text+=' Wydruk PDF może mieć inny podział stron i rozmieszczenie obrazów. Sprawdź go przed użyciem.'
+        note.setText(text)
+    plain.toggled.connect(mode);pdf.toggled.connect(mode);mode()
+    project=s.h.w.project
     def preview():
-        items=pw.letters(body.toPlainText(),Path(sheet))
-        p=QDialog(d);p.setWindowTitle(f'{len(items)} pism  ·  pierwsze i ostatnie');p.resize(850,500);box=QVBoxLayout(p);bar=QHBoxLayout();box.addLayout(bar)
-        for txt in [items[0],items[-1]]:
-            t=QPlainTextEdit();t.setReadOnly(True);t.setPlainText(txt);bar.addWidget(t)
-        box.addLayout(row(btn('Wróć',p.reject),None,btn('Przygotuj ZIP',p.accept,'FileStack','go')))
-        if p.exec() and save(d,'Pisma','.zip',pw.letter_zip(items)):d.accept()
-        p.deleteLater()
-    v.addLayout(row(btn('Anuluj',d.reject),None,btn('Sprawdź pisma',preview,'Eye','go')));d.exec();d.deleteLater()
-
+        column=choice.currentData()
+        if column is None:raise ValueError('Wybierz widoczny arkusz adresatów.')
+        plan=pw.prepare_letters(doc,book,column,simple_text=body.toPlainText() if plain.isChecked() else None)
+        if plan.digests!=initial:
+            raise ValueError('Zmieniono pliki. Zamknij okno i wczytaj je ponownie.')
+        add_pdf=pdf.isChecked()
+        p=QDialog(d);p.setWindowTitle('Zatwierdź odbiorców i treść');p.resize(820,525);box=QVBoxLayout(p)
+        box.addWidget(label(f'{plan.sheet}   ·   {len(plan.rows)} odbiorców   ·   {len(plan.rows)*(1+add_pdf)} plików','title',True))
+        box.addWidget(label('   ·   '.join('{{'+k+'}} → '+k for k in plan.fields),'mini',True))
+        box.addWidget(label(note.text(),'mini',True))
+        bar=QHBoxLayout();box.addLayout(bar,1)
+        for i in dict.fromkeys((0,len(plan.rows)-1)):
+            col=QVBoxLayout();bar.addLayout(col)
+            col.addWidget(label('Pierwsze pismo' if not i else 'Ostatnie pismo','accent'))
+            t=QPlainTextEdit();t.setReadOnly(True);t.setPlainText(plan.preview(i));col.addWidget(t)
+        box.addLayout(row(btn('Wróć',p.reject),None,btn('Zatwierdź i przygotuj ZIP',p.accept,'FileStack','go')))
+        accepted=p.exec();p.deleteLater()
+        if not accepted:return
+        plan.verify()
+        if project!=s.h.w.project:raise ValueError('Zmieniono projekt. Ponów polecenie.')
+        d.accept()
+        def job(cancel,progress):
+            return plan.archive(pdf=add_pdf,cancel=cancel.is_set,
+                    progress=lambda i,n:progress(f'Pismo {i} z {n} · {plan.sheet}'))
+        def done(data):
+            if project!=s.h.w.project:raise ValueError('Zmieniono projekt. Ponów polecenie.')
+            plan.verify()
+            result=save(s,'Pisma','.zip',data)
+            if result:s.h.w.notify(f'Zapisano {len(plan.rows)} pism · {result} · {result.stat().st_size} B')
+        comparison.run_job(s.h.w,s.h,'Korespondencja seryjna',job,lambda raw:guarded(s,lambda:done(raw))())
+    v.addLayout(row(btn('Anuluj',d.reject),None,btn('Sprawdź pisma',preview,'Eye','go')))
+    d.exec();d.deleteLater()

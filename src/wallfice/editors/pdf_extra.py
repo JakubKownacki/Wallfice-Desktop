@@ -51,10 +51,12 @@ def redacted(data,regions,progress=lambda i,n:None,*,flat=False):
                     output[N("/Contents")]=writer._add_object(stream)
     result=pdf.saved(writer)
     check=pdf.reader(result)
+    if any(key in check.root_object for key in ("/Metadata","/AcroForm","/OCProperties","/Names","/OpenAction","/Perms")) or "/Prev" in check.trailer:
+        raise ValueError("Wykryto dodatkowe dane w kopii. Wstrzymano zapis.")
     if len(check.pages)!=len(writer.pages) or check.attachments or check.get_fields():
         raise ValueError("Nie udało się potwierdzić kompletności i usunięcia załączników.")
     for i,page in enumerate(check.pages):
-        if page.get("/Annots") or page.extract_text().strip() or len(page.images)!=1:
+        if any(k in page for k in ("/Annots","/Metadata","/AA","/PieceInfo")) or page.extract_text().strip() or len(page.images)!=1:
             raise ValueError(f"Strona {i+1} zawiera nieoczekiwane obiekty. Wstrzymano zapis kopii.")
         if i in centers:
             with page.images[0].image as img:

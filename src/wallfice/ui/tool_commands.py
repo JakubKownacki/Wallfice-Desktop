@@ -71,6 +71,9 @@ def execute(start,key,arg='',suggested=False):
     if suggested or key in {'project_restore','project_update','project_automation','project_rules','project_connect_mail',
                             'project_sort','project_question','project_mail','project_folder','record','phone','migrate','mail'}:
         if not confirm(start,'Uruchomić narzędzie „'+ALL[key]+'”?'):return
+    if key in {'letters','versions_doc'} and start.paths:
+        from . import paperwork
+        return (paperwork.mailing if key=='letters' else paperwork.compare)(start,list(start.paths))
     paths=tuple(start.paths)
     if suggested and paths and key in {'zip','unzip','cut','improve','scan','ocr','merge','text_pdf','learn','quiz','meeting','recover','versions_doc','doc','png','webp','letters'}:
         return copies(start,key,'',paths)
@@ -115,11 +118,7 @@ def transform(key,arg,paths,cancel,progress):
         return 'Zdjęcia',files
     if key=='scan':return 'Skan',{'pdf':handy.scan_pdf(paths,cancel.is_set,progress)}
     if key=='versions_doc':
-        if len(paths)!=2 or any(p.suffix.lower()!='.docx' for p in paths):raise ValueError('Dodaj dwa pliki DOCX.')
-        a,b=map(paperwork.paragraphs,paths)
-        if len(a)+len(b)>6000:raise ValueError('Wybierz mniejsze dokumenty.')
-        body='\n'.join(f'# {op} · {i} → {j}\nPrzed zmianą\n{old}\nPo zmianie\n{new}' for op,i,j,old,new in paperwork.changes(a,b))
-        return 'Porównanie',{'docx':personal.document('Porównanie tekstu',body or 'Brak różnic w tekście.')}
+        return 'Porównanie',{'docx':paperwork.report(paths,paperwork.compare_parts(paths))}
     if key=='doc' and all(p.suffix.lower() in quick.PHOTOS|{'.pdf'} for p in paths):
         return 'Strony',{'pdf':quick.pdf_bundle(quick.pages(paths),cancel=cancel.is_set,progress=progress)[0]}
     chunks=[]
@@ -143,9 +142,12 @@ def copies(start,key,arg,paths):
     from ..office import director,quick,paperwork
     from PySide6.QtCore import QStandardPaths
     import tempfile
+    if key=='letters':
+        from .paperwork import mailing
+        return mailing(start,list(paths))
     project=start.h.w.project
     def job(c,p):
-        if key not in ('zip','unzip','letters'):return transform(key,arg,paths,c,p)
+        if key not in ('zip','unzip'):return transform(key,arg,paths,c,p)
         if any(not x.is_file() or x.is_symlink() for x in paths):raise ValueError('Wybierz zwykłe pliki.')
         root=QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)
         if not root:raise ValueError('Brak folderu Dokumenty.')
@@ -157,10 +159,6 @@ def copies(start,key,arg,paths):
             elif key=='unzip':
                 if len(paths)!=1:raise ValueError('Dodaj jedno archiwum.')
                 quick.unpack(paths[0],dst/'Pliki',False,c.is_set)
-            else:
-                pair={x.suffix.lower():x for x in paths}
-                if len(paths)!=2 or set(pair)!={'.docx','.xlsx'}:raise ValueError('Dodaj szablon DOCX i arkusz XLSX.')
-                quick.write_new(dst/'Listy.zip',paperwork.letter_zip(paperwork.letters('\n'.join(paperwork.paragraphs(pair['.docx'])),pair['.xlsx'])))
             return dst
         except Exception:
             dst.rmdir()

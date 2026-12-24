@@ -147,7 +147,12 @@ class Desk(QDialog):
         ]:
             w = QWidget()
             lay = QVBoxLayout(w)
-            self.tabs.addTab(w, title)
+            from PySide6.QtWidgets import QScrollArea
+            area = QScrollArea()
+            area.setWidgetResizable(True)
+            area.setWidget(w)
+            area.setAccessibleName(title)
+            self.tabs.addTab(area, title)
             fn(lay)
         self.tabs.setCurrentIndex(start)
         line(layout, btn("Zamknij", self.accept))

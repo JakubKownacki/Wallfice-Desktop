@@ -227,6 +227,10 @@ class Start(QWidget):
 
         main.addStretch();box.addStretch()
         self.profile.setToolTip("Zestaw skrótów dodatkowych")
+    def heightForWidth(self,width):
+        if getattr(self,"catalog",None) and self.pages.currentWidget() is self.catalog:return self.catalog.minimumSizeHint().height()
+        return self.pages.heightForWidth(width)
+
     def display(self,page,active):
         if self.h.w.mode_stack.currentIndex()!=1:self.h.change(True,False)
         if self.h.tabs.currentIndex()!=6:self.h.select(6)

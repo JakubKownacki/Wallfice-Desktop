@@ -56,28 +56,14 @@ def changes(a,b):
         reason={'replace':'Zmiana','insert':'Dodano','delete':'Usunięto'}[op]
         if op=='delete' and j==i+1 and a[i] in b:reason='Możliwe przesunięcie do akapitu '+str(1+b.index(a[i]))
         yield (reason, i+1, k+1,'\n'.join(a[i:j]),'\n'.join(b[k:l]))
-def letters(template,path):
-    import openpyxl
+from .word_exchange import prepare_letters,compare_parts,report,sheets,SCOPE
+
+def letters(template,path,sheet=None):
     from wallfice.editors.files import read_file
-    raw=read_file(path);data=openpyxl.load_workbook(BytesIO(raw),data_only=True,read_only=True,keep_links=False)
-    try:
-        table=list(data.active.iter_rows(max_col=64,max_row=202,values_only=True))
-        if data.active.max_row and data.active.max_row>201:raise ValueError('Maksymalnie 200 adresatów.')
-    finally:data.close()
-    keys=[str(k or '').strip() for k in table[0]]
-    needed=set(re.findall(r'\{\{([^{}\n]{1,60})\}\}',template))
-    if not needed:raise ValueError('Wstaw do pisma pole w podwójnych klamrach, np. {{Imię}}.')
-    if any(keys.count(k)!=1 for k in needed):raise ValueError('Brak lub powtórzenie nagłówka w arkuszu. Sprawdź pola '+', '.join(sorted(needed)))
-    result=[];errors=[]
-    for i,row in enumerate(table[1:],2):
-        if not any(v is not None for v in row):continue
-        values=dict(zip(keys,row))
-        for key in needed:
-            if values[key] is None or not str(values[key]).strip():errors.append(f'{i} · {key}')
-        result.append(re.sub(r'\{\{([^{}\n]{1,60})\}\}',lambda m:str(values[m[1]]),template))
-    if errors:raise ValueError('Puste pola w wierszach\n'+'\n'.join(errors[:16]))
-    if not result:raise ValueError('Brak adresatów w pierwszym arkuszu.')
-    return result
+    from .word_exchange import recipients,fields_in,FIELD
+    _,rows=recipients(read_file(path),sheet,fields_in(template))
+    return [FIELD.sub(lambda match:row[match[1]],template) for row in rows]
+
 def letter_zip(items):
     from docx import Document
     from wallfice.ui.word_tools import render_pdf
