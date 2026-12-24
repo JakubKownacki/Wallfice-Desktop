@@ -1,12 +1,16 @@
 <img src="site/wallfice.png" width="124" alt="Wallfice">
 
-# Wallfice 3.0.0 RC5
+# Wallfice 3.0.0 RC6
 
 A Polish desktop workspace for documents, spreadsheets, presentations, PDF files, video and projects. Editing local files requires no account or language model. Gmail synchronization requires an internet connection and separate consent.
 
 [Watch the 36-second film in Polish](https://jakubkownacki.github.io/Wallfice-Desktop/#film) · [Polski](../README.md) · [Installation and user guide in Polish](Instrukcja.md) · [Test evidence and limitations](RELEASE.md)
 
 ![Wallfice running in Qt on a test profile](site/desk.webp)
+
+## New in RC6
+
+Use Ctrl+K and type a Polish brief, such as “AI: prezentacja o kosmosie, 15 slajdów, ciemny motyw i animacje”. The local model drafts the content. The app creates an editable PPTX in a new folder under Documents / Wallfice. [Supported commands](Instrukcja.md)
 
 ## New in RC5
 
@@ -22,7 +26,7 @@ Customize your dashboard, split the workspace between two live editors, move tab
 - **Files.** Filter missing or externally modified files, reconnect moved documents and remove recent entries without deleting the original.
 - **Calendar.** Today and overdue filters, warnings for identical start times and four snooze choices. Meeting duration is not checked.
 
-[27 screenshots](Galeria.md) · [Portable ZIP for Windows x64, 499 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.5/Wallfice-3.0.0-RC5-Windows-x64.zip). Extract the entire folder and run Wallfice.exe. The large AI model is separate.
+[27 screenshots](Galeria.md) · [Portable ZIP for Windows x64, 499 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.6/Wallfice-3.0.0-RC6-Windows-x64.zip). Extract the entire folder and run Wallfice.exe. The large AI model is separate.
 
 ## Getting started
 
@@ -34,7 +38,7 @@ A business project can include a budget, editable plan, presentation, product ca
 
 ## Test installation and privacy
 
-This review build is unsigned. RC5 ships pypdf 7.4.2 and excludes ImageMath from Pillow 13.0.0. [Details and remaining audit warning](RELEASE.md). Clean Windows 10 and 11 x64 tests are pending. Keep system protections enabled. Use a disposable profile and back up your documents. [Download Windows setup](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.5/Wallfice-3.0.0-Windows-x64.exe) or [prepare a complete offline folder](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.5/Wallfice-3.0.0-USB.exe) on an internet-connected PC.
+This review build is unsigned. RC6 ships pypdf 7.4.2 and excludes ImageMath from Pillow 13.0.0. [Details and remaining audit warning](RELEASE.md). Clean Windows 10 and 11 x64 tests are pending. Keep system protections enabled. Use a disposable profile and back up your documents. [Download Windows setup](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.6/Wallfice-3.0.0-Windows-x64.exe) or [prepare a complete offline folder](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.6/Wallfice-3.0.0-USB.exe) on an internet-connected PC.
 
 Place Wallfice-Instaluj.exe, the five Wallfice-Qwen parts and four Wallfice-Mowa parts together. Keep the original file names. Verify SHA256SUMS.txt before launching only the EXE. Choose **Instaluj**. Allow 5 GB on USB and at least 7 GB free on the computer plus room for your work. The suggested 16 GB RAM for long jobs is a planning estimate. Complex document elements may change during editing. Check AI and OCR output against the original. The vault creates a separate encrypted copy and cannot reset forgotten passwords.
 
