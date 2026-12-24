@@ -60,6 +60,10 @@ def make(payload, bundle, cache):
         copy2(file,bundle/rel)
     if origins or not all(v['files'] for v in sources.values()):
         raise ValueError('Niezgodny wykaz składników')
+    # Preserve the locked, audited component manifest across clean builds.
+    sources=dict(sorted(sources.items()))
+    for key,source in sources.items():
+        if key.startswith("pypdf-"):source["files"].sort()
     for directory in (bundle,payload):
         copy2(ROOT/'scripts/windows/components.py',directory/'components.py')
         (directory/'components.json').write_text(json.dumps(sources,ensure_ascii=False,indent=1)+'\n',encoding='utf8')

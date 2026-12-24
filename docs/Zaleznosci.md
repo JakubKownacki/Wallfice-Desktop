@@ -1,8 +1,8 @@
 # Skład paczki Windows x64
 
-## Wallfice 3.0.0 RC7
+## Wallfice 3.0.0.1
 
-Wersja RC7 używa tych samych bibliotek i modeli co RC4. Nowe narzędzia korzystają z bibliotek dostarczonych w RC4.
+Składniki są odtwarzane z przypiętych źródeł i sprawdzane według SHA-256. Wersja Pillow 13.0.0 pozostaje przedmiotem kontroli GHSA-rr9w-vmjp-9cg9. Brak modułów ImageMath i _imagingmath w dystrybucji ogranicza zakres ekspozycji. Kontrola wersji pozostaje otwarta. Brak zatwierdzonego odstępstwa.
 
 W interfejsie aplikacji użyto DM Sans w odmianach Regular i Bold. Pliki i [licencja SIL Open Font License 1.1](../src/wallfice/resources/DMSans-OFL.txt) są w katalogu zasobów. [Lista zmian i kontrola zależności](RELEASE.md) · [Manifest USB](../releases/usb-3.0.0.json).
 

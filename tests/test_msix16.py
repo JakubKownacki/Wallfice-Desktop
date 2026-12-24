@@ -39,7 +39,7 @@ class Packaging(unittest.TestCase):
                 self.assertNotIn(b"refresh_token",z.read(msix.CLIENT))
                 doc=ET.fromstring(z.read("AppxManifest.xml"))
                 id_=doc.find("{*}Identity")
-                self.assertEqual(id_.get("Version"),"3.0.0.0")
+                self.assertEqual(id_.get("Version"),"3.0.0.1")
                 self.assertIn("speech/ggml-small-q5_1.bin",names)
                 self.assertEqual((id_.get("Publisher"),id_.get("Name")),("CN=Test","Wallfice.Test"))
                 app=doc.find(".//{*}Application")

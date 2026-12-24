@@ -2,6 +2,8 @@
 
 [English privacy notice](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.en.md) · [Bezpieczeństwo](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/SECURITY.md)
 
+W kompilacji 3.0.0.1 import EML działa lokalnie. Brakuje konfiguracji Google wydawcy. Zaawansowane połączenie wymaga osobnej konfiguracji. Zapamiętanie hasła aplikacji jest domyślnie wyłączone. Odłączenie źródła nie usuwa zaimportowanych kopii z projektów i archiwów.
+
 ## Pobieranie przy instalacji
 
 Domyślnie zaznaczone pobieranie modelu Qwen3 z Hugging Face zajmuje 2,50 GB. Możesz je wyłączyć przed kliknięciem „Instaluj”. Wraz z modelem instalator pobierze około 3,06 GB. Bez modelu instalator internetowy pobiera około 562 MB z serwerów PyPI (files.pythonhosted.org), GitHub, Hugging Face i Argos Translate oraz ich sieci dostarczania plików. Operatorzy otrzymują m.in. adres IP, nazwę żądanego pakietu i identyfikator instalatora. Instalator nie wysyła dokumentów ani profilu użytkownika. Pobieranie jest konieczne do instalacji. Aby z niego zrezygnować, zamknij kreator przed kliknięciem „Instaluj”. Po instalacji edytory i tworzenie napisów działają lokalnie.

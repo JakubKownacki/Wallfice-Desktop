@@ -1,6 +1,18 @@
-# Wallfice 3.0.0 RC7 · Instrukcja
+# Wallfice 3.0.0.1 · test bez podpisu · Instrukcja
 
 [Pobierz program](../README.md) · [27 zrzutów ekranu](Galeria.md) · [Katalog narzędzi](Funkcje.md) · [Wyniki i ograniczenia](RELEASE.md)
+
+## Zanim zaczniesz
+
+Naciśnij **F1** w głównym oknie. Otworzysz lokalną instrukcję również bez internetu. Zanim otworzysz swoje dokumenty, zrób kopię profilu i pracuj na kopiach plików. [Poczta, import EML i szkice](Poczta.md) · [Składniki i licencje](Zaleznosci.md).
+
+**Pisma seryjne.** Wskaż DOCX i XLSX, wybierz arkusz po nazwie. Przejrzyj adresatów, liczbę pism i pola przed utworzeniem archiwum. Wzór może zawierać np. {{Nazwa}} także w tabeli, nagłówku i stopce. Kolumna musi nazywać się Nazwa. Użyj wartości tekstowych dla kodów z zerami na początku. Wybór uproszczonego tekstu zastępuje układ wzoru. Wariant PDF wymaga osobnej kontroli wyglądu.
+
+**Porównanie umów.** Sprawdź nagłówki i stopki wszystkich sekcji oraz wynik zapisany w raporcie. Różnice tekstowe nie wykluczają zmian formatowania, podpisów lub grafiki. W porównaniu PDF wybierz oba pliki albo przełączaj widok przy tej samej parze stron. Suwak zmienia krycie zaznaczeń.
+
+**Ukrywanie danych.** Obejrzyj całą kopię przed przekazaniem jej innej osobie. Na obrazie mogą być widoczne adnotacje i wartości formularza poza zasłoniętym obszarem. Nowy OCR może błędnie odczytać znaki. Oryginał zachowaj oddzielnie.
+
+Odzyskanie fragmentu tekstu nie odtwarza układu dokumentu. Naprawa tworzy próbę otwarcia uszkodzonej treści. Przywracanie z kopii wraca do zapisanego stanu. Wynik odzyskiwania zapisuj na osobnym dysku i otwórz go przed dalszą pracą.
 
 ## Wybierz sposób uruchomienia
 
@@ -8,7 +20,7 @@
 * **ZIP** zawiera gotowy program bez dużego modelu AI. Rozpakuj całe archiwum do nowego folderu i otwórz Wallfice.exe. Zachowaj podfoldery obok pliku EXE.
 * **Pełny zestaw offline** przygotujesz kreatorem na komputerze z internetem. [Instrukcja USB i lista plików](USB.md).
 
-## Jedno polecenie w RC7
+## Jedno polecenie
 
 Na pulpicie naciśnij **Ctrl+K**, wpisz polecenie i naciśnij **Enter**. Wpisz **AI: pomoc**, by wybrać jeden z dziesięciu przykładów, albo otwórz menu **••• → Przykłady poleceń AI**. Wstaw przykład, zmień jego treść i zatwierdź Enterem. Po automatycznym zapisie Wallfice otworzy nowy folder w **Dokumenty / Wallfice**. Kolejne uruchomienia zachowują poprzednie wersje. Sprawdź treści, liczby i układ przed wykorzystaniem. Folder Dokumenty może być synchronizowany przez system.
 
@@ -125,7 +137,7 @@ Kliknij **Dostosuj pulpit** i rozmieść widżety. Otwórz dwie karty. Naciśnij
 
 To niepodpisany pakiet do testów. Nie ukończono weryfikacji na czystych Windows 10 i 11 x64. Nie wyłączaj ochrony systemu. Przed aktualizacją zrób kopię projektów i dokumentów. Użyj osobnego środowiska do prób.
 
-1. Przy pierwszej instalacji pobierz komplet z [kreatora RC7](USB.md). Jeśli masz już zainstalowany pełny pakiet z tymi modelami, możesz uruchomić nowy EXE z osobnego folderu. Instalator spróbuje użyć lokalnej kopii modeli i ponownie sprawdzi sumy. W razie braku plików wskaż folder z modelami lub uruchom instalator z pełnego zestawu. W jednym miejscu mają być Wallfice-Instaluj.exe, pięć części Wallfice-Qwen.001–005 i cztery części Wallfice-Mowa.001–004. Zostaw nazwy bez zmian. Jeśli pobrano archiwum, rozpakuj je.
+1. Przy pierwszej instalacji pobierz komplet z [kreatora zestawu](USB.md). Jeśli masz już zainstalowany pełny pakiet z tymi modelami, możesz uruchomić nowy EXE z osobnego folderu. Instalator spróbuje użyć lokalnej kopii modeli i ponownie sprawdzi sumy. W razie braku plików wskaż folder z modelami lub uruchom instalator z pełnego zestawu. W jednym miejscu mają być Wallfice-Instaluj.exe, pięć części Wallfice-Qwen.001–005 i cztery części Wallfice-Mowa.001–004. Zostaw nazwy bez zmian. Jeśli pobrano archiwum, rozpakuj je.
 2. Skopiuj folder na pendrive z co najmniej 5 GB wolnego miejsca. Dodatkowe instrukcje, manifesty i sumy kontrolne warto zachować przy paczce. Na komputerze docelowym przygotuj co najmniej 7 GB wolnego miejsca dla programu oraz osobne miejsce na projekty i eksport. Modele działają na CPU. Dla dłuższych prac przewiduj 16 GB RAM. Nie wyznaczono minimalnej wydajności sprzętu.
 3. Zamknij Wallfice. Uruchom tylko Wallfice-Instaluj.exe. Po sprawdzeniu pochodzenia i sum wybierz Instaluj. Poszczególnych części nie trzeba otwierać, rozpakowywać ani łączyć. Sprawdzenie i kopiowanie kilku gigabajtów może potrwać. Brakująca część zatrzyma instalację. Skopiuj komplet ponownie.
 4. Naprawa polega na powtórzeniu instalacji z kompletu. W celu usunięcia użyj listy zainstalowanych aplikacji Windows. Program i dane użytkownika mają oddzielne katalogi. Zachowanie profilu podczas naprawy i usuwania wymaga próby na docelowym systemie.

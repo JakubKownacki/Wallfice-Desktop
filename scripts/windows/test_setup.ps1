@@ -13,8 +13,8 @@ $root = Join-Path $env:LOCALAPPDATA 'Programs/Wallfice/3.0.0'
 $registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Wallfice-3.0.0'
 if ((Test-Path $root) -or (Test-Path $registry)) { throw 'Wymagany czysty profil' }
 $file = (Resolve-Path $Installer).Path
-if ((Get-Item $file).VersionInfo.ProductVersion -ne '3.0.0.0') { throw 'Zła wersja instalatora' }
-$env:WALLFICE_HOME = Join-Path $env:RUNNER_TEMP 'wf-window-profile'
+if ((Get-Item $file).VersionInfo.ProductVersion -ne '3.0.0.1') { throw 'Zła wersja instalatora' }
+$env:WALLFICE_HOME = Join-Path $env:RUNNER_TEMP 'Próby użytkownika Łódź'
 $env:PYTHONIOENCODING = 'utf-8'
 $python = Join-Path $root 'runtime/python.exe'
 $pythonw = Join-Path $root 'runtime/pythonw.exe'
@@ -71,7 +71,7 @@ public static class SetupButton {
 }
 if ($install.ExitCode -ne 0) { throw "Kod błędu instalacji $($install.ExitCode)" }
 if (!(Test-Path $registry) -or !(Test-Path $remove)) { throw 'Brak wpisu deinstalatora' }
-if ((Get-Item $exe).VersionInfo.ProductVersion -ne '3.0.0.0') { throw 'Zła wersja aplikacji' }
+if ((Get-Item $exe).VersionInfo.ProductVersion -ne '3.0.0.1') { throw 'Zła wersja aplikacji' }
 if ($SignedSource) {
     foreach ($name in @('Wallfice.exe','Odinstaluj.exe')) {
         $expectedHash = (Get-FileHash -LiteralPath (Join-Path $SignedSource $name) -Algorithm SHA256).Hash
@@ -87,12 +87,14 @@ if ($interactive) {
     Confirm-WallficeWindow
     Write-Host 'OK automatic launch after setup'
 }
-if ($interactive -or $file -like '*Full-Offline-x64.exe') {
+if ($interactive -or $file -like '*Full-Offline-x64.exe' -or $file -like '*Wallfice-Instaluj.exe') {
     $probeArgs = @()
     if ($file -like '*Full-Offline-x64.exe') { $probeArgs += '--book' }
     & $python -I -B -X utf8 (Join-Path $PSScriptRoot 'model_probe.py') @probeArgs
     if ($LASTEXITCODE -ne 0) { throw 'Local GGUF integration failed' }
 }
+& $python -I -B -X utf8 (Join-Path $PSScriptRoot "offline_help.py") $root
+if ($LASTEXITCODE -ne 0) { throw "Niepełna instrukcja po instalacji" }
 $marker = Join-Path $env:WALLFICE_HOME 'test-user-data.txt'
 New-Item -ItemType Directory -Force $env:WALLFICE_HOME | Out-Null
 Set-Content -Path $marker -Value 'test'
@@ -123,7 +125,7 @@ try {
 $start = Start-Process -FilePath $exe -PassThru
 if (-not $start.WaitForExit(20000) -or $start.ExitCode -ne 0) { throw 'Błąd programu startowego' }
 Confirm-WallficeWindow
-if ($file -like '*-Offline-x64.exe' -and $file -notlike '*Full-Offline*') {
+if (($file -like '*-Offline-x64.exe' -or $file -like '*Wallfice-Instaluj.exe') -and $file -notlike '*Full-Offline*') {
     $reinstall = Start-Process -FilePath $file -ArgumentList '/S' -Wait -PassThru
     if ($reinstall.ExitCode -ne 0 -or (Get-Content $marker) -ne 'test') { throw 'Reinstallation failed' }
     & $python -I -B -X utf8 (Join-Path $PSScriptRoot 'inspect_install.py') $root (Resolve-Path $Manifest).Path
