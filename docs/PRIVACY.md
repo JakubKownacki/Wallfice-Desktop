@@ -1,6 +1,6 @@
-# Prywatność w Wallfice 3.0.0 RC4
+# Prywatność w Wallfice 3.0.0 RC5
 
-[Informacja dołączona do paczki](../PRIVACY.md) · [Wydanie RC4](RELEASE.md) · [Instalacja offline](USB.md)
+[Informacja dołączona do paczki](../PRIVACY.md) · [Wydanie RC5](RELEASE.md) · [Instalacja offline](USB.md)
 
 [English privacy notice](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.en.md) · [Bezpieczeństwo](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/SECURITY.md)
 
@@ -11,6 +11,8 @@ Domyślnie zaznaczone pobieranie modelu Qwen3 z Hugging Face zajmuje 2,50 GB. Mo
 Zasady dostawców można sprawdzić w serwisach [PyPI](https://policies.python.org/pypi.org/Privacy-Notice/), [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement), [Hugging Face](https://huggingface.co/privacy) i [Argos Translate](https://argosopentech.com/).
 
 ## Na tym komputerze
+
+Projekty .wcv oraz .wslides zawierają dane formularza i materiał przekazany lokalnemu modelowi, także po ukryciu panelu AI. Projekt CV może zawierać zdjęcie. Do udostępniania przygotuj PDF lub PPTX i sprawdź jego treść. Galeria wyświetla zapisane metadane, w tym dostępne współrzędne GPS. Kopie eksportowane przez serię rozmiarów pomijają EXIF.
 
 Program przetwarza otwarte dokumenty, obrazy, nagrania i treści dodane do projektów. Rozpoznawanie tekstu, tworzenie napisów PL i EN oraz analiza za pomocą zainstalowanego modelu lokalnego odbywają się na komputerze. Program może zapisywać kopie danych, treść wiadomości, załączniki, wyniki analizy, ścieżki do plików, indeks wyszukiwania i ustawienia. Automatyczny import może dalej działać po włączeniu go przez użytkownika.
 
@@ -34,9 +36,9 @@ Aby przerwać import, wyłącz powiązane źródła i synchronizację w programi
 
 Nie umieszczaj dokumentów, wiadomości, profili, tokenów ani danych osobowych w publicznych zgłoszeniach. Do opisania problemu użyj sztucznych danych.
 
-## Zestaw USB i wersja przenośna RC4
+## Zestaw USB i wersja przenośna RC5
 
-Kreator USB łączy się z GitHub Releases. Pobiera instalator RC4, cztery części pakietów mowy oraz pięć części modelu Qwen. GitHub i dostawcy dystrybucji plików otrzymują m.in. adres IP oraz nazwy pobieranych plików. Kreator zapisuje komplet w wybranym folderze i sprawdza jego sumy. W przypadku ponownego użycia poprawnego pliku może pominąć pobieranie tej części.
+Kreator USB łączy się z GitHub Releases. Pobiera instalator RC5, cztery części pakietów mowy oraz pięć części modelu Qwen. GitHub i dostawcy dystrybucji plików otrzymują m.in. adres IP oraz nazwy pobieranych plików. Kreator zapisuje komplet w wybranym folderze i sprawdza jego sumy. W przypadku ponownego użycia poprawnego pliku może pominąć pobieranie tej części.
 
 Na komputer docelowy przenieś wszystkie 10 plików. Wallfice-Instaluj.exe sprawdza je lokalnie. Wersja ZIP jest oddzielną paczką. Uruchomienie jej z folderu nadal pozwala aplikacji zapisać ustawienia i historię w lokalnym profilu. Usunięcie rozpakowanego folderu nie usuwa automatycznie profilu.
 

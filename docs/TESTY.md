@@ -1,10 +1,18 @@
-# Jak sprawdzić Wallfice 3.0.0 RC4
+# Jak sprawdzić Wallfice 3.0.0 RC5
 
 [Wyniki testów](RELEASE.md) · [Pobieranie](../README.md) · [Instrukcja](Instrukcja.md)
 
 Użyj osobnego projektu i kopii przykładowego dokumentu. Pliki EXE są niepodpisane. Zachowaj włączoną ochronę systemu. Testy nie wymagają podłączania poczty ani dużego modelu AI.
 
 [Próby nowego pulpitu, podziału, okien, Skupienia i samouczka](Proby-pracy-z-plikami.md)
+
+## Studio RC5
+
+1. Otwórz arkusz, zmień komórkę i odłącz kartę dwuklikiem. Wróć do okna głównego. Sprawdź zmianę i historię cofania.
+2. Zakreśl część skanu przy dwóch powiększeniach i dodaj dwie notatki. Usuń tylko drugą, cofnij i sprawdź pozycje w zapisanej kopii.
+3. Wczytaj przykładowe CV, wybierz zdjęcie, dodaj dłuższą historię zatrudnienia i zapisz projekt. Porównaj obie strony PDF z podglądem.
+4. Wstaw treść AI do pustych pól prezentacji. Sprawdź, czy pola ręczne zostały zachowane. Otwórz PPTX i zmień tytuł slajdu.
+5. Przetestuj serię zdjęć na kopiach i przejrzyj przykładowy album CBZ. Do prób Ratunku użyj wyłącznie obrazu testowego i oddzielnego dysku docelowego.
 
 ## Katalog i pulpit
 
