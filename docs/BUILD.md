@@ -1,6 +1,18 @@
 # Build and verify Wallfice for Windows x64
 
-## Public preview 3.0.0 RC3
+## Public preview 3.0.0 RC4
+
+Check out the RC4 tag on Linux x86_64. Run the environment and resource preparation commands in the RC2 section through `test_usb_download.py`. Save the [RC4 portable ZIP](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.4/Wallfice-3.0.0-RC4-Windows-x64.zip) beside the checkout. The installer builder verifies SHA-256 `b1c3307c7d2568772ddf44d0bef69c0e7946373ced14df08b4258afbe0f5bb5d` before extracting anything.
+
+    python tools/preview_rc4.py ../Wallfice-3.0.0-RC4-Windows-x64.zip ../rc4-output
+
+To prepare that ZIP from the previous release, download the RC3 archive linked below and the pypdf 7.4.2 wheel listed in `tools/pypi.json`. Use a new output file. The script checks both input hashes, replaces pypdf, removes the two ImageMath modules and the type stub, then checks the locked runtime. ZIP compression may differ by zlib version.
+
+    python tools/security_rc4.py ../Wallfice-3.0.0-Praca-Windows-x64.zip ../pypdf-7.4.2-py3-none-any.whl ../Wallfice-3.0.0-RC4-Windows-x64.zip
+
+The [Windows workflow](../.github/workflows/verify-3.yml) checks the released installers against the [hashes](../releases/SHA256SUMS.txt) for the corresponding tag. The USB wizard uses the RC4 installer and the original nine model parts from RC1. Use the appropriate checkout for earlier versions.
+
+## Historical preview 3.0.0 RC3
 
 Use a clean RC3 checkout and the [published portable archive](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.3/Wallfice-3.0.0-Praca-Windows-x64.zip). Its SHA-256 is `33f188fdbc8c0b572cd70eb432c425064ce638aecccae67788cca58b24ea358c`. The Windows runtime and launcher were retained from RC2. The [workspace packager](../scripts/windows/package_workspace.py) replaces Python sources and includes the multi-file guide. Regenerating a ZIP changes timestamps. Rebuild the installers from the published ZIP to match the pinned input.
 

@@ -1,4 +1,4 @@
-# Jak sprawdzić Wallfice 3.0.0 RC3
+# Jak sprawdzić Wallfice 3.0.0 RC4
 
 [Wyniki testów](RELEASE.md) · [Pobieranie](../README.md) · [Instrukcja](Instrukcja.md)
 
