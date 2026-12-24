@@ -79,7 +79,7 @@ class Studio(TestCase):
     def test_proposal(self):
         class Model:
             def ask(self,prompt,fields,schema,budget):
-                return {k:'Próba | Tekst' if k=='s0' else 'Dane 2026' for k in schema['required']}
+                return {k:{'tytul_1':'Próba','tresc_1':'Tekst'}.get(k,'Dane 2026') for k in schema['required']}
         output=art.suggest(Model(),'Dane 2026',False,1,Event(),lambda _:None)
         self.assertEqual(output['pages'],'Próba | Tekst')
         with self.assertRaises(ValueError):art.suggest(Model(),'Bez daty',True,1,Event(),lambda _:None)

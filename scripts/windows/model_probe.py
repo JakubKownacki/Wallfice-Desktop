@@ -11,6 +11,25 @@ from wallfice.ai.engine import MODEL, Server
 from wallfice.ui.comparison import model_path
 from wallfice.office import guard, project_pack
 
+def check_studio(model):
+    """Use a synthetic brief and the installed CPU model, then reopen both files."""
+    from io import BytesIO
+    from pptx import Presentation
+    from pypdf import PdfReader
+    from wallfice.office.atelier import presentation,suggest
+    from wallfice.ui.cv_print import Book
+    stop=Event()
+    bio=suggest(model,'Projektantka. Studio Forma w latach 2020-2023. Przygotowałam plakaty i skład katalogów. Znam program InDesign i program Figma.',True,1,stop,print)
+    print('CV:',bio,flush=True)
+    raw=Book(dict(bio,name='Projekt testowy',role='Projektantka'),'Błękitny profil').pdf()
+    assert len(PdfReader(BytesIO(raw)).pages)>=1 and bio.get('bio')
+    deck=suggest(model,'Warsztaty dla uczniów: Jak założyć ogród? Zacznij od wyboru słonecznego miejsca. Przygotuj ziemię i posadź zioła. Zakończ omówieniem podlewania.',False,3,stop,print)
+    print('PPTX:',deck,flush=True)
+    ppt=presentation(deck,'Romantyzm')
+    assert len(Presentation(BytesIO(ppt)).slides)==4
+    print('OK Qwen CV PDF and PPTX')
+
+
 def check_manuscript(engine, home):
     """Test the installed inference engine with a synthetic, non-personal brief."""
     from io import BytesIO
@@ -90,6 +109,8 @@ with tempfile.TemporaryDirectory() as folder:
         plan = project_pack.propose(server, "Warsztaty malowania krajobrazu nad jeziorem")
         if len(plan.splitlines()) != 4:
             raise ValueError("Incomplete project plan")
+        if "--book" not in sys.argv:
+            check_studio(server)
         if "--book" in sys.argv:
             check_manuscript(server, home)
     files = project_pack.render("Warsztaty malowania", plan,
