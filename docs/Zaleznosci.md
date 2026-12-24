@@ -1,6 +1,6 @@
 # Skład paczki Windows x64
 
-## Wallfice 3.0.0 RC2
+## Wallfice 3.0.0 RC4
 
 W interfejsie aplikacji użyto DM Sans w odmianach Regular i Bold. Pliki i [licencja SIL Open Font License 1.1](../src/wallfice/resources/DMSans-OFL.txt) są w katalogu zasobów. [Lista zmian i kontrola zależności](RELEASE.md) · [Manifest USB](../releases/usb-3.0.0.json).
 
@@ -9,6 +9,11 @@ W interfejsie aplikacji użyto DM Sans w odmianach Regular i Bold. Pliki i [lice
 Instalator Online zawiera kod Wallfice na GPLv3, program startowy, instrukcje, zasoby, licencje oraz oficjalną dystrybucję osadzoną CPython 3.13.17 dla Windows x64. W pakiecie zachowano runtime/LICENSE.txt i warunki dostawców. Zmieniono konfigurację ścieżek Pythona i dodano qt.conf. Instalator powstaje przy użyciu [NSIS](https://nsis.sourceforge.io/License). Kody i skrypty wydania znajdują się w [repozytorium](https://github.com/JakubKownacki/Wallfice-Desktop).
 
 Oprogramowanie zawiera interpreter objęty licencją Python Software Foundation. Wiążące informacje dostawcy są w runtime/LICENSE.txt. Microsoft Distributable Code podlega osobnym ograniczeniom wskazanym w tym pliku. Nie wolno zmieniać jego oznaczeń prawnych, sugerować poparcia Microsoft, dystrybuować tego kodu do działania poza platformami Microsoft ani używać go w oprogramowaniu złośliwym, wprowadzającym w błąd lub niezgodnym z prawem.
+
+## Poprawki w RC4
+
+- [pypdf 7.4.2](https://pypi.org/project/pypdf/7.4.2/) zawiera poprawkę [CVE-2026-150312](https://github.com/py-pdf/pypdf/security/advisories/GHSA-vxwm-8m4v-3m2w).
+- Pillow 13.0.0 pochodzi z oficjalnego pakietu dla Windows x64. Instalatory i ZIP pomijają nieużywany moduł PIL.ImageMath oraz rozszerzenie PIL._imagingmath, którego dotyczy [CVE-2026-137940](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9). Wersja źródłowa instalowana bezpośrednio przez pip może zawierać ten moduł. Ostrzeżenie audytu wersji pozostaje widoczne do aktualizacji Pillow.
 
 ## Składniki instalowane od dostawców
 
@@ -21,7 +26,7 @@ Instalator Online pobiera 28 pakietów z PyPI, silnik llama.cpp oraz trzy pakiet
 | CPython | 3.13.17 | https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip |
 | Qt | 6.8.3 | https://download.qt.io/archive/qt/6.8/6.8.3/single/ |
 | PySide6 Essentials, shiboken6 | 6.8.3 | https://pypi.org/project/PySide6-Essentials/6.8.3/ oraz https://code.qt.io/cgit/pyside/pyside-setup.git/tag/?h=v6.8.3 |
-| pypdf | 6.21.4 | https://pypi.org/project/pypdf/6.21.4/ |
+| pypdf | 7.4.2 | https://pypi.org/project/pypdf/7.4.2/ |
 | python-pptx | 1.0.2 | https://pypi.org/project/python-pptx/1.0.2/ |
 | python-docx | 1.2.0 | https://pypi.org/project/python-docx/1.2.0/ |
 | lxml | 6.2.1 | https://pypi.org/project/lxml/6.2.1/ |

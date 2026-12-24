@@ -13,7 +13,7 @@ InstallDir "${BASE}\${VERSION}"
 ; Keep files independently decompressible for the 7-Zip verification gate.
 SetCompressor zlib
 ShowInstDetails show
-BrandingText "Wallfice • 3.0.0 RC3"
+BrandingText "Wallfice • 3.0.0 RC4"
 VIProductVersion "3.0.0.0"
 VIAddVersionKey "ProductName" "Wallfice"
 VIAddVersionKey "ProductVersion" "${VERSION}.0"
@@ -198,6 +198,16 @@ Section "Wallfice • Centrum pracy" Main
   StrCpy $Stage ""
   ${If} $Previous != ""
     StrCpy $0 "$Previous"
+    ; Remove only the obsolete RC3 files after activating the new installation.
+    Delete "$0\runtime\Lib\site-packages\PIL\ImageMath.py"
+    Delete "$0\runtime\Lib\site-packages\PIL\_imagingmath.cp313-win_amd64.pyd"
+    Delete "$0\runtime\Lib\site-packages\PIL\_imagingmath.pyi"
+    Delete "$0\runtime\Lib\site-packages\pypdf-6.21.4.dist-info\WHEEL"
+    Delete "$0\runtime\Lib\site-packages\pypdf-6.21.4.dist-info\METADATA"
+    Delete "$0\runtime\Lib\site-packages\pypdf-6.21.4.dist-info\RECORD"
+    Delete "$0\runtime\Lib\site-packages\pypdf-6.21.4.dist-info\licenses\LICENSE"
+    RMDir "$0\runtime\Lib\site-packages\pypdf-6.21.4.dist-info\licenses"
+    RMDir "$0\runtime\Lib\site-packages\pypdf-6.21.4.dist-info"
     !include "${MANIFEST}"
     Delete "$0\Odinstaluj.exe"
     RMDir "$0"

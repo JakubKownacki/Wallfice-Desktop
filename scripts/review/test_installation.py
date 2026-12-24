@@ -30,6 +30,30 @@ class Installed(unittest.TestCase):
     def test_ok(self):
         inspect(self.root, self.reference)
 
+    def test_runtime_exclusions(self):
+        plan = json.loads(self.reference.read_text('utf8'))
+        plan['demo']['project'] = 'pypdf'
+        self.reference.write_text(json.dumps(plan), encoding='utf8')
+        (self.root / 'components.json').write_bytes(self.reference.read_bytes())
+        site = self.root / 'runtime/Lib/site-packages'
+        pdf = site / 'pypdf-7.4.2.dist-info'
+        pdf.mkdir(parents=True)
+        with self.assertRaisesRegex(ValueError, 'Missing patched'):
+            inspect(self.root, self.reference)
+        (pdf / 'METADATA').touch()
+        (site / 'PIL').mkdir()
+        inspect(self.root, self.reference)
+        for file in ('ImageMath.py', '_imagingmath.cp313-win_amd64.pyd', '_imagingmath.pyi'):
+            with self.subTest(file=file):
+                target = site / 'PIL' / file
+                target.touch()
+                with self.assertRaisesRegex(ValueError, 'ImageMath'):
+                    inspect(self.root, self.reference)
+                target.unlink()
+        (site / 'pypdf-6.21.4.dist-info').mkdir()
+        with self.assertRaisesRegex(ValueError, 'Stale pypdf'):
+            inspect(self.root, self.reference)
+
     def test_substituted_manifest(self):
         (self.root / 'components.json').write_bytes(b'{}')
         with self.assertRaises(ValueError):

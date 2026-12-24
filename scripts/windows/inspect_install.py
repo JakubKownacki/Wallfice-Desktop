@@ -14,7 +14,17 @@ def inspect(root, manifest):
     if digest(root / "components.json") != digest(manifest):
         raise ValueError("Installer manifest differs from the original build")
     seen = set()
-    for package in json.loads(manifest.read_text("utf-8")).values():
+    packages = json.loads(manifest.read_text("utf-8"))
+    if any(x.get("project", "").lower() in {"pillow", "pypdf"} for x in packages.values()):
+        site = root / "runtime/Lib/site-packages"
+        if not (site / "pypdf-7.4.2.dist-info/METADATA").is_file():
+            raise ValueError("Missing patched pypdf")
+        if any(p.name != "pypdf-7.4.2.dist-info" for p in site.glob("pypdf-*.dist-info")):
+            raise ValueError("Stale pypdf")
+        for path in (site / "PIL").rglob("*"):
+            if path.name.casefold().startswith(("imagemath.", "_imagingmath.")):
+                raise ValueError("ImageMath must not be in the installed runtime")
+    for package in packages.values():
         for relative, _member, size, expected in package["files"]:
             path = (root / relative).resolve()
             if not path.is_relative_to(root) or path in seen:

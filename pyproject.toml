@@ -7,7 +7,7 @@ name = "wallfice"
 version = "3.0.0"
 description = "Lokalny pulpit do pracy z ofertami, dokumentami i korespondencją"
 requires-python = ">=3.12,<3.14"
-dependencies = ["numpy==2.3.5","pywhispercpp==1.5.1","ctranslate2==4.9.3","sentencepiece==0.2.3","pillow-heif==1.9.0","av==19.1.0","lameenc==1.9.0","python-pptx==1.0.2","cryptography>=43","spylls==0.1.7", "pypdf==6.21.4","python-docx==1.2.0","PySide6-Essentials==6.8.3", "pdfplumber==0.11.9", "pypdfium2==5.13.0", "XlsxWriter==3.2.9", "tesserocr==2.13.0","openpyxl==3.1.5", "Pillow>=11,<14"]
+dependencies = ["numpy==2.3.5","pywhispercpp==1.5.1","ctranslate2==4.9.3","sentencepiece==0.2.3","pillow-heif==1.9.0","av==19.1.0","lameenc==1.9.0","python-pptx==1.0.2","cryptography>=43","spylls==0.1.7", "pypdf==7.4.2","python-docx==1.2.0","PySide6-Essentials==6.8.3", "pdfplumber==0.11.9", "pypdfium2==5.13.0", "XlsxWriter==3.2.9", "tesserocr==2.13.0","openpyxl==3.1.5", "Pillow>=11,<14"]
 
 [project.gui-scripts]
 wallfice = "wallfice.__main__:main"

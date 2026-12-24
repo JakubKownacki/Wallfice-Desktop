@@ -1,4 +1,4 @@
-name: Wallfice 3.0.0 RC3 • test publicznych plików EXE
+name: Wallfice 3.0.0 RC4 • test publicznych plików EXE
 on:
   release:
     types: [published]
@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   setup:
-    if: github.ref == 'refs/tags/v3.0.0-rc.3' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: github.ref == 'refs/tags/v3.0.0-rc.4' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     strategy:
       fail-fast: false
       matrix:
@@ -25,7 +25,7 @@ jobs:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $url = 'https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.3'
+          $url = 'https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.4'
           $hashes = @{}
           foreach ($line in Get-Content releases/SHA256SUMS.txt) {
             if ($line -notmatch '^([a-f0-9]{64})  ([a-z0-9.-]+)$') { throw 'Invalid checksum entry' }
@@ -54,5 +54,5 @@ jobs:
           7z x -y "-o$dir" $file -r components.json
           if ($LASTEXITCODE) { throw 'Manifest extraction failed' }
           $manifest = (Get-ChildItem $dir -Recurse -Filter components.json).FullName
-          if ((Get-FileHash $manifest -Algorithm SHA256).Hash -ne '2b8e06e02f84abedfa9d653178c893e272d386d62ba63afc4146b1bba301b9f6') { throw 'Manifest mismatch' }
+          if ((Get-FileHash $manifest -Algorithm SHA256).Hash -ne '21129f43ed5c0bee3911f6a43b5a4357eeb11ab7f21a891bb900f5d26eb1a267') { throw 'Manifest mismatch' }
           ./scripts/windows/test_setup.ps1 -Installer $file -Manifest $manifest

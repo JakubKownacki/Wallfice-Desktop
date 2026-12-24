@@ -1,6 +1,7 @@
 """Non-destructive smoke test for an installed Windows package."""
 from pathlib import Path
 import tempfile,os
+import sys
 from io import BytesIO
 
 def main():
@@ -16,6 +17,12 @@ def main():
         from wallfice.sheets.book import Book,blank_bytes,user_value
         from pptx import Presentation
         from PIL import Image
+        if os.name == 'nt' and (Path(sys.executable).parent.parent / 'components.json').is_file():
+            from importlib.util import find_spec
+            import pypdf
+            if pypdf.__version__ != '7.4.2' or any(find_spec(m) for m in ('PIL.ImageMath', 'PIL._imagingmath')):
+                raise ValueError('Unexpected PDF or image runtime')
+            print("OK  pypdf 7.4.2, brak ImageMath i _imagingmath")
         import tesserocr,spylls,pdfplumber,pypdfium2
         from wallfice.office import fala,portrait,life
         from threading import Event
