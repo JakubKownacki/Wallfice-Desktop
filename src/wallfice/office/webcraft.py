@@ -29,12 +29,16 @@ COPY={
     ['Opowiedz o swoim celu i terminie. Wspólnie określimy zakres prac.','Ustalamy kolejne kroki i przekazujemy propozycję do oceny.','Omawiamy uwagi, uzgadniamy szczegóły i przekazujemy rezultat.'],
     'Przy pierwszym kontakcie wystarczy kilka zdań. Napisz, na czym najbardziej Ci zależy i co już zostało zrobione.')}
 COPY.update(profiles.COPY)
+COPY['Aplikacja']=('Aplikacja','Jak to działa','Pierwsze kroki','Twój pierwszy projekt',
+    ['Zacznij od własnych materiałów i zaplanuj efekt, którego potrzebujesz.',
+     'Wybierz układ i dopracuj najważniejsze szczegóły.','Sprawdź gotowy projekt przed przekazaniem go dalej.'],
+    'Przejdź przez najważniejsze funkcje na małym przykładzie, zanim otworzysz większy projekt.')
 SECTIONS={'offer':'Oferta','story':'Historia','questions':'Pytania','gallery':'Galeria'}
 def defaults(data):
     kind=data.get('_style','Usługi')
     if kind not in COPY:kind='Usługi'
     tag,heading,section,story,desc,about=COPY[kind]
-    values={'tag':tag,'heading':heading,'storytitle':story,'about':about,'phone':'','location':'','hours':'','faq1':'Jak uzyskać więcej informacji?','answer1':'W wiadomości podaj temat i szczegóły pytania. Dane do kontaktu znajdziesz poniżej.','faq2':'Co warto przygotować?','answer2':'Jeśli zależy Ci na konkretnym terminie, uwzględnij go w pierwszej wiadomości.',**{'desc'+str(i+1):t for i,t in enumerate(desc)}}
+    values={'weburl':'','usburl':'','tag':tag,'heading':heading,'storytitle':story,'about':about,'phone':'','location':'','hours':'','faq1':'Jak uzyskać więcej informacji?','answer1':'W wiadomości podaj temat i szczegóły pytania. Dane do kontaktu znajdziesz poniżej.','faq2':'Co warto przygotować?','answer2':'Jeśli zależy Ci na konkretnym terminie, uwzględnij go w pierwszej wiadomości.',**{'desc'+str(i+1):t for i,t in enumerate(desc)}}
     if kind=='Kawiarnia':values.update(faq1='Czy można zapytać o skład wypieków?',answer1='Tak. Przed zamówieniem poproś o informacje o składzie i alergenach konkretnego wypieku.',faq2='Jak umówić spotkanie dla grupy?',answer2='Podaj termin i liczbę osób. Zaczekaj na potwierdzenie dostępności stolika.')
     if kind=='Książka':values.update(desc2='Zacznij od pierwszego akapitu i poznaj perspektywę bohatera.')
     return {**values,**data,'_style':kind,'_order':data.get('_order',list(SECTIONS)),'_photos':data.get('_photos',[])}
@@ -71,9 +75,18 @@ def art(kind,colors):
     'Książka':'<path d="M65 100Q180 80 260 149Q341 81 454 100V317Q338 302 260 367Q170 304 65 317Z" stroke="INK" fill="PAPER" stroke-width="10"/><path d="M260 146V361M96 148L213 174M96 188L213 214M96 228L213 254M306 175L420 147M306 215L420 185M306 255L420 225" stroke="INK" stroke-width="8"/>',
     'Restauracja':'<circle cx="260" cy="210" r="136" fill="PAPER" stroke="INK" stroke-width="7"/><circle cx="260" cy="210" r="107" fill="none" stroke="INK" stroke-width="4"/><path d="M255 208Q235 93 316 144Q343 208 255 208Q129 156 203 242Q269 299 255 208M257 214Q357 198 317 259Q261 289 257 214" fill="INK"/><circle cx="256" cy="211" r="19" fill="ACCENT"/><path d="M80 83V334M56 83V141Q79 175 103 141V83M442 330V89Q411 144 415 213H442" stroke="INK" fill="none" stroke-width="10"/>'}
     paths.update(profiles.ART)
+    paths['Aplikacja']='<rect x="76" y="88" width="368" height="245" rx="17" fill="PAPER" stroke="INK" stroke-width="8"/><path d="M76 147H444M174 147V333M219 194H395M219 236H362M219 278H331" fill="none" stroke="INK" stroke-width="9"/><circle cx="111" cy="118" r="10" fill="INK"/>'
     raw='<svg viewBox="0 0 520 420" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="window"><rect width="520" height="420" rx="204"/></clipPath></defs><g clip-path="url(#window)"><path fill="ACCENT" d="M0 0H520V420H0Z"/><circle cx="263" cy="213" r="184" fill="none" stroke="INK" stroke-opacity=".22" stroke-width="2"/>'+paths[kind]+'</g></svg>'
     return raw.replace('INK',ink).replace('PAPER',paper).replace('ACCENT',accent)
 def validate(d,mail):
+    from urllib.parse import urlsplit
+    for field in ('weburl','usburl'):
+        url=d.get(field,'')
+        if not url:continue
+        parsed=urlsplit(url)
+        if not (parsed.scheme=='https' and parsed.hostname and not parsed.username and not parsed.password
+                and re.fullmatch(r'https://[^\s"<>\\\x00-\x1f]+',url)):
+            raise ValueError('Podaj pełny adres HTTPS pobierania lub wyczyść pole.')
     if mail and not re.fullmatch(r'[\w.+-]+@[\w.-]+\.[\w-]{2,}',mail):raise ValueError('Sprawdź adres e-mail.')
     if d['phone'] and not re.fullmatch(r'\+?[\d ()-]{6,23}',d['phone']):raise ValueError('Sprawdź numer telefonu.')
     if not all(str(d[k]).strip() for k in ('brand','line','intro')):raise ValueError('Wypełnij nazwę, nagłówek i opis.')
@@ -160,6 +173,13 @@ def build(data,palette,mail=''):
 <small>Wiadomość wyślesz w swoim programie pocztowym.</small></form>'''
     if src.get('_noform'):form=''
     button=f'<a class="cta" href="#{order[0]}">{blocks[order[0]][0]} &nbsp; ↓</a>' if order else '<a class="cta" href="#kontakt">Kontakt ↓</a>'
+    if layout=='app':
+        links=''.join(f'<a class="cta {style_class}" href="{t[k]}">{title} ↓</a>'
+                      for k,title,style_class in [('weburl','Pobierz',''),('usburl','Wersja USB','alt-download')] if t.get(k))
+        if links:button=links
+        if not photos and items and 'offer' in order:
+            preview=''.join(f'<details {"open" if i==1 else ""}><summary>{name}</summary><p>{desc}</p></details>' for i,name,desc in items)
+            hero=f'<div class="screen"><b>{t["brand"]}</b>{preview}</div>'
     logo='<svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="14" fill="currentColor"/><path d="M8 21Q21 -2 34 21Q21 44 8 21Z" fill="'+accent+'"/><circle cx="21" cy="21" r="5" fill="currentColor"/></svg>'
     page=f'''<!doctype html>
 <html lang="pl">

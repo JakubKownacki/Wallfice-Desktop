@@ -80,11 +80,15 @@ def change_pages(data,idx,action,other=None):
     return saved(writer)
 
 
-def annotate(data,idx,note):
+def annotate(data,idx,note,at=None):
     if not note.strip(): raise ValueError("Wpisz treść komentarza.")
     writer=PdfWriter(clone_from=reader(data))
     box=writer.pages[idx].cropbox
-    writer.add_annotation(idx,Text(rect=(box.left+16,box.top-36,box.left+36,box.top-16),text=note))
+    n=sum(a.get_object().get("/Subtype")=="/Text" for a in writer.pages[idx].get("/Annots",[]))
+    x,y=at or (float(box.left)+16+26*(n//max(1,int(box.height)//28)),float(box.top)-16-26*(n%max(1,int(box.height)//28)))
+    x=max(float(box.left),min(float(box.right)-20,x))
+    y=max(float(box.bottom)+20,min(float(box.top),y))
+    writer.add_annotation(idx,Text(rect=(x,y-20,x+20,y),text=note.strip()))
     return saved(writer)
 
 

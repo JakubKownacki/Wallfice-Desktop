@@ -4,7 +4,7 @@ from pathlib import Path
 from dataclasses import dataclass
 from contextlib import contextmanager
 B=1024**2
-signatures=re.compile(rb'\x89PNG\r\n\x1a\n|\xff\xd8\xff[\xe0-\xef\xdb\xc0\xc2]|%PDF-[12]\.\d|PK\x03\x04|ftyp(?:isom|mp4[12]|qt  |avc1|M4V |iso[256])|GIF8[79]a|RIFF....(?:WEBP|WAVE)|FILE0\x00|FILE\*\x00',re.S)
+signatures=re.compile(rb'\x89PNG\r\n\x1a\n|\xff\xd8\xff[\xe0-\xef\xdb\xc0\xc2]|%PDF-[12]\.\d|PK\x03\x04|ftyp(?:isom|mp4[12]|qt  |avc1|M4V |M4A |heic|heix|mif1|avif|iso[256])|GIF8[79]a|RIFF....(?:WEBP|WAVE|AVI )|BM....\x00{4}|7z\xbc\xaf\x27\x1c|SQLite format 3\x00|FORM....(?:AIFF|AIFC)|FILE0\x00|FILE\*\x00',re.S)
 def u(s,n,k=4):return int.from_bytes(s[n:n+k],'little')
 def get(f,offset,n):
     if offset<0:return b''
@@ -149,10 +149,35 @@ def identify(f,at,end,stop):
             p+=2+n
             if a[1]==218:
                 finish=until(f,p,b'\xff\xd9',min(end,at+192*B),stop);break
+    elif h.startswith(b'BM'):
+        offset=u(h,10)
+        if u(h,14) not in (12,40,52,56,108,124) or not 26<=offset<u(h,2):return
+        ext='bmp'
+        finish=at+u(h,2)
+    elif h.startswith(b'7z\xbc\xaf\x27\x1c'):
+        if len(h)<32 or zlib.crc32(h[12:32])!=u(h,8):return
+        ext='7z'
+        pos=at+32+u(h,12,8)
+        count=u(h,20,8)
+        finish=pos+count
+        if count>4*B or finish<=end and zlib.crc32(get(f,pos,count))!=u(h,28):
+            status='Niezweryfikowany · nagłówek 7z'
+    elif h.startswith(b'SQLite format 3\x00'):
+        page=int.from_bytes(h[16:18],'big')
+        if page==1:page=65536
+        if not 512<=page<=65536 or page&(page-1) or h[21:24]!=bytes([64,32,32]):return
+        ext='sqlite'
+        finish=at+page*int.from_bytes(h[28:32],'big')
+        status='Niezweryfikowany · możliwy dziennik WAL'
+    elif h.startswith(b'FORM') and h[8:12] in (b'AIFF',b'AIFC'):
+        if h[12:16] not in (b'COMM',b'FVER',b'NAME'):return
+        ext='aiff'
+        finish=at+8+int.from_bytes(h[4:8],'big')
     elif h.startswith(b'RIFF'):
-        ext={b'WEBP':'webp',b'WAVE':'wav'}.get(h[8:12])
+        ext={b'WEBP':'webp',b'WAVE':'wav',b'AVI ':'avi'}.get(h[8:12])
         if not ext:return
         finish=at+8+u(h,4)
+        if ext=='avi' and (h[12:16]!=b'LIST' or h[20:24]!=b'hdrl'):return
         if ext == 'wav' and finish <= end:
             # An arbitrary RIFF length alone cannot establish trustworthy boundaries.
             chunk = at+12
@@ -195,27 +220,33 @@ def identify(f,at,end,stop):
                     if main not in cd:status='Niepełny pakiet Office'
                     break
             if b'META-INF/container.xml' in cd:ext='epub'
+            if b'mimetype' in cd and b'content.xml' in cd:
+                head=get(f,at,min(320,finish-at))
+                for mime,suffix in [(b'text','odt'),(b'spreadsheet','ods'),(b'presentation','odp')]:
+                    if b'application/vnd.oasis.opendocument.'+mime in head:ext=suffix
     elif h[4:8]==b'ftyp':
-        ext='mov' if h[8:12]==b'qt  ' else 'mp4';p=at;tags=set()
+        ext={b'qt  ':'mov',b'M4A ':'m4a',b'heic':'heic',b'heix':'heic',b'mif1':'heif',b'avif':'avif'}.get(h[8:12],'mp4')
+        p=at;tags=set()
         for _ in range(20000):
+            check(stop)
             a=get(f,p,16)
-            if a[4:8] not in (b'ftyp',b'mdat',b'free',b'wide',b'skip',b'moov',b'moof',b'mfra',b'sidx',b'uuid') or (a[4:8]==b'ftyp' and p>at):break
+            if a[4:8] not in (b'ftyp',b'mdat',b'free',b'wide',b'skip',b'moov',b'moof',b'mfra',b'sidx',b'uuid',b'meta') or (a[4:8]==b'ftyp' and p>at):break
             n=int.from_bytes(a[:4],'big')
             if n==1:n=int.from_bytes(a[8:16],'big')
             if n<8 or p+n>end:break
             tags.add(a[4:8]);p+=n
         if b'mdat' in tags:
             finish=p
-            if b'moov' not in tags:status='Częściowy · brak indeksu'
+            if (b'meta' if ext in ('heic','heif','avif') else b'moov') not in tags:status='Częściowy · brak indeksu'
     if not ext:return
     if not finish or finish>end:
         return Hit(at,min(size,65536),ext,'Niepełny · tylko początek')
     if finish-at<12:return
     length=finish-at
-    if length<=24*B and status=='Granice formatu' and ext in ('png','jpg','gif','webp','zip','docx','xlsx','pptx','epub'):
+    if length<=24*B and status=='Granice formatu' and ext in ('png','jpg','gif','webp','bmp','zip','docx','xlsx','pptx','epub','odt','ods','odp'):
         try:
             raw=io.BytesIO(get(f,at,length))
-            if ext in ('png','jpg','gif','webp'):
+            if ext in ('png','jpg','gif','webp','bmp'):
                 from PIL import Image
                 with Image.open(raw,formats=[{'jpg':'JPEG'}.get(ext,ext.upper())]) as im:
                     if im.width*im.height>20000000:raise ValueError()
@@ -238,7 +269,7 @@ def text_status(f,at,size):
         return 'Tekst UTF-8 · sprawdź treść'
 
 
-def scan(path,stop=running,progress=quiet,*,only_deleted=False):
+def scan(path,stop=running,progress=quiet,*,only_deleted=False,lost=False):
     from .fat_recovery import Volume, partitions, clean
     path=Path(path)
     if not path.is_file() or path.suffix.lower() not in ('.raw','.bin','.img','.dd','.ima'):
@@ -255,7 +286,9 @@ def scan(path,stop=running,progress=quiet,*,only_deleted=False):
             if pos not in names and get(f,pos,min(n,8192)).strip(b'\0'):
                 names[pos]=(n,name,parents[0] if parents else "",kind)
         read=lambda pos,n:get(f,pos,n)
-        for start,limit in partitions(read,end):
+        ranges=list(partitions(read,end))
+        if lost:ranges+=lost_ranges(f,end,ranges,stop,progress)
+        for start,limit in ranges:
             check(stop)
             h=read(start,512)
             if len(h)<512:continue
@@ -356,7 +389,7 @@ def fingerprint(path):
     st=Path(path).stat()
     return st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns
 
-FORMATS = frozenset("txt csv rtf odt doc xls ppt pdf docx xlsx pptx jpg jpeg png mp4 wav mp3 zip epub mov gif webp".split())
+FORMATS = frozenset("txt csv rtf odt doc xls ppt pdf docx xlsx pptx jpg jpeg png mp4 wav mp3 zip epub mov gif webp ods odp heic heif avif avi m4a aiff bmp 7z sqlite flac ogg mkv webm tiff tif psd dng cr2 nef md json xml html rar gz".split())
 
 
 def fragment(hit):
@@ -478,3 +511,66 @@ def image_volume(letter,out,stop=running,progress=quiet):
         check_header(read(0,4096))
         return copy_sectors(read,total,[letter,*sorted(drives(root))],parent/out.name,stop,progress)
 
+
+
+BOOT=re.compile(rb'NTFS    |EXFAT   |FAT32   |FAT16   |FAT12   ')
+GROUPS={'Zdjęcia':'jpg jpeg png bmp webp gif heic heif avif tiff tif psd dng cr2 nef',
+        'Dokumenty':'doc docx xls xlsx ppt pptx odt ods odp txt pdf rtf csv md epub',
+        'Nagrania':'wav mp3 aiff m4a mp4 mov avi flac ogg mkv webm',
+        'Archiwa':'zip 7z rar gz','Dane':'sqlite json xml html'}
+
+def lost_ranges(f,end,known,stop=running,progress=quiet):
+    """Find sector-aligned candidate filesystems. Do not mount or write partition tables."""
+    starts={i for i,_ in known if i or get(f,3,8) in (b'EXFAT   ',b'NTFS    ')}
+    result=[]
+    for base in range(0,end,4*B):
+        check(stop)
+        progress(f'Szukam zaginionych woluminów · {100*base//end}%')
+        for match in BOOT.finditer(get(f,base,4*B)):
+            magic=match[0]
+            offset=82 if magic.startswith(b'FAT32') else 54 if magic.startswith(b'FAT') else 3
+            start=base+match.start()-offset
+            if start<512 or start%512 or start in starts:continue
+            block=get(f,start,512)
+            if block[510:]!=b'\x55\xaa' or block[0] not in (235,233):continue
+            if magic==b'EXFAT   ':
+                sector=1<<block[108] if 9<=block[108]<=12 else 0
+                count=u(block,72,8)
+            else:
+                sector=u(block,11,2)
+                count=u(block,40,8) if magic==b'NTFS    ' else (u(block,19,2) or u(block,32))
+            limit=start+count*sector
+            if sector not in (512,1024,2048,4096) or count<64 or limit>end:continue
+            if any(lo>0 and lo<=start<hi for lo,hi in (*known,*result)):continue
+            starts.add(start)
+            result.append((start,limit))
+            if len(result)>=64:return result
+    return result
+
+def duplicates(path,stamp,hits,stop=running,progress=quiet):
+    """Return duplicate indices, keeping one copy of each unique byte sequence."""
+    from collections import Counter
+    if stamp!=fingerprint(path):raise ValueError('Obraz uległ zmianie.')
+    counts=Counter(h.length for h in hits)
+    seen=set()
+    extra=set()
+    with Path(path).open('rb') as f:
+        for i,h in enumerate(hits):
+            check(stop)
+            if counts[h.length]<2:continue
+            if h.at<0 or h.length<=0 or h.at+h.length>stamp[2]:raise ValueError('Nieprawidłowy zakres.')
+            progress(f'Porównuję zawartość · {100*i//len(hits)}%')
+            f.seek(h.at)
+            sha=hashlib.sha256()
+            remaining=h.length
+            while remaining:
+                check(stop)
+                data=f.read(min(remaining,4*B))
+                if not data:raise IOError('Niepełny odczyt.')
+                sha.update(data)
+                remaining-=len(data)
+            key=sha.digest()
+            if key in seen:extra.add(i)
+            seen.add(key)
+    if stamp!=fingerprint(path):raise ValueError('Obraz uległ zmianie.')
+    return extra

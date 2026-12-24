@@ -242,6 +242,9 @@ def run(s,k,text=''):
             if k=='sheet' and paths[0].suffix.lower() in q.PHOTOS|{'.pdf','.txt','.csv'}:return run(s,'picture_table',text)
             if k=='docx' and paths[0].suffix.lower()!='.docx':return setfiles(s,paths,'merge',text)
             return run(s,'open')
+        if k=='slides':
+            from .atelier import launch
+            return launch(s,False,text)
         return h.new_doc(kind)
     if k=='cleanup':return h.select(4)
     if k=='find':

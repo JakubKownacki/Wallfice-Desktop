@@ -13,7 +13,7 @@ from .design import icons, theme, motion
 TOOLS={
  'docx':('Dokument','FileText','Napisz pismo w DOCX','#2665b8'),
  'sheet':('Arkusz','Table2','Obliczenia i tabele','#057c61'),
- 'slides':('Prezentacja','PanelsTopLeft','Ułóż pokaz slajdów','#b24b2d'),
+ 'slides':('Prezentacja','PanelsTopLeft','24 style · sam lub z AI','#b24b2d'),
  'open':('Otwórz plik','FolderOpen','Czytaj lub edytuj','#7751ad'),
  'pdf':('Połącz w PDF','FileStack','Zmień też rozmiar','#b33f55'),
  'jpg':('Zdjęcia','Image','Format i wymiary','#166aaf'),
@@ -27,7 +27,7 @@ TOOLS={
  'archive':('Wydatki','Calendar','Kwoty i terminy','#166488'),
  'video':('Film i dźwięk','Scissors','Montaż i konwersje','#965030'),
  'check':('Sprawdź plik','Eye','Przed wysłaniem','#2763af'),
- 'cv':('Utwórz CV','ContactRound','Do wydruku lub DOCX','#127967'),
+ 'cv':('Utwórz CV','ContactRound','24 style · PDF lub DOCX','#127967'),
  'letter':('Wzory pism','PenLine','Podania i reklamacje','#92513b')}
 MORE={'receipts':'Zestaw rachunki w XLSX','letters':'Korespondencja seryjna z DOCX i XLSX','versions_doc':'Porównaj dwa pisma DOCX','timeline':'Oś czasu filmu','storage':'Dane lokalne i miejsce na dysku','blank_pdf':'Nowy PDF','actions':'Wybierz zadanie dla plików','doc':'Dokumenty i zdjęcia do PDF',
  'ocr':'Skopiuj tekst ze skanu','learn':'Tekst i notatki','translate':'Przetłumacz tekst',

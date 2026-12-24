@@ -359,3 +359,29 @@ def test_reset_preserves_file_and_favourites(tmp_path):
     assert hub.get(w.store, 0, "favorite3") == '["docx"]'
     assert path.read_bytes() == original
     end(w)
+
+
+def test_detach_estimate(tmp_path):
+    w,h,_=launch(tmp_path / "estimate")
+    try:
+        h.change(False,False)
+        w.office.simple.launch("xlsx")
+        t=w.views
+        sheet=t.currentWidget()
+        draft=sheet.draft
+        QTest.qWait(260)
+        bar=t.tabBar()
+        start=bar.tabRect(t.indexOf(sheet)).center()
+        pos=bar.mapFromGlobal(t.mapToGlobal(t.rect().center()))
+        QTest.mousePress(bar, Qt.LeftButton, Qt.NoModifier, start)
+        QTest.mouseMove(bar, pos, 60)
+        assert "nowym oknie" in bar.gesture.label.text()
+        QTest.mouseRelease(bar, Qt.LeftButton, Qt.NoModifier, pos)
+        QTest.qWait(160)
+        assert sheet.tabhost is not t and sheet.draft is draft
+        assert move(sheet.tabhost,0,t)
+        QTest.qWait(100)
+        QTest.mouseDClick(bar,Qt.LeftButton,Qt.NoModifier,bar.tabRect(t.indexOf(sheet)).center())
+        assert sheet.tabhost is not t and sheet.draft is draft
+        assert move(sheet.tabhost,0,t)
+    finally:end(w)

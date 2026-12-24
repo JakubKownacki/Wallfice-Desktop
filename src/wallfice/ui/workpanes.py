@@ -499,6 +499,9 @@ class Drag(QWidget):
         self.anchor = None
         self.slot = -1
         under = QApplication.widgetAt(p)
+        # Native children, overlays and screen boundaries can leave widgetAt empty.
+        if under is None and self.source.isVisible() and self.source.rect().contains(self.source.mapFromGlobal(p)):
+            under = self.source
         while under and not isinstance(under, Tabs):
             under = under.parentWidget()
         if under is None:
@@ -540,7 +543,16 @@ class Drag(QWidget):
                         box.setHeight(box.height() // 2)
                     if not before:
                         box.moveBottomRight(under.rect().bottomRight())
-            self.label.setText("  Pokaż obok" if self.edge else "  Przenieś tutaj")
+            # A drop back onto this pane used to target itself, which move() rejects.
+            if under is self.source and not self.edge and self.slot < 0:
+                self.target = None
+                self.outside = True
+                self.label.setText("  Otwórz w nowym oknie")
+                self.label.adjustSize()
+                self.setGeometry(p.x()+14, p.y()+14, self.label.width()+16, 38)
+                self.show()
+                return
+            self.label.setText("  Pokaż obok" if self.edge else "  Zmień kolejność" if under is self.source else "  Przenieś tutaj")
             self.setGeometry(QRect(under.mapToGlobal(box.topLeft()), box.size()))
         self.label.adjustSize()
         self.show()

@@ -156,7 +156,9 @@ def clipboard(s):
 
 def apply(s,k,paths,text):
     from .everyday import paths_for,read_for
-    if k=='cv':s.h.select(2);s.h.choose_form('CV');return
+    if k=='cv':
+        from .atelier import launch
+        return launch(s,True,text)
     if k=='clip':return clipboard(s)
     if k=='compare':
         from .pdf_compare import compare

@@ -188,13 +188,28 @@ def build(e):
         b(title,icon,lambda k=op:e.pages(k))
     b('Wydziel strony','Scissors',lambda:tools.extract(e))
     r.page('Notatki')
-    e.draw=QCheckBox('Rysuj');r.bar.addWidget(e.draw)
+    e.highlighter=QCheckBox("Zakreślaj")
+    e.pin_mode=QCheckBox("Przypnij notatkę")
+    e.draw=QCheckBox('Rysuj')
+    modes=(e.draw,e.area,e.place_text,e.highlighter,e.pin_mode)
+    for tool in (e.highlighter,e.pin_mode,e.draw):r.bar.addWidget(tool)
+    def hint():
+        if e.highlighter.isChecked():e.status.setText("Zakreślacz • kliknij tekst lub przeciągnij po stronie. Esc kończy.")
+        elif e.pin_mode.isChecked():e.status.setText("Kliknij miejsce na stronie, aby dodać notatkę.")
+        else:e.status.setText("")
+    def stop():
+        for tool in modes:tool.setChecked(False)
+        e.preview.corner=None
+        e.preview.stroke=[]
+        e.preview.update()
+    r.hot("Esc",stop)
     def activate(mode,on):
         if on:
-            for other in (e.draw,e.area,e.place_text):
+            for other in modes:
                 if other is not mode:other.setChecked(False)
-        e.preview.setCursor(Qt.IBeamCursor if e.place_text.isChecked() else Qt.CrossCursor if e.area.isChecked() or e.draw.isChecked() else Qt.ArrowCursor)
-    for mode in (e.draw,e.area,e.place_text):mode.toggled.connect(lambda on,m=mode:activate(m,on))
+        e.preview.setCursor(Qt.IBeamCursor if e.place_text.isChecked() else Qt.CrossCursor if any(m.isChecked() for m in modes) else Qt.ArrowCursor)
+        hint()
+    for mode in modes:mode.toggled.connect(lambda on,m=mode:activate(m,on))
     e.ink_color=palette([('Niebieski','1E4DA3'),('Czarny','182231'),('Zielony','147B4A'),('Czerwony','B42C35'),('Fioletowy','7742AA')])
     e.pen_size=QSpinBox();e.pen_size.setRange(1,16);e.pen_size.setValue(2);e.pen_size.setSuffix(' pt')
     r.bar.addWidget(e.ink_color);r.bar.addWidget(e.pen_size);r.sep()

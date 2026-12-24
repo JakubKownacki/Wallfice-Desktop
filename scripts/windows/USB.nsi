@@ -3,9 +3,9 @@ RequestExecutionLevel user
 !include "MUI2.nsh"
 !include "x64.nsh"
 !include "WinVer.nsh"
-Name "Wallfice 3.0.0 RC4 • zestaw offline"
+Name "Wallfice 3.0.0 RC5 • zestaw offline"
 OutFile "${OUT}/Wallfice-3.0.0-USB.exe"
-InstallDir "$PROFILE\Downloads\Wallfice-3.0.0-RC4-USB"
+InstallDir "$PROFILE\Downloads\Wallfice-3.0.0-RC5-USB"
 BrandingText "Wallfice   /   Windows x64"
 SetCompressor zlib
 ShowInstDetails show

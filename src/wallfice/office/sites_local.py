@@ -20,9 +20,15 @@ STYLES.update({
  'Pracownia':('Forma','Rzeczy do życia','Odkryj przedmioty, które powstają od pierwszego szkicu po ostatni detal.','Kolekcja','Materiały','Na zamówienie','Opowiedz o swoim pomyśle')})
 PALETTES.update({'Bałtyk':('#0c3443','#eaf5f3','#ffbd89'),'Papier':('#201f22','#fbf7f0','#ffc449'),'Róża':('#40182c','#fff0e8','#ffadb3')})
 STYLES.update(profiles.STYLES)
+STYLES['Aplikacja']=('Studio','Od pierwszej notatki do gotowego projektu',
+     'Zbierz materiały, przygotuj projekt i udostępnij wynik w jednym miejscu.',
+     'Zacznij od pomysłu','Nadaj mu formę','Podziel się efektem','Zapytaj o aplikację')
+PALETTES.update({'Północ':('#101C35','#F5F8FF','#96F3CE'),'Kobalt':('#182577','#F6F7FF','#BFCDFE')})
 
 def plan(prompt,kind='Automatycznie'):
     c=clean(prompt)
+    if kind not in STYLES and re.search(r'\b(?:wallfice|aplikacj\w*|oprogramowani\w*|programu|saas|pakietu biurowego)\b',c):
+        kind='Aplikacja'
     if kind not in STYLES:
         kind=profiles.choose(c) or next((k for word,k in [('domk','Noclegi'),('domek','Noclegi'),('nocleg','Noclegi'),('apartament','Noclegi'),('ksiazk','Książka'),('powies','Książka'),('pracowni','Pracownia'),('ceramik','Pracownia'),('kawiar','Kawiarnia'),('cafe','Kawiarnia'),('portfolio','Portfolio'),('wydarz','Wydarzenie'),('koncert','Wydarzenie'),('restaur','Restauracja'),('pizz','Restauracja')] if word in c),'Usługi')
     data=dict(zip(SCHEMA['required'],STYLES[kind]))
@@ -104,5 +110,10 @@ def facts(prompt,data):
         out['_noform']=True
     if 'bez galerii' in clean(prompt):
         out['_order']=[k for k in out.get('_order',['offer','story','questions']) if k!='gallery']
+    if out.get('_style')=='Aplikacja':
+        if not title and 'wallfice' in clean(prompt):out['brand']='Wallfice'
+        for key,pattern in [('weburl',r'(?:pobierz|pobieranie|instalator|link)'),('usburl',r'(?:usb|wersja przenośna)')]:
+            m=find(pattern+r'\s*[:=]?\s*(https://[^\s"<>]+)')
+            if m:out[key]=m[1].rstrip('.,)')
     return out
 

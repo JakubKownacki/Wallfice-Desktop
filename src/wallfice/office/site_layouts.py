@@ -3,10 +3,10 @@ from decimal import Decimal
 from html import escape
 import re
 
-LAYOUTS = {'Klasyczny':'split','Odwrócony':'mirror','Magazyn':'mag','Plakat':'poster',
+LAYOUTS = {'Strona aplikacji':'app','Klasyczny':'split','Odwrócony':'mirror','Magazyn':'mag','Plakat':'poster',
            'Karta menu':'menu','Galeria prac':'portfolio','Program wydarzenia':'schedule',
            'Czytelnia':'editorial','Katalog z kalkulatorem':'catalog'}
-AUTO = {'Książka':'editorial','Portfolio':'portfolio','Pracownia':'mirror',
+AUTO = {'Aplikacja':'app','Książka':'editorial','Portfolio':'portfolio','Pracownia':'mirror',
         'Wydarzenie':'schedule','Restauracja':'menu','Kawiarnia':'menu','Noclegi':'mag'}
 
 
@@ -52,6 +52,8 @@ def masthead(layout, t, art, button, event):
     intro=f'<small class="tag">{t["tag"]}</small>\n<h1>{t["line"]}</h1>'
     action=f'<p>{t["intro"]}</p>{button}{event}'
     image=f'<div class="art">{art}</div>'
+    if layout=='app':
+        return f'<div class="lead">{intro}{action}</div>{image}'
     if layout=='portfolio':
         return f'<div class="folio-title">{intro}</div><div class="showcase">{image}<div>{action}</div></div>'
     if layout=='schedule':
@@ -119,3 +121,18 @@ document.querySelectorAll('.estimate').forEach(box=>{
   calculate();
 });
 """
+
+CSS+='''
+.app .hero{background:radial-gradient(ellipse at 87% 45%,color-mix(in srgb,var(--accent) 23%,var(--ink)),var(--ink) 65%);gap:5%;padding-block:clamp(54px,8vw,130px)}
+.app .lead{width:49%;max-width:680px}.app h1{font-size:clamp(2.4rem,4.7vw,5.1rem);letter-spacing:-.05em;line-height:1.04}
+.app .art{width:46%;flex:none;aspect-ratio:auto;overflow:visible;border-radius:20px;transform:none}
+.app .art img{border-radius:18px;object-fit:contain;display:block;width:100%;height:auto}
+.app .cta{display:inline-flex;align-items:center;margin:8px 8px 0 0;padding:14px 22px;border-radius:12px}
+.app .alt-download{background:none;color:var(--paper);border:1px solid currentColor}
+.app .screen{border-radius:16px;box-shadow:0 40px 90px #0004;background:var(--paper);color:var(--ink);padding:clamp(15px,2.4vw,36px);text-align:left}
+.app .screen b{font-size:1.4rem;letter-spacing:-.04em}.app .screen b:before{content:'✦';padding-right:12px}
+.app .screen details{border-radius:12px;background:white;padding:13px 18px;margin-top:12px}
+.app .screen summary{cursor:pointer;font-weight:650}.app .screen p{font-size:1rem;margin:10px 0 0;color:inherit}
+.app #offer article{border-radius:20px;background:white;padding:30px;box-shadow:0 4px 24px #0000000a}
+@media(max-width:850px){.app .hero{flex-direction:column;gap:40px}.app .lead,.app .art{width:100%;max-width:none}.app .cta{justify-content:center}}
+'''

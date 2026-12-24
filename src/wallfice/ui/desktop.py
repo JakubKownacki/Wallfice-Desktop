@@ -106,6 +106,15 @@ class TabBar(FilmTabs):
         m.exec(self.mapToGlobal(pos))
         m.deleteLater()
 
+    def mouseDoubleClickEvent(self,event):
+        i=self.tabAt(event.position().toPoint())
+        if event.button()==Qt.LeftButton and i>=self.tabs.fixed:
+            self.start=None
+            self.tabs.move_editor(i,None)
+            event.accept()
+            return
+        super().mouseDoubleClickEvent(event)
+
     def mousePressEvent(self,event):
         self.start=event.position().toPoint() if event.button()==Qt.LeftButton else None
         super().mousePressEvent(event)
@@ -169,7 +178,7 @@ class Tabs(QTabWidget):
             e=self.widget(i)
             name=e.draft.title
             self.setTabText(i,name[:28]+("…" if len(name)>28 else ""))
-            self.setTabToolTip(i,name+" · prawy przycisk myszy, aby odłączyć kartę")
+            self.setTabToolTip(i,name+" · dwuklik otwiera w nowym oknie")
 
     def add_editor(self,e):
         if self.space.focused:self.space.restore()
@@ -183,6 +192,13 @@ class Tabs(QTabWidget):
         color={"pptx":"#bd5e24","docx":"#235caa","pdf":"#b94727","xlsx":"#0d7952"}[getattr(e,"kind","xlsx")]
         from .design.icons import paper
         i=self.addTab(e,paper(getattr(e,"kind","xlsx")),e.draft.title[:28])
+        detach=QToolButton(self.tabBar())
+        detach.setText("↗")
+        detach.setAutoRaise(True)
+        detach.setAccessibleName("Otwórz w nowym oknie")
+        detach.setToolTip("Otwórz w nowym oknie · również dwuklik na karcie")
+        detach.clicked.connect(lambda:self.move_editor(self.indexOf(e),None))
+        self.tabBar().setTabButton(i,QTabBar.LeftSide,detach)
         close=QToolButton(self.tabBar())
         close.setText("×")
         close.setToolTip("Zamknij kartę · Ctrl+W")

@@ -73,6 +73,7 @@ class Retouch(QWidget):
         self.help=label('Dodaj zdjęcia lub przeciągnij je tutaj. Każdy plik ma własną historię zmian.','mini',True);stage.addWidget(self.help)
         opt=QScrollArea();opt.setWidgetResizable(True);opt.setFrameShape(QFrame.NoFrame);opt.setFixedWidth(273);main.addWidget(opt)
         panel,v=card(margin=12);opt.setWidget(panel)
+        v.addWidget(btn('Galeria i komiksy',self.gallery,'Image'))
         v.addWidget(label('Tło i krawędzie','title'));v.addWidget(btn('Wytnij tło lokalnie',lambda:self.apply(('cut',['auto',self.tolerance.value(),None])),'Scissors','go'))
         self.tolerance=num(3,150,30);v.addLayout(row('Tolerancja',None,self.tolerance))
         v.addWidget(btn('Usuń tło od brzegu',lambda:self.apply(('cut',['edge',self.tolerance.value(),None]))))
@@ -90,6 +91,7 @@ class Retouch(QWidget):
         self.preset=combo(['Rozmiar po edycji','Ogłoszenie • 1600 × 1600','Pion • 1200 × 1500','Ekran • 1920 × 1080','CV • 700 × 900'])
         v.addLayout(row(self.fmt,self.back));v.addWidget(self.preset)
         v.addWidget(label('JPEG zastąpi przezroczystość bielą. Kopie nie zawierają GPS ani EXIF.','mini',True))
+        v.addWidget(btn('Seria w kilku rozmiarach…',self.web_sizes))
         v.addWidget(btn('Eksportuj serię…',self.batch))
         v.addWidget(btn('Seria do ogłoszenia…',lambda:self.batch(True)))
         v.addStretch()
@@ -172,7 +174,20 @@ class Retouch(QWidget):
         if p:
             if not p.lower().endswith(ext):p+=ext
             self.execute([(self.path,Path(p),deepcopy(self.ops),self.states[self.path][1])],(fmt,bg,idx))
-    def batch(self,market=False):
+    def gallery(self):
+        from .gallery import Gallery
+        dlg=Gallery(self)
+        dlg.exec()
+        dlg.timer.stop()
+        dlg.deleteLater()
+
+    def web_sizes(self):
+        from .gallery import variants
+        if not self.states:raise ValueError('Dodaj zdjęcia.')
+        settings=variants(self)
+        if settings:self.batch(variants=settings)
+
+    def batch(self,market=False,variants=None):
         if not self.states:raise ValueError('Dodaj zdjęcia.')
         folder=QFileDialog.getExistingDirectory(self,'Folder nowych kopii')
         if not folder:return
@@ -182,17 +197,27 @@ class Retouch(QWidget):
             if market and not any(op[0]=='cut' for op in items):items.append(('cut',['auto',self.tolerance.value(),None]))
             work.append((p,Path(folder),items,stamp or fingerprint(p)))
         if market and not confirm(self,'Wyciąć tło automatycznie tam, gdzie nie ma już maski, i utworzyć białe kopie 1600 × 1600? Sprawdź każdy wynik przed publikacją.'):return
-        self.execute(work,('JPEG','white',1) if market else self.settings())
+        self.execute(work,variants or (('JPEG','white',1) if market else self.settings()))
     def execute(self,work,settings):
         if self.job:raise ValueError('Trwa eksport.')
         def job(stop,msg):
             results=[]
-            for p,dst,ops,stamp in work:
+            for number,(p,dst,ops,stamp) in enumerate(work,1):
                 if stop():break
-                msg(f'Zapisuję {len(results)+1} z {len(work)}  ·  {p.name}')
+                msg(f'Zapisuję {number} z {len(work)}  ·  {p.name}')
                 try:
                     if fingerprint(p)!=stamp:raise ValueError('Oryginał zmienił się.')
-                    im=rt.render(quick.pic(p),ops);data=rt.output(im,*settings)
+                    im=rt.render(quick.pic(p),ops)
+                    if len(settings)==4:
+                        from .gallery import copies
+                        ext={'JPEG':'.jpg','PNG':'.png','WEBP':'.webp'}[settings[0]]
+                        for edge,data in copies(im,settings):
+                            if stop():break
+                            file=quick.free_path(dst,p.stem+'-'+str(edge),ext)
+                            quick.write_new(file,data)
+                            results.append((p,file,''))
+                        continue
+                    data=rt.output(im,*settings)
                     if stop():break
                     ext={'JPEG':'.jpg','PNG':'.png','WEBP':'.webp'}[settings[0]]
                     if dst.is_dir():dst=quick.free_path(dst,p.stem+'-kopia',ext)
@@ -207,7 +232,7 @@ class Retouch(QWidget):
                 item.setText(('⚠ ' if error else '✓ ')+p.name)
                 if dst:ok+=1
                 else:bad.append(p.name+' · '+error)
-            self.note.setText(worker.error or f'Zapisano {ok} z {len(work)}   ·   '+('  /  '.join(bad[:2]) or str(work[0][1])))
+            self.note.setText(worker.error or f'Zapisane kopie · {ok}   ·   '+('  /  '.join(bad[:2]) or str(work[0][1])))
             worker.deleteLater()
         worker.finished.connect(done);worker.start()
     def closeEvent(self,event):

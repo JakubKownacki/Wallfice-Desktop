@@ -5,7 +5,8 @@ import re
 import pypdfium2 as pdfium
 from pypdf import PdfWriter
 from pypdf.annotations import Highlight
-from pypdf.generic import ArrayObject,FloatObject
+from pypdf.generic import (ArrayObject, FloatObject, DictionaryObject, NameObject,
+                           DecodedStreamObject, RectangleObject, TextStringObject)
 from . import pdf
 
 
@@ -41,7 +42,20 @@ def highlight(data,index,boxes,color='FFE468'):
     for l,b,r,t in boxes:
         points.extend(FloatObject(v) for v in (l,t,r,t,l,b,r,b))
     w=PdfWriter(clone_from=pdf.reader(data))
-    w.add_annotation(index,Highlight(rect=rect,quad_points=points,highlight_color=color,printing=True))
+    ann=Highlight(rect=rect,quad_points=points,highlight_color=color,printing=True)
+    # Explicit, translucent appearance for viewers which do not synthesize highlights.
+    stream=DecodedStreamObject()
+    gs=DictionaryObject({NameObject("/ca"): FloatObject(.58), NameObject("/BM"):NameObject("/Multiply")})
+    stream[NameObject("/Type")]=NameObject("/XObject")
+    stream[NameObject("/Subtype")]=NameObject("/Form")
+    stream[NameObject("/BBox")]=RectangleObject(rect)
+    stream[NameObject("/Resources")]=DictionaryObject({
+        NameObject("/ExtGState"):DictionaryObject({NameObject("/Pen"):gs})})
+    rgb=" ".join(f"{float(c):.5f}" for c in ann["/C"])
+    commands=" ".join(f"{a:.4f} {b:.4f} {c-a:.4f} {d-b:.4f} re" for a,b,c,d in boxes)
+    stream.set_data(f"q /Pen gs {rgb} rg {commands} f Q".encode("ascii"))
+    added=w.add_annotation(index,ann)
+    added[NameObject("/AP")]=DictionaryObject({NameObject("/N"):w._add_object(stream)})
     return pdf.saved(w)
 
 
@@ -97,3 +111,20 @@ def ink(data,index,points,color='1E4DA3',width=2):
         k('/AP'):DictionaryObject({k('/N'):w._add_object(stream)})})
     w.add_annotation(index,annotation)
     return pdf.saved(w)
+
+def update_note(data,index,position,value):
+    """Edit the selected native note. None deletes just it and its linked popup."""
+    writer=PdfWriter(clone_from=pdf.reader(data))
+    items=writer.pages[index]["/Annots"]
+    note=items[position].get_object()
+    if note.get("/Subtype")!="/Text":
+        raise ValueError("Wybierz komentarz.")
+    if value is None:
+        popup=note.get("/Popup")
+        del items[position]
+        if popup and popup in items and popup.get_object().get("/Subtype")=="/Popup":
+            items.remove(popup)
+    else:
+        if not value.strip():raise ValueError("Treść jest pusta.")
+        note[NameObject("/Contents")]=TextStringObject(value.strip())
+    return pdf.saved(writer)

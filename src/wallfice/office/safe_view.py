@@ -17,21 +17,21 @@ def limit():
         resource.setrlimit(resource.RLIMIT_AS,(448<<20,448<<20))
 def preview(data,ext):
     data=io.BytesIO(data)
-    if ext in ('jpg','png','gif','webp','jpeg'):
+    if ext in ('jpg','png','gif','webp','jpeg','bmp','avif','tif','tiff'):
         from PIL import Image
-        im=Image.open(data,formats=['JPEG','PNG','GIF','WEBP'])
+        im=Image.open(data,formats=['JPEG','PNG','GIF','WEBP','BMP','AVIF','TIFF'])
         if im.width*im.height>24000000:raise ValueError()
         im.thumbnail((560,440));out=io.BytesIO();im.convert('RGBA').save(out,'PNG')
         return {'img':base64.b64encode(out.getvalue()).decode()}
-    if ext in ('txt','csv'):return {'text':data.read(5000).decode('utf8','replace')}
+    if ext in ('txt','csv','md','json','xml','html'):return {'text':data.read(5000).decode('utf8','replace')}
     if ext=='pdf':
         from pypdf import PdfReader
         pdf=PdfReader(data)
         return {'text':f'{len(pdf.pages)} str.  ·  tekst pierwszej strony\n\n'+(pdf.pages[0].extract_text() or 'Strona bez tekstu')[:5000]}
-    if ext in ('docx','xlsx','pptx','zip','epub'):
+    if ext in ('docx','xlsx','pptx','zip','epub','odt','ods','odp'):
         import xml.etree.ElementTree as ET
         with zipfile.ZipFile(data) as z:
-            p={'docx':'word/document.xml','xlsx':'xl/sharedStrings.xml','pptx':'ppt/slides/slide1.xml'}.get(ext)
+            p={'docx':'word/document.xml','odt':'content.xml','ods':'content.xml','odp':'content.xml','xlsx':'xl/sharedStrings.xml','pptx':'ppt/slides/slide1.xml'}.get(ext)
             if p and p in z.namelist() and z.getinfo(p).file_size<4<<20:
                 raw=z.read(p)
                 if b'<!DOCTYPE' in raw or b'<!ENTITY' in raw:raise ValueError()

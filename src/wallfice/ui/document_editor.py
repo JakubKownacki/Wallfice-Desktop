@@ -636,10 +636,15 @@ class PdfEditor(Editor):
         self.button(actions,"Wstaw tekst…",self.insert_text)
         from .pdf_extra import build
         build(self,actions)
-        self.notes=QLabel()
-        self.notes.setTextFormat(Qt.PlainText)
-        self.notes.setWordWrap(True)
-        self.panel.addWidget(self.notes)
+        self.comment_bar=QWidget()
+        row=QHBoxLayout(self.comment_bar)
+        row.setContentsMargins(0,0,0,0)
+        self.notes=QComboBox()
+        self.notes.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        row.addWidget(self.notes,1)
+        self.button(row,"Edytuj notatkę",self.edit_note)
+        self.button(row,"Usuń notatkę",self.remove_note)
+        self.panel.addWidget(self.comment_bar)
 
     def populate(self):
         self.doc=pdf.reader(self.draft.data)
@@ -648,8 +653,28 @@ class PdfEditor(Editor):
     def display(self,i):
         self.page_num.setValue(i+1)
         pdf_tools.render(self,i)
-        comments=[str(a.get_object().get("/Contents","")) for a in self.doc.pages[i].get("/Annots",[]) if a.get_object().get("/Subtype")=="/Text"]
-        self.notes.setText("Komentarze: "+" · ".join(comments) if comments else "")
+        self.notes.clear()
+        for pos,ref in enumerate(self.doc.pages[i].get("/Annots",[])):
+            obj=ref.get_object()
+            if obj.get("/Subtype")=="/Text":
+                text=str(obj.get("/Contents",""))
+                self.notes.addItem(f"{self.notes.count()+1}  ·  "+"  ".join(text.splitlines())[:160],pos)
+        self.comment_bar.setVisible(self.notes.count()>0)
+
+    def edit_note(self):
+        from wallfice.editors.pdf_review import update_note
+        i,j=self.current_index,self.notes.currentData()
+        if j is None:return
+        old=str(self.doc.pages[i]["/Annots"][j].get_object().get("/Contents",""))
+        value=ask_text(self,"Edytuj notatkę","Treść",old)
+        if value is not None and value!=old:
+            self.apply(update_note(self.draft.data,i,j,value))
+            self.notes.setCurrentIndex(self.notes.findData(j))
+
+    def remove_note(self):
+        from wallfice.editors.pdf_review import update_note
+        if self.notes.currentData() is not None:
+            self.apply(update_note(self.draft.data,self.current_index,self.notes.currentData(),None))
 
     def apply(self,data,idx=None):
         pdf.reader(data)
@@ -688,10 +713,14 @@ class PdfEditor(Editor):
         if dlg.exec()==QDialog.Accepted:
             self.apply(pdf.insert_text(self.draft.data,self.current_index,value.text(),*[b.value() for b in inputs]))
 
-    def comment(self):
+    def comment(self,at=None):
+        if not at and self.selected_boxes:
+            x,y,r,t=self.selected_boxes[0]
+            at=(r+3,t)
         note=ask_text(self,"Komentarz PDF","Treść komentarza")
         if note:
-            self.apply(pdf.annotate(self.draft.data,self.current_index,note))
+            self.apply(pdf.annotate(self.draft.data,self.current_index,note,at))
+            self.notes.setCurrentIndex(self.notes.count()-1)
 
     def form(self):
         fields=pdf.fields(self.draft.data);choices=pdf.form_choices(self.draft.data)

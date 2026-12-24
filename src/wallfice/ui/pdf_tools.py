@@ -18,6 +18,7 @@ class PageImage(QLabel):
         self.original=None
         self.stroke=[]
         self.corner=None
+        self.pins={}
         self.setToolTip('Kliknij tekst lub wciśnij Ctrl i przeciągnij, aby zaznaczyć prostokąt.')
 
     def point_at(self,event):
@@ -33,7 +34,20 @@ class PageImage(QLabel):
         return True
 
     def mousePressEvent(self,event):
-        if event.button()==Qt.LeftButton and (event.modifiers() & Qt.ControlModifier or self.editor.area.isChecked()):
+        e=self.editor
+        if event.button()==Qt.LeftButton:
+            for index,rect in self.pins.items():
+                if rect.contains(event.position()) and not e.draw.isChecked():
+                    e.notes.setCurrentIndex(e.notes.findData(index))
+                    e.safe(e.edit_note)
+                    return
+            if e.pin_mode.isChecked():
+                o,x,y=self.mapping
+                point=tuple(o[i]+event.position().x()*(x[i]-o[i])+event.position().y()*(y[i]-o[i]) for i in range(2))
+                e.pin_mode.setChecked(False)
+                e.safe(lambda:e.comment(point))
+                return
+        if event.button()==Qt.LeftButton and (e.highlighter.isChecked() or event.modifiers() & Qt.ControlModifier or self.editor.area.isChecked()):
             self.corner=event.position()
             return
         if event.button()==Qt.LeftButton and self.editor.place_text.isChecked():
@@ -55,7 +69,7 @@ class PageImage(QLabel):
     def mouseMoveEvent(self,event):
         if self.corner is not None:
             self.outline=[QRectF(self.corner,event.position()).normalized().intersected(QRectF(self.rect()))]
-            self.paint_selection()
+            self.update()
             return
         if self.stroke:
             if len(self.stroke)<11999 and self.rect().contains(event.position().toPoint()) and (self.stroke[-1]-event.position().toPoint()).manhattanLength()>1:
@@ -66,6 +80,12 @@ class PageImage(QLabel):
 
     def paintEvent(self,event):
         super().paintEvent(event)
+        if self.corner is not None and self.outline:
+            painter=QPainter(self)
+            col=QColor('#'+self.editor.marker.currentData()) if self.editor.highlighter.isChecked() else QColor('#54abe7')
+            col.setAlpha(145)
+            painter.fillRect(self.outline[0],col)
+            painter.end()
         if len(self.stroke)>1:
             painter=QPainter(self)
             try:
@@ -92,7 +112,11 @@ class PageImage(QLabel):
                 e.selected_boxes=[e.region]
                 self.outline=[box]
                 e.status.setText("Zaznaczono obszar. Wybierz czynność w menu Narzędzia PDF.")
-            self.paint_selection()
+            elif e.highlighter.isChecked():
+                self.point_at(event)
+            if e.highlighter.isChecked() and e.selected_boxes:
+                e.safe(lambda:mark(e))
+            else:self.paint_selection()
             return
         if self.stroke and event.button()==Qt.LeftButton:
             if self.rect().contains(event.position().toPoint()) and self.stroke[-1]!=event.position().toPoint():
@@ -110,6 +134,7 @@ class PageImage(QLabel):
         super().mouseReleaseEvent(event)
 
     def mouseDoubleClickEvent(self,event):
+        if self.editor.highlighter.isChecked() or self.editor.pin_mode.isChecked():return
         if event.button()==Qt.LeftButton and not self.editor.draw.isChecked() and self.point_at(event):
             self.editor.safe(self.editor.replace)
         else:super().mouseDoubleClickEvent(event)
@@ -150,11 +175,17 @@ def render(e,i):
                 conv=bitmap.get_posconv(page)
                 image.mapping=conv.to_page(0,0),conv.to_page(1,0),conv.to_page(0,1)
                 image.stroke=[]
+                image.corner=None
                 def project(box):
                     l,b,r,t=box
                     x1,y1=conv.to_bitmap(l,b)
                     x2,y2=conv.to_bitmap(r,t)
                     return QRectF(min(x1,x2),min(y1,y2),max(1,abs(x2-x1)),max(1,abs(y2-y1)))
+                image.pins={}
+                for j,ref in enumerate(e.doc.pages[i].get("/Annots",[])):
+                    a=ref.get_object()
+                    if a.get("/Subtype")=="/Text" and a.get("/Rect"):
+                        image.pins[j]=project(tuple(map(float,a["/Rect"])))
                 image.boxes={idx:project(box) for idx,_,box in objects}
                 image.outline=[project(b) for b in e.selected_boxes]
                 buf=BytesIO()
@@ -202,7 +233,9 @@ def find(e,reverse=False):
 
 
 def mark(e):
-    if not e.selected_boxes:raise ValueError('Kliknij tekst na stronie lub użyj pola wyszukiwania.')
+    if not e.selected_boxes:
+        e.highlighter.toggle()
+        return
     e.apply(pdf_review.highlight(e.draft.data,e.current_index,e.selected_boxes,e.marker.currentData()))
 
 

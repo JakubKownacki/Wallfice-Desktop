@@ -100,6 +100,13 @@ class Rescue(QWidget):
         self.condition.setMinimumWidth(202);self.condition.setAccessibleName('Stan odzyskanych danych')
         self.condition.currentIndexChanged.connect(self.filter)
         results.addLayout(row((self.query,1),self.origin,self.condition,btn('Zaznacz widoczne',self.select),btn('Wyczyść wybór',self.unselect)))
+        self.category=combo(['Rodzaj pliku',*core.GROUPS])
+        self.weight=combo(['Dowolny rozmiar','Poniżej 1 MB','1–100 MB','Od 100 MB'])
+        self.category.currentIndexChanged.connect(self.filter)
+        self.weight.currentIndexChanged.connect(self.filter)
+        self.unique=btn('Wybierz bez duplikatów',self.unique_files)
+        self.find_lost=btn('Szukaj utraconych partycji',self.lost_scan)
+        results.addLayout(row(self.category,self.weight,None,self.unique,self.find_lost))
         self.table=QTableWidget(0,5);self.table.setHorizontalHeaderLabels(['Nazwa lub pozycja','Bajty','Źródło','Stan','Dawny folder'])
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows);self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.verticalHeader().hide();self.table.setShowGrid(False);self.table.setAlternatingRowColors(True)
@@ -212,7 +219,8 @@ class Rescue(QWidget):
         self.hits=[]
         self.table.setRowCount(0)
         self.query.clear()
-        for box in (self.condition,self.origin):
+        for action in (self.unique,self.find_lost):action.setVisible(not trash)
+        for box in (self.condition,self.origin,self.category,self.weight):
             box.setCurrentIndex(0)
             box.setVisible(not trash)
         self.table.horizontalHeaderItem(3).setText('Data usunięcia' if trash else 'Stan')
@@ -240,10 +248,28 @@ class Rescue(QWidget):
     def deep_scan(self):
         if confirm(self,'Przeszukać całą kopię? Może to potrwać. Wyniki bez nazwy mogą obejmować także pliki, które nadal istnieją.'):
             self.scan(self.path)
-    def scan(self,p,deleted=False,volume=''):
+    def lost_scan(self):
+        if self.path and confirm(self,'Poszukać dodatkowych sektorów startowych FAT, exFAT oraz NTFS i ponowić skan? Tablica partycji pozostanie bez zmian.'):
+            self.scan(self.path,lost=True)
+
+    def unique_files(self):
+        rows=[i for i in range(len(self.hits)) if not self.table.isRowHidden(i)]
+        if not rows:return
+        visible=[self.hits[i] for i in rows]
+        def ready(dup):
+            self.table.blockSignals(True)
+            for i,r in enumerate(rows):
+                self.table.item(r,0).setCheckState(Qt.Unchecked if i in dup else Qt.Checked)
+            self.table.blockSignals(False)
+            self.count()
+            self.state.setText(f'Pominięte duplikaty SHA-256 · {len(dup)}. Zaznaczono pierwszą kopię każdego widocznego pliku.')
+        self.task(lambda stop,msg:core.duplicates(self.path,self.stamp,visible,stop,msg),ready)
+
+    def scan(self,p,deleted=False,volume='',lost=False):
         if self.job:return
         stamp=core.fingerprint(p)
         self.reset_scan(False)
+        self.path=None
         self.location.setText((volume+"    →    " if volume else "Obraz  ·  ")+str(p))
         def ready(hits):
             if stamp!=core.fingerprint(p):raise ValueError('Obraz uległ zmianie.')
@@ -253,7 +279,9 @@ class Rescue(QWidget):
             if deleted:
                 self.origin.setCurrentIndex(1)
                 self.state.setText(f'Usunięte wpisy · {len(hits)}. Sprawdź podgląd. Brakuje pliku? Wybierz „Szukaj też po zawartości”.')
-        self.task(lambda stop,msg:core.scan(p,stop,msg,only_deleted=deleted),ready)
+        def job(stop,msg):
+            return core.scan(p,stop,msg,lost=True) if lost else core.scan(p,stop,msg,only_deleted=deleted)
+        self.task(job,ready)
     def make(self):
         if os.name!='nt':raise ValueError('Kopiowanie woluminu wymaga Windows. Możesz przeskanować istniejący obraz.')
         from PySide6.QtWidgets import QInputDialog
@@ -287,6 +315,7 @@ class Rescue(QWidget):
         if path.exists():raise ValueError('Ten obraz już istnieje. Użyj „Otwórz obraz” lub wybierz nową nazwę.')
         if not confirm(self,('Wznowić kopiowanie' if resumed else 'Utworzyć pełną kopię')+' i wyszukać usunięte pliki?\n\n'+selected+'\n'+str(path)+'\n\nZamknij inne programy korzystające z nośnika. Windows może nadal zapisywać na urządzeniu. Kopia zawiera też prywatne dane.'):return
         self.reset_scan(False)
+        self.path=None
         self.location.setText(selected+'    →    '+str(path))
         def copy(stop,msg):
             if source!=core.drives(letter+'\\') or QStorageInfo(letter+'/').bytesTotal()!=size:
@@ -299,6 +328,10 @@ class Rescue(QWidget):
             if self.in_bin:
                 self.table.setRowHidden(i,hide)
                 continue
+            if self.category.currentIndex():
+                hide=hide or h.ext not in core.GROUPS[self.category.currentText()].split()
+            weight=1 if h.length<core.B else 2 if h.length<100*core.B else 3
+            hide=hide or self.weight.currentIndex() not in (0,weight)
             hide=hide or self.condition.currentIndex()==(1 if core.fragment(h) else 2)
             self.table.setRowHidden(i,hide or self.origin.currentIndex()==(2 if h.name else 1))
         self.count()

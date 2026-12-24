@@ -94,6 +94,16 @@ def ask(e,kind):
     prompt=QLineEdit({"pptx":"Skróć tekst slajdu.","xlsx":"Wskaż anomalie i opisz, co wynika z tych danych.",
                       "pdf":"Wypisz zobowiązania, kwoty i daty. Zacytuj ich źródło.",
                       "docx":"Popraw styl i pisownię. Zachowaj znaczenie oraz wszystkie kwoty."}[kind])
+    from PySide6.QtWidgets import QComboBox
+    presets=QComboBox()
+    presets.addItems(["Własne polecenie","Popraw styl i interpunkcję. Zachowaj wszystkie fakty.",
+        "Przygotuj podsumowanie i trzy następne kroki. Oddziel ustalenia od propozycji.",
+        "Wyodrębnij zadania, osoby odpowiedzialne i terminy. Oznacz brakujące dane.",
+        "Wskaż niespójne informacje i przytocz fragmenty do sprawdzenia.",
+        "Ułóż plan prezentacji. Jeden slajd w wierszu w formacie Nagłówek | Treść.",
+        "Napisz jasną, krótką wiadomość do odbiorcy na podstawie materiału."])
+    presets.activated.connect(lambda i:prompt.setText(presets.itemText(i) if i else ''))
+    box.addWidget(presets)
     prompt.setMaxLength(1000)
     box.addWidget(prompt)
     panes=QHBoxLayout()
@@ -147,6 +157,23 @@ def ask(e,kind):
             if QMessageBox.question(dlg,"Podmienić tekst?","Fragment przyjmie jeden styl znaków. Zachować zmianę w dokumencie?",
                 QMessageBox.Yes|QMessageBox.No,QMessageBox.No)==QMessageBox.Yes:dlg.accept()
         controls.addWidget(btn("Zastąp zaznaczenie…",apply))
+    root=e
+    while root and not hasattr(root,"dom"):root=root.parentWidget()
+    if root and getattr(root.dom,'start',None):
+        def transfer(cv):
+            if dlg.worker:return
+            from .atelier import launch
+            source=output.toPlainText().strip() or text
+            start=root.dom.start
+            key='atelier-'+('cv' if cv else 'slides')
+            if key in start.windows:
+                QMessageBox.information(dlg,"Otwarty projekt","Zapisz i zamknij poprzedni projekt lub skopiuj wynik ręcznie.")
+                return
+            dlg.reject()
+            studio=launch(start,cv,source)
+            studio.begin(True)
+        controls.addWidget(btn("Do CV",lambda:transfer(True)))
+        controls.addWidget(btn("Do prezentacji",lambda:transfer(False)))
     controls.addWidget(btn("Anuluj / zamknij",dlg.reject))
     if dlg.exec() and replace:replace(output.toPlainText().strip())
 

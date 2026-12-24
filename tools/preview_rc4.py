@@ -29,8 +29,8 @@ def unpack(file, dest):
                     str(file), '-o'+str(dest)], check=True)
 
 
-def package(archive, output, work):
-    if ov.digest(archive) != PORTABLE:
+def package(archive, output, work, *, expected=PORTABLE):
+    if ov.digest(archive) != expected:
         raise ValueError('Expected the published RC4 portable archive')
     with zipfile.ZipFile(archive) as z:
         z.extractall(work)
