@@ -361,6 +361,9 @@ class Start(QWidget):
         if re.match(r'^(?:nie|anuluj|zatrzymaj)\b',q):
             notice(self,'Nie uruchomiono narzędzia. Wpisz jednoznaczne polecenie lub wybierz funkcję z katalogu.');return
         from ..office.director import plan
+        if q in ('ai:', 'ai: pomoc','ai: przyklady'):
+            from .director import examples
+            return examples(self)
         keys=plan(text,self.paths)
         if keys:
             from .director import run

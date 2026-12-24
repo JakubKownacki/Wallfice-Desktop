@@ -31,3 +31,33 @@ class Direct(unittest.TestCase):
         self.assertRaises(ValueError,d.count,'40 slajdów')
         e=Event();e.set()
         self.assertRaises(InterruptedError,d.make,Model(),'AI: raport DOCX',[],e,print)
+    def test_tracker(self):
+        from openpyxl import load_workbook
+        t,f=d.make(Model(),'AI: Stwórz plan XLSX DOCX PPTX na piętnaście slajdów',[],Event(),print)
+        self.assertEqual(len(Presentation(BytesIO(f['pptx'])).slides),15)
+        with TemporaryDirectory() as folder:
+            out=d.save(folder,t,f)
+            self.assertTrue((out/'Plan.xlsx').is_file())
+        wb=load_workbook(BytesIO(d.workbook([('=1+1','https://example.org','z')])))
+        self.assertEqual(wb.active['A2'].data_type,'s')
+        self.assertIsNone(wb.active['B2'].hyperlink)
+        self.assertEqual(wb.active['B4'].data_type,'f')
+    def test_rollback(self):
+        from pathlib import Path
+        with TemporaryDirectory() as folder:
+            self.assertRaises(ValueError,d.save,folder,'test',{'001.jpg':b'data','../other':b'no'})
+            self.assertFalse(list(Path(folder).iterdir()))
+    def test_retry(self):
+        class Broken(Model):
+            def ask(self,*args):return dict.fromkeys(args[2]['required'],'ten sam tekst')
+        self.assertRaises(ValueError,d.make,Broken(),'AI: przygotuj raport PDF',[],Event(),print)
+    def test_cv(self):
+        import json
+        class Bio(Model):
+            def ask(self,*args):return dict.fromkeys(args[2]['required'],'Grafika')
+        t,f=d.make(Bio(),'AI: CV imię: Ola Maj; stanowisko: Grafik; kontakt: test@example.org; znam Excel',[],Event(),print)
+        self.assertEqual(json.loads(f['wcv'])['fields']['name'],'Ola Maj')
+        with TemporaryDirectory() as folder:
+            out=d.save(folder,t,f)
+            self.assertTrue((out/'CV.pdf').is_file())
+            self.assertTrue((out/'CV.wcv').is_file())

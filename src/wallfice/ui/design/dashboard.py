@@ -615,6 +615,7 @@ def navigation(h, root):
     menu = QMenu(h.options)
     h.options.setMenu(menu)
     for name, fn in [
+        ("Przykłady poleceń AI", lambda: examples(h)),
         ("Dodaj pliki", lambda: h.start.attach()),
         ("Wybierz folder", lambda: h.start.attach_folder()),
         ("Wklej", lambda: h.start.paste()),
@@ -768,10 +769,17 @@ def suggest(h):
     h.matches.show()
 
 
+def examples(h):
+    from ..director import examples as show
+    show(h.start)
+
 def activate(h):
     from ...office.director import plan
     text=h.search.text().strip()
-    if (text.lower().startswith('ai:') or plan(text,h.start.paths)) and h.matches.currentRow()<=0:
+    if (text.lower().startswith('ai:') or plan(text,h.start.paths)) and (not h.matches.isVisible() or h.matches.currentRow()<=0):
+        if h.matches.isVisible() and h.search_project!=h.w.project:
+            h.search.clear()
+            return
         h.debounce.stop()
         h.matches.hide()
         return h.start.go()
