@@ -75,7 +75,7 @@ def execute(start,key,arg='',suggested=False):
         from . import paperwork
         return (paperwork.mailing if key=='letters' else paperwork.compare)(start,list(start.paths))
     paths=tuple(start.paths)
-    if suggested and paths and key in {'zip','unzip','cut','improve','scan','ocr','merge','text_pdf','learn','quiz','meeting','recover','versions_doc','doc','png','webp','letters'}:
+    if suggested and paths and key in {'zip','unzip','cut','improve','jpg','scan','ocr','merge','text_pdf','learn','quiz','meeting','recover','versions_doc','doc','png','webp','letters'}:
         return copies(start,key,'',paths)
     if not suggested:
         if key in {'slides','gift','docx','code','sheet','cv','project_estimate'} and arg:
@@ -93,7 +93,7 @@ def execute(start,key,arg='',suggested=False):
             if core.plan(cmd,paths)=={'photos'}:return director.run(start,cmd,{'photos'})
         if key=='pdf' and paths and not arg and all(p.suffix.lower()=='.pdf' for p in paths):
             return director.run(start,'AI: połącz w PDF',{'merge'})
-        if key in {'zip','unzip','cut','improve','scan','ocr','merge','text_pdf','learn','quiz','meeting','recover','versions_doc','doc','png','webp','letters'}:
+        if key in {'zip','unzip','cut','improve','jpg','scan','ocr','merge','text_pdf','learn','quiz','meeting','recover','versions_doc','doc','png','webp','letters'}:
             if paths or (arg and key in {'text_pdf','learn','quiz','meeting','merge'}):
                 return copies(start,key,arg,paths)
         if key=='project_text_size' and norm(arg) in ('powieksz','pomniejsz'):
@@ -106,13 +106,13 @@ def execute(start,key,arg='',suggested=False):
 def transform(key,arg,paths,cancel,progress):
     from ..office import personal,project_pack,quick,handy,paperwork
     if len(paths)>60:raise ValueError('Jednorazowo wybierz do 60 plików.')
-    if key in {'cut','improve','png','webp'}:
+    if key in {'cut','improve','jpg','png','webp'}:
         files={}
         for i,path in enumerate(paths,1):
             if cancel.is_set():raise InterruptedError()
             progress(f'Obraz {i} z {len(paths)}')
             image=handy.enhance(path) if key=='improve' else quick.pic(path)
-            fmt='webp' if key=='webp' else 'png'
+            fmt=key if key in ('jpg','webp') else 'png'
             files[f'{i:03}.{fmt}']=quick.photo_bytes(image,'cut' if key=='cut' else fmt)
             if sum(map(len,files.values()))>150_000_000:raise ValueError('Podziel serię na mniejsze części.')
         return 'Zdjęcia',files
@@ -140,12 +140,17 @@ def copies(start,key,arg,paths):
     from . import comparison
     from .dom_widgets import reveal
     from ..office import director,quick,paperwork
+    from .director import snapshot,review
     from PySide6.QtCore import QStandardPaths
     import tempfile
     if key=='letters':
         from .paperwork import mailing
         return mailing(start,list(paths))
     project=start.h.w.project
+    before=snapshot(paths)
+    def validate():
+        if project!=start.h.w.project or paths!=tuple(start.paths) or before!=snapshot(paths):
+            raise ValueError('Projekt lub źródła się zmieniły. Ponów polecenie.')
     def job(c,p):
         if key not in ('zip','unzip'):return transform(key,arg,paths,c,p)
         if any(not x.is_file() or x.is_symlink() for x in paths):raise ValueError('Wybierz zwykłe pliki.')
@@ -153,23 +158,47 @@ def copies(start,key,arg,paths):
         if not root:raise ValueError('Brak folderu Dokumenty.')
         parent=Path(root)/'Wallfice'
         parent.mkdir(parents=True,exist_ok=True)
-        dst=Path(tempfile.mkdtemp(prefix='Archiwum-',dir=parent))
+        stage=tempfile.TemporaryDirectory(prefix='.wallfice-',dir=parent)
+        dst=Path(stage.name)
         try:
-            if key=='zip':quick.pack(paths,dst/'Pliki.zip',cancel=c.is_set)
-            elif key=='unzip':
+            if key=='zip':
+                import zipfile
+                quick.pack(paths,dst/'Pliki.zip',cancel=c.is_set)
+                with zipfile.ZipFile(dst/'Pliki.zip') as archive:
+                    if archive.testzip() is not None or len(archive.namelist())!=len(paths):
+                        raise ValueError('Niepełny zapis archiwum.')
+                count=len(paths)
+            else:
                 if len(paths)!=1:raise ValueError('Dodaj jedno archiwum.')
-                quick.unpack(paths[0],dst/'Pliki',False,c.is_set)
-            return dst
-        except Exception:
-            dst.rmdir()
+                count=quick.unpack(paths[0],dst/'Pliki',False,c.is_set)
+            if c.is_set():raise InterruptedError('Anulowano.')
+            return stage,count
+        except BaseException:
+            stage.cleanup()
             raise
     def done(result):
-        if isinstance(result,Path):target=result
+        if key in ('zip','unzip'):
+            stage,count=result
+            with stage as temp:
+                src=Path(temp)/('Pliki.zip' if key=='zip' else 'Pliki')
+                parent=src.parent.parent
+                validate()
+                if not confirm(start,f'Zapisać {src.name} w nowym folderze w {parent}? Liczba plików · {count}'):return
+                validate()
+                target=Path(tempfile.mkdtemp(prefix='Archiwum-',dir=parent))
+                try:src.rename(target/src.name)
+                except BaseException:
+                    target.rmdir()
+                    raise
         else:
-            if project!=start.h.w.project or paths!=tuple(start.paths):raise ValueError('Zmieniono projekt lub pliki. Ponów polecenie.')
+            validate()
             root=QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)
             if not root:raise ValueError('Brak folderu Dokumenty.')
-            parent=Path(root)/'Wallfice';parent.mkdir(parents=True,exist_ok=True)
+            parent=Path(root)/'Wallfice'
+            title,files=result
+            if len(files)>1 and not review(start,parent,title,files,paths):return
+            validate()
+            parent.mkdir(parents=True,exist_ok=True)
             target=director.save(parent,*result)
         start.h.w.notify('Zapisano kopie · '+str(target));reveal(target)
     return comparison.run_job(start.h.w,start.h,'Przygotowuję kopie',job,lambda r:guarded(start,lambda:done(r))())

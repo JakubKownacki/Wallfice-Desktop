@@ -10,7 +10,7 @@ def show(parent):
         QMessageBox.warning(parent,'Pomoc','Nie znaleziono instrukcji w folderze docs.')
         return
     window=QDialog(parent)
-    window.setWindowTitle('Wallfice 3.0.0.2 · Pomoc lokalna')
+    window.setWindowTitle('Wallfice 3.0.0.3 · Pomoc lokalna')
     window.resize(890,675)
     box=QVBoxLayout(window)
     view=QTextBrowser()

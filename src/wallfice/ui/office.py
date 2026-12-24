@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
     QScrollArea,
 )
-from wallfice.office import actions, assistant, catalog, sync
+from wallfice.office import actions, assistant, catalog, sync, mail_retention
 from wallfice.storage.workspace import Workspace
 from . import comparison, workflows
 from . import maildesk as desk_ui
@@ -1040,23 +1040,42 @@ class Connections(QDialog):
         bar.addWidget(button("Dodaj folder", self.folder))
         bar.addWidget(button("Połącz z Google", self.google))
         bar.addWidget(button("Hasło aplikacji", self.gmail))
-        bar.addWidget(button("Wstrzymaj / wznów", self.pause))
-        bar.addWidget(button("Odłącz", self.detach))
+        self.kept=button("Zachowane szkice",self.show_kept)
+        bar.addWidget(self.kept)
+        self.retry=button("Ponów usuwanie",self.retry_delete)
+        bar.addWidget(self.retry)
+        bar.addStretch()
+        bar = QHBoxLayout()
+        self.layout_.addLayout(bar)
+        self.freeze=button("Wstrzymaj synchronizację",self.pause)
+        self.detach_btn=button("Odłącz konto",self.detach)
+        self.remove_btn=button("Usuń lokalne kopie…",lambda:self.change_mail(True))
+        for btn in (self.freeze,self.detach_btn,self.remove_btn):
+            btn.setAutoDefault(False)
+            bar.addWidget(btn)
+        self.table.setSelectionMode(QAbstractItemView.SingleSelection)
+        self.table.itemSelectionChanged.connect(self.update_buttons)
         bar.addStretch()
         bar.addWidget(button("Gotowe", self.accept))
         self.load()
 
     def load(self):
         rows = self.store.db.execute(
-            "SELECT * FROM office_inputs WHERE project=? ORDER BY id", (self.project,)
+            "SELECT id,kind,address,paused,status,last_run FROM office_inputs WHERE project=? ORDER BY id", (self.project,)
         ).fetchall()
+        self.table.clearSelection()
+        self.kept.setVisible(bool(mail_retention.drafts(self.store,self.project)))
+        self.retry.setVisible(bool(self.store.db.execute("SELECT 1 FROM mail_gc WHERE project=?",(self.project,)).fetchone()))
+        rows.extend(dict(id=idx,address=address,kind='archive',paused=1,last_run='')
+                    for idx,address in mail_retention.archives(self.store,self.project))
+        self.accounts={row['id']:row for row in rows}
         self.table.setRowCount(len(rows))
         for i, s in enumerate(rows):
             for j, text in enumerate(
                 (
                     s["address"],
                     (
-                        "Wstrzymano"
+                        "Odłączono · kopie lokalne" if s["kind"]=="archive" else "Wstrzymano"
                         if s["paused"]
                         else s["status"] or "Oczekuje na odczyt"
                     ),
@@ -1083,9 +1102,86 @@ class Connections(QDialog):
         if rows:
             self.table.selectRow(0)
 
+        self.update_buttons()
+
     def selected(self):
-        row = self.table.currentRow()
-        return self.table.item(row, 0).data(Qt.UserRole) if row >= 0 else None
+        items=self.table.selectedItems()
+        return items[0].data(Qt.UserRole) if items else None
+
+    def update_buttons(self):
+        row=self.accounts.get(self.selected()) if hasattr(self,'accounts') else None
+        kind=row['kind'] if row else None
+        self.freeze.setEnabled(bool(row and kind!='archive'))
+        self.freeze.setText('Wznów synchronizację' if row and row['paused'] and kind!='archive' else 'Wstrzymaj synchronizację')
+        self.detach_btn.setText('Odłącz folder' if kind=='folder' else 'Odłącz konto')
+        self.detach_btn.setEnabled(bool(row and kind!='archive'))
+        self.remove_btn.setEnabled(kind in ('google','gmail','archive'))
+
+    def show_kept(self):
+        from PySide6.QtWidgets import QPlainTextEdit
+        dlg=QDialog(self)
+        dlg.setWindowTitle("Zachowane szkice · treść bez załączników")
+        dlg.resize(590,410)
+        box=QVBoxLayout(dlg)
+        area=QPlainTextEdit()
+        area.setReadOnly(True)
+        area.setPlainText("\n\n──────────────\n\n".join(mail_retention.drafts(self.store,self.project)))
+        box.addWidget(area)
+        box.addWidget(button("Zamknij",dlg.accept))
+        dlg.exec()
+        dlg.deleteLater()
+
+    def retry_delete(self):
+        try:
+            left=mail_retention.cleanup(self.store,self.project)
+            self.load()
+            self.note.setText("Pozostałe pliki do usunięcia · "+str(left))
+        except Exception as exc:
+            self.note.setText(str(exc))
+
+    def change_mail(self,erase):
+        idx=self.selected()
+        if idx is None:return
+        if self.office.job:
+            self.office.job.stop.set()
+            self.note.setText("Zatrzymywanie odczytu. Ponów po zakończeniu synchronizacji.")
+            return
+        lock=QLockFile(str(self.store.home/"office-sync.lock"))
+        lock.setStaleLockTime(0)
+        if not lock.tryLock(0):
+            self.note.setText("Trwa odczyt poczty w innym oknie. Ponów za chwilę.")
+            return
+        try:
+            scope=mail_retention.inspect(self.store,self.project,idx)
+            n=len(scope.rows)-scope.protected
+            text=f"{scope.address}\n"
+            if erase:
+                text+=("Odłączę konto i usunę " if not scope.detached else "Usunę ")
+                text+=f"{n} lokalnych wiadomości wraz z ich indeksem i podpowiedziami. Do zwolnienia do {scope.bytes:,} B. "
+                text+=f"Pozostaną kopie dodane ręcznie, używane przez projekt lub inne konta ({scope.protected}). "
+                text+="Zachowam tekst ręcznych szkiców bez adresatów i załączników. Wyeksportowane pliki, osobne dokumenty, zapisy projektu i starsze kopie zapasowe pozostaną. Tej operacji nie można cofnąć."
+            else:
+                text+=f"Usunę zapisane dane logowania i zatrzymam pobieranie. Wiadomości w archiwum projektu ({len(scope.rows)}) pozostaną. Możesz je później usunąć osobno."
+            text+="\nNie zmieniam niczego na serwerze. Zgodę na dostęp możesz cofnąć w Google."
+            box=QMessageBox(QMessageBox.Warning,"Usuń lokalne kopie" if erase else "Odłącz konto","",parent=self)
+            box.setTextFormat(Qt.PlainText)
+            box.setText(text)
+            cancel=box.addButton("Anuluj",QMessageBox.RejectRole)
+            accept=box.addButton("Usuń kopie" if erase else "Odłącz konto",QMessageBox.DestructiveRole)
+            box.setDefaultButton(cancel)
+            box.setEscapeButton(cancel)
+            box.exec()
+            if box.clickedButton()!=accept:return
+            if self.office.w.project!=self.project:raise ValueError("Projekt się zmienił. Wybierz konto ponownie.")
+            pending=mail_retention.apply(self.store,scope,erase=erase)
+            self.office.sessions.pop(idx,None)
+            self.load()
+            self.note.setText(f"Usunięto z indeksu. Do ponownego usunięcia z dysku · {pending}" if pending else
+                              "Zaktualizowano archiwum projektu." if erase else "Odłączono konto. Kopie pozostały lokalnie.")
+        except Exception as exc:
+            self.note.setText(str(exc))
+        finally:
+            lock.unlock()
 
     def folder(self):
         from .first_run import choose_folder
@@ -1124,6 +1220,8 @@ class Connections(QDialog):
         idx = self.selected()
         if idx is None:
             return
+        if self.accounts[idx]["kind"]!="folder":
+            return self.change_mail(False)
         if self.office.job:
             self.office.job.stop.set()
             self.note.setText(

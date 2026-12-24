@@ -13,7 +13,7 @@ function Confirm-WallficeSignature([string]$Path) {
     if ($signature.SignerCertificate.Subject -cne $PublisherSubject) { throw "Inny wydawca pliku $Path" }
     if (!$signature.TimeStamperCertificate) { throw "Brak znacznika czasu dla $Path" }
     $version = (Get-Item -LiteralPath $Path).VersionInfo
-    if ($version.FileVersion -ne '3.0.0.2' -or $version.ProductVersion -ne '3.0.0.2' -or $version.ProductName -ne 'Wallfice') {
+    if ($version.FileVersion -ne '3.0.0.3' -or $version.ProductVersion -ne '3.0.0.3' -or $version.ProductName -ne 'Wallfice') {
         throw "Niezgodny produkt lub wersja w $Path"
     }
     Write-Host "Poprawny podpis $Path"

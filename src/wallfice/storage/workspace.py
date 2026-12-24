@@ -61,7 +61,8 @@ class Workspace:
         from wallfice.office.maildesk import SCHEMA as DESK_SCHEMA
         from wallfice.office.goals import SCHEMA as GOAL_SCHEMA
 
-        self.db.executescript(SCHEMA + CASE_SCHEMA + DESK_SCHEMA + GOAL_SCHEMA + project_facts.SCHEMA)
+        from wallfice.office.mail_retention import SCHEMA as RETENTION_SCHEMA
+        self.db.executescript(RETENTION_SCHEMA + SCHEMA + CASE_SCHEMA + DESK_SCHEMA + GOAL_SCHEMA + project_facts.SCHEMA)
         if version < 3:
             with self.db:
                 self.db.execute(
@@ -313,18 +314,23 @@ class Workspace:
             return "source"
 
     def ingest(self, p, doc, *, managed=False, in_transaction=False):
-        target = self.files / (doc["hash"] + doc["ext"])
-        if not target.exists():
-            with tempfile.NamedTemporaryFile(dir=self.files, delete=False) as t:
-                t.write(doc["data"])
-                name = t.name
-            os.replace(name, target)
         fact = (
             None if self.comparison_options(p).get("review_import") else recognize(doc)
         )
         with (nullcontext() if in_transaction else self.db):
+            # Serialize ownership checks with local mail cleanup.
+            if not self.db.in_transaction:
+                self.db.execute("BEGIN IMMEDIATE")
+            target = self.files / (doc["hash"] + doc["ext"])
+            if not target.exists():
+                with tempfile.NamedTemporaryFile(dir=self.files, delete=False) as t:
+                    t.write(doc["data"])
+                    name = t.name
+                os.replace(name, target)
             cur = self.db.execute(
-                "INSERT OR IGNORE INTO sources(project,hash,name,ext,meta,parts) VALUES(?,?,?,?,?,?)",
+                """INSERT OR IGNORE INTO sources(id,project,hash,name,ext,meta,parts)
+                VALUES(1+max(coalesce((SELECT max(id) FROM sources),0),
+                             coalesce((SELECT max(id) FROM retired_source),0)),?,?,?,?,?,?)""",
                 (
                     p,
                     doc["hash"],

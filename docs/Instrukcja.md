@@ -1,4 +1,4 @@
-# Wallfice 3.0.0.2 · test bez podpisu · Instrukcja
+# Wallfice 3.0.0.3 · test bez podpisu · Instrukcja
 
 [Pobierz program](../README.md) · [27 zrzutów ekranu](Galeria.md) · [Katalog narzędzi](Funkcje.md) · [Wyniki i ograniczenia](RELEASE.md)
 
@@ -242,3 +242,10 @@ Gdy model wysyła tekst, widać upływ czasu i liczbę znaków całej odpowiedzi
 ## Ceny i ilości w jednym poleceniu
 
 Możesz wpisać „Kosztorys, malowanie 20 m² po 40 zł, farba 5 l po 30 zł” albo „Kosztorys 20 m² malowania po 40 zł i 5 l farby po 30 zł”. W obu przykładach sprawdź dwie pozycje i łączną kwotę 950 zł. Sprawdź również, czy chodzi o ceny brutto. Oznacz ceny netto wprost. Przy niepełnym opisie, różnicy jednostek lub niejasnym rabacie skoryguj wiersze ręcznie przed użyciem wyniku.
+
+## Od materiałów do gotowych plików
+
+1. Dodaj plik do paska poleceń. Przy dłuższym tekście wpisz „AI: Prezentacja z fragmentów, 6 slajdów oraz DOCX”. Program wybierze zdania z różnych części materiału bez uruchamiania modelu. To wybór cytatów. Sprawdź ich kontekst w źródle.
+2. Jeśli zależy Ci na autorskim streszczeniu, wybierz krótki materiał i poproś o prezentację własnymi słowami z lokalnym modelem. Przejrzyj treść przed zapisaniem.
+3. W podglądzie kliknij „Popraw treść”. Zmiana nagłówka i własnego tekstu trafia do wszystkich zamówionych formatów. W trybie cytatów zmienisz tylko nagłówek. Zostawione w notatkach odwołanie ułatwia znalezienie źródła.
+4. Zatwierdź dopiero po przejrzeniu nowego podglądu. Możesz anulować i wrócić do polecenia. Po zmianie projektu albo źródeł przygotuj wynik ponownie.

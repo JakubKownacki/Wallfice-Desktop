@@ -1,6 +1,6 @@
 # Architektura Wallfice
 
-## Kompilacja 3.0.0.2
+## Kompilacja 3.0.0.3
 
 Obsługa korespondencji i porównania korzysta z jednego modułu word_exchange. Porównanie sprawdza tekst w sekcjach, a nie renderowane pola. Katalog mierzy bieżącą stronę, dialogi uwzględniają obszar ekranu. F1 otwiera dołączoną pomoc. Spis otwartych wymagań, osobno dla każdego zadania, znajduje się w [rejestrze](odbior/rejestr.csv). Niżej zachowano kontekst historyczny.
 

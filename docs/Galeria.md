@@ -1,6 +1,6 @@
 # Wallfice 3.0.0 RC7 · Galeria
 
-Galeria przedstawia wcześniejsze wydania. Widoki korespondencji, listy narzędzi, poczty i porównywania PDF zmieniły się w 3.0.0.2. Nowe ujęcia pochodzą z prób Qt i czekają na porównanie z wersją Windows.
+Galeria przedstawia wcześniejsze wydania. Widoki korespondencji, listy narzędzi, poczty i porównywania PDF zmieniły się w 3.0.0.3. Nowe ujęcia pochodzą z prób Qt i czekają na porównanie z wersją Windows.
 
 Poniższe 27 ekranów pochodzi z aplikacji uruchomionej na profilu testowym. Widać przykładowe dane pracowni. Wygląd kontrolek i czcionek w Windows może się różnić. Kliknij obraz, aby go powiększyć.
 

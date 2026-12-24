@@ -1,6 +1,6 @@
 # Wallfice 3.0.0 RC7 dla Windows x64
 
-## Budowana wersja 3.0.0, kompilacja Windows 3.0.0.2
+## Budowana wersja 3.0.0, kompilacja Windows 3.0.0.3
 
 Wersja do prób, bez podpisu. Przed zapisem korespondencji wybierz właściwy arkusz i sprawdź pisma w podglądzie. Raport zmian obejmuje nagłówki i stopki sekcji. W porównaniu PDF można przełączać dokumenty i zmienić krycie. F1 otwiera pomoc z dysku. Zapis kopii sprawdza dane przed nadaniem docelowej nazwy. Wersja publiczna pozostaje bez zmian. [Warunki publikacji i powrotu](odbior/WDROZENIE.md).
 

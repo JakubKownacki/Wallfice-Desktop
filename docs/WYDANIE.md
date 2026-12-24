@@ -1,6 +1,6 @@
 # Podpis wydania Windows
 
-**Kompilacja Windows 3.0.0.2 jest niepodpisana.** Szablony SignPath i weryfikator wersji mają ten sam numer. Dotychczasowy proces podpisywania obejmuje ściśle określone pliki. Przed publikacją uzgodnij z wydawcą także zakres podpisu kreatora i nośnika USB, przebuduj manifest po podpisaniu oraz ponów próby. [Procedura](odbior/WDROZENIE.md).
+**Kompilacja Windows 3.0.0.3 jest niepodpisana.** Szablony SignPath i weryfikator wersji mają ten sam numer. Dotychczasowy proces podpisywania obejmuje ściśle określone pliki. Przed publikacją uzgodnij z wydawcą także zakres podpisu kreatora i nośnika USB, przebuduj manifest po podpisaniu oraz ponów próby. [Procedura](odbior/WDROZENIE.md).
 
 **RC2 jest niepodpisane.** Poniżej opisano procedurę dla przyszłego podpisanego wydania. [Stan RC2](RELEASE.md) · [Budowanie RC2](BUILD.md)
 
