@@ -1,6 +1,6 @@
 # Security policy · Bezpieczeństwo
 
-Build 3.0.0.4 is unsigned and for testing only. The version alert for Pillow remains open even though the packaged runtime excludes both ImageMath modules. Use synthetic reproductions without credentials or personal documents. Keep existing signature and release checks enabled.
+Build 3.0.0.5 is unsigned and for testing only. The version alert for Pillow remains open even though the packaged runtime excludes both ImageMath modules. Use synthetic reproductions without credentials or personal documents. Keep existing signature and release checks enabled.
 
 **Polski** · Zgłoszenie na GitHubie może być publiczne. Nie dołączaj danych logowania, zrzutów z korespondencją, prywatnych dokumentów ani plików profilu. Jeśli na karcie [Security](https://github.com/JakubKownacki/Wallfice-Desktop/security) widzisz **Report a vulnerability**, użyj prywatnego formularza. Gdy tej opcji brak, [poproś o prywatny kanał kontaktu](https://github.com/JakubKownacki/Wallfice-Desktop/issues/new?title=Private%20security%20contact%20requested) bez ujawniania szczegółów. Powstrzymaj się od korzystania z podejrzanego pliku.
 

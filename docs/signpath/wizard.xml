@@ -1,6 +1,6 @@
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
   <zip-file>
-    <pe-file path="Wallfice-3.0.0-USB.exe" product-name="Wallfice" product-version="3.0.0.4" file-version="3.0.0.4">
+    <pe-file path="Wallfice-3.0.0-USB.exe" product-name="Wallfice" product-version="3.0.0.5" file-version="3.0.0.5">
       <authenticode-sign />
     </pe-file>
   </zip-file>

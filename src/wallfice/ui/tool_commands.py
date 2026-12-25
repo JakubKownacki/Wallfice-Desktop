@@ -35,33 +35,20 @@ def resolve(text,catalog):
         m=re.fullmatch(pattern,q.strip(' .!?'))
         if m and key in catalog:return key,label[m.start(1):m.end(1)] if m.groups() else ''
 
-def catalog_dialog(start):
-    from .launchpad import ALL
-    from PySide6.QtWidgets import QDialog,QVBoxLayout,QListWidget,QLineEdit,QDialogButtonBox
-    from .dom_widgets import label
-    dlg=QDialog(start);dlg.setWindowTitle('Polecenia AI');dlg.resize(620,520)
-    lay=QVBoxLayout(dlg)
-    lay.addWidget(label(f'Wybierz narzędzie · {len(ALL)}','heading'))
-    query=QLineEdit();query.setPlaceholderText('Filtruj po nazwie')
-    choices=QListWidget();arg=QLineEdit();arg.setPlaceholderText('Opcjonalnie · temat, tekst lub parametry')
-    for w in (query,choices,arg):lay.addWidget(w)
-    lay.addWidget(label('Wstaw polecenie i naciśnij Enter. Niektóre narzędzia zapytają o brakujące dane lub zgodę.','mini',True))
-    buttons=QDialogButtonBox(QDialogButtonBox.Ok|QDialogButtonBox.Cancel)
-    buttons.button(QDialogButtonBox.Ok).setText('Wstaw polecenie')
-    buttons.button(QDialogButtonBox.Cancel).setText('Anuluj')
-    lay.addWidget(buttons)
-    def refresh(q):
-        choices.clear()
-        choices.addItems(sorted((v for v in ALL.values() if all(t in norm(v) for t in norm(q).split())),key=norm))
-        choices.setCurrentRow(0)
-    query.textChanged.connect(refresh);refresh('')
-    choices.itemActivated.connect(lambda *_:dlg.accept())
-    buttons.accepted.connect(dlg.accept);buttons.rejected.connect(dlg.reject)
-    if dlg.exec() and choices.currentItem():
-        value='AI: '+choices.currentItem().text()+(' | '+arg.text() if arg.text().strip() else '')
-        if len(value)>start.input.maxLength():notice(start,'Skróć polecenie do 2000 znaków.')
-        else:start.input.setText(value);start.input.setFocus()
-    dlg.deleteLater()
+def catalog_dialog(start, key=None):
+    from .easy_start import Guide
+    dlg=Guide(start,key)
+    try:
+        if not dlg.exec() or not dlg.key:return
+        if dlg.insert:
+            start.input.setText(dlg.command())
+            start.input.setFocus()
+            return
+        if dlg.corrected and not confirm(start,'Otworzyć podpowiedziane narzędzie „'+dlg.title.text()+'”?'):
+            return
+        return execute(start,dlg.key,dlg.detail())
+    finally:
+        dlg.deleteLater()
 
 def execute(start,key,arg='',suggested=False):
     from .launchpad import ALL

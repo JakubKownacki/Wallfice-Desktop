@@ -1,6 +1,6 @@
 # Wallfice 3.0.0 RC7 na pendrivie
 
-**Kompilacja testowa 3.0.0.4.** Pobierz zestaw przygotowawczy z testu GitHub Actions. Skopiuj do wybranego folderu tylko Wallfice-Instaluj.exe z tego zestawu. Uruchom kreator na komputerze z internetem. Sprawdza plik i pobiera dziewięć części. Jeżeli suma jest błędna, odłóż wadliwy plik poza folder i ponów. Na odłączonym komputerze uruchom Wallfice-Instaluj.exe obok wszystkich części. Publiczny instalator z innej wersji nie pasuje. Adres v3.0.0 uruchomimy dopiero po zatwierdzeniu wydania. Poniższe odnośniki dotyczą wcześniejszego wydania.
+**Kompilacja testowa 3.0.0.5.** Pobierz zestaw przygotowawczy z testu GitHub Actions. Skopiuj do wybranego folderu tylko Wallfice-Instaluj.exe z tego zestawu. Uruchom kreator na komputerze z internetem. Sprawdza plik i pobiera dziewięć części. Jeżeli suma jest błędna, odłóż wadliwy plik poza folder i ponów. Na odłączonym komputerze uruchom Wallfice-Instaluj.exe obok wszystkich części. Publiczny instalator z innej wersji nie pasuje. Adres v3.0.0 uruchomimy dopiero po zatwierdzeniu wydania. Poniższe odnośniki dotyczą wcześniejszego wydania.
 
 **[Instaluj pełną wersję offline](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.7/Wallfice-3.0.0-USB.exe)** · Windows x64 · kreator 11,6 MB
 

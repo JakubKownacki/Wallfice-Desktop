@@ -13,7 +13,7 @@ $root = Join-Path $env:LOCALAPPDATA 'Programs/Wallfice/3.0.0'
 $registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Wallfice-3.0.0'
 if ((Test-Path $root) -or (Test-Path $registry)) { throw 'Wymagany czysty profil' }
 $file = (Resolve-Path $Installer).Path
-if ((Get-Item $file).VersionInfo.ProductVersion -ne '3.0.0.4') { throw 'Zła wersja instalatora' }
+if ((Get-Item $file).VersionInfo.ProductVersion -ne '3.0.0.5') { throw 'Zła wersja instalatora' }
 $env:WALLFICE_HOME = Join-Path $env:RUNNER_TEMP 'Próby użytkownika Łódź'
 $env:PYTHONIOENCODING = 'utf-8'
 $python = Join-Path $root 'runtime/python.exe'
@@ -71,7 +71,7 @@ public static class SetupButton {
 }
 if ($install.ExitCode -ne 0) { throw "Kod błędu instalacji $($install.ExitCode)" }
 if (!(Test-Path $registry) -or !(Test-Path $remove)) { throw 'Brak wpisu deinstalatora' }
-if ((Get-Item $exe).VersionInfo.ProductVersion -ne '3.0.0.4') { throw 'Zła wersja aplikacji' }
+if ((Get-Item $exe).VersionInfo.ProductVersion -ne '3.0.0.5') { throw 'Zła wersja aplikacji' }
 if ($SignedSource) {
     foreach ($name in @('Wallfice.exe','Odinstaluj.exe')) {
         $expectedHash = (Get-FileHash -LiteralPath (Join-Path $SignedSource $name) -Algorithm SHA256).Hash
@@ -109,7 +109,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Błędny zasób po instalacji' }
 # The separate Ubuntu regression job still covers Qt offscreen.
 $env:QT_QPA_PLATFORM = 'windows'
 try {
-    foreach ($case in @('test_mail_retention.py','test_review_exports.py','test_recording_release.py')) {
+    foreach ($case in @('test_mail_retention.py','test_review_exports.py','test_recording_release.py','test_easy_start.py')) {
         & $python -I -B -X utf8 (Join-Path $PSScriptRoot "../../tests/$case") -v
         if ($LASTEXITCODE -ne 0) {throw "Niepowodzenie testu $case"}
     }

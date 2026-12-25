@@ -100,7 +100,7 @@ class Designer(QWidget):
     def __init__(self,studio):
         super().__init__();self.studio=studio
         layout=QVBoxLayout(self);layout.setContentsMargins(0,0,0,0)
-        self.tabs=QTabWidget();self.tabs.setMaximumWidth(375);self.tabs.setMinimumWidth(275)
+        self.tabs=QTabWidget();self.tabs.setMaximumWidth(390);self.tabs.setMinimumWidth(300)
         self.inputs={};self.pause=True
         def panel(title):
             wrap=QScrollArea();wrap.setWidgetResizable(True);wrap.setFrameShape(QScrollArea.NoFrame)
@@ -111,7 +111,22 @@ class Designer(QWidget):
             if mult:
                 x=QPlainTextEdit();x.setFixedHeight(mult);x.setTabChangesFocus(True)
             else:x=edit();x.setMaxLength(185)
-            x.textChanged.connect(self.dirty);self.inputs[k]=x;v.addWidget(x)
+            x.setAccessibleName(name);x.textChanged.connect(self.dirty);self.inputs[k]=x;v.addWidget(x)
+        from .easy_start import ai_hint
+        v=panel('Start')
+        v.addWidget(label('Jaka to strona?', 'title', True))
+        v.addWidget(studio.prompt)
+        v.addWidget(btn('Wstaw przykład', studio.prompt.example, role='tag'))
+        v.addWidget(label('Rodzaj strony', 'accent'))
+        v.addWidget(studio.kind)
+        v.addWidget(label('Kolory', 'accent'))
+        v.addWidget(studio.palette)
+        v.addSpacing(6)
+        v.addWidget(btn('Zrób z AI',studio.ai,'MessagesSquare','go'))
+        v.addWidget(label(ai_hint(studio.s),'mini',True))
+        v.addWidget(btn('Utwórz z szablonu',studio.design,'Palette'))
+        v.addWidget(label('Szablon działa bez AI. Potem uzupełnij treść, układ i kontakt.','mini',True))
+        v.addStretch()
         v=panel('Treść')
         field(v,'brand','Nazwa');field(v,'line','Główny nagłówek',77);field(v,'intro','Wprowadzenie',116)
         field(v,'tag','Nadtytuł');field(v,'heading','Nazwa oferty')

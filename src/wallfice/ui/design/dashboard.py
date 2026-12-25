@@ -601,7 +601,7 @@ def navigation(h, root):
     h.search.setMaximumWidth(740)
     h.search.setMaxLength(2000)
     h.search.setPlaceholderText(
-        "Ctrl+K   ·   AI: stwórz prezentację o kosmosie, 15 slajdów"
+        "Ctrl+K   ·   Szukaj lub opisz, co chcesz stworzyć"
     )
     h.search.setAccessibleName("Szukaj plików, narzędzi i poleceń · Ctrl+K")
     h.search.addAction(glyph("Search", "#487789"), QLineEdit.LeadingPosition)
@@ -625,7 +625,9 @@ def navigation(h, root):
         ("Wróć do kart", lambda: h.change(False, False)),
     ]:
         menu.addAction(name, guarded(h, fn))
-    view.addLayout(row((h.search, 6), None, h.connection, h.options))
+    assistant = btn('Asystent',lambda:catalog(h),'MessagesSquare','go')
+    assistant.setToolTip('Wybierz zadanie i zobacz, jak zacząć')
+    view.addLayout(row((h.search, 6), assistant, h.connection, h.options))
     h.title = label("", "heading", True)
     view.addWidget(h.title)
     h.due = h.routes[5][0]

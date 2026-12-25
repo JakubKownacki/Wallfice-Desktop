@@ -51,12 +51,15 @@ class Studio(QWidget):
         self.mode=btn("Edytuj kod",self.toggle,"Braces")
         box.addLayout(row(label("Studio WWW","heading"),None,site_actions.menu(self),btn('Nowy',self.reset_project),btn("Otwórz",self.choose,"FolderOpen"),
             self.mode,btn("Sprawdź",self.audit,"ListChecks"),btn("Zapisz ZIP",self.export,"FileStack","go")))
-        self.prompt=QLineEdit();self.prompt.setPlaceholderText("Napisz, jaką stronę chcesz stworzyć…");self.prompt.setMaxLength(1400)
-        self.kind=QComboBox();self.kind.addItems(['Automatycznie']+list(sites.STYLES));self.kind.setAccessibleName("Rodzaj strony")
-        self.palette=QComboBox();self.palette.addItems(list(sites.PALETTES));self.palette.setAccessibleName("Kolory strony");self.palette.setMinimumWidth(117)
-        box.addLayout(row((self.prompt,1),self.kind,self.palette,btn("Utwórz",self.design,"Palette","go"),
-                          btn("Lokalne AI",self.ai,"MessagesSquare")))
-        self.prompt.returnPressed.connect(guarded(self,self.design))
+        from .easy_start import Brief
+        self.prompt=Brief('code')
+        self.applied_prompt=''
+        self.kind=QComboBox()
+        self.kind.addItems(['Automatycznie']+list(sites.STYLES))
+        self.kind.setAccessibleName("Rodzaj strony")
+        self.palette=QComboBox()
+        self.palette.addItems(list(sites.PALETTES))
+        self.palette.setAccessibleName("Kolory strony")
         self.search=QLineEdit();self.search.setPlaceholderText("Znajdź w kodzie");self.search.setClearButtonEnabled(True)
         self.rep=QLineEdit();self.rep.setPlaceholderText("Zamień na…")
         self.search.returnPressed.connect(self.find)
@@ -119,10 +122,10 @@ class Studio(QWidget):
         for f in list(self.edits):
             if f not in sites.FILES:
                 e=self.edits.pop(f);self.tabs.removeTab(self.tabs.indexOf(e));e.deleteLater()
-        self.prompt.clear();self.search.clear();self.rep.clear();self.palette.setCurrentIndex(0);self.kind.setCurrentIndex(0)
+        self.applied_prompt='';self.prompt.clear();self.search.clear();self.rep.clear();self.palette.setCurrentIndex(0);self.kind.setCurrentIndex(0)
         self.dirty=False;self.last=None;self.mail='';self.data=sites.plan('','Portfolio')
         self.manual_change=False;self.pages.setCurrentIndex(0);self.mode.setText('Edytuj kod')
-        self.designer.load(self.data,'');self.base=sites.render(self.data,'Sosna');self.set_files(self.base);self.prompt.setFocus()
+        self.designer.load(self.data,'');self.base=sites.render(self.data,'Sosna');self.set_files(self.base);self.designer.tabs.setCurrentIndex(0);self.prompt.setFocus()
     def editor(self,name):
         if name not in self.edits:
             edit=Source();self.edits[name]=edit;self.tabs.addTab(edit,name)
@@ -197,6 +200,8 @@ class Studio(QWidget):
         name=self.tabs.tabText(self.tabs.currentIndex())
         save(self,Path(name).stem,Path(name).suffix,self.tabs.currentWidget().toPlainText().encode('utf-8'))
     def export(self):
+        if self.prompt.text() and self.prompt.text()!=self.applied_prompt:
+            if not confirm(self,'Nowy opis nie został użyty. Zapisać stronę widoczną w podglądzie?'):return
         if not self.ensure():return
         self.snapshot()
         issues=webcraft.audit(self.files())
@@ -231,10 +236,27 @@ class Studio(QWidget):
         if mail is not None:self.mail=mail
         self.manual_change=False;self.pages.setCurrentIndex(0);self.mode.setText('Edytuj kod')
         self.designer.load(self.data,self.mail);self.set_files(new);self.dirty=True;self.snapshot()
-    def design(self):self.apply(sites.plan(self.prompt.text(),self.kind.currentText()),'')
+        self.applied_prompt=self.prompt.text()
+        self.designer.tabs.setCurrentIndex(1)
+        self.designer.preview.verticalScrollBar().setValue(0)
+        self.info.setText('Popraw tekst i kontakt. Sprawdź widok telefonu, potem wybierz „Zapisz ZIP”.')
+
+    def request(self):
+        text=self.prompt.text()
+        if len(text)>1400:
+            raise ValueError('Skróć opis strony do 1400 znaków.')
+        return text
+
+    def design(self):
+        self.apply(sites.plan(self.request(),self.kind.currentText()),'')
     def ai(self):
-        prompt=self.prompt.text().strip()
-        if not prompt:raise ValueError("Opisz stronę w polu na górze.")
+        prompt=self.request()
+        if not prompt:
+            self.designer.tabs.setCurrentIndex(0)
+            self.prompt.setFocus()
+            self.info.setText("Opisz stronę lub wybierz „Wstaw przykład”.")
+            return
+        before=(self.s.h.w.project,self.kind.currentText(),self.palette.currentText())
         style=sites.plan(prompt,self.kind.currentText())['_style']
         def job(engine,c,p):
             p('Opracowuję treść strony i trzy elementy oferty…')
@@ -254,7 +276,28 @@ class Studio(QWidget):
                 raise ValueError('Powtarzające się sekcje. Podaj więcej szczegółów o ofercie.')
             return result
         def done(data):
-            if self.s.windows.get('code') is self:guarded(self,lambda:self.apply(data,''))()
+            if self.s.windows.get('code') is not self:return
+            if before!=(self.s.h.w.project,self.kind.currentText(),self.palette.currentText()) or prompt!=self.prompt.text():
+                self.info.setText('Zmieniono projekt lub opis. Uruchom AI ponownie z bieżącymi danymi.')
+                return
+            dialog=QDialog(self)
+            dialog.setWindowTitle('Propozycja strony')
+            fit(dialog,570,460)
+            box=QVBoxLayout(dialog)
+            box.addWidget(label('Sprawdź treść przed wstawieniem','title',True))
+            view=QPlainTextEdit()
+            view.setReadOnly(True)
+            view.setPlainText('\n\n'.join(data[k] for k in sites.SCHEMA['required'] if data.get(k)))
+            box.addWidget(view)
+            buttons=QDialogButtonBox(QDialogButtonBox.Ok|QDialogButtonBox.Cancel)
+            buttons.button(QDialogButtonBox.Ok).setText('Wstaw do edytora')
+            buttons.button(QDialogButtonBox.Cancel).setText('Wróć do opisu')
+            buttons.accepted.connect(dialog.accept)
+            buttons.rejected.connect(dialog.reject)
+            box.addWidget(buttons)
+            if dialog.exec() and self.s.h.w.project==before[0]:
+                guarded(self,lambda:self.apply(data,''))()
+            dialog.deleteLater()
         dom_tools.ai(self.s.h,'Tworzenie strony',job,done)
     def find(self):
         e=self.tabs.currentWidget();q=self.search.text()

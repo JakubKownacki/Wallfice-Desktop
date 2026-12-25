@@ -1,6 +1,6 @@
 # Jak sprawdzić Wallfice 3.0.0 RC7
 
-## Odbiór 3.0.0.4
+## Odbiór 3.0.0.5
 
 [Wyniki i ograniczenia](odbior/README.md) · [Rejestr](odbior/rejestr.csv). Uruchom `scripts/review/suite.py` dwa razy w odrębnych katalogach. Na czystym profilu dodatkowo uruchom `scripts/review/word_cases.py` z pustym katalogiem wynikowym i `scripts/windows/check_documents.py`. Lokalna próba importu i odzyskania szkiców w `scripts/review/mail_3001.py` blokuje połączenia. `scripts/review/interop_3001.py` wymaga LibreOffice, Popplera, ReportLab i Tesseract z językiem angielskim. Narzędzia kontrolne pozostają poza paczką. Niżej podano wcześniejsze próby.
 

@@ -1,6 +1,22 @@
-# Wallfice 3.0.0.4 · test bez podpisu · Instrukcja
+# Wallfice 3.0.0.5 · test bez podpisu · Instrukcja
 
 [Pobierz program](../README.md) · [27 zrzutów ekranu](Galeria.md) · [Katalog narzędzi](Funkcje.md) · [Wyniki i ograniczenia](RELEASE.md)
+
+## Zacznij od Asystenta
+
+Obok wyszukiwarki wybierz **Asystent**. Wpisz zadanie, np. „chcę zrobić prezentację”, i sprawdź nazwę narzędzia. Dla każdej pozycji zobaczysz pierwszy krok i wymagania. Wybierz **Otwórz narzędzie**. Tam, gdzie widać pole na opis, możesz zmienić przykład. **Wstaw polecenie** przenosi tekst do wyszukiwarki bez uruchamiania działania. Przy niektórych zadaniach program poprosi o plik, zgodę lub ustawienie lokalnego modelu. Menu pod prawym przyciskiem myszy na kafelku otwiera też instrukcję dla wybranego narzędzia.
+
+### Prezentacja
+
+Podaj temat i odbiorców. Liczba slajdów z AI obejmuje okładkę. Po wybraniu **Zrób z AI** sprawdź fakty i zaznacz pola do wstawienia. Możesz też wkleić tytuł w pierwszym wierszu, poniżej podać po jednej notatce na slajd i wybrać **Ułóż slajdy z notatek**. Ta opcja nie potrzebuje modelu. W zakładce **Slajdy** dodasz i przestawisz slajdy, osobno wpisując nagłówek i treść. Zapisz plik PPTX lub projekt do dalszej pracy.
+
+### CV
+
+Opisz doświadczenie własnymi słowami lub wybierz wzór. W zakładce **Dane** uzupełnij imię, nazwisko i kontakt. W **Karierze** dodaj stanowiska i szkoły. Sprawdź daty, treść i podgląd każdej strony, a następnie użyj **Zapisz PDF**. Przycisk **Pomysł i AI** pozwala wrócić do opisu z zachowaniem zmian.
+
+### Studio WWW
+
+W zakładce **Start** wpisz nazwę i ofertę. Wybierz **Utwórz z szablonu** lub **Zrób z AI**. Propozycję AI możesz odrzucić przed wstawieniem. Uzupełnij tekst i kontakt. Zweryfikuj telefon i pełny widok w przeglądarce. **Zapisz ZIP** tworzy archiwum na dysku. Publikacja strony wymaga osobnego działania.
 
 ## Zanim zaczniesz
 

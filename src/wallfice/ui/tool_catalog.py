@@ -203,6 +203,8 @@ class Catalog(QWidget):
         root=QVBoxLayout(self);root.setContentsMargins(0,0,0,0);root.setSpacing(8)
         head=QHBoxLayout()
         head.addWidget(label('Wszystkie narzędzia','heading'),1)
+        from .tool_commands import catalog_dialog
+        head.addWidget(btn('Asystent',lambda:catalog_dialog(start),'MessagesSquare'))
         self.total=label('','mini');head.addWidget(self.total);root.addLayout(head)
         filters=QHBoxLayout()
         self.search=QLineEdit();self.search.setClearButtonEnabled(True)
@@ -283,6 +285,7 @@ class Catalog(QWidget):
         card = self.buttons[key]
         menu = QMenu(self)
         favorite = menu.addAction("Usuń z ulubionych" if card.star.isChecked() else "Dodaj do ulubionych")
+        guided = menu.addAction("Jak zacząć? Otwórz asystenta")
         slots = menu.addMenu("Szybkie działania na pulpicie")
         dashboard = self.start.dashboard
         choices = {}
@@ -294,6 +297,9 @@ class Catalog(QWidget):
         menu.deleteLater()
         if selected == favorite:
             self.toggle_favorite(key)
+        elif selected == guided:
+            from .tool_commands import catalog_dialog
+            catalog_dialog(self.start,key)
         elif selected in choices:
             i = choices[selected]
             dashboard.set_shortcut(key, i)

@@ -48,81 +48,111 @@ class Studio(QWidget):
         self.timer.timeout.connect(self.render)
         self.theme.currentIndexChanged.connect(self.change)
         root.addLayout(row(label('CV' if cv else 'Prezentacja','heading'),self.theme,None,
-            btn('Wczytaj',self.load),btn('Zapisz projekt',self.store),btn('PDF' if cv else 'PPTX',self.export,role='go')))
+            btn('Wczytaj',self.load),btn('Zapisz projekt',self.store),btn('Zapisz PDF' if cv else 'Zapisz PPTX',self.export,role='go')))
         main=QHBoxLayout()
         root.addLayout(main,1)
         self.work=QStackedWidget()
-        self.work.setMinimumWidth(310)
+        self.work.setMinimumWidth(318)
         self.work.setMaximumWidth(410)
         main.addWidget(self.work,2)
-        intro=QWidget()
-        stack=QVBoxLayout(intro)
+        from .easy_start import Brief, ai_hint, edit_entries, section, QTabWidget
+        self.editing=False
+        self.dirty=bool(source.strip())
+        intro=QScrollArea()
+        intro.setWidgetResizable(True)
+        intro.setFrameShape(QScrollArea.NoFrame)
+        start_page=QWidget()
+        start_page.setObjectName("proof")
+        intro.setWidget(start_page)
+        stack=QVBoxLayout(start_page)
+        stack.setContentsMargins(8,10,8,10)
+        stack.setSpacing(8)
         self.work.addWidget(intro)
-        stack.addStretch()
-        stack.addWidget(label('Od czego zaczynamy?','heading',True))
-        stack.addWidget(label('Po prawej widzisz przykład. Zmień styl na górze lub zacznij od własnych danych.','mini',True))
+        stack.addWidget(label('Opisz doświadczenie' if cv else 'Podaj temat', 'title', True))
+        self.source=Brief('cv' if cv else 'slides',source)
+        self.source.textChanged.connect(self.brief_changed)
+        stack.addWidget(self.source)
+        self.count=QSpinBox()
+        self.count.setRange(2,10)
+        self.count.setValue(5)
+        self.count.valueChanged.connect(self.brief_changed)
+        self.count.setAccessibleName('Liczba slajdów z okładką')
+        self.count.setToolTip('Liczba slajdów z AI, w tym okładka')
+        stack.addLayout(row(btn('Wstaw przykład',self.source.example,role='tag'),None,
+                            *([] if cv else ['Slajdy',self.count])))
+        self.hint=label(ai_hint(start),'mini',True)
+        stack.addWidget(btn('Zrób z AI', self.generate,'MessagesSquare','go'))
+        stack.addWidget(self.hint)
+        self.manual=btn('Wypełnij samodzielnie',lambda:self.begin(False))
+        stack.addWidget(self.manual)
+        if not cv:
+            self.notes=btn('Ułóż slajdy z notatek',self.from_notes)
+            self.notes.setToolTip('Pierwszy wiersz to tytuł, każdy następny to osobny slajd. Działa bez modelu.')
+            stack.addWidget(self.notes)
+        stack.addSpacing(10)
         self.sample=QComboBox()
         self.sample.setAccessibleName('Gotowy projekt')
         self.sample.addItems(self.examples.keys())
         self.sample.currentTextChanged.connect(self.pick)
-        stack.addWidget(label('Gotowy projekt','accent'))
-        stack.addWidget(self.sample)
-        stack.addSpacing(10)
-        stack.addWidget(btn('Zrób sam',lambda:self.begin(False),role='go'))
-        stack.addWidget(btn('Zrób z AI',lambda:self.begin(True)))
-        stack.addWidget(btn('Edytuj przykład',lambda:self.begin(False,True)))
-        stack.addWidget(btn('Prosty dokument DOCX' if cv else 'Klasyczny edytor',self.classic))
-        stack.addWidget(label('AI pracuje lokalnie i wymaga modelu GGUF. Szablony, podgląd i eksport działają bez niego.','mini',True))
+        self.templates=QWidget()
+        sample_box=QVBoxLayout(self.templates)
+        sample_box.setContentsMargins(0,0,0,0)
+        sample_box.addWidget(label('Gotowy wzór','accent'))
+        sample_box.addWidget(self.sample)
+        sample_box.addWidget(btn('Edytuj ten wzór',lambda:self.begin(False,True)))
+        stack.addWidget(self.templates)
         stack.addStretch()
-        scroll=QScrollArea()
-        scroll.setWidgetResizable(True)
-        self.work.addWidget(scroll)
-        form=QWidget()
-        scroll.setWidget(form)
-        col=QVBoxLayout(form)
-        self.use_ai=QCheckBox('Pomoc lokalnego AI')
-        col.addWidget(self.use_ai)
-        self.brief=QWidget()
-        opts=QVBoxLayout(self.brief)
-        opts.setContentsMargins(0,0,0,8)
-        self.source=QPlainTextEdit()
-        self.source.setMinimumHeight(124)
-        self.source.setPlaceholderText('Podaj rolę, prawdziwe doświadczenie i umiejętności. Pomiń dane kontaktowe.' if cv else 'Opisz temat i odbiorców. Wklej fakty do wykorzystania.')
-        self.source.setPlainText(source)
-        self.source.textChanged.connect(self.change)
-        opts.addWidget(self.source)
-        self.count=QSpinBox()
-        self.count.setRange(1,9)
-        self.count.setValue(4)
-        if not cv:opts.addLayout(row(label('Slajdy poza okładką'),self.count))
-        opts.addWidget(btn('Zaproponuj treść',self.generate,role='go'))
-        col.addWidget(self.brief)
-        self.use_ai.toggled.connect(self.brief.setVisible)
-        self.brief.hide()
-        self.order=QCheckBox('Wykształcenie przed doświadczeniem')
+        stack.addWidget(btn('Prosty dokument DOCX' if cv else 'Klasyczny edytor',self.classic))
+        self.edit=QWidget()
+        self.work.addWidget(self.edit)
+        editor=QVBoxLayout(self.edit)
+        editor.setContentsMargins(0,0,0,0)
+        editor.addLayout(row(btn('‹  Pomysł i AI',self.show_brief),None,label('Edycja','accent')))
+        self.sections=QTabWidget()
+        editor.addWidget(self.sections)
+        groups=(('Dane','Profil','Kariera','Inne') if cv else ('Okładka','Slajdy','Cytat'))
+        panels=[section(self.sections,title) for title in groups]
+        self.order=QCheckBox('Najpierw wykształcenie')
         if cv:
-            col.addLayout(row(btn('Wybierz zdjęcie',self.picture),btn('Użyj inicjałów',lambda:self.set_photo(b''))))
-            col.addWidget(self.order)
+            panels[0].addLayout(row(btn('Zdjęcie',self.picture),btn('Inicjały',lambda:self.set_photo(b''))))
+            panels[2].addWidget(self.order)
             self.order.toggled.connect(self.change)
         for key,title in self.fields.items():
+            idx=({'bio':1,'skills':1,'languages':1,'jobs':2,'school':2,'projects':3,'consent':3}
+                 if cv else {'quote':2,'author':2,'pages':1}).get(key,0)
+            col=panels[idx]
             col.addWidget(label(title,'accent'))
             if key in ('name','role','tag','period','author'):
                 edit=QLineEdit()
                 edit.setMaxLength(220)
             else:
                 edit=QPlainTextEdit()
+                edit.setTabChangesFocus(True)
                 edit.setMinimumHeight(260 if key=='pages' else 148 if key=='jobs' else 87)
                 edit.setMaximumHeight(edit.minimumHeight()+21)
-            if key in ('jobs','school'):
-                col.addWidget(label('Okres | Rola lub kierunek | Organizacja\nOpis poniżej. Pusty wiersz oddziela wpisy.','mini',True))
-            if key=='pages':
-                col.addWidget(label('Jeden slajd w wierszu. Oddziel nagłówek od treści znakiem |.','mini',True))
+            if key in ('pages','jobs','school'):
+                title_btn='Dodaj lub edytuj slajdy' if key=='pages' else 'Dodaj lub edytuj wpisy'
+                col.addWidget(btn(title_btn,lambda k=key:edit_entries(self,k),role='go'))
+                edit.hide()
+                toggle=btn('Pokaż tekst źródłowy',lambda:None)
+                toggle.setCheckable(True)
+                toggle.toggled.connect(edit.setVisible)
+                toggle.toggled.connect(lambda on,b=toggle:b.setText('Ukryj tekst źródłowy' if on else 'Pokaż tekst źródłowy'))
+                summary=label('','mini',True)
+                def update_count(w=edit,k=key,target=summary):
+                    from .easy_start import records
+                    n=len(records(w.toPlainText(),k))
+                    target.setText(('Slajdy po okładce' if k=='pages' else 'Liczba wpisów')+f'  ·  {n}')
+                edit.textChanged.connect(update_count)
+                update_count()
+                col.addWidget(summary)
+                col.addWidget(toggle)
             edit.setAccessibleName(title)
             edit.setPlaceholderText(self.example.get(key,'')[:96])
             edit.textChanged.connect(self.change)
             col.addWidget(edit)
             self.inputs[key]=edit
-        col.addStretch()
+        for panel in panels:panel.addStretch()
         stage=QVBoxLayout()
         main.addLayout(stage,4)
         self.view=QLabel()
@@ -134,7 +164,11 @@ class Studio(QWidget):
         stage.addWidget(self.view,1)
         self.status=label('','mini',True)
         self.status.setTextFormat(Qt.PlainText)
-        stage.addLayout(row(btn('‹',lambda:self.turn(-1)),(self.status,1),btn('›',lambda:self.turn(1))))
+        prev=btn('‹',lambda:self.turn(-1))
+        nxt=btn('›',lambda:self.turn(1))
+        prev.setAccessibleName('Poprzednia strona')
+        nxt.setAccessibleName('Następna strona')
+        stage.addLayout(row(prev,(self.status,1),nxt))
         if not cv:stage.addWidget(btn('Otwórz w edytorze slajdów',self.open_editor))
         self.render()
 
@@ -151,13 +185,45 @@ class Studio(QWidget):
         self.index=0
         self.render()
 
+    def brief_changed(self):
+        from .easy_start import ai_hint
+        self.dirty=True
+        self.hint.setText(ai_hint(self.s))
+
+    def from_notes(self):
+        from .easy_start import slide_notes
+        try:
+            values=slide_notes(self.source.text())
+            art.presentation(values,self.theme.currentText())
+        except ValueError as exc:
+            self.hint.setText(str(exc))
+            self.source.setFocus()
+            return
+        if self.editing and not confirm(self,'Zastąpić tytuł i slajdy treścią notatek?'):return
+        self.begin(False)
+        self.fill(values)
+        self.index=1
+        self.turn(0)
+        self.sections.setCurrentIndex(1)
+
+    def show_brief(self):
+        from .easy_start import ai_hint
+        self.hint.setText(ai_hint(self.s))
+        self.work.setCurrentIndex(0)
+        self.source.setFocus()
+
     def begin(self,ai,example=False):
+        if ai:
+            return self.show_brief()
         self.work.setCurrentIndex(1)
-        self.use_ai.setChecked(ai)
-        for k,w in self.inputs.items():w.setPlaceholderText(self.example.get(k,'')[:96])
-        self.fill(self.example if example else {})
-        self.dirty=False
-        (self.source if ai else self.inputs['name']).setFocus()
+        if not self.editing:
+            self.editing=True
+            self.templates.hide()
+            self.manual.setText('Wróć do edycji')
+            for k,w in self.inputs.items():w.setPlaceholderText(self.example.get(k,'')[:96])
+            self.fill(self.example if example else {})
+            self.dirty=bool(self.source.text() or example)
+        self.inputs['name'].setFocus()
 
     def set_photo(self,raw):
         self.photo=raw
@@ -179,11 +245,11 @@ class Studio(QWidget):
         self.render()
 
     def values(self):
-        if not self.work.currentIndex():return dict(self.example)
+        if not self.editing:return dict(self.example)
         return {k:(w.text() if isinstance(w,QLineEdit) else w.toPlainText()).strip() for k,w in self.inputs.items()}
 
     def change(self,*a):
-        self.dirty=bool(self.work.currentIndex())
+        self.dirty=self.dirty or self.editing or bool(self.source.text())
         self.timer.start(320)
 
     def render(self):
@@ -217,7 +283,7 @@ class Studio(QWidget):
                 p.scale(1.5,1.5)
                 draw(p,self.deck.slides[self.index],960,540,strict=True)
             finally:p.end()
-        self.status.setText(('Przykład   ·   ' if self.work.currentIndex()==0 else '')+f'{self.index+1} / {self.total}   ·   '+self.theme.currentText())
+        self.status.setText(('Przykład   ·   ' if not self.editing else '')+f'{self.index+1} / {self.total}   ·   '+self.theme.currentText())
         self.scale()
 
     def resizeEvent(self,ev):
@@ -231,7 +297,13 @@ class Studio(QWidget):
     def ready(self):
         self.render()
         if self.output is None:raise ValueError(self.status.text())
-        if not self.values().get('name'):raise ValueError('Wypełnij pierwsze pole.')
+        if not self.editing and self.source.text():
+            raise ValueError('Podgląd pokazuje wzór. Wybierz „Zrób z AI” albo wypełnij własny projekt przed eksportem.')
+        if not self.values().get('name'):
+            self.begin(False)
+            self.sections.setCurrentIndex(0)
+            self.inputs['name'].setFocus()
+            raise ValueError('Wpisz imię i nazwisko.' if self.cv else 'Wpisz tytuł prezentacji.')
         if not self.values().get('quote') and self.values().get('author'):
             raise ValueError('Dodaj cytat lub usuń jego podpis.')
 
@@ -251,7 +323,9 @@ class Studio(QWidget):
         self.showMinimized()
 
     def store(self):
-        doc=dict(format='Wallfice Studio 1',theme=self.theme.currentText(),fields=self.values(),
+        fields=self.values() if self.editing or not self.source.text() else {k:'' for k in self.inputs}
+        doc=dict(format='Wallfice Studio 1',theme=self.theme.currentText(),fields=fields,
+                 count=self.count.value(),
                  photo=base64.b64encode(self.photo).decode(),order=self.order.isChecked(),source=self.source.toPlainText())
         raw=json.dumps(doc,ensure_ascii=False).encode()
         if len(raw)>6000000:raise ValueError('Zbyt duży projekt.')
@@ -277,8 +351,13 @@ class Studio(QWidget):
                 im.load()
                 photo=quick.encode(im.convert('RGB'),'JPEG',quality=94)
         self.work.setCurrentIndex(1)
-        self.use_ai.setChecked(bool(doc['source']))
+        self.editing=True
+        self.templates.hide()
+        self.manual.setText('Wróć do edycji')
+        self.sections.setCurrentIndex(0)
         self.source.setPlainText(doc['source'])
+        count=doc.get('count',5)
+        self.count.setValue(count if type(count)==int and 2<=count<=10 else 5)
         self.theme.setCurrentText(doc['theme'])
         self.order.setChecked(bool(doc.get('order')))
         self.photo=photo
@@ -288,32 +367,49 @@ class Studio(QWidget):
     def generate(self):
         from .dom_tools import ai
         source=self.source.toPlainText().strip()
-        if not source or len(source)>4500:raise ValueError('Podaj od 1 do 4500 znaków.')
-        cv,count=self.cv,self.count.value()
+        if not source or len(source)>4500:
+            self.hint.setText('Opisz pomysł lub wstaw przykład.' if not source else 'Skróć opis do 4500 znaków.')
+            self.source.setFocus()
+            return
+        cv,count=self.cv,self.count.value()-1
+        if self.project!=self.s.h.w.project:raise ValueError('Wróć do projektu, w którym otwarto kreator.')
         def job(engine,c,p):return art.suggest(engine,source,cv,count,c,p)
         def done(data):
             from shiboken6 import isValid
             if not isValid(self) or self.s.h.w.project!=self.project:return
+            if self.source.text()!=source:
+                self.hint.setText('Opis zmienił się w trakcie pracy. Uruchom AI ponownie z nową treścią.')
+                return
             dlg=QDialog(self)
             dlg.setWindowTitle('Sprawdź treści AI przed wstawieniem')
             dlg.resize(624,540)
             lay=QVBoxLayout(dlg)
             lay.addWidget(label('Zaznacz pola, które chcesz zastąpić. Sprawdź fakty i nazwy.','title',True))
             checks={}
-            old=self.values()
+            old=self.values() if self.editing else {}
             for k,v in data.items():
                 checks[k]=QCheckBox(self.fields[k])
-                checks[k].setChecked(not old[k])
+                checks[k].setChecked(not old.get(k))
                 lay.addWidget(checks[k])
             text=QPlainTextEdit()
             text.setReadOnly(True)
             text.setPlainText('\n\n'.join(self.fields[k].upper()+'\n'+v for k,v in data.items()))
             lay.addWidget(text)
             buttons=QDialogButtonBox(QDialogButtonBox.Ok|QDialogButtonBox.Cancel)
+            buttons.button(QDialogButtonBox.Ok).setText('Wstaw wybrane')
+            buttons.button(QDialogButtonBox.Cancel).setText('Anuluj')
             buttons.accepted.connect(dlg.accept)
             buttons.rejected.connect(dlg.reject)
             lay.addWidget(buttons)
-            if dlg.exec():self.fill({k:v for k,v in data.items() if checks[k].isChecked()})
+            accepted=dlg.exec()
+            chosen={k:v for k,v in data.items() if checks[k].isChecked()}
+            if accepted and chosen and self.project==self.s.h.w.project:
+                self.begin(False)
+                self.fill(chosen)
+                self.sections.setCurrentIndex(0 if cv else 1)
+                if not cv and 'pages' in chosen:
+                    self.index=1
+                    self.turn(0)
             dlg.deleteLater()
         ai(self.s.h,'Projekt CV' if cv else 'Plan prezentacji',job,done)
 

@@ -1,0 +1,162 @@
+"""Guided entry, real document exports and explicit acceptance of model proposals."""
+from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QApplication, QWidget, QLineEdit, QDialog
+from pptx import Presentation
+from pypdf import PdfReader
+
+from wallfice.storage.workspace import Workspace
+from wallfice.ui import atelier, site_studio, easy_start as easy, tool_commands
+from wallfice.ui.launchpad import ALL
+
+
+class StartTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app=QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        tmp=TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root=Path(tmp.name)
+        s=self.s=QWidget()
+        s.h=SimpleNamespace(w=s)
+        s.project=1
+        s.store=Workspace(self.root/'home')
+        self.addCleanup(s.store.db.close)
+        s.windows={}
+        s.paths=[]
+        s.input=QLineEdit(s)
+        s.input.setMaxLength(2000)
+        self.addCleanup(s.deleteLater)
+
+    def test_entire_guide(self):
+        guide=easy.Guide(self.s)
+        self.assertEqual(len(guide.keys),119)
+        self.assertEqual(set(guide.keys),set(ALL))
+        for index,key in enumerate(guide.keys):
+            guide.list.setCurrentRow(index)
+            self.assertTrue(guide.step.text())
+            self.assertTrue(guide.needs.text())
+            self.assertEqual(tool_commands.resolve(guide.command(),ALL),(key,''))
+            if key in easy.SAMPLES:
+                guide.fill()
+                self.assertTrue(guide.detail())
+                self.assertEqual(tool_commands.resolve(guide.command(),ALL)[0],key)
+        guide.search.setText('chcę zrobić prezentację')
+        self.assertIn('slides',guide.keys)
+        guide.search.setText('qzxv123785')
+        self.assertFalse(guide.open.isEnabled())
+        guide.search.clear()
+        guide.list.setCurrentRow(guide.keys.index('cv'))
+        self.assertEqual(guide.text.toPlainText(),easy.SAMPLES['cv'][1])
+        guide.list.setCurrentRow(guide.keys.index('phone'))
+        self.assertFalse(guide.detail())
+
+    def test_direct_and_insert(self):
+        def choose():
+            dialog=self.app.activeModalWidget()
+            dialog.open.click()
+        QTimer.singleShot(60,choose)
+        with patch.object(tool_commands,'execute') as execute:
+            tool_commands.catalog_dialog(self.s,'code')
+            execute.assert_called_once_with(self.s,'code','')
+        QTimer.singleShot(60,lambda:self.app.activeModalWidget().copy.click())
+        with patch.object(tool_commands,'execute') as execute:
+            tool_commands.catalog_dialog(self.s,'cv')
+            execute.assert_not_called()
+        self.assertEqual(self.s.input.text(),'AI: '+ALL['cv'])
+
+    def test_notes_to_real_pptx(self):
+        w=atelier.Studio(self.s,False)
+        w.source.setPlainText('Woda w mieście\nOgród: Posadź rośliny.\nDeszcz — Zbieraj deszczówkę.')
+        w.from_notes()
+        self.assertEqual(w.total,3)
+        with patch.object(atelier,'save') as save:
+            w.export()
+        slides=Presentation(BytesIO(save.call_args.args[-1])).slides
+        self.assertEqual(len(slides),3)
+        self.assertTrue(any('Zbieraj deszczówkę.' in getattr(s,'text','') for s in slides[2].shapes))
+        before=w.values()
+        w.show_brief()
+        w.begin(False)
+        self.assertEqual(w.values(),before)
+        w.show_brief()
+        w.source.setPlainText('Pojedynczy tytuł')
+        w.from_notes()
+        self.assertEqual(w.values(),before)
+        self.assertIn('wierszu',w.hint.text())
+
+    def test_new_existing_entries_and_order(self):
+        w=easy.Entries(self.s,'pages','A | Jeden\nB | Dwa')
+        w.move(1)
+        w.fields[0].setText('Z')
+        self.assertEqual(w.items,['B | Dwa','Z | Jeden'])
+        w.append()
+        w.accept()
+        self.assertFalse(w.result())
+        w.remove()
+        w.accept()
+        self.assertEqual(w.result(),QDialog.Accepted)
+        row=easy.Entries(self.s,'jobs','')
+        for field,value in zip(row.fields,('2021','Grafik','Pracownia')):
+            field.setText(value)
+        row.body.setPlainText('Przygotowanie publikacji.')
+        self.assertEqual(row.items,['2021 | Grafik | Pracownia\nPrzygotowanie publikacji.'])
+        cv=atelier.Studio(self.s,True)
+        cv.begin(False)
+        cv.fill({'name':'Ala Maj','jobs':row.items[0]})
+        with patch.object(atelier,'save') as save:
+            cv.export()
+        self.assertTrue(PdfReader(BytesIO(save.call_args.args[-1])).pages)
+
+    def test_example_not_exported_instead_of_prompt(self):
+        w=atelier.Studio(self.s,False)
+        w.source.example()
+        with self.assertRaisesRegex(ValueError,'wzór'):
+            w.ready()
+
+    def test_review_is_required(self):
+        w=atelier.Studio(self.s,False)
+        w.source.example()
+        proposal={'name':'Ogród','pages':'Miejsce | Wybierz balkon.'}
+        with patch('wallfice.ui.dom_tools.ai',side_effect=lambda h,t,job,done:done(proposal)):
+            QTimer.singleShot(60,lambda:self.app.activeModalWidget().reject())
+            w.generate()
+            self.assertFalse(w.editing)
+            QTimer.singleShot(60,lambda:self.app.activeModalWidget().accept())
+            w.generate()
+            self.assertEqual(w.values()['name'],'Ogród')
+            self.assertEqual(w.total,2)
+
+    def test_site_design_review_and_zip(self):
+        w=site_studio.Studio(self.s)
+        self.s.windows['code']=w
+        w.prompt.example()
+        original=w.files()
+        proposal=site_studio.sites.plan(w.prompt.text())
+        with patch('wallfice.ui.dom_tools.ai',side_effect=lambda h,t,job,done:done(proposal)):
+            QTimer.singleShot(60,lambda:self.app.activeModalWidget().reject())
+            w.ai()
+        self.assertEqual(original,w.files())
+        w.design()
+        self.assertEqual(w.designer.tabs.currentIndex(),1)
+        self.assertEqual(w.data['brand'],'Poranna')
+        self.assertIn('Poranna',w.files()['index.html'])
+        with patch.object(site_studio,'save') as save, patch.object(site_studio,'confirm',return_value=True):
+            w.export()
+        with ZipFile(BytesIO(save.call_args.args[-1])) as z:
+            self.assertIn(b'Poranna',z.read('index.html'))
+        self.assertTrue(w.ensure())
+        w.timer.stop()
+
+
+if __name__=='__main__':
+    unittest.main()
