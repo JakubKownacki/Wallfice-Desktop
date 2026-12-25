@@ -1,0 +1,58 @@
+﻿Ścieżka,Rodzaj,Obszar,Dodano wierszy,Usunięto wierszy
+.github/workflows/validate-3001.yml,zmiana w 3.0.0.7,Instalacja i podpis,8,8
+.github/workflows/windows.yml,zmiana w 3.0.0.7,Instalacja i podpis,39,5
+.gitignore,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,0
+PRIVACY.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+README.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+SECURITY.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+Start-tutaj-3.0.txt,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",5,1
+docs/BUILD.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/Funkcje.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/Galeria.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/Instrukcja.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",17,1
+docs/PLAN.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/PRIVACY.en.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/PRIVACY.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/Poczta.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/README.en.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/RELEASE.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/TESTY.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/USB.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/WYDANIE.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",5,7
+docs/Zaleznosci.md,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+docs/signpath/installer.xml,zmiana w 3.0.0.7,Instalacja i podpis,5,2
+docs/signpath/parts.xml,zmiana w 3.0.0.7,Instalacja i podpis,2,2
+docs/signpath/wizard.xml,zmiana w 3.0.0.7,Instalacja i podpis,7,0
+scripts/review/check.py,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",4,3
+scripts/review/site_catalog.py,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+scripts/windows/USB.nsi,zmiana w 3.0.0.7,Instalacja i podpis,17,5
+scripts/windows/Wallfice.nsi,zmiana w 3.0.0.7,Instalacja i podpis,12,4
+scripts/windows/build_installer.py,zmiana w 3.0.0.7,Instalacja i podpis,5,4
+scripts/windows/build_msix.py,zmiana w 3.0.0.7,Instalacja i podpis,1,1
+scripts/windows/check_signed_extras.ps1,zmiana w 3.0.0.7,Instalacja i podpis,58,0
+scripts/windows/check_upgrade.ps1,zmiana w 3.0.0.7,Instalacja i podpis,1,1
+scripts/windows/launcher.rc,zmiana w 3.0.0.7,Instalacja i podpis,4,4
+scripts/windows/offline_help.py,zmiana w 3.0.0.7,Instalacja i podpis,2,2
+scripts/windows/test_setup.ps1,zmiana w 3.0.0.7,Instalacja i podpis,3,3
+scripts/windows/verify_signed.ps1,zmiana w 3.0.0.7,Instalacja i podpis,13,3
+src/wallfice/ui/atelier.py,zmiana w 3.0.0.7,Asystent i kreatory,165,68
+src/wallfice/ui/design/dashboard.py,zmiana w 3.0.0.7,Asystent i kreatory,5,3
+src/wallfice/ui/design/theme.py,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",2,2
+src/wallfice/ui/easy_start.py,zmiana w 3.0.0.7,Asystent i kreatory,452,0
+src/wallfice/ui/media_lab.py,zmiana w 3.0.0.7,Nagrania,14,8
+src/wallfice/ui/offline_help.py,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+src/wallfice/ui/site_panels.py,zmiana w 3.0.0.7,Asystent i kreatory,19,3
+src/wallfice/ui/site_studio.py,zmiana w 3.0.0.7,Asystent i kreatory,60,16
+src/wallfice/ui/tool_catalog.py,zmiana w 3.0.0.7,Asystent i kreatory,9,1
+src/wallfice/ui/tool_commands.py,zmiana w 3.0.0.7,Asystent i kreatory,14,27
+tests/test_easy_start.py,zmiana w 3.0.0.7,Asystent i kreatory,192,0
+tests/test_msix16.py,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",1,1
+tests/test_recording_release.py,zmiana w 3.0.0.7,Nagrania,89,0
+tests/test_release_assembly.py,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",17,1
+tests/test_shipping.py,zmiana w 3.0.0.7,"Numer wersji, instrukcje i weryfikacja",68,0
+tools/assemble_verified.py,zmiana w 3.0.0.7,Instalacja i podpis,13,2
+tools/build.py,zmiana w 3.0.0.7,Instalacja i podpis,1,1
+tools/build_desktop.py,zmiana w 3.0.0.7,Instalacja i podpis,10,7
+tools/preview_rc4.py,zmiana w 3.0.0.7,Instalacja i podpis,74,38
+tools/repack.py,zmiana w 3.0.0.7,Instalacja i podpis,11,1
+tools/shipping.py,zmiana w 3.0.0.7,Instalacja i podpis,86,0

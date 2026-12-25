@@ -1,0 +1,1269 @@
+﻿ID,Plik,Wiersz,Metoda,Wywołanie,Tekst statyczny lub argument,Status,Powód
+A0001,src/wallfice/ui/agenda.py,49,__init__,btn,'Folder terminów',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0002,src/wallfice/ui/agenda.py,49,__init__,btn,'Zapisz ICS',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0003,src/wallfice/ui/agenda.py,49,__init__,btn,'Odczytaj plik',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0004,src/wallfice/ui/agenda.py,49,__init__,btn,'Dodaj termin',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0005,src/wallfice/ui/agenda.py,51,__init__,btn,'Dzisiaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0006,src/wallfice/ui/agenda.py,52,__init__,btn,'Zaległe',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0007,src/wallfice/ui/agenda.py,57,__init__,btn,'Dziś',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0008,src/wallfice/ui/agenda.py,57,__init__,btn,'Ten miesiąc',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0009,src/wallfice/ui/agenda.py,57,__init__,btn,'Cała lista',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0010,src/wallfice/ui/agenda.py,64,__init__,btn,'Harmonogram Windows',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0011,src/wallfice/ui/agenda.py,71,__init__,btn,'Odłóż',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0012,src/wallfice/ui/agenda.py,76,__init__,addAction,text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0013,src/wallfice/ui/agenda.py,77,__init__,btn,'Edytuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0014,src/wallfice/ui/agenda.py,78,__init__,btn,'Zakończ / wznów',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0015,src/wallfice/ui/agenda.py,78,__init__,btn,'Usuń datę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0016,src/wallfice/ui/agenda.py,234,proposals,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0017,src/wallfice/ui/agenda.py,234,proposals,btn,'Dodaj zaznaczone',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0018,src/wallfice/ui/agenda.py,234,proposals,btn,'Sprawdź wybrany',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0019,src/wallfice/ui/agenda.py,259,form,btn,'',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0020,src/wallfice/ui/agenda.py,305,form,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0021,src/wallfice/ui/agenda.py,305,form,btn,'Zapisz termin',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0022,src/wallfice/ui/assist_home.py,40,results,btn,'Pokaż folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0023,src/wallfice/ui/assist_home.py,40,results,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0024,src/wallfice/ui/assist_home.py,43,results,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0025,src/wallfice/ui/assist_home.py,43,results,btn,'Wybierz miejsce kopii…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0026,src/wallfice/ui/assist_home.py,135,tomorrow,btn,"'Wróć do zapisanych kart  ·  ' + ', '.join((a['title'][:30] for a in prev['tabs'][:3]))",NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0027,src/wallfice/ui/assist_home.py,136,tomorrow,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0028,src/wallfice/ui/assist_home.py,136,tomorrow,btn,'Zapamiętaj bieżące karty i notatkę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0029,src/wallfice/ui/assist_home.py,159,visit,btn,'Dodaj pliki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0030,src/wallfice/ui/assist_home.py,159,visit,btn,'Do kalendarza…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0031,src/wallfice/ui/assist_home.py,159,visit,btn,'Zapisz teczkę…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0032,src/wallfice/ui/assist_home.py,174,returns,btn,'Pokaż folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0033,src/wallfice/ui/assist_home.py,174,returns,btn,'Przypomnienie…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0034,src/wallfice/ui/assist_home.py,174,returns,btn,'Zapisz szkic',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0035,src/wallfice/ui/assist_home.py,191,explain,btn,'Odczytaj zrzut',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0036,src/wallfice/ui/assist_home.py,191,explain,btn,'Wyjaśnij z AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0037,src/wallfice/ui/assist_home.py,191,explain,btn,'Rozpoznaj błąd',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0038,src/wallfice/ui/atelier.py,52,__init__,btn,'Wczytaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0039,src/wallfice/ui/atelier.py,52,__init__,btn,'Zapisz projekt',CZĘŚCIOWO DZIAŁA,"tests/test_easy_start.xml, flow2.log"
+A1280,src/wallfice/ui/atelier.py,52,__init__,btn,'Zapisz PDF' if cv else 'Zapisz PPTX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1281,src/wallfice/ui/atelier.py,82,__init__,btn,'Wstaw przykład',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0042,src/wallfice/ui/atelier.py,85,__init__,btn,'Zrób z AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1282,src/wallfice/ui/atelier.py,87,__init__,btn,'Wypełnij samodzielnie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1283,src/wallfice/ui/atelier.py,90,__init__,btn,'Ułóż slajdy z notatek',CZĘŚCIOWO DZIAŁA,"tests/test_easy_start.xml, flow2.log"
+A1284,src/wallfice/ui/atelier.py,103,__init__,btn,'Edytuj ten wzór',CZĘŚCIOWO DZIAŁA,"tests/test_easy_start.xml, flow2.log"
+A0044,src/wallfice/ui/atelier.py,106,__init__,btn,'Prosty dokument DOCX' if cv else 'Klasyczny edytor',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1285,src/wallfice/ui/atelier.py,111,__init__,btn,'‹  Pomysł i AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1286,src/wallfice/ui/atelier.py,118,__init__,btn,'Zdjęcie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1287,src/wallfice/ui/atelier.py,118,__init__,btn,'Inicjały',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1288,src/wallfice/ui/atelier.py,136,__init__,btn,title_btn,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1289,src/wallfice/ui/atelier.py,138,__init__,btn,'Pokaż tekst źródłowy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0048,src/wallfice/ui/atelier.py,168,__init__,btn,'‹',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0049,src/wallfice/ui/atelier.py,169,__init__,btn,'›',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0050,src/wallfice/ui/atelier.py,173,__init__,btn,'Otwórz w edytorze slajdów',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0051,src/wallfice/ui/atelier.py,399,done,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1290,src/wallfice/ui/atelier.py,400,done,button,QDialogButtonBox.Ok,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1291,src/wallfice/ui/atelier.py,401,done,button,QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0052,src/wallfice/ui/automation.py,67,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0053,src/wallfice/ui/automation.py,91,page,addTab,widget,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0054,src/wallfice/ui/automation.py,99,line,btn,text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0055,src/wallfice/ui/background.py,29,minimize,addAction,'Otwórz Wallfice',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0056,src/wallfice/ui/background.py,30,minimize,addAction,'Wstrzymaj odczyt i reguły',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0057,src/wallfice/ui/background.py,33,minimize,addAction,'Zakończ Wallfice',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0058,src/wallfice/ui/book_map.py,42,browse,btn,'Wróć',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0059,src/wallfice/ui/book_map.py,42,browse,btn,'Przejdź do tekstu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0060,src/wallfice/ui/briefs.py,43,__init__,btn,'Wróć do plików',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0061,src/wallfice/ui/briefs.py,44,__init__,btn,'Zapisz kopię',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0062,src/wallfice/ui/briefs.py,45,__init__,btn,'Dalej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0063,src/wallfice/ui/briefs.py,59,pick_page,btn,'Dodaj folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0064,src/wallfice/ui/briefs.py,59,pick_page,btn,'Dodaj pliki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0065,src/wallfice/ui/briefs.py,59,pick_page,btn,'Wyczyść',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0066,src/wallfice/ui/briefs.py,70,pick_page,btn,'Dodaj dwie wersje przykładowe',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0067,src/wallfice/ui/briefs.py,71,pick_page,btn,'Zacznij bez wzoru',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0068,src/wallfice/ui/briefs.py,82,review_page,btn,'Użyj fragmentu w polu…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0069,src/wallfice/ui/briefs.py,84,review_page,btn,'Zobacz rozbieżności i pominięcia',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0070,src/wallfice/ui/briefs.py,91,review_page,btn,'Dobierz cytaty lokalnym AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0071,src/wallfice/ui/briefs.py,91,review_page,btn,'Przywróć wybór',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0072,src/wallfice/ui/briefs.py,97,review_page,btn,'Co sprawdzić przed podpisaniem?',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0073,src/wallfice/ui/briefs.py,213,display,btn,'Źródła…' if candidates else 'Wpisz…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0074,src/wallfice/ui/briefs.py,303,details,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0075,src/wallfice/ui/caption_studio.py,56,export_button,btn,'Zapisz jako',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0076,src/wallfice/ui/caption_studio.py,73,export_button,addAction,kind.upper() + '   ·   ' + desc,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0077,src/wallfice/ui/caption_studio.py,76,export_button,addAction,k.upper() + '   ·   ' + n,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0078,src/wallfice/ui/caption_studio.py,96,__init__,btn,'Rozpoznaj i przetłumacz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0079,src/wallfice/ui/caption_studio.py,102,__init__,btn,'Dodaj wiersz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0080,src/wallfice/ui/caption_studio.py,102,__init__,btn,'Usuń',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0081,src/wallfice/ui/caption_studio.py,103,__init__,btn,'PL → EN',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0082,src/wallfice/ui/caption_studio.py,103,__init__,btn,'EN → PL',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0083,src/wallfice/ui/caption_studio.py,125,__init__,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0084,src/wallfice/ui/caption_studio.py,126,__init__,btn,'Zastosuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0085,src/wallfice/ui/caption_studio.py,128,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0086,src/wallfice/ui/cart.py,129,orders,btn,'Dodaj pozycję',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0087,src/wallfice/ui/cart.py,130,orders,btn,'Usuń wiersz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0088,src/wallfice/ui/cart.py,131,orders,btn,'Przykład 10 palet',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0089,src/wallfice/ui/cart.py,134,orders,btn,'Porównaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0090,src/wallfice/ui/cart.py,135,orders,btn,'Utwórz arkusz z formułami',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0091,src/wallfice/ui/cart.py,138,orders,btn,'Prezentacja kosztów',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0092,src/wallfice/ui/cart.py,139,orders,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0093,src/wallfice/ui/commands_local.py,53,search,QShortcut,QKeySequence(seq),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0094,src/wallfice/ui/commands_local.py,67,setup,QShortcut,QKeySequence('Alt+Q'),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0095,src/wallfice/ui/comparison.py,41,btn,QPushButton,text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0096,src/wallfice/ui/comparison.py,206,settings,btn,'Wybierz GGUF…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0097,src/wallfice/ui/comparison.py,207,settings,btn,"'Pobierz model (2,50 GB)'",NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0098,src/wallfice/ui/comparison.py,209,settings,btn,'Sprawdź model',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0099,src/wallfice/ui/comparison.py,219,settings,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0100,src/wallfice/ui/comparison.py,245,choose_sources,btn,'Wszystkie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0101,src/wallfice/ui/comparison.py,246,choose_sources,btn,'Wyczyść',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0102,src/wallfice/ui/comparison.py,248,choose_sources,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0103,src/wallfice/ui/comparison.py,249,choose_sources,btn,'Analizuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0104,src/wallfice/ui/comparison.py,298,__init__,addTab,pane,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0105,src/wallfice/ui/comparison.py,362,__init__,addTab,cols,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0106,src/wallfice/ui/comparison.py,372,__init__,addTab,report,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0107,src/wallfice/ui/comparison.py,376,__init__,btn,'Odrzuć' if successful else 'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0108,src/wallfice/ui/comparison.py,377,__init__,btn,'Zastosuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0109,src/wallfice/ui/cross_office.py,50,inspect_pdf,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0110,src/wallfice/ui/cross_office.py,74,scan_table,btn,'Podgląd 100 wierszy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0111,src/wallfice/ui/cross_office.py,74,scan_table,btn,'Zapisz XLSX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0112,src/wallfice/ui/cross_office.py,131,word_review,btn,'Przejdź do akapitu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0113,src/wallfice/ui/customer.py,52,review,addTab,scroll,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0114,src/wallfice/ui/customer.py,59,review,addTab,text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0115,src/wallfice/ui/customer.py,76,review,btn,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0116,src/wallfice/ui/customer.py,80,review,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0117,src/wallfice/ui/daily.py,30,__init__,btn,text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0118,src/wallfice/ui/daily.py,37,__init__,btn,'Sprawdź',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0119,src/wallfice/ui/daily.py,168,library,addTab,tree,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0120,src/wallfice/ui/daily.py,198,library,btn,'Otwórz zaznaczony plik',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0121,src/wallfice/ui/daily.py,251,history,btn,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0122,src/wallfice/ui/daily.py,251,history,action,m,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0123,src/wallfice/ui/daily.py,301,privacy,btn,"'Ochrona, tryb offline, uprawnienia AI i szyfrowane kopie…'",NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0124,src/wallfice/ui/daily.py,302,privacy,btn,'Zarządzaj połączeniami i wstrzymaj odczyt',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0125,src/wallfice/ui/daily.py,303,privacy,btn,'Wyłącz analizę i usuń notatki AI…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0126,src/wallfice/ui/daily.py,409,yearly,btn,'Przelicz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0127,src/wallfice/ui/daily.py,410,yearly,btn,'Utwórz arkusz z wykresem i źródłami',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0128,src/wallfice/ui/delivery.py,30,__init__,button,'Nowa sprawa',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0129,src/wallfice/ui/delivery.py,31,__init__,button,'Dodaj pozycję',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0130,src/wallfice/ui/delivery.py,43,__init__,button,name,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0131,src/wallfice/ui/delivery.py,44,__init__,addTab,w,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0132,src/wallfice/ui/delivery.py,60,__init__,button,'Otwórz źródło',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0133,src/wallfice/ui/delivery.py,62,__init__,button,'Odśwież',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0134,src/wallfice/ui/delivery.py,63,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0135,src/wallfice/ui/delivery.py,81,button,btn,name,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0136,src/wallfice/ui/delivery.py,375,images,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0137,src/wallfice/ui/delivery.py,437,compare,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0138,src/wallfice/ui/delivery.py,565,split,button,'Podziel zaznaczony wiersz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0139,src/wallfice/ui/delivery.py,649,note,button,'Dyktuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0140,src/wallfice/ui/delivery.py,650,note,button,'Wczytaj WAV',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0141,src/wallfice/ui/delivery.py,650,note,button,'Wybierz model',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0142,src/wallfice/ui/delivery.py,670,note,btn,'Kopiuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0143,src/wallfice/ui/delivery.py,671,note,button,'Zapisz w wątku',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0144,src/wallfice/ui/delivery.py,672,note,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0145,src/wallfice/ui/delivery.py,697,qr,btn,'Kopiuj adres',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0146,src/wallfice/ui/delivery.py,698,qr,btn,'Zamknij i odwołaj kod',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0147,src/wallfice/ui/delivery.py,791,stats,button,'Otwórz wybraną sprawę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0148,src/wallfice/ui/delivery.py,792,stats,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0149,src/wallfice/ui/delivery_forms.py,45,buttons,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0150,src/wallfice/ui/delivery_forms.py,46,buttons,button,QDialogButtonBox.Ok,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0151,src/wallfice/ui/delivery_forms.py,47,buttons,button,QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0152,src/wallfice/ui/delivery_forms.py,156,message,QDialogButtonBox,QDialogButtonBox.Close,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0153,src/wallfice/ui/design/dashboard.py,153,__init__,btn,'Dostosuj pulpit',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0154,src/wallfice/ui/design/dashboard.py,154,__init__,btn,'Pomoc',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0155,src/wallfice/ui/design/dashboard.py,160,__init__,btn,'  Otwórz plik     ›',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0156,src/wallfice/ui/design/dashboard.py,166,__init__,btn,'  Utwórz projekt',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0157,src/wallfice/ui/design/dashboard.py,187,__init__,btn,' Wznów pracę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0158,src/wallfice/ui/design/dashboard.py,188,__init__,btn,'Zobacz wszystkie  ›',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0159,src/wallfice/ui/design/dashboard.py,199,__init__,btn,'•••',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0160,src/wallfice/ui/design/dashboard.py,213,__init__,btn,'Przypnij plik w widoku Pliki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0161,src/wallfice/ui/design/dashboard.py,219,__init__,btn,'Wznów ostatnią pracę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0162,src/wallfice/ui/design/dashboard.py,293,shortcuts,btn,text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0163,src/wallfice/ui/design/dashboard.py,354,customize,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0164,src/wallfice/ui/design/dashboard.py,354,customize,btn,'Zapisz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0165,src/wallfice/ui/design/dashboard.py,416,refresh,btn,'',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0166,src/wallfice/ui/design/dashboard.py,448,refresh_files,btn,ALL[k],NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0167,src/wallfice/ui/design/dashboard.py,449,refresh_files,btn,'Wybierz ulubione ★',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0168,src/wallfice/ui/design/dashboard.py,477,settings,btn,'Profil i szybkie działania pulpitu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0169,src/wallfice/ui/design/dashboard.py,478,settings,btn,'Profile skrótów i polecenia',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0170,src/wallfice/ui/design/dashboard.py,490,settings,btn,'Sprawdź zmiany w pakiecie firmowym',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0171,src/wallfice/ui/design/dashboard.py,493,settings,btn,'Sejf · szyfruj lub otwórz kopię',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0172,src/wallfice/ui/design/dashboard.py,495,settings,btn,metadata(key)[0],NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0173,src/wallfice/ui/design/dashboard.py,568,navigation,btn,name,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0174,src/wallfice/ui/design/dashboard.py,607,navigation,addAction,"glyph('Search', '#487789')",NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0175,src/wallfice/ui/design/dashboard.py,608,navigation,btn,'Praca lokalna',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0176,src/wallfice/ui/design/dashboard.py,611,navigation,btn,'•••',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0177,src/wallfice/ui/design/dashboard.py,627,navigation,addAction,name,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1292,src/wallfice/ui/design/dashboard.py,628,navigation,btn,'Asystent',CZĘŚCIOWO DZIAŁA,"tests/test_easy_start.xml, flow2.log"
+A0178,src/wallfice/ui/design/dashboard.py,649,navigation,QShortcut,QKeySequence(key),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0179,src/wallfice/ui/design/library.py,291,refresh,btn,'•••',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0180,src/wallfice/ui/design/library.py,339,menu,addAction,'Otwórz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0181,src/wallfice/ui/design/library.py,340,menu,addAction,'Odepnij' if key in pins else 'Przypnij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0182,src/wallfice/ui/design/library.py,342,menu,addAction,'Pokaż folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0183,src/wallfice/ui/design/library.py,350,menu,addAction,'Wskaż nowe położenie…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0184,src/wallfice/ui/design/library.py,352,menu,addAction,'Usuń z ostatnich…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0185,src/wallfice/ui/design/library.py,375,library,btn,'Odśwież',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0186,src/wallfice/ui/design/library.py,401,library,btn,'Otwórz plik',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0187,src/wallfice/ui/design/library.py,402,library,btn,'Materiały projektu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0188,src/wallfice/ui/design/library.py,407,library,btn,'Znajdź w folderze',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0189,src/wallfice/ui/design/library.py,409,library,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0190,src/wallfice/ui/design/manuscript.py,88,ask,QPushButton,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0191,src/wallfice/ui/design/manuscript.py,91,ask,QPushButton,'Napisz książkę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0192,src/wallfice/ui/design/media.py,22,pane,addTab,area,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0193,src/wallfice/ui/design/media.py,45,__init__,btn,'Wybierz plik',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0194,src/wallfice/ui/design/media.py,69,__init__,btn,'Rozpoznaj mowę i przygotuj napisy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0195,src/wallfice/ui/design/media.py,70,__init__,btn,'Wznów korektę z pliku Transkrypcja.json',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0196,src/wallfice/ui/design/media.py,100,__init__,btn,'Podziel',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0197,src/wallfice/ui/design/media.py,100,__init__,btn,'Połącz z kolejnym',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0198,src/wallfice/ui/design/media.py,101,__init__,btn,'Przesuń wszystkie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0199,src/wallfice/ui/design/media.py,103,__init__,btn,'Znajdź',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0200,src/wallfice/ui/design/media.py,103,__init__,btn,'Zamień w tekście',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0201,src/wallfice/ui/design/media.py,136,__init__,btn,'Dalej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0202,src/wallfice/ui/design/media.py,137,__init__,btn,'Otwórz folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0203,src/wallfice/ui/design/media.py,139,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0204,src/wallfice/ui/design/project.py,76,__init__,btn,'Zaproponuj plan z AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0205,src/wallfice/ui/design/project.py,103,__init__,btn,'Wczytaj z arkusza…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0206,src/wallfice/ui/design/project.py,128,__init__,btn,'+ Pozycja',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0207,src/wallfice/ui/design/project.py,128,__init__,btn,'Usuń wiersz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0208,src/wallfice/ui/design/project.py,156,__init__,btn,'Zmień folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0209,src/wallfice/ui/design/project.py,163,__init__,btn,'Utwórz pliki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0210,src/wallfice/ui/design/project.py,167,__init__,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0211,src/wallfice/ui/design/project.py,381,open_project,btn,'Wczytaj ostatni formularz tego projektu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0212,src/wallfice/ui/design/project.py,410,open_project,btn,'Sprawdź zmiany',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0213,src/wallfice/ui/design/project.py,410,open_project,btn,'ZIP dla klienta lub na hosting…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0214,src/wallfice/ui/design/project.py,415,open_project,btn,caption,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0215,src/wallfice/ui/design/project.py,416,open_project,btn,'Pokaż folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0216,src/wallfice/ui/design/project.py,417,open_project,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0217,src/wallfice/ui/design/project.py,451,show_changes,addButton,'Przelicz z arkusza…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0218,src/wallfice/ui/design/project.py,507,recipient,btn,'Zapisz ZIP…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0219,src/wallfice/ui/design/project.py,513,recipient,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0220,src/wallfice/ui/design/studio.py,48,compact,action,'Pogrubienie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0221,src/wallfice/ui/design/studio.py,49,compact,action,'Kursywa',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0222,src/wallfice/ui/design/studio.py,50,compact,action,'Podkreślenie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0223,src/wallfice/ui/design/studio.py,51,compact,action,'Tabela',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0224,src/wallfice/ui/design/studio.py,52,compact,action,'Obraz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0225,src/wallfice/ui/design/studio.py,55,compact,action,'Suma',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0226,src/wallfice/ui/design/studio.py,56,compact,action,'Średnia',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0227,src/wallfice/ui/design/studio.py,57,compact,action,'Kwota w PLN',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0228,src/wallfice/ui/design/studio.py,58,compact,action,'Procent',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0229,src/wallfice/ui/design/studio.py,59,compact,action,'Wypełnienie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0230,src/wallfice/ui/design/studio.py,62,compact,QPushButton,'Więcej  ▾',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0231,src/wallfice/ui/design/studio.py,99,compact,button,'Polecenie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0232,src/wallfice/ui/design/toolbox.py,43,page,addTab,area,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0233,src/wallfice/ui/design/toolbox.py,73,__init__,button,'Wszystkie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0234,src/wallfice/ui/design/toolbox.py,78,__init__,button,*_LABELS[tabs.tabText(i)],NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0235,src/wallfice/ui/design/toolbox.py,87,__init__,button,'',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0236,src/wallfice/ui/design/toolbox.py,88,__init__,button,'',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0237,src/wallfice/ui/design/toolbox.py,97,button,QPushButton,name,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0238,src/wallfice/ui/design/toolbox.py,112,populate,addAction,self.tabs.tabText(i),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0239,src/wallfice/ui/design/vault.py,65,show,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0240,src/wallfice/ui/design/vault.py,65,show,btn,'Wybierz plik…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0241,src/wallfice/ui/desk_layout.py,73,buttons,QPushButton,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0242,src/wallfice/ui/desktop.py,78,popup,addMenu,'Pokaż obok',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0243,src/wallfice/ui/desktop.py,80,popup,addMenu,label,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0244,src/wallfice/ui/desktop.py,84,popup,addAction,"f""{other.draft.title} · {getattr(other, 'kind', 'xlsx').upper()} #{other.draft.id}""",NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0245,src/wallfice/ui/desktop.py,86,popup,addAction,'Otwórz plik…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0246,src/wallfice/ui/desktop.py,88,popup,addAction,'Zamień strony',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0247,src/wallfice/ui/desktop.py,89,popup,addAction,'Jeden widok',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0248,src/wallfice/ui/desktop.py,90,popup,addAction,'Skupienie    Ctrl+Alt+J',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0249,src/wallfice/ui/desktop.py,94,popup,addAction,'Przenieś do nowego okna',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0250,src/wallfice/ui/desktop.py,95,popup,addMenu,'Przenieś do okna…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0251,src/wallfice/ui/desktop.py,100,popup,addAction,label,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0252,src/wallfice/ui/desktop.py,102,popup,addAction,'Wróć do głównego okna',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0253,src/wallfice/ui/desktop.py,104,popup,addAction,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0254,src/wallfice/ui/desktop.py,105,popup,addAction,'Zamknij kartę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1239,src/wallfice/ui/desktop.py,111,mouseDoubleClickEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1240,src/wallfice/ui/desktop.py,119,mousePressEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0257,src/wallfice/ui/desktop.py,194,add_editor,addTab,e,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0258,src/wallfice/ui/desktop.py,195,add_editor,QToolButton,self.tabBar(),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0259,src/wallfice/ui/desktop.py,202,add_editor,QToolButton,self.tabBar(),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0260,src/wallfice/ui/desktop.py,331,palette,btn,'Otwórz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0261,src/wallfice/ui/desktop.py,363,__init__,btn,'×',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0262,src/wallfice/ui/desktop.py,369,__init__,btn,'Pobierz zaznaczenie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0263,src/wallfice/ui/desktop.py,373,__init__,btn,'Zapytaj lokalnie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0264,src/wallfice/ui/desktop.py,377,__init__,btn,'Kopiuj odpowiedź',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1241,src/wallfice/ui/desktop.py,420,install,QToolButton,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0266,src/wallfice/ui/desktop.py,451,install,btn,'Szukaj w projekcie     Ctrl+K',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0267,src/wallfice/ui/desktop.py,472,install,btn,'Asystent',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0268,src/wallfice/ui/desktop.py,476,install,btn,'Motyw',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0269,src/wallfice/ui/desktop.py,477,install,btn,'Widok',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0270,src/wallfice/ui/desktop.py,501,customize,btn,'Zastosuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1242,src/wallfice/ui/director.py,36,review,addTab,detail,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1243,src/wallfice/ui/director.py,58,review,addTab,form,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1244,src/wallfice/ui/director.py,98,review,QDialogButtonBox,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0272,src/wallfice/ui/director.py,99,review,addButton,'Anuluj',CZĘŚCIOWO DZIAŁA,"tests/test_review_exports.xml, proba/"
+A0273,src/wallfice/ui/director.py,100,review,addButton,'Zapisz pliki',CZĘŚCIOWO DZIAŁA,"tests/test_review_exports.xml, proba/"
+A0274,src/wallfice/ui/director.py,186,examples,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0275,src/wallfice/ui/director.py,187,examples,button,QDialogButtonBox.Ok,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0276,src/wallfice/ui/director.py,188,examples,button,QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0277,src/wallfice/ui/document_editor.py,69,button,QPushButton,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0278,src/wallfice/ui/document_editor.py,186,build,addTab,stage,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0279,src/wallfice/ui/document_editor.py,188,build,addTab,self.preview,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0280,src/wallfice/ui/document_editor.py,190,build,addTab,self.table_grid,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0281,src/wallfice/ui/document_editor.py,598,page_setup,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0282,src/wallfice/ui/document_editor.py,635,build,button,actions,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0283,src/wallfice/ui/document_editor.py,636,build,button,actions,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0284,src/wallfice/ui/document_editor.py,645,build,button,row,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0285,src/wallfice/ui/document_editor.py,646,build,button,row,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0286,src/wallfice/ui/document_editor.py,709,insert_text,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0287,src/wallfice/ui/documents.py,45,__init__,QPushButton,'Przypnij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0288,src/wallfice/ui/documents.py,47,__init__,QPushButton,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0289,src/wallfice/ui/documents.py,48,__init__,QPushButton,'Otwórz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0290,src/wallfice/ui/documents.py,56,__init__,QShortcut,QKeySequence('Ctrl+F'),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0291,src/wallfice/ui/documents.py,57,__init__,QShortcut,QKeySequence('Down'),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0292,src/wallfice/ui/dom.py,61,__init__,btn,name,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0293,src/wallfice/ui/dom.py,62,__init__,btn,'Zasłoń dane',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0294,src/wallfice/ui/dom.py,74,__init__,QShortcut,QKeySequence('Ctrl+O'),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0295,src/wallfice/ui/dom.py,331,install,btn,'Zmień projekt',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0296,src/wallfice/ui/dom_files.py,25,__init__,btn,'Wyczyść',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0297,src/wallfice/ui/dom_files.py,29,__init__,btn,'Dodaj pliki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0298,src/wallfice/ui/dom_files.py,29,__init__,btn,'Wklej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0299,src/wallfice/ui/dom_files.py,37,__init__,btn,'',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0300,src/wallfice/ui/dom_files.py,38,__init__,btn,'',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0301,src/wallfice/ui/dom_files.py,38,__init__,btn,'',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0302,src/wallfice/ui/dom_files.py,39,__init__,btn,'',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0303,src/wallfice/ui/dom_files.py,39,__init__,btn,'Podgląd',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0304,src/wallfice/ui/dom_files.py,45,__init__,btn,'Sortuj A–Z',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0305,src/wallfice/ui/dom_files.py,45,__init__,btn,'Otwórz w edytorze',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0306,src/wallfice/ui/dom_files.py,49,__init__,btn,'Dokument',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0307,src/wallfice/ui/dom_files.py,49,__init__,btn,'Arkusz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0308,src/wallfice/ui/dom_files.py,50,__init__,btn,'Prezentacja',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0309,src/wallfice/ui/dom_files.py,50,__init__,btn,'PDF',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0310,src/wallfice/ui/dom_files.py,51,__init__,btn,'Wypróbuj na przykładzie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0311,src/wallfice/ui/dom_files.py,62,__init__,btn,'Dopasuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0312,src/wallfice/ui/dom_files.py,64,__init__,btn,'Bez limitu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0313,src/wallfice/ui/dom_files.py,65,__init__,btn,k,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0314,src/wallfice/ui/dom_files.py,85,__init__,btn,'Wczytaj napisy SRT',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0315,src/wallfice/ui/dom_files.py,90,__init__,btn,'Zmień folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0316,src/wallfice/ui/dom_files.py,91,__init__,btn,'Przygotuj kopię',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0317,src/wallfice/ui/dom_files.py,93,__init__,btn,'Zapisz skrót',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0318,src/wallfice/ui/dom_files.py,95,__init__,btn,'Sprawdź wynik',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0319,src/wallfice/ui/dom_files.py,97,__init__,btn,'Folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0320,src/wallfice/ui/dom_files.py,97,__init__,btn,'Kopiuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0321,src/wallfice/ui/dom_mask.py,41,mask,btn,'Cofnij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0322,src/wallfice/ui/dom_mask.py,41,mask,btn,'Zapisz kopię PNG',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0323,src/wallfice/ui/dom_tools.py,55,text_page,btn,'Wczytaj / OCR',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0324,src/wallfice/ui/dom_tools.py,55,text_page,btn,'Notatki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0325,src/wallfice/ui/dom_tools.py,55,text_page,btn,'Fiszki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0326,src/wallfice/ui/dom_tools.py,55,text_page,btn,'Sprawdzian',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0327,src/wallfice/ui/dom_tools.py,57,text_page,btn,'Kopiuj wynik',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0328,src/wallfice/ui/dom_tools.py,57,text_page,btn,'Zapisz DOCX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0329,src/wallfice/ui/dom_tools.py,57,text_page,btn,'Do archiwum',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0330,src/wallfice/ui/dom_tools.py,57,text_page,btn,'Wyczyść',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0331,src/wallfice/ui/dom_tools.py,78,text_page,btn,'Tłumacz offline',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0332,src/wallfice/ui/dom_tools.py,88,text_page,btn,'Przetłumacz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0333,src/wallfice/ui/dom_tools.py,88,text_page,btn,'Notatka AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0334,src/wallfice/ui/dom_tools.py,88,text_page,btn,'Test AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0335,src/wallfice/ui/dom_tools.py,90,text_page,btn,'Zapytaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0336,src/wallfice/ui/dom_tools.py,117,forms_page,btn,'Wstaw wzór',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0337,src/wallfice/ui/dom_tools.py,120,forms_page,btn,'Zapisz DOCX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0338,src/wallfice/ui/dom_tools.py,120,forms_page,btn,'Zapisz PDF',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0339,src/wallfice/ui/dom_tools.py,120,forms_page,btn,'Kopiuj treść',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0340,src/wallfice/ui/dom_tools.py,193,change_date,btn,'Usuń termin',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0341,src/wallfice/ui/dom_tools.py,193,change_date,btn,'Zapisz termin',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0342,src/wallfice/ui/dom_tools.py,205,archive_page,btn,'Szukaj AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0343,src/wallfice/ui/dom_tools.py,212,archive_page,btn,'Folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0344,src/wallfice/ui/dom_tools.py,212,archive_page,btn,'Termin',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0345,src/wallfice/ui/dom_tools.py,212,archive_page,btn,'XLSX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0346,src/wallfice/ui/dom_tools.py,212,archive_page,btn,'Usuń',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0347,src/wallfice/ui/dom_tools.py,216,archive_page,btn,'Wybierz plik',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0348,src/wallfice/ui/dom_tools.py,216,archive_page,btn,'Odczytaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0349,src/wallfice/ui/dom_tools.py,216,archive_page,btn,'Odłącz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0350,src/wallfice/ui/dom_tools.py,217,archive_page,btn,'Zapamiętaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0351,src/wallfice/ui/dom_tools.py,312,cleanup_page,btn,'Folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0352,src/wallfice/ui/dom_tools.py,312,cleanup_page,btn,'Analizuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0353,src/wallfice/ui/dom_tools.py,313,cleanup_page,btn,'Szukaj w folderze',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0354,src/wallfice/ui/dom_tools.py,313,cleanup_page,btn,'Szukaj AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0355,src/wallfice/ui/dom_tools.py,315,cleanup_page,btn,'Zaznacz kopie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0356,src/wallfice/ui/dom_tools.py,315,cleanup_page,btn,'Przenieś wybrane',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0357,src/wallfice/ui/dom_tools.py,315,cleanup_page,btn,'Cofnij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0358,src/wallfice/ui/dom_tools.py,315,cleanup_page,btn,'Pokaż folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0359,src/wallfice/ui/dom_tools.py,376,clipboard_page,btn,'Użyj w Wallfice',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0360,src/wallfice/ui/dom_tools.py,376,clipboard_page,btn,'Kopiuj ponownie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0361,src/wallfice/ui/dom_tools.py,376,clipboard_page,btn,'Wyczyść',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0362,src/wallfice/ui/dom_widgets.py,139,preview,btn,'Wstecz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0363,src/wallfice/ui/dom_widgets.py,140,preview,btn,'Dalej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0364,src/wallfice/ui/dom_widgets.py,141,preview,btn,'Powiększ',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0365,src/wallfice/ui/dom_widgets.py,142,preview,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1293,src/wallfice/ui/easy_start.py,78,section,addTab,scroll,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1294,src/wallfice/ui/easy_start.py,106,__init__,btn,'Dodaj slajd' if self.slide else 'Dodaj wpis',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1295,src/wallfice/ui/easy_start.py,107,__init__,btn,'Wyżej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1296,src/wallfice/ui/easy_start.py,107,__init__,btn,'Niżej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1297,src/wallfice/ui/easy_start.py,108,__init__,btn,'Usuń slajd' if self.slide else 'Usuń wpis',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1298,src/wallfice/ui/easy_start.py,131,__init__,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1299,src/wallfice/ui/easy_start.py,132,__init__,button,QDialogButtonBox.Ok,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1300,src/wallfice/ui/easy_start.py,133,__init__,button,QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1301,src/wallfice/ui/easy_start.py,321,__init__,btn,'Wstaw przykład',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1302,src/wallfice/ui/easy_start.py,326,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1303,src/wallfice/ui/easy_start.py,327,__init__,btn,'Wstaw polecenie',CZĘŚCIOWO DZIAŁA,"tests/test_easy_start.xml, flow2.log"
+A1304,src/wallfice/ui/easy_start.py,328,__init__,btn,'Otwórz narzędzie',CZĘŚCIOWO DZIAŁA,"tests/test_easy_start.xml, flow2.log"
+A0366,src/wallfice/ui/editor_ai.py,150,ask,btn,'Generuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0367,src/wallfice/ui/editor_ai.py,152,ask,btn,'Kopiuj wynik',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0368,src/wallfice/ui/editor_ai.py,159,ask,btn,'Zastąp zaznaczenie…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0369,src/wallfice/ui/editor_ai.py,175,ask,btn,'Do CV',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0370,src/wallfice/ui/editor_ai.py,176,ask,btn,'Do prezentacji',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0371,src/wallfice/ui/editor_ai.py,177,ask,btn,'Anuluj / zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1245,src/wallfice/ui/fala.py,138,mousePressEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0373,src/wallfice/ui/fala.py,192,__init__,btn,'Odtwórz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0374,src/wallfice/ui/fala.py,193,__init__,btn,'Miniodtwarzacz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0375,src/wallfice/ui/fala.py,193,__init__,btn,'Na USB',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0376,src/wallfice/ui/fala.py,195,__init__,btn,'Dodaj muzykę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0377,src/wallfice/ui/fala.py,195,__init__,btn,'Folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0378,src/wallfice/ui/fala.py,195,__init__,btn,'Eksportuj listę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0379,src/wallfice/ui/fala.py,201,__init__,btn,'Nowa lista',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0380,src/wallfice/ui/fala.py,201,__init__,btn,'Dodaj do listy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0381,src/wallfice/ui/fala.py,201,__init__,btn,'Usuń listę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0382,src/wallfice/ui/fala.py,209,__init__,QShortcut,'Ctrl+F',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0383,src/wallfice/ui/fala.py,210,__init__,QShortcut,'Ctrl+Right',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0384,src/wallfice/ui/fala.py,211,__init__,QShortcut,'Ctrl+Left',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0385,src/wallfice/ui/fala.py,220,__init__,btn,'♥ Ulubione',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0386,src/wallfice/ui/fala.py,220,__init__,btn,'Usuń z listy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0387,src/wallfice/ui/fala.py,220,__init__,btn,'Wyczyść',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0388,src/wallfice/ui/fala.py,220,__init__,btn,'Wskaż plik…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0389,src/wallfice/ui/fala.py,220,__init__,btn,'Nowy folder…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0390,src/wallfice/ui/fala.py,231,__init__,btn,'Wstecz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0391,src/wallfice/ui/fala.py,231,__init__,btn,'Dalej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0392,src/wallfice/ui/fala.py,235,__init__,btn,'Graj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0393,src/wallfice/ui/fala.py,236,__init__,btn,'◀',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0394,src/wallfice/ui/fala.py,236,__init__,btn,'▶',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0395,src/wallfice/ui/fala.py,236,__init__,btn,'Fala',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1246,src/wallfice/ui/fala.py,432,eventFilter,action,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0397,src/wallfice/ui/file_search.py,151,__init__,btn,'Wyniki do XLSX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0398,src/wallfice/ui/file_search.py,153,__init__,btn,'Zapisz znalezione strony',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0399,src/wallfice/ui/file_search.py,155,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0400,src/wallfice/ui/file_search.py,156,__init__,btn,'Przejdź do wyniku',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0401,src/wallfice/ui/file_search.py,251,shortcut,QShortcut,QKeySequence('Ctrl+Shift+F'),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0402,src/wallfice/ui/finder.py,103,__init__,btn,'Wybierz folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0403,src/wallfice/ui/finder.py,105,__init__,btn,'Pomiń folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0404,src/wallfice/ui/finder.py,105,__init__,btn,'Odczytaj folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0405,src/wallfice/ui/finder.py,105,__init__,btn,'Usuń indeks',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0406,src/wallfice/ui/finder.py,114,__init__,btn,'Pokaż folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0407,src/wallfice/ui/finder.py,115,__init__,btn,'Otwórz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0408,src/wallfice/ui/first_run.py,32,__init__,button,'Wybierz folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0409,src/wallfice/ui/first_run.py,34,__init__,button,'Połącz Gmail',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0410,src/wallfice/ui/first_run.py,39,__init__,button,'Utwórz kosztorys z ofert projektu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0411,src/wallfice/ui/first_run.py,42,__init__,button,'Spróbuj na przykładzie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0412,src/wallfice/ui/first_run.py,46,__init__,button,'Pomiń',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0413,src/wallfice/ui/formula_lab.py,94,wizard,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0414,src/wallfice/ui/formula_lab.py,94,wizard,btn,'Wstaw do ' + addr,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0415,src/wallfice/ui/formula_tools.py,49,trace,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0416,src/wallfice/ui/formula_tools.py,49,trace,btn,'Przejdź do komórki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0417,src/wallfice/ui/formula_tools.py,102,import_csv,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0418,src/wallfice/ui/formula_tools.py,102,import_csv,btn,'Wstaw do arkusza',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0419,src/wallfice/ui/formula_tools.py,108,__init__,btn,'Zamień na formułę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0420,src/wallfice/ui/formula_tools.py,109,__init__,QPushButton,'Dane ▾',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0421,src/wallfice/ui/formula_tools.py,111,__init__,addAction,t,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0422,src/wallfice/ui/gallery.py,76,variants,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0423,src/wallfice/ui/gallery.py,118,__init__,btn,'Pokaz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0424,src/wallfice/ui/gallery.py,121,__init__,btn,'Folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0425,src/wallfice/ui/gallery.py,121,__init__,btn,'ZIP / CBZ',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0426,src/wallfice/ui/gallery.py,122,__init__,btn,'‹',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0427,src/wallfice/ui/gallery.py,123,__init__,btn,'›',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0428,src/wallfice/ui/gallery.py,123,__init__,btn,'Pełny ekran',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0429,src/wallfice/ui/gallery.py,146,__init__,btn,'EXIF / GPS',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0430,src/wallfice/ui/gallery.py,146,__init__,btn,'Klatka ‹',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0431,src/wallfice/ui/gallery.py,147,__init__,btn,'Klatka ›',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0432,src/wallfice/ui/gallery.py,147,__init__,btn,'Kopiuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0433,src/wallfice/ui/gallery.py,148,__init__,btn,'Zapisz widok',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0434,src/wallfice/ui/gallery.py,148,__init__,btn,'Edytuj oryginał',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0435,src/wallfice/ui/gallery.py,151,__init__,QShortcut,QKeySequence(key),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0436,src/wallfice/ui/guard.py,43,row,btn,text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0437,src/wallfice/ui/inbox.py,25,__init__,btn,'Wczytaj przykład',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0438,src/wallfice/ui/inbox.py,26,__init__,btn,'Importuj EML…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0439,src/wallfice/ui/inbox.py,27,__init__,btn,'Foldery i Gmail',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0440,src/wallfice/ui/inbox.py,28,__init__,btn,'Odśwież',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0441,src/wallfice/ui/inbox.py,38,__init__,btn,'Przypomnij o wiadomości…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0442,src/wallfice/ui/inbox.py,51,__init__,btn,'Wczytaj więcej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0443,src/wallfice/ui/inbox.py,71,__init__,btn,'Edytuj załącznik',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0444,src/wallfice/ui/inbox.py,72,__init__,btn,'Zapisz oryginał…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0445,src/wallfice/ui/inbox.py,75,__init__,btn,'Przygotuj odpowiedź…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0446,src/wallfice/ui/inbox.py,81,__init__,btn,'Asystent poczty',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0447,src/wallfice/ui/inbox.py,83,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0448,src/wallfice/ui/inbox.py,211,follow_up,btn,'Dodaj do kalendarza projektu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0449,src/wallfice/ui/inbox.py,299,__init__,btn,'Wstaw zatwierdzony podpis dla tego kontaktu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0450,src/wallfice/ui/inbox.py,313,__init__,btn,'Sprawdź źródło',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0451,src/wallfice/ui/inbox.py,323,compare,btn,'Użyj zamiast obecnej treści',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0452,src/wallfice/ui/inbox.py,324,compare,btn,'Zachowaj mój szkic',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0453,src/wallfice/ui/inbox.py,327,__init__,btn,'Porównaj z propozycją programu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0454,src/wallfice/ui/inbox.py,329,__init__,btn,'Znajdź fragment w moich dokumentach…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0455,src/wallfice/ui/inbox.py,348,__init__,btn,'Zaznacz poprawione załączniki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0456,src/wallfice/ui/inbox.py,355,__init__,btn,'Zapisz szkic EML…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0457,src/wallfice/ui/launchpad.py,178,__init__,btn,'Wykonaj polecenie z wyszukiwarki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0458,src/wallfice/ui/launchpad.py,179,__init__,btn,'Dodaj pliki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0459,src/wallfice/ui/launchpad.py,180,__init__,btn,'Usuń z listy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0460,src/wallfice/ui/launchpad.py,181,__init__,btn,'Dyktuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0461,src/wallfice/ui/launchpad.py,182,__init__,btn,'Folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0462,src/wallfice/ui/launchpad.py,183,__init__,btn,'Wklej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0463,src/wallfice/ui/launchpad.py,186,__init__,btn,'Dobierz narzędzie AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0464,src/wallfice/ui/launchpad.py,186,__init__,btn,'Zapytaj AI o projekt',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0465,src/wallfice/ui/launchpad.py,191,__init__,btn,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0466,src/wallfice/ui/launchpad.py,206,__init__,btn,'A+',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0467,src/wallfice/ui/launchpad.py,208,__init__,btn,'Na dziś',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0468,src/wallfice/ui/launchpad.py,210,__init__,btn,f'Wszystkie narzędzia ({len(ALL)})',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0469,src/wallfice/ui/launchpad.py,220,__init__,btn,t,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0470,src/wallfice/ui/launchpad.py,225,__init__,btn,t,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0471,src/wallfice/ui/launchpad.py,353,pick,btn,'Więcej działań dla tych plików',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0472,src/wallfice/ui/launchpad.py,356,pick,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0473,src/wallfice/ui/launchpad.py,356,pick,btn,'Wybierz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0474,src/wallfice/ui/law_review.py,39,__init__,btn,'Otwórz akt prawny',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0475,src/wallfice/ui/law_review.py,40,__init__,btn,'Pokaż w tekście',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0476,src/wallfice/ui/law_review.py,43,__init__,btn,'Zapisz raport',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0477,src/wallfice/ui/law_review.py,44,__init__,btn,'Wróć' if proceed else 'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0478,src/wallfice/ui/law_review.py,45,__init__,btn,'Zakres i źródła',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0479,src/wallfice/ui/law_review.py,46,__init__,btn,'Utwórz szkic',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0480,src/wallfice/ui/law_review.py,101,info,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0481,src/wallfice/ui/library_view.py,109,__init__,btn,'Otwórz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0482,src/wallfice/ui/library_view.py,110,__init__,btn,'Zakładka',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0483,src/wallfice/ui/library_view.py,110,__init__,btn,'Skupienie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0484,src/wallfice/ui/library_view.py,116,__init__,btn,'Czytaj głosowo',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0485,src/wallfice/ui/library_view.py,117,__init__,btn,'Fiszki z zaznaczenia',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0486,src/wallfice/ui/library_view.py,118,__init__,btn,'Zaplanuj powtórkę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0487,src/wallfice/ui/library_view.py,119,__init__,btn,'Notatki do DOCX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0488,src/wallfice/ui/library_view.py,120,__init__,btn,'Usuń z listy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0489,src/wallfice/ui/library_view.py,129,__init__,btn,'Szukaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0490,src/wallfice/ui/library_view.py,129,__init__,btn,'Kopiuj tekst',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0491,src/wallfice/ui/library_view.py,130,__init__,btn,'Wstecz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0492,src/wallfice/ui/library_view.py,130,__init__,btn,'Dalej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0493,src/wallfice/ui/library_view.py,138,__init__,QShortcut,QKeySequence(key),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0494,src/wallfice/ui/life.py,63,__init__,btn,'Dodaj pliki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0495,src/wallfice/ui/life.py,64,__init__,btn,'Dodaj folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0496,src/wallfice/ui/life.py,69,__init__,btn,'Zapisz kartę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0497,src/wallfice/ui/life.py,70,__init__,btn,'Usuń kartę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0498,src/wallfice/ui/life.py,78,__init__,btn,'W górę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0499,src/wallfice/ui/life.py,78,__init__,btn,'W dół',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0500,src/wallfice/ui/life.py,78,__init__,btn,'Wskaż ponownie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0501,src/wallfice/ui/life.py,78,__init__,btn,'Usuń',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0502,src/wallfice/ui/life.py,87,__init__,addTab,tab,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0503,src/wallfice/ui/life.py,102,__init__,addTab,tab,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0504,src/wallfice/ui/life.py,104,__init__,btn,'Znajdź daty w załącznikach',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0505,src/wallfice/ui/life.py,111,__init__,btn,'Zatwierdź termin',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0506,src/wallfice/ui/life.py,114,__init__,addTab,tab,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0507,src/wallfice/ui/life.py,115,__init__,btn,'Porównaj podobne ujęcia',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0508,src/wallfice/ui/life.py,118,__init__,btn,'Muzyka',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0509,src/wallfice/ui/life.py,120,__init__,btn,fmt.upper(),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0510,src/wallfice/ui/life.py,122,__init__,addTab,tab,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0511,src/wallfice/ui/life.py,127,__init__,btn,'Sprawdź',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0512,src/wallfice/ui/life.py,127,__init__,btn,'Utwórz ZIP',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0513,src/wallfice/ui/life.py,272,__init__,btn,'Odśwież',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0514,src/wallfice/ui/life.py,279,__init__,btn,'Zapamiętaj wersję',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0515,src/wallfice/ui/life.py,279,__init__,btn,'Porównaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0516,src/wallfice/ui/life.py,279,__init__,btn,'Odzyskaj kopię',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0517,src/wallfice/ui/life.py,280,__init__,btn,'Zapisz zaznaczony tekst',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0518,src/wallfice/ui/listen_book.py,48,listen,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0519,src/wallfice/ui/listen_book.py,48,listen,btn,'Zatrzymaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0520,src/wallfice/ui/listen_book.py,48,listen,btn,'Czytaj od zaznaczenia',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0521,src/wallfice/ui/mail_connect.py,51,__init__,button,'Zaloguj się przez Google',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0522,src/wallfice/ui/mail_connect.py,57,__init__,button,'Wróć bez łączenia konta',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0523,src/wallfice/ui/mail_connect.py,67,__init__,button,'Otwórz hasła aplikacji Google',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0524,src/wallfice/ui/mail_connect.py,74,__init__,button,'Podłącz konto',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0525,src/wallfice/ui/mail_connect.py,78,__init__,button,'Użyj hasła aplikacji',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0526,src/wallfice/ui/mail_connect.py,80,__init__,button,'Mam konfigurację Google OAuth…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0527,src/wallfice/ui/mail_connect.py,84,__init__,button,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0528,src/wallfice/ui/maildesk.py,155,__init__,addTab,area,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0529,src/wallfice/ui/maildesk.py,158,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0530,src/wallfice/ui/maildesk.py,186,inbox,btn,'Wyczyść profil stylu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0531,src/wallfice/ui/maildesk.py,206,inbox,btn,'Otwórz źródło',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0532,src/wallfice/ui/maildesk.py,220,inbox,btn,'Zapisz moje zmiany',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0533,src/wallfice/ui/maildesk.py,221,inbox,btn,'Kopiuj szkic',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0534,src/wallfice/ui/maildesk.py,225,inbox,btn,'Sprawdź szkic',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0535,src/wallfice/ui/maildesk.py,228,inbox,btn,'Za chwilę dzwonię',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0536,src/wallfice/ui/maildesk.py,229,inbox,btn,'Czytaj wiadomość i załączniki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0537,src/wallfice/ui/maildesk.py,429,index,btn,'Odśwież cytaty',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0538,src/wallfice/ui/maildesk.py,430,index,btn,'Wybierz lub pobierz model AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0539,src/wallfice/ui/maildesk.py,439,index,btn,'Poprzednie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0540,src/wallfice/ui/maildesk.py,440,index,btn,'Następne',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0541,src/wallfice/ui/maildesk.py,482,review,btn,'Dodaj załączniki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0542,src/wallfice/ui/maildesk.py,483,review,btn,'Usuń zaznaczony',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0543,src/wallfice/ui/maildesk.py,487,review,btn,'Sprawdź przed wysłaniem',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0544,src/wallfice/ui/maildesk.py,509,review,btn,'Sprawdź przykładową ofertę LT-4',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0545,src/wallfice/ui/maildesk.py,576,tracking,btn,'Dopilnuj nowej sprawy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0546,src/wallfice/ui/maildesk.py,577,tracking,btn,'Przygotuj przypomnienie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0547,src/wallfice/ui/maildesk.py,578,tracking,btn,'Odśwież',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0548,src/wallfice/ui/maildesk.py,579,tracking,btn,'Zakończ śledzenie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0549,src/wallfice/ui/maildesk.py,680,new_goal,btn,'Rozpoznaj warunki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0550,src/wallfice/ui/maildesk.py,681,new_goal,btn,'Zacznij pilnować',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0551,src/wallfice/ui/maildesk.py,742,browser,btn,'Otwórz folder rozszerzenia',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0552,src/wallfice/ui/maildesk.py,746,browser,btn,'Sparuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0553,src/wallfice/ui/maildesk.py,747,browser,btn,'Rozłącz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0554,src/wallfice/ui/manuscript.py,10,menu,btn,'Warsztat',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0555,src/wallfice/ui/manuscript.py,15,menu,addAction,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0556,src/wallfice/ui/manuscript.py,37,records,addTab,table,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0557,src/wallfice/ui/manuscript.py,51,records,btn,'Dodaj wiersz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0558,src/wallfice/ui/manuscript.py,51,records,btn,'Usuń wiersz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0559,src/wallfice/ui/manuscript.py,51,records,btn,'Sprawdź',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0560,src/wallfice/ui/manuscript.py,51,records,btn,'Zapisz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0561,src/wallfice/ui/manuscript.py,66,add,addTab,card,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0562,src/wallfice/ui/manuscript.py,74,scenes,btn,'Dodaj scenę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0563,src/wallfice/ui/manuscript.py,74,scenes,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0564,src/wallfice/ui/manuscript.py,74,scenes,btn,'Połącz i zapisz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0565,src/wallfice/ui/manuscript.py,89,revision,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0566,src/wallfice/ui/manuscript.py,89,revision,btn,'Zastosuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0567,src/wallfice/ui/manuscript.py,128,cover,btn,'Zdjęcie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0568,src/wallfice/ui/manuscript.py,128,cover,btn,'Usuń okładkę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0569,src/wallfice/ui/manuscript.py,128,cover,btn,'Zapisz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0570,src/wallfice/ui/media_lab.py,121,record,btn,'Wybierz obszar',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0571,src/wallfice/ui/media_lab.py,121,record,btn,'Zakryj prywatny fragment',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0572,src/wallfice/ui/media_lab.py,121,record,btn,'Wyczyść',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0573,src/wallfice/ui/media_lab.py,213,record,btn,'Pauza',CZĘŚCIOWO DZIAŁA,tests/test_recording_release.xml
+A0574,src/wallfice/ui/media_lab.py,215,record,btn,'Rozpocznij',CZĘŚCIOWO DZIAŁA,tests/test_recording_release.xml
+A0575,src/wallfice/ui/media_lab.py,215,record,btn,'Zatrzymaj',CZĘŚCIOWO DZIAŁA,tests/test_recording_release.xml
+A0576,src/wallfice/ui/media_lab.py,223,record,btn,'Anuluj',CZĘŚCIOWO DZIAŁA,tests/test_recording_release.xml
+A0577,src/wallfice/ui/media_lab.py,264,media,btn,'Oś czasu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0578,src/wallfice/ui/media_lab.py,270,media,btn,'Dodaj pliki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0579,src/wallfice/ui/media_lab.py,271,media,btn,'Usuń z listy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0580,src/wallfice/ui/media_lab.py,283,media,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0581,src/wallfice/ui/media_lab.py,283,media,btn,'Dalej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0582,src/wallfice/ui/memory.py,51,__init__,btn,'Dodaj folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0583,src/wallfice/ui/memory.py,52,__init__,btn,'Wybierz dysk',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0584,src/wallfice/ui/memory.py,53,__init__,btn,'Foldery i Gmail',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0585,src/wallfice/ui/memory.py,54,__init__,btn,'Skanuj teraz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0586,src/wallfice/ui/memory.py,65,__init__,btn,'Szukaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0587,src/wallfice/ui/memory.py,97,__init__,btn,'Otwórz folder pliku',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0588,src/wallfice/ui/memory.py,100,__init__,btn,'Otwórz powiązany mail',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0589,src/wallfice/ui/memory.py,102,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0590,src/wallfice/ui/office.py,42,button,QPushButton,text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1247,src/wallfice/ui/office.py,43,button,action,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0592,src/wallfice/ui/office.py,219,__init__,button,'Wróć do prostego pulpitu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0593,src/wallfice/ui/office.py,221,__init__,button,'Sprawy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0594,src/wallfice/ui/office.py,222,__init__,button,'Dostawy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0595,src/wallfice/ui/office.py,224,__init__,addAction,'Pierwszy kosztorys · konfiguracja',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0596,src/wallfice/ui/office.py,225,__init__,addAction,'Dokument · DOCX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0597,src/wallfice/ui/office.py,226,__init__,addAction,'Dokument PDF',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0598,src/wallfice/ui/office.py,228,__init__,addAction,'Przykład 0.14 · kosztorys remontu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0599,src/wallfice/ui/office.py,229,__init__,addAction,'Przykład 0.13 · automatyzacje',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0600,src/wallfice/ui/office.py,230,__init__,addAction,'Przykład 0.12 · kontrola dostawy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0601,src/wallfice/ui/office.py,231,__init__,addAction,'Czekam na odpowiedź',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0602,src/wallfice/ui/office.py,235,__init__,addAction,'Raporty miesięczne',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0603,src/wallfice/ui/office.py,236,__init__,addAction,'Zespół',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0604,src/wallfice/ui/office.py,240,__init__,addAction,'Projekty',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0605,src/wallfice/ui/office.py,241,__init__,addAction,'Otwórz przykładową sprawę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0606,src/wallfice/ui/office.py,243,__init__,addAction,'Powiększ tekst',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0607,src/wallfice/ui/office.py,244,__init__,addAction,'Pomniejsz tekst',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0608,src/wallfice/ui/office.py,245,__init__,addAction,'Utwórz kopię zapasową',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0609,src/wallfice/ui/office.py,246,__init__,addAction,'Przywróć kopię',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0610,src/wallfice/ui/office.py,247,__init__,addAction,'Wybierz profil danych',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0611,src/wallfice/ui/office.py,248,__init__,addAction,'Aktualizacja programu…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0612,src/wallfice/ui/office.py,249,__init__,QPushButton,'Więcej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0613,src/wallfice/ui/office.py,252,__init__,button,'Foldery i Gmail',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0614,src/wallfice/ui/office.py,253,__init__,button,'Odśwież',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0615,src/wallfice/ui/office.py,279,__init__,button,'Zobacz historię zmian',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0616,src/wallfice/ui/office.py,292,__init__,button,'Wykonaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0617,src/wallfice/ui/office.py,297,__init__,button,'Asystent poczty',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0618,src/wallfice/ui/office.py,299,__init__,button,'Poczta projektu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0619,src/wallfice/ui/office.py,300,__init__,button,'Dokument DOCX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0620,src/wallfice/ui/office.py,301,__init__,button,'PDF',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0621,src/wallfice/ui/office.py,302,__init__,button,'Arkusz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0622,src/wallfice/ui/office.py,305,__init__,button,'Pamięć komputera',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0623,src/wallfice/ui/office.py,306,__init__,button,'Automatyzacje',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0624,src/wallfice/ui/office.py,309,__init__,button,'Ustawienia lokalnego AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0625,src/wallfice/ui/office.py,311,__init__,button,'Przywróć ukryte sugestie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0626,src/wallfice/ui/office.py,511,refresh,button,f'Wybierz sprawę dla wiadomości ({uncertain})',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0627,src/wallfice/ui/office.py,529,refresh,button,act.cta,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0628,src/wallfice/ui/office.py,533,refresh,button,'Źródło · zapisany warunek',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0629,src/wallfice/ui/office.py,540,refresh,button,'Źródło · ' + (name if len(name) <= 32 else name[:29] + '…'),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0630,src/wallfice/ui/office.py,555,refresh,addAction,text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0631,src/wallfice/ui/office.py,558,refresh,QPushButton,'Decyzja',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0632,src/wallfice/ui/office.py,589,refresh,button,'Wypróbuj na przykładowej sprawie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0633,src/wallfice/ui/office.py,830,set_state,button,'Odłóż',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0634,src/wallfice/ui/office.py,1040,__init__,button,'Dodaj folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0635,src/wallfice/ui/office.py,1041,__init__,button,'Połącz z Google',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0636,src/wallfice/ui/office.py,1042,__init__,button,'Hasło aplikacji',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1248,src/wallfice/ui/office.py,1043,__init__,button,'Zachowane szkice',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1249,src/wallfice/ui/office.py,1045,__init__,button,'Ponów usuwanie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1250,src/wallfice/ui/office.py,1050,__init__,button,'Wstrzymaj synchronizację',CZĘŚCIOWO DZIAŁA,tests/test_mail_retention.xml
+A1251,src/wallfice/ui/office.py,1051,__init__,button,'Odłącz konto',CZĘŚCIOWO DZIAŁA,tests/test_mail_retention.xml
+A1252,src/wallfice/ui/office.py,1052,__init__,button,'Usuń lokalne kopie…',CZĘŚCIOWO DZIAŁA,tests/test_mail_retention.xml
+A0639,src/wallfice/ui/office.py,1059,__init__,button,'Gotowe',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1253,src/wallfice/ui/office.py,1130,show_kept,button,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1254,src/wallfice/ui/office.py,1169,change_mail,addButton,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1255,src/wallfice/ui/office.py,1170,change_mail,addButton,'Usuń kopie' if erase else 'Odłącz konto',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0640,src/wallfice/ui/offline_help.py,33,show,QPushButton,name,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0641,src/wallfice/ui/operator.py,45,rules,addTab,page,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0642,src/wallfice/ui/operator.py,88,rules,btn,'Dodaj regułę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0643,src/wallfice/ui/operator.py,89,rules,btn,'Włącz / wyłącz zaznaczoną',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0644,src/wallfice/ui/operator.py,90,rules,btn,'Raporty i harmonogramy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0645,src/wallfice/ui/operator.py,91,rules,btn,'Odśwież',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0646,src/wallfice/ui/operator.py,95,rules,btn,name,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0647,src/wallfice/ui/operator.py,98,rules,btn,'Kopiuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0648,src/wallfice/ui/operator.py,154,planner,btn,'Rozpisz kroki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0649,src/wallfice/ui/operator.py,155,planner,btn,'Zaplanuj z AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0650,src/wallfice/ui/operator.py,159,planner,btn,'Dodaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0651,src/wallfice/ui/operator.py,234,planner,btn,'Wykonaj zaznaczone kroki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0652,src/wallfice/ui/paperwork.py,47,reviewed,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0653,src/wallfice/ui/paperwork.py,47,reviewed,btn,'Zapisz XLSX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0654,src/wallfice/ui/paperwork.py,103,compare,btn,'Zapisz raport DOCX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0655,src/wallfice/ui/paperwork.py,104,compare,btn,'Otwórz pierwsze',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0656,src/wallfice/ui/paperwork.py,104,compare,btn,'Otwórz drugie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0657,src/wallfice/ui/paperwork.py,104,compare,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0658,src/wallfice/ui/paperwork.py,167,preview,btn,'Wróć',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0659,src/wallfice/ui/paperwork.py,167,preview,btn,'Zatwierdź i przygotuj ZIP',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0660,src/wallfice/ui/paperwork.py,182,mailing,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0661,src/wallfice/ui/paperwork.py,182,mailing,btn,'Sprawdź pisma',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0662,src/wallfice/ui/pdf_compare.py,62,compare,QPushButton,'‹ Wstecz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0663,src/wallfice/ui/pdf_compare.py,62,compare,QPushButton,'Dalej ›',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0664,src/wallfice/ui/pdf_compare.py,65,compare,QPushButton,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0665,src/wallfice/ui/pdf_extra.py,12,build,QPushButton,'Narzędzia PDF ▾',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0666,src/wallfice/ui/pdf_extra.py,29,build,addAction,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0667,src/wallfice/ui/pdf_extra.py,127,edit_block,btn,'Zastosuj razem',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0668,src/wallfice/ui/pdf_extra.py,142,sign,btn,'Wyczyść',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0669,src/wallfice/ui/pdf_extra.py,143,sign,btn,'Wstaw rysunek w zaznaczonym miejscu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0670,src/wallfice/ui/pdf_reader.py,58,action,QPushButton,caption,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0671,src/wallfice/ui/pdf_reader.py,123,__init__,action,'Zapisz analizę jako XLSX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0672,src/wallfice/ui/pdf_reader.py,128,__init__,action,'‹',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0673,src/wallfice/ui/pdf_reader.py,129,__init__,action,'›',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0674,src/wallfice/ui/pdf_reader.py,152,__init__,action,'Następna strona z wynikiem',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0675,src/wallfice/ui/pdf_reader.py,169,__init__,addTab,self.text_view,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0676,src/wallfice/ui/pdf_reader.py,172,__init__,addTab,self.fact_grid,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0677,src/wallfice/ui/pdf_reader.py,183,__init__,addTab,table_pane,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0678,src/wallfice/ui/pdf_reader.py,196,__init__,QShortcut,QKeySequence.Find,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0679,src/wallfice/ui/pdf_studio.py,32,menu,addAction,label,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1256,src/wallfice/ui/pdf_tools.py,38,mousePressEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1257,src/wallfice/ui/pdf_tools.py,50,mousePressEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1258,src/wallfice/ui/pdf_tools.py,53,mousePressEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1259,src/wallfice/ui/pdf_tools.py,62,mousePressEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1260,src/wallfice/ui/pdf_tools.py,66,mousePressEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1261,src/wallfice/ui/pdf_tools.py,121,mouseReleaseEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1262,src/wallfice/ui/pdf_tools.py,138,mouseDoubleClickEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0687,src/wallfice/ui/portrait.py,51,camera,btn,'Zrób zdjęcie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0688,src/wallfice/ui/portrait.py,52,camera,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0690,src/wallfice/ui/portrait.py,133,__init__,btn,'Wczytaj zdjęcie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0689,src/wallfice/ui/portrait.py,133,__init__,btn,'Aparat',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0692,src/wallfice/ui/portrait.py,135,__init__,btn,'Wskaż czubek głowy i brodę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0691,src/wallfice/ui/portrait.py,135,__init__,btn,'Od nowa',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0693,src/wallfice/ui/portrait.py,139,__init__,btn,'Sprawdź ujęcie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0694,src/wallfice/ui/portrait.py,143,__init__,btn,'6 odbitek PDF',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0695,src/wallfice/ui/portrait.py,143,__init__,btn,'Zapisz JPG',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0696,src/wallfice/ui/preferences.py,43,rules,btn,'Zapomnij reguły',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0697,src/wallfice/ui/preferences.py,43,rules,btn,'Zatwierdź i zapamiętaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0698,src/wallfice/ui/presentation_review.py,33,review,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0699,src/wallfice/ui/presentation_review.py,33,review,btn,'Pokaż slajd',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0700,src/wallfice/ui/presentation_review.py,70,outline,btn,'Dodaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0701,src/wallfice/ui/presentation_review.py,70,outline,btn,'Usuń',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0702,src/wallfice/ui/presentation_review.py,70,outline,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0703,src/wallfice/ui/presentation_review.py,70,outline,btn,'Utwórz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0704,src/wallfice/ui/private_data.py,64,dashboard,btn,'Wyczyść wybraną kategorię',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0705,src/wallfice/ui/private_data.py,64,dashboard,btn,'Sprawdź program',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0706,src/wallfice/ui/private_data.py,64,dashboard,btn,'Analizuj folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0707,src/wallfice/ui/private_data.py,64,dashboard,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0708,src/wallfice/ui/quote.py,37,view_package,btn,name,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0709,src/wallfice/ui/quote.py,43,view_package,btn,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0710,src/wallfice/ui/quote.py,45,view_package,btn,'Oczami klienta · sprawdź i zapisz EML lub ZIP',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0711,src/wallfice/ui/quote.py,59,view_package,btn,'Przywróć poprzedni pakiet',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0712,src/wallfice/ui/quote.py,131,prepare_quote,btn,'Użyj ustaleń',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0713,src/wallfice/ui/quote.py,132,prepare_quote,btn,'Zapamiętaj…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0714,src/wallfice/ui/quote.py,159,prepare_quote,btn,'Wybierz…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0715,src/wallfice/ui/quote.py,160,prepare_quote,btn,'Usuń',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0716,src/wallfice/ui/quote.py,217,prepare_quote,btn,"'Utwórz XLSX, DOCX, PDF, dwie prezentacje i szkic e-maila'",NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0717,src/wallfice/ui/quote.py,248,review_prices,addButton,'Zastosuj nową cenę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0718,src/wallfice/ui/quote.py,250,review_prices,addButton,'Zachowaj dotychczasową',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0719,src/wallfice/ui/quote.py,251,review_prices,addButton,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0720,src/wallfice/ui/relationships.py,69,reprice,btn,'Zatwierdź wybrane pakiety · bez wysyłania',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0721,src/wallfice/ui/relationships.py,149,edit,btn,'Zapisz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0722,src/wallfice/ui/relationships.py,186,clients,btn,'Nowy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0723,src/wallfice/ui/relationships.py,187,clients,btn,'Dane i warunki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0724,src/wallfice/ui/relationships.py,188,clients,btn,'Notatka',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0725,src/wallfice/ui/relationships.py,190,clients,btn,'Pamięć firmy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0726,src/wallfice/ui/relationships.py,193,clients,btn,'Przypisz źródło',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0727,src/wallfice/ui/relationships.py,194,clients,btn,'Usuń ręczne powiązanie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0728,src/wallfice/ui/relationships.py,196,clients,btn,'Podsumuj lokalnie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0729,src/wallfice/ui/relay.py,134,pair,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0730,src/wallfice/ui/relay.py,134,pair,btn,'Uruchom pilot',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0731,src/wallfice/ui/rescue.py,50,__init__,btn,"'Odbuduj kopię DOCX, XLSX, PPTX lub ZIP…'",NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0732,src/wallfice/ui/rescue.py,52,__init__,btn,'Szkice i wcześniejsze wersje…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0733,src/wallfice/ui/rescue.py,53,__init__,btn,'Karty ostatniej sesji…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0734,src/wallfice/ui/rescue.py,56,__init__,btn,'Otwórz obraz…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0735,src/wallfice/ui/rescue.py,57,__init__,btn,'Kosz Windows…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0736,src/wallfice/ui/rescue.py,58,__init__,btn,'Odzyskaj z pendrive’a…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0737,src/wallfice/ui/rescue.py,59,__init__,btn,'Szukaj też po zawartości',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0738,src/wallfice/ui/rescue.py,86,__init__,btn,btn_text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0739,src/wallfice/ui/rescue.py,102,__init__,btn,'Zaznacz widoczne',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0740,src/wallfice/ui/rescue.py,102,__init__,btn,'Wyczyść wybór',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0741,src/wallfice/ui/rescue.py,107,__init__,btn,'Wybierz bez duplikatów',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0742,src/wallfice/ui/rescue.py,108,__init__,btn,'Szukaj utraconych partycji',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0743,src/wallfice/ui/rescue.py,119,__init__,btn,'Podgląd',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0744,src/wallfice/ui/rescue.py,119,__init__,btn,'Odzyskaj zaznaczone…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0745,src/wallfice/ui/rescue.py,123,__init__,btn,'Zatrzymaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0746,src/wallfice/ui/rescue.py,124,__init__,btn,'Otwórz folder wyników',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0747,src/wallfice/ui/results.py,69,__init__,addTab,self.text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0748,src/wallfice/ui/results.py,74,__init__,addTab,self.scroll,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0749,src/wallfice/ui/results.py,210,build,btn,'Rodzaj · Faktury',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0750,src/wallfice/ui/results.py,211,build,btn,'Okres · ' + (a.filters[0] or 'Dowolny'),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0751,src/wallfice/ui/results.py,212,build,btn,'Temat · ' + (a.filters[1] or 'Wszystkie'),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0752,src/wallfice/ui/results.py,278,build,btn,'Przed',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0753,src/wallfice/ui/results.py,279,build,btn,'Po zmianie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0754,src/wallfice/ui/results.py,305,build,btn,'Kopiuj szkic',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0755,src/wallfice/ui/results.py,313,build,btn,'Zapisz XLSX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0756,src/wallfice/ui/results.py,314,build,btn,'Zapisz DOCX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0757,src/wallfice/ui/results.py,316,build,btn,'Otwórz sprawę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0758,src/wallfice/ui/results.py,318,build,btn,'Zapisz raport miesięczny',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0759,src/wallfice/ui/results.py,319,build,btn,'Rób tak zawsze',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0760,src/wallfice/ui/results.py,322,build,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0761,src/wallfice/ui/resume.py,147,desk,btn,'Wznów karty',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0762,src/wallfice/ui/resume.py,161,desk,btn,'Edytuj odpowiedź',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0763,src/wallfice/ui/resume.py,162,desk,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0764,src/wallfice/ui/retouch.py,60,__init__,btn,'Dodaj…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0765,src/wallfice/ui/retouch.py,60,__init__,btn,'Cofnij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0766,src/wallfice/ui/retouch.py,60,__init__,btn,'Ponów',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0767,src/wallfice/ui/retouch.py,60,__init__,btn,'Wczytaj projekt',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0768,src/wallfice/ui/retouch.py,60,__init__,btn,'Projekt',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0769,src/wallfice/ui/retouch.py,60,__init__,btn,'Do dokumentu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0770,src/wallfice/ui/retouch.py,60,__init__,btn,'Zapisz kopię',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0771,src/wallfice/ui/retouch.py,69,__init__,btn,'Oryginał',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0772,src/wallfice/ui/retouch.py,76,__init__,btn,'Galeria i komiksy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0773,src/wallfice/ui/retouch.py,77,__init__,btn,'Wytnij tło lokalnie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0774,src/wallfice/ui/retouch.py,79,__init__,btn,'Usuń tło od brzegu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0775,src/wallfice/ui/retouch.py,83,__init__,btn,'Obróć',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0776,src/wallfice/ui/retouch.py,83,__init__,btn,'Odbij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0777,src/wallfice/ui/retouch.py,88,__init__,btn,'Zastosuj korektę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0778,src/wallfice/ui/retouch.py,94,__init__,btn,'Seria w kilku rozmiarach…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0779,src/wallfice/ui/retouch.py,95,__init__,btn,'Eksportuj serię…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0780,src/wallfice/ui/retouch.py,96,__init__,btn,'Seria do ogłoszenia…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0781,src/wallfice/ui/retouch.py,99,__init__,btn,'Zatrzymaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0782,src/wallfice/ui/retouch.py,102,__init__,QShortcut,QKeySequence(key),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0783,src/wallfice/ui/school.py,36,material,btn,'Wybierz plik',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0784,src/wallfice/ui/school.py,36,material,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0785,src/wallfice/ui/school.py,36,material,btn,'Dalej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0786,src/wallfice/ui/school.py,65,study,btn,'',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0787,src/wallfice/ui/school.py,67,study,btn,'Pokaż odpowiedź',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0788,src/wallfice/ui/school.py,68,study,btn,'Sprawdź',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0789,src/wallfice/ui/school.py,69,study,btn,'Do powtórki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0790,src/wallfice/ui/school.py,69,study,btn,'Umiem',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0791,src/wallfice/ui/school.py,70,study,btn,'Dalej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0792,src/wallfice/ui/school.py,78,study,btn,'Do kalendarza',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0793,src/wallfice/ui/school.py,79,study,btn,'Zacznij od nowa',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0794,src/wallfice/ui/school.py,79,study,btn,'Zapisz test',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0795,src/wallfice/ui/school.py,79,study,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0796,src/wallfice/ui/setup_ai.py,51,choose,QPushButton,txt,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0797,src/wallfice/ui/sheet_editor.py,282,__init__,button,bar,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0798,src/wallfice/ui/sheet_editor.py,284,__init__,button,bar,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0799,src/wallfice/ui/sheet_editor.py,285,__init__,button,bar,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0800,src/wallfice/ui/sheet_editor.py,286,__init__,button,bar,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0801,src/wallfice/ui/sheet_editor.py,291,__init__,button,bar,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0802,src/wallfice/ui/sheet_editor.py,296,__init__,button,bar,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0803,src/wallfice/ui/sheet_editor.py,309,__init__,QPushButton,'ƒx',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0804,src/wallfice/ui/sheet_editor.py,322,__init__,button,line,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0805,src/wallfice/ui/sheet_editor.py,329,__init__,QPushButton,'+',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0806,src/wallfice/ui/sheet_editor.py,343,tab_menu,addAction,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0807,src/wallfice/ui/sheet_editor.py,355,__init__,button,command,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0808,src/wallfice/ui/sheet_editor.py,358,__init__,button,positions,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0809,src/wallfice/ui/sheet_editor.py,359,__init__,button,positions,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0810,src/wallfice/ui/sheet_editor.py,360,__init__,button,positions,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0811,src/wallfice/ui/sheet_editor.py,384,button,QPushButton,text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0812,src/wallfice/ui/sheet_editor.py,417,rebuild,addTab,view,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0813,src/wallfice/ui/sheet_editor.py,598,add_tab,addTab,"Grid(self, name)",NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0814,src/wallfice/ui/sheet_editor.py,760,add_position,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1263,src/wallfice/ui/sheet_grid.py,82,mousePressEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1264,src/wallfice/ui/sheet_grid.py,115,mouseReleaseEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1265,src/wallfice/ui/sheet_grid.py,151,mousePressEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1266,src/wallfice/ui/sheet_objects.py,194,mousePressEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0819,src/wallfice/ui/sheet_objects.py,288,dimensions,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0820,src/wallfice/ui/sheet_plus.py,92,dialog,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0821,src/wallfice/ui/sheet_plus.py,93,dialog,button,QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0822,src/wallfice/ui/sheet_plus.py,226,formula_help,QShortcut,QKeySequence('F4'),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0823,src/wallfice/ui/sheet_plus.py,237,bind,QShortcut,QKeySequence(key),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0824,src/wallfice/ui/sheet_plus.py,299,menu,addAction,"glyph(icon, '#196c4c')",NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1267,src/wallfice/ui/sheet_point.py,58,eventFilter,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0826,src/wallfice/ui/sheet_ribbon.py,108,__init__,button,'Nowy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0827,src/wallfice/ui/sheet_ribbon.py,109,__init__,button,'Otwórz plik…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0828,src/wallfice/ui/sheet_ribbon.py,111,__init__,button,'Moje arkusze',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0829,src/wallfice/ui/sheet_ribbon.py,113,__init__,button,'Wersje',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0830,src/wallfice/ui/sheet_ribbon.py,115,__init__,button,'Zapisz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0831,src/wallfice/ui/sheet_ribbon.py,117,__init__,button,'Zapisz jako…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0832,src/wallfice/ui/sheet_ribbon.py,119,__init__,button,'Drukuj…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0833,src/wallfice/ui/sheet_ribbon.py,120,__init__,button,'Podgląd wydruku',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0834,src/wallfice/ui/sheet_ribbon.py,125,__init__,button,'Wklej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0835,src/wallfice/ui/sheet_ribbon.py,126,__init__,button,'Kopiuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0836,src/wallfice/ui/sheet_ribbon.py,131,__init__,button,'Wklej wartości',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0837,src/wallfice/ui/sheet_ribbon.py,141,__init__,button,cap,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0838,src/wallfice/ui/sheet_ribbon.py,143,__init__,button,'Kolor czcionki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0839,src/wallfice/ui/sheet_ribbon.py,144,__init__,button,'Kolor wypełnienia',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0840,src/wallfice/ui/sheet_ribbon.py,153,__init__,button,cap,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0841,src/wallfice/ui/sheet_ribbon.py,156,__init__,button,'Zawijaj tekst',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0842,src/wallfice/ui/sheet_ribbon.py,162,__init__,button,'%',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0843,src/wallfice/ui/sheet_ribbon.py,163,__init__,button,'+0',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0844,src/wallfice/ui/sheet_ribbon.py,164,__init__,button,'−0',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0845,src/wallfice/ui/sheet_ribbon.py,168,__init__,button,'Formatuj jako tabelę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0846,src/wallfice/ui/sheet_ribbon.py,175,__init__,button,'Nowy arkusz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0847,src/wallfice/ui/sheet_ribbon.py,177,__init__,button,'Wiersz powyżej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0848,src/wallfice/ui/sheet_ribbon.py,178,__init__,button,'Kolumna z lewej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0849,src/wallfice/ui/sheet_ribbon.py,180,__init__,button,'Zmień nazwę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0850,src/wallfice/ui/sheet_ribbon.py,184,__init__,button,'Obrazy…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0851,src/wallfice/ui/sheet_ribbon.py,186,__init__,button,'Rozmiar obiektu…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0852,src/wallfice/ui/sheet_ribbon.py,189,__init__,button,label,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0853,src/wallfice/ui/sheet_ribbon.py,191,__init__,button,'Wykres raportu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0854,src/wallfice/ui/sheet_ribbon.py,193,__init__,button,'Tabela',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0855,src/wallfice/ui/sheet_ribbon.py,195,__init__,button,'Tabela przestawna',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0856,src/wallfice/ui/sheet_ribbon.py,201,__init__,button,'Podgląd wydruku',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0857,src/wallfice/ui/sheet_ribbon.py,204,__init__,button,label,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0858,src/wallfice/ui/sheet_ribbon.py,207,__init__,button,label,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0859,src/wallfice/ui/sheet_ribbon.py,209,__init__,button,'W dół',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0860,src/wallfice/ui/sheet_ribbon.py,210,__init__,button,'W prawo',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0861,src/wallfice/ui/sheet_ribbon.py,212,__init__,button,'Błędy w skoroszycie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0862,src/wallfice/ui/sheet_ribbon.py,215,__init__,button,'Asystent lokalny…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0863,src/wallfice/ui/sheet_ribbon.py,219,__init__,button,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0864,src/wallfice/ui/sheet_ribbon.py,223,__init__,button,'Wybierz z listy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0865,src/wallfice/ui/sheet_ribbon.py,226,__init__,button,'Tekst jako kolumny…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0866,src/wallfice/ui/sheet_ribbon.py,230,__init__,button,'Sprawdź ceny',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0867,src/wallfice/ui/sheet_ribbon.py,233,__init__,button,'Znajdź…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0868,src/wallfice/ui/sheet_ribbon.py,234,__init__,button,'Znajdź następne',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0869,src/wallfice/ui/sheet_ribbon.py,235,__init__,button,'Zamień…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0870,src/wallfice/ui/sheet_ribbon.py,236,__init__,button,'Przejdź do',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0871,src/wallfice/ui/sheet_ribbon.py,237,__init__,button,'Linie siatki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1268,src/wallfice/ui/sheet_ribbon.py,303,execute,action,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0873,src/wallfice/ui/sheet_ribbon.py,308,button,button,self.row,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0874,src/wallfice/ui/sheet_ribbon.py,316,choice,QPushButton,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0875,src/wallfice/ui/sheet_ribbon.py,318,choice,addAction,text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0876,src/wallfice/ui/sheet_ribbon.py,327,combo,action,box.itemText(i),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0877,src/wallfice/ui/sheet_ribbon.py,332,shortcut,QShortcut,QKeySequence(key),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0878,src/wallfice/ui/sheet_tools.py,34,menu,addAction,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0879,src/wallfice/ui/sheet_tools.py,35,menu,QPushButton,'Dane i dokumenty ▾',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0880,src/wallfice/ui/sheet_tools.py,267,audit,btn,'Przejdź do komórki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0881,src/wallfice/ui/sheet_tools.py,308,query_import,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0882,src/wallfice/ui/side_desk.py,42,report,btn,'Eksportuj raport',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0883,src/wallfice/ui/side_desk.py,42,report,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0884,src/wallfice/ui/side_desk.py,63,customize,btn,'W górę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0885,src/wallfice/ui/side_desk.py,63,customize,btn,'W dół',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0886,src/wallfice/ui/side_desk.py,63,customize,btn,'Domyślne',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0887,src/wallfice/ui/side_desk.py,63,customize,btn,'Zapisz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0888,src/wallfice/ui/side_desk.py,71,__init__,btn,'Kalendarz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0889,src/wallfice/ui/side_desk.py,76,__init__,btn,'Plik',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0890,src/wallfice/ui/side_desk.py,77,__init__,btn,'×',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0891,src/wallfice/ui/side_desk.py,80,__init__,btn,'Stan',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0892,src/wallfice/ui/side_desk.py,82,__init__,btn,'Dane lokalne',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0893,src/wallfice/ui/side_desk.py,83,__init__,btn,'Dostosuj skróty',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0894,src/wallfice/ui/simple_home.py,28,run,action,store,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0895,src/wallfice/ui/simple_home.py,91,source_view,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0896,src/wallfice/ui/simple_home.py,113,__init__,btn,'Wybierz folder…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0897,src/wallfice/ui/simple_home.py,114,__init__,btn,'Odśwież podgląd',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0898,src/wallfice/ui/simple_home.py,124,__init__,btn,'Przenieś pokazane pliki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0899,src/wallfice/ui/simple_home.py,126,__init__,btn,'Cofnij ostatnie przenoszenie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0900,src/wallfice/ui/simple_home.py,131,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0901,src/wallfice/ui/simple_home.py,217,__init__,btn,'Szukaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0902,src/wallfice/ui/simple_home.py,222,__init__,btn,'',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0903,src/wallfice/ui/simple_home.py,232,__init__,btn,'Czytaj zaznaczone źródło',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0904,src/wallfice/ui/simple_home.py,236,__init__,btn,'Wstaw zaznaczony fragment',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0905,src/wallfice/ui/simple_home.py,240,__init__,btn,'Szukaj w internecie…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0906,src/wallfice/ui/simple_home.py,241,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0907,src/wallfice/ui/simple_home.py,325,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0908,src/wallfice/ui/simple_home.py,349,__init__,btn,'Większy tekst',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0909,src/wallfice/ui/simple_home.py,360,__init__,btn,'Wykonaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0910,src/wallfice/ui/simple_home.py,364,__init__,btn,'Plan AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0911,src/wallfice/ui/simple_home.py,365,__init__,btn,'Lokalne AI…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0912,src/wallfice/ui/simple_home.py,376,__init__,btn,'Otwórz plik z komputera…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0913,src/wallfice/ui/simple_home.py,377,__init__,btn,'Moje zapisane pliki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0914,src/wallfice/ui/simple_home.py,378,__init__,btn,'Przygotuj pakiet oferty…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0915,src/wallfice/ui/simple_home.py,389,__init__,btn,'Dodaj folder z dokumentami…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0916,src/wallfice/ui/simple_home.py,390,__init__,btn,'Podłącz Gmail…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0917,src/wallfice/ui/simple_home.py,391,__init__,btn,'Kalendarz projektu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0918,src/wallfice/ui/simple_home.py,396,__init__,btn,'Kontrahenci',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0919,src/wallfice/ui/simple_home.py,397,__init__,btn,'Aktualizuj oferty',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0920,src/wallfice/ui/simple_home.py,407,__init__,btn,'Więcej narzędzi',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0921,src/wallfice/ui/simple_home.py,422,show_recent,btn,kind.upper() + '   ' + (title[:27] + '…' if len(title) > 28 else title),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0922,src/wallfice/ui/simple_home.py,514,tile,btn,text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0923,src/wallfice/ui/simple_home.py,597,__init__,btn,'Dalej · podgląd i zapis PDF',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0924,src/wallfice/ui/site_actions.py,7,menu,btn,'Projekty',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0925,src/wallfice/ui/site_actions.py,9,menu,addAction,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0926,src/wallfice/ui/site_actions.py,35,diff,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0927,src/wallfice/ui/site_actions.py,35,diff,btn,'Zastąp kod',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0928,src/wallfice/ui/site_actions.py,36,diff,btn,'Przenieś moje zmiany',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0929,src/wallfice/ui/site_actions.py,53,variants,btn,layout + '   ·   ' + palette,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0930,src/wallfice/ui/site_actions.py,82,catalog,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0931,src/wallfice/ui/site_actions.py,82,catalog,btn,'Dodaj do oferty',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0932,src/wallfice/ui/site_actions.py,102,import_site,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0933,src/wallfice/ui/site_actions.py,102,import_site,btn,'Lista plików',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0934,src/wallfice/ui/site_actions.py,102,import_site,btn,'Zapisz ZIP',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0935,src/wallfice/ui/site_panels.py,107,panel,addTab,wrap,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1305,src/wallfice/ui/site_panels.py,119,__init__,btn,'Wstaw przykład',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1306,src/wallfice/ui/site_panels.py,125,__init__,btn,'Zrób z AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1307,src/wallfice/ui/site_panels.py,127,__init__,btn,'Utwórz z szablonu',CZĘŚCIOWO DZIAŁA,"tests/test_easy_start.xml, flow2.log"
+A0936,src/wallfice/ui/site_panels.py,145,__init__,btn,'↑ Wyżej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0937,src/wallfice/ui/site_panels.py,145,__init__,btn,'↓ Niżej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0938,src/wallfice/ui/site_panels.py,148,__init__,btn,'Dodaj zdjęcie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0939,src/wallfice/ui/site_panels.py,148,__init__,btn,'Usuń',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0940,src/wallfice/ui/site_panels.py,158,__init__,btn,'Telefon',CZĘŚCIOWO DZIAŁA,"tests/test_easy_start.xml, flow2.log"
+A0941,src/wallfice/ui/site_panels.py,160,__init__,btn,'Pełny widok',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0942,src/wallfice/ui/site_studio.py,51,__init__,btn,'Edytuj kod',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0943,src/wallfice/ui/site_studio.py,53,__init__,btn,'Nowy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0944,src/wallfice/ui/site_studio.py,53,__init__,btn,'Otwórz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0945,src/wallfice/ui/site_studio.py,54,__init__,btn,'Sprawdź',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0946,src/wallfice/ui/site_studio.py,54,__init__,btn,'Zapisz ZIP',CZĘŚCIOWO DZIAŁA,"tests/test_easy_start.xml, flow2.log"
+A0949,src/wallfice/ui/site_studio.py,70,__init__,btn,'Znajdź',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0950,src/wallfice/ui/site_studio.py,70,__init__,btn,'Zamień',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0951,src/wallfice/ui/site_studio.py,71,__init__,btn,'Zapisz plik',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0952,src/wallfice/ui/site_studio.py,71,__init__,btn,'Podgląd F5',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0953,src/wallfice/ui/site_studio.py,77,__init__,btn,'Poprzedni projekt',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0954,src/wallfice/ui/site_studio.py,96,__init__,QShortcut,QKeySequence(key),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0955,src/wallfice/ui/site_studio.py,132,editor,addTab,edit,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1308,src/wallfice/ui/site_studio.py,293,done,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1309,src/wallfice/ui/site_studio.py,294,done,button,QDialogButtonBox.Ok,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1310,src/wallfice/ui/site_studio.py,295,done,button,QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0956,src/wallfice/ui/slide_show.py,73,__init__,QPushButton,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0957,src/wallfice/ui/slide_show.py,76,__init__,QPushButton,'Pilot z telefonu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0958,src/wallfice/ui/slide_show.py,79,__init__,QPushButton,'Pokaż na drugim ekranie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0959,src/wallfice/ui/slide_show.py,83,__init__,QShortcut,QKeySequence(key),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0960,src/wallfice/ui/slide_show.py,86,__init__,QShortcut,QKeySequence(key),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0961,src/wallfice/ui/slide_studio.py,137,table,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0962,src/wallfice/ui/slide_studio.py,314,menu,addAction,name,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1269,src/wallfice/ui/slide_studio.py,365,press,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0964,src/wallfice/ui/slide_studio.py,368,press,addAction,text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0965,src/wallfice/ui/slide_studio.py,441,inline_text,QPushButton,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0966,src/wallfice/ui/slide_studio.py,443,inline_text,QShortcut,QKeySequence(k),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0967,src/wallfice/ui/slide_studio.py,480,size_position,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1270,src/wallfice/ui/slides.py,205,mousePressEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0969,src/wallfice/ui/slides.py,403,picture,btn,'Dodaj zdjęcie…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0970,src/wallfice/ui/slides.py,404,picture,btn,'Wycofaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0971,src/wallfice/ui/slides.py,405,picture,btn,'Wstaw',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0972,src/wallfice/ui/smart_forms.py,42,__init__,btn,'Dodaj pole',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0973,src/wallfice/ui/smart_forms.py,43,__init__,btn,'Użyj wzoru',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0974,src/wallfice/ui/smart_forms.py,44,__init__,btn,'Otwórz PDF',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0975,src/wallfice/ui/smart_forms.py,44,__init__,btn,'Wczytaj szkic',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0976,src/wallfice/ui/smart_forms.py,59,__init__,btn,"'Wczytaj TXT, PDF lub DOCX'",NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0977,src/wallfice/ui/smart_forms.py,64,__init__,btn,'Zaproponuj brakujące wpisy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0978,src/wallfice/ui/smart_forms.py,69,__init__,btn,'Zapisz kopię PDF',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0979,src/wallfice/ui/smart_forms.py,70,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0980,src/wallfice/ui/smart_forms.py,70,__init__,btn,'Zachowaj szkic',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0981,src/wallfice/ui/smart_forms.py,71,__init__,btn,'Zapisz HTML',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0982,src/wallfice/ui/studio.py,53,tab,addTab,page,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0983,src/wallfice/ui/studio.py,61,bar,btn,text,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0984,src/wallfice/ui/studio.py,192,tools,btn,'Nagraj spotkanie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0985,src/wallfice/ui/timeline.py,149,__init__,btn,'Cofnij montaż',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0986,src/wallfice/ui/timeline.py,151,__init__,btn,'Otwórz projekt',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0987,src/wallfice/ui/timeline.py,152,__init__,btn,'Zapisz projekt',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0988,src/wallfice/ui/timeline.py,155,__init__,btn,'Przykład PL + EN',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0989,src/wallfice/ui/timeline.py,158,__init__,btn,'Zmontuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0990,src/wallfice/ui/timeline.py,172,__init__,btn,'Dodaj film',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0991,src/wallfice/ui/timeline.py,172,__init__,btn,'Usuń',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0992,src/wallfice/ui/timeline.py,181,__init__,btn,'Zastosuj wygląd do wszystkich',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0993,src/wallfice/ui/timeline.py,193,__init__,btn,'Odtwórz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0994,src/wallfice/ui/timeline.py,201,__init__,btn,'Przetnij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0995,src/wallfice/ui/timeline.py,205,__init__,btn,'Początek tutaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0996,src/wallfice/ui/timeline.py,206,__init__,btn,'Koniec tutaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0997,src/wallfice/ui/timeline.py,207,__init__,btn,'Napisy PL / EN',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0998,src/wallfice/ui/timeline.py,207,__init__,btn,'Wklej SRT',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A0999,src/wallfice/ui/timeline.py,208,__init__,btn,'Rozmycie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1000,src/wallfice/ui/timeline.py,210,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1001,src/wallfice/ui/timeline.py,210,__init__,btn,'Eksportuj MP4',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1002,src/wallfice/ui/today.py,29,source,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1003,src/wallfice/ui/today.py,37,commands,btn,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1004,src/wallfice/ui/today.py,102,__init__,btn,'Kopiuj szkic',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1005,src/wallfice/ui/today.py,106,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1006,src/wallfice/ui/today.py,109,__init__,btn,'Ustalenia i dostawa',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1007,src/wallfice/ui/today.py,186,__init__,btn,'Zapisz powiązanie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1008,src/wallfice/ui/today.py,188,__init__,btn,'Wcześniejsze źródło',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1009,src/wallfice/ui/today.py,189,__init__,btn,'Nowe źródło',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1010,src/wallfice/ui/today.py,197,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1011,src/wallfice/ui/tool_catalog.py,134,__init__,QToolButton,self,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1311,src/wallfice/ui/tool_catalog.py,207,__init__,btn,'Asystent',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1012,src/wallfice/ui/tool_catalog.py,253,__init__,QShortcut,'Ctrl+F',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1013,src/wallfice/ui/tool_catalog.py,289,favorite,addAction,'Usuń z ulubionych' if card.star.isChecked() else 'Dodaj do ulubionych',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1312,src/wallfice/ui/tool_catalog.py,290,favorite,addAction,'Jak zacząć? Otwórz asystenta',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1014,src/wallfice/ui/tool_catalog.py,291,favorite,addMenu,'Szybkie działania na pulpicie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1015,src/wallfice/ui/tool_catalog.py,295,favorite,addAction,f'{i + 1}.  {metadata(current)[0]}',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1019,src/wallfice/ui/tour.py,37,help_menu,addAction,'Poznaj nowe funkcje',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1020,src/wallfice/ui/tour.py,39,help_menu,addAction,'Wznów ćwiczenie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1021,src/wallfice/ui/tour.py,41,help_menu,addAction,f'{i + 1}. {name}',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1022,src/wallfice/ui/tour.py,65,offer,QPushButton,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1023,src/wallfice/ui/tour.py,138,__init__,QPushButton,label,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1024,src/wallfice/ui/tour.py,141,__init__,QPushButton,'Przypnij Dokument',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1271,src/wallfice/ui/tour.py,144,__init__,QPushButton,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1026,src/wallfice/ui/utility.py,31,table_review,btn,'Dodaj kolumnę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1027,src/wallfice/ui/utility.py,31,table_review,btn,'Dodaj wiersz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1028,src/wallfice/ui/utility.py,32,table_review,btn,'Zapisz XLSX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1029,src/wallfice/ui/utility.py,32,table_review,btn,'Otwórz arkusz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1030,src/wallfice/ui/utility.py,85,review,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1031,src/wallfice/ui/utility.py,85,review,btn,'Do archiwum',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1032,src/wallfice/ui/utility.py,121,rename,btn,'Zaproponuj z treści',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1033,src/wallfice/ui/utility.py,121,rename,btn,'Zapisz ZIP',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1034,src/wallfice/ui/utility.py,149,clipboard,btn,'Wybierz działanie dla obrazu lub pliku',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1035,src/wallfice/ui/utility.py,152,clipboard,btn,t,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1036,src/wallfice/ui/utility.py,154,clipboard,btn,'Zrób zrzut całego ekranu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1037,src/wallfice/ui/utility.py,155,clipboard,btn,'Otwórz historię schowka',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1038,src/wallfice/ui/utility.py,190,apply,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1039,src/wallfice/ui/walkthrough.py,31,from_film,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1040,src/wallfice/ui/walkthrough.py,31,from_film,btn,'Znajdź kroki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1041,src/wallfice/ui/walkthrough.py,81,from_film,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1042,src/wallfice/ui/walkthrough.py,81,from_film,btn,"'Zapisz PDF, slajdy i kadry'",NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1272,src/wallfice/ui/window.py,67,button,action,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1044,src/wallfice/ui/window.py,122,__init__,QShortcut,QKeySequence('F1'),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1045,src/wallfice/ui/window.py,126,__init__,QShortcut,QKeySequence.StandardKey.ZoomIn,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1046,src/wallfice/ui/window.py,129,__init__,QShortcut,QKeySequence.StandardKey.ZoomOut,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1047,src/wallfice/ui/window.py,156,__init__,button,'Dodaj pliki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1048,src/wallfice/ui/window.py,158,__init__,button,'Utwórz tabelę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1049,src/wallfice/ui/window.py,160,__init__,addAction,'Z odczytanych ofert',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1050,src/wallfice/ui/window.py,161,__init__,addAction,'Dodaj wiersz ręcznie…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1051,src/wallfice/ui/window.py,164,__init__,button,'Cofnij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1052,src/wallfice/ui/window.py,167,__init__,button,'Zapisz arkusz XLSX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1053,src/wallfice/ui/window.py,169,__init__,button,'Zapisz jako DOCX',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1054,src/wallfice/ui/window.py,178,__init__,addTab,self.office,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1055,src/wallfice/ui/window.py,179,__init__,addTab,self.split,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1056,src/wallfice/ui/window.py,192,__init__,button,'  Pulpit',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1057,src/wallfice/ui/window.py,197,__init__,button,'  Projekty',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1058,src/wallfice/ui/window.py,199,__init__,button,'  Kalendarz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1059,src/wallfice/ui/window.py,202,__init__,button,'  Lokalne AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1060,src/wallfice/ui/window.py,206,__init__,button,'  Wynik porównania',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1061,src/wallfice/ui/window.py,250,__init__,button,'Historia',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1062,src/wallfice/ui/window.py,261,__init__,button,'',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1063,src/wallfice/ui/window.py,284,__init__,button,'Otwórz dokument',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1064,src/wallfice/ui/window.py,286,__init__,button,'Rozpoznaj skan (OCR)',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1065,src/wallfice/ui/window.py,309,__init__,QShortcut,QKeySequence(key),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1066,src/wallfice/ui/window.py,499,comparison_report,button,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1067,src/wallfice/ui/window.py,901,history_dialog,button,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1068,src/wallfice/ui/window.py,1004,projects_dialog,button,'Nowy projekt',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1069,src/wallfice/ui/window.py,1005,projects_dialog,button,'Otwórz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1070,src/wallfice/ui/window.py,1083,calendar_dialog,button,'Eksportuj ICS…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1071,src/wallfice/ui/window.py,1103,calendar_dialog,button,'Potwierdź',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1072,src/wallfice/ui/window.py,1104,calendar_dialog,button,'Przenieś na dzień',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1073,src/wallfice/ui/window.py,1105,calendar_dialog,button,'Korekta z pliku',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1074,src/wallfice/ui/window.py,1106,calendar_dialog,button,'Usuń zaznaczony',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1075,src/wallfice/ui/window.py,1107,calendar_dialog,button,'Dodaj termin',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1076,src/wallfice/ui/window.py,1130,manual_row,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1273,src/wallfice/ui/word_canvas.py,276,mousePressEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1274,src/wallfice/ui/word_canvas.py,331,mouseReleaseEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1079,src/wallfice/ui/word_commands.py,119,apply,action,paragraphs[i].paragraph_format,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1080,src/wallfice/ui/word_commands.py,152,paragraph_form,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1081,src/wallfice/ui/word_commands.py,316,add_equation,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1275,src/wallfice/ui/word_home.py,16,tool,QToolButton,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1083,src/wallfice/ui/word_home.py,29,tool,addAction,label,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1084,src/wallfice/ui/word_home.py,123,border_settings,QPushButton,e.border_color,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1085,src/wallfice/ui/word_home.py,130,border_settings,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1086,src/wallfice/ui/word_home.py,258,home,button,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1087,src/wallfice/ui/word_home.py,268,home,button,'Znajdź…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1088,src/wallfice/ui/word_home.py,269,home,button,'Zamień…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1089,src/wallfice/ui/word_home.py,272,home,button,'Redaktor',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1090,src/wallfice/ui/word_home.py,273,home,button,'Dyktuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1091,src/wallfice/ui/word_home.py,322,picture_tab,button,'Dopasuj do strony',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1092,src/wallfice/ui/word_home.py,323,picture_tab,button,'Rozmiar oryginalny',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1093,src/wallfice/ui/word_home.py,331,picture_tab,button,'Pół szerokości',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1094,src/wallfice/ui/word_home.py,333,picture_tab,button,'Zawijanie i opis…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1095,src/wallfice/ui/word_home.py,376,placement,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1276,src/wallfice/ui/word_ink.py,22,mousePressEvent,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1097,src/wallfice/ui/word_ink.py,98,draw,QPushButton,'Kolor…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1098,src/wallfice/ui/word_ink.py,105,draw,QPushButton,'Cofnij kreskę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1099,src/wallfice/ui/word_ink.py,114,draw,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1100,src/wallfice/ui/word_ink.py,115,draw,button,QDialogButtonBox.Ok,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1101,src/wallfice/ui/word_ribbon.py,92,quickbar,button,row,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1102,src/wallfice/ui/word_ribbon.py,100,quickbar,button,row,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1103,src/wallfice/ui/word_ribbon.py,130,button,button,self.rows[row],NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1104,src/wallfice/ui/word_ribbon.py,164,build,button,'Nowy',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1105,src/wallfice/ui/word_ribbon.py,166,build,button,'Wersje',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1106,src/wallfice/ui/word_ribbon.py,167,build,button,'Z szablonu…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1107,src/wallfice/ui/word_ribbon.py,168,build,button,'Otwórz…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1108,src/wallfice/ui/word_ribbon.py,169,build,button,'Ostatnie…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1109,src/wallfice/ui/word_ribbon.py,171,build,button,'Zapisz jako DOCX…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1110,src/wallfice/ui/word_ribbon.py,172,build,button,'Eksportuj PDF…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1111,src/wallfice/ui/word_ribbon.py,173,build,button,'Drukuj…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1112,src/wallfice/ui/word_ribbon.py,174,build,button,'Podgląd wydruku',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1113,src/wallfice/ui/word_ribbon.py,179,build,button,'Akapit',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1114,src/wallfice/ui/word_ribbon.py,180,build,button,'Podział strony',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1115,src/wallfice/ui/word_ribbon.py,181,build,button,'Tabela…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1116,src/wallfice/ui/word_ribbon.py,183,build,button,'Obrazy…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1117,src/wallfice/ui/word_ribbon.py,184,build,button,'Hiperłącze…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1118,src/wallfice/ui/word_ribbon.py,187,build,button,label,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1119,src/wallfice/ui/word_ribbon.py,188,build,button,'Numer strony',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1120,src/wallfice/ui/word_ribbon.py,190,build,button,'Data',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1121,src/wallfice/ui/word_ribbon.py,191,build,button,'Równanie…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1122,src/wallfice/ui/word_ribbon.py,192,build,button,'Symbol…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1123,src/wallfice/ui/word_ribbon.py,194,build,button,'Dodaj wiersz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1124,src/wallfice/ui/word_ribbon.py,195,build,button,'Dodaj kolumnę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1125,src/wallfice/ui/word_ribbon.py,196,build,button,'Edytuj tabelę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1126,src/wallfice/ui/word_ribbon.py,200,build,button,'Pióro…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1127,src/wallfice/ui/word_ribbon.py,201,build,button,'Zakreślacz…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1128,src/wallfice/ui/word_ribbon.py,205,build,button,name,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1129,src/wallfice/ui/word_ribbon.py,209,build,button,name,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1130,src/wallfice/ui/word_ribbon.py,216,build,button,'Marginesy i kolumny…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1131,src/wallfice/ui/word_ribbon.py,218,build,button,'Wcięcia i odstępy…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1132,src/wallfice/ui/word_ribbon.py,219,build,button,'Podział kolumny',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1133,src/wallfice/ui/word_ribbon.py,221,build,button,'Wstaw spis treści',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1134,src/wallfice/ui/word_ribbon.py,222,build,button,'Aktualizuj spis',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1135,src/wallfice/ui/word_ribbon.py,224,build,button,'Wstaw przypis dolny…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1136,src/wallfice/ui/word_ribbon.py,226,build,button,'Wybierz adresatów…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1137,src/wallfice/ui/word_ribbon.py,227,build,button,'Wstaw pole…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1138,src/wallfice/ui/word_ribbon.py,229,build,button,'Podgląd wyników…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1139,src/wallfice/ui/word_ribbon.py,230,build,button,'Zakończ i scal…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1140,src/wallfice/ui/word_ribbon.py,233,build,button,'Kontrola pisma',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1141,src/wallfice/ui/word_ribbon.py,235,build,button,'Sprawdź umowę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1142,src/wallfice/ui/word_ribbon.py,237,build,button,'Nowy komentarz…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1143,src/wallfice/ui/word_ribbon.py,238,build,button,'Pokaż komentarze',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1144,src/wallfice/ui/word_ribbon.py,243,build,button,'Poprzednia',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1145,src/wallfice/ui/word_ribbon.py,244,build,button,'Następna',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1146,src/wallfice/ui/word_ribbon.py,246,build,button,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1147,src/wallfice/ui/word_ribbon.py,250,build,button,'Asystent lokalny…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1148,src/wallfice/ui/word_ribbon.py,251,build,button,'Pisownia (polski)…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1149,src/wallfice/ui/word_ribbon.py,252,build,button,'Statystyka wyrazów',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1150,src/wallfice/ui/word_ribbon.py,254,build,button,'Edycja',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1151,src/wallfice/ui/word_ribbon.py,255,build,button,'Podgląd wydruku',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1152,src/wallfice/ui/word_ribbon.py,257,build,button,'Okienko nawigacji',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1153,src/wallfice/ui/word_ribbon.py,258,build,button,'Linijka',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1154,src/wallfice/ui/word_ribbon.py,259,build,button,'Znaki formatowania',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1155,src/wallfice/ui/word_ribbon.py,263,build,button,'Dodaj wiersz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1156,src/wallfice/ui/word_ribbon.py,264,build,button,'Dodaj kolumnę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1157,src/wallfice/ui/word_ribbon.py,269,build,button,'Scal komórki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1158,src/wallfice/ui/word_ribbon.py,270,build,button,'Cieniowanie…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1159,src/wallfice/ui/word_ribbon.py,276,build,button,'Powtarzaj wiersz nagłówka',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1160,src/wallfice/ui/word_ribbon.py,331,build,QShortcut,QKeySequence(key),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1161,src/wallfice/ui/word_spelling.py,57,__init__,QPushButton,'Zamień w dokumencie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1162,src/wallfice/ui/word_spelling.py,63,__init__,QDialogButtonBox,QDialogButtonBox.Ok | QDialogButtonBox.Cancel,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1163,src/wallfice/ui/word_tools.py,12,menu,QPushButton,title,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1164,src/wallfice/ui/word_tools.py,16,menu,addAction,name,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1165,src/wallfice/ui/work_ribbon.py,60,groups,addAction,self.tabs.tabText(index),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1166,src/wallfice/ui/work_ribbon.py,66,groups,addAction,'Pokaż narzędzia' if self.stack.isHidden() else 'Zwiń narzędzia',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1167,src/wallfice/ui/work_ribbon.py,81,page,addTab,caption,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1168,src/wallfice/ui/work_ribbon.py,88,hot,QShortcut,QKeySequence(key),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1277,src/wallfice/ui/work_ribbon.py,93,command,QToolButton,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1170,src/wallfice/ui/work_ribbon.py,104,command,addAction,name,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1171,src/wallfice/ui/workflows.py,72,draft,btn,'Kopiuj szkic',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1172,src/wallfice/ui/workflows.py,75,draft,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1173,src/wallfice/ui/workflows.py,92,__init__,btn,'Dostawa',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1174,src/wallfice/ui/workflows.py,93,__init__,btn,'Nowa sprawa',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1175,src/wallfice/ui/workflows.py,94,__init__,btn,'Dopilnuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1176,src/wallfice/ui/workflows.py,95,__init__,btn,'Dołącz dokument',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1177,src/wallfice/ui/workflows.py,96,__init__,btn,'Przekaż sprawę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1178,src/wallfice/ui/workflows.py,110,__init__,btn,'Zamknij',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1179,src/wallfice/ui/workflows.py,126,tab,addTab,widget,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1180,src/wallfice/ui/workflows.py,156,load,btn,'Odepnij zaznaczony',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1181,src/wallfice/ui/workflows.py,161,load,btn,'Przygotuj prośbę o brakujące dokumenty',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1182,src/wallfice/ui/workflows.py,163,load,btn,'Zmień listę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1183,src/wallfice/ui/workflows.py,186,load,btn,'Zatwierdź wybraną wartość',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1184,src/wallfice/ui/workflows.py,299,checklist,btn,'Zapisz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1185,src/wallfice/ui/workflows.py,299,checklist,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1186,src/wallfice/ui/workflows.py,369,share,btn,'Przekaż zaznaczone',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1187,src/wallfice/ui/workflows.py,370,share,btn,'Anuluj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1188,src/wallfice/ui/workflows.py,409,__init__,btn,'Zapisz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1189,src/wallfice/ui/workflows.py,410,__init__,btn,'Otwórz plik',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1190,src/wallfice/ui/workflows.py,411,__init__,btn,'Odśwież',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1191,src/wallfice/ui/workflows.py,412,__init__,btn,'Wybierz folder',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1192,src/wallfice/ui/workflows.py,503,__init__,btn,'Nowy raport',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1193,src/wallfice/ui/workflows.py,504,__init__,btn,'Wstrzymaj / wznów',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1194,src/wallfice/ui/workflows.py,505,__init__,btn,'Otwórz plik',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1195,src/wallfice/ui/workflows.py,506,__init__,btn,'Odśwież',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1278,src/wallfice/ui/workpanes.py,173,button,QToolButton,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1197,src/wallfice/ui/workpanes.py,181,__init__,button,'Zapisz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1198,src/wallfice/ui/workpanes.py,183,__init__,button,name,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1199,src/wallfice/ui/workpanes.py,194,__init__,button,'Zamień strony',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1200,src/wallfice/ui/workpanes.py,195,__init__,button,'Obróć podział',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1201,src/wallfice/ui/workpanes.py,196,__init__,button,'Jeden widok',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1202,src/wallfice/ui/workpanes.py,197,__init__,button,'Skupienie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1203,src/wallfice/ui/workpanes.py,199,__init__,button,'Karta ▾',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1204,src/wallfice/ui/workpanes.py,223,__init__,QShortcut,QKeySequence(key),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1279,src/wallfice/ui/workpanes.py,571,eventFilter,button,,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1206,src/wallfice/ui/workpanes.py,593,zoom_menu,addMenu,'Powiększenie podglądu' if kind == 'docx' else 'Powiększenie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1207,src/wallfice/ui/workpanes.py,601,zoom_menu,addAction,label,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1208,src/wallfice/ui/writer.py,29,__init__,btn,'Moje książki',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1209,src/wallfice/ui/writer.py,30,__init__,btn,'Nowa',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1210,src/wallfice/ui/writer.py,30,__init__,btn,'Czytaj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1211,src/wallfice/ui/writer.py,30,__init__,btn,'Do dokumentu',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1212,src/wallfice/ui/writer.py,31,__init__,btn,'Do PDF',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1213,src/wallfice/ui/writer.py,31,__init__,btn,'Eksportuj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1214,src/wallfice/ui/writer.py,38,__init__,btn,'+',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1215,src/wallfice/ui/writer.py,38,__init__,btn,'↑',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1216,src/wallfice/ui/writer.py,38,__init__,btn,'↓',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1217,src/wallfice/ui/writer.py,38,__init__,btn,'Usuń',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1218,src/wallfice/ui/writer.py,43,__init__,btn,'Sprawdź książkę',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1219,src/wallfice/ui/writer.py,45,__init__,btn,'Mapa i wyszukiwanie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1220,src/wallfice/ui/writer.py,46,__init__,btn,'Książki przykładowe',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1221,src/wallfice/ui/writer.py,48,__init__,addAction,'Próbny nakład • opowieść o umowie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1222,src/wallfice/ui/writer.py,49,__init__,addAction,'Cztery minuty ciszy • kryminał',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1223,src/wallfice/ui/writer.py,52,__init__,QShortcut,QKeySequence('Ctrl+F'),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1224,src/wallfice/ui/writer.py,53,__init__,QShortcut,QKeySequence('F11'),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1225,src/wallfice/ui/writer.py,54,__init__,btn,'Usuń rękopis…',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1226,src/wallfice/ui/writer.py,61,__init__,btn,'Skupienie',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1227,src/wallfice/ui/writer.py,62,__init__,btn,'Wersja',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1228,src/wallfice/ui/writer.py,62,__init__,btn,'Zapisz',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1229,src/wallfice/ui/writer.py,66,panel,addTab,w,NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1230,src/wallfice/ui/writer.py,76,__init__,btn,'Przygotuj plan z AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1231,src/wallfice/ui/writer.py,77,__init__,btn,'Napisz książkę z AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1232,src/wallfice/ui/writer.py,89,__init__,btn,'Napisz ten rozdział',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1233,src/wallfice/ui/writer.py,90,__init__,btn,'Oceń z AI',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1234,src/wallfice/ui/writer.py,90,__init__,btn,'Przeredaguj',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1235,src/wallfice/ui/writer.py,99,__init__,QShortcut,QKeySequence('Ctrl+S'),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1236,src/wallfice/ui/writer.py,100,__init__,QShortcut,QKeySequence('Ctrl+Shift+S'),NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1237,src/wallfice/ui/writer.py,297,complete,btn,'Zostaw oryginał',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
+A1238,src/wallfice/ui/writer.py,297,complete,btn,'Zastosuj wersję z prawej',NIEZWERYFIKOWANE,Wykryto w kodzie. Brak przypisanego testu tego konkretnego elementu.
