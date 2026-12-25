@@ -135,7 +135,11 @@ class DeliveryTests(unittest.TestCase):
         srv = m.Receiver(self.s, self.p, self.g, '127.0.0.1')
         self.addCleanup(lambda: srv.close(self.s))
         url,token=srv.url.split('#')
-        op = build_opener(ProxyHandler({}))
+        import ssl
+        from urllib.request import HTTPSHandler
+        self.assertTrue(url.startswith("https://"))
+        context = ssl.create_default_context(cadata=srv.server.public_certificate)
+        op = build_opener(ProxyHandler({}), HTTPSHandler(context=context))
         def post(path, data, key=token):
             with op.open(Request(url + path, data=json.dumps(data).encode(), headers={'Authorization': 'Bearer ' + key}), timeout=8) as response:
                 return json.load(response)

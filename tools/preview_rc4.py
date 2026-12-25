@@ -101,14 +101,14 @@ def wizard_for(carrier, output, work, web, *, release=False):
     return files, wizard
 
 
-def package(archive, output, work, *, expected=PORTABLE):
+def package(archive, output, work, *, expected=PORTABLE, expected_components=COMPONENTS):
     if ov.digest(archive) != expected:
         raise ValueError('Expected the published RC4 portable archive')
     with zipfile.ZipFile(archive) as z:
         z.extractall(work)
     stage = work/'Wallfice'
     manifest = stage/'components.json'
-    if ov.digest(manifest) != COMPONENTS:
+    if ov.digest(manifest) != expected_components:
         raise ValueError('Wrong vendor manifest')
     inspect(stage, manifest)
     check(stage)

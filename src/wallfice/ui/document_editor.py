@@ -753,7 +753,7 @@ class PdfEditor(Editor):
         self.apply(pdf.add_ocr(self.draft.data,self.current_index,[(s,bbox) for s,(_,bbox) in zip(values,lines)]))
 
 
-def show(office,kind,data=None,title=None,*,source_path=None):
+def show(office,kind,data=None,title=None,*,source_path=None,pdf_mode=None):
     try:
         cls=WordEditor if kind=="docx" else PdfEditor
         dlg=cls(office.w,office.w.store,office.w.project,kind,data,title)
@@ -764,8 +764,12 @@ def show(office,kind,data=None,title=None,*,source_path=None):
             if kind == "docx":
                 dlg.document_name.setText(path.name+"  ·  Wallfice")
                 dlg.document_name.setToolTip(str(path))
+        if pdf_mode and kind == 'pdf':
+            from .context_actions import set_pdf_mode
+            set_pdf_mode(dlg, pdf_mode)
         from .desktop import present
         present(office,dlg)
+        return True
     except Exception as exc:
         QMessageBox.warning(office.w,"Edytor dokumentów",str(exc))
 

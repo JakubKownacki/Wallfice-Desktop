@@ -1,7 +1,7 @@
 """User-started local receipt form. A capability grants access to one delivery only."""
 import base64
 import hashlib
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from .local_https import MobileHandler, MobileServer
 import io
 import ipaddress
 import json
@@ -89,7 +89,7 @@ class Receiver:
         self.digest = hashlib.sha256(token.encode()).hexdigest()
         home = store.home
         digest = self.digest
-        class Handler(BaseHTTPRequestHandler):
+        class Handler(MobileHandler):
             def log_message(self, *args):
                 pass
             def output(self, status, raw, typ):
@@ -115,7 +115,10 @@ class Receiver:
                 if not secrets.compare_digest(hashlib.sha256(auth.removeprefix('Bearer ').encode()).hexdigest(), digest):
                     self.send_error(403)
                     return
-                size = int(self.headers.get('Content-Length', '0'))
+                try:
+                    size = int(self.headers.get('Content-Length', '0'))
+                except ValueError:
+                    return self.send_error(400)
                 if size < 0 or size > MAX:
                     self.send_error(413)
                     return
@@ -135,15 +138,21 @@ class Receiver:
                     self.output(400, json.dumps({'error': str(exc) or 'Nieprawidłowe dane.'}).encode(), 'application/json')
                 finally:
                     db.db.close()
-        self.server = ThreadingHTTPServer((addr, 0), Handler)
-        with store.db:
-            store.db.execute('DELETE FROM dl_qr WHERE expires<=?', (time.time(),))
-            store.db.execute('INSERT INTO dl_qr VALUES(?,?,?)', (self.digest, c, time.time() + minutes * 60))
-        self.url=f'http://{addr}:{self.server.server_port}/#{token}'
+        self.server = MobileServer(addr, Handler)
+        try:
+            with store.db:
+                store.db.execute('DELETE FROM dl_qr WHERE expires<=?', (time.time(),))
+                store.db.execute('INSERT INTO dl_qr VALUES(?,?,?)', (self.digest, c, time.time() + minutes * 60))
+        except Exception:
+            self.server.server_close()
+            raise
+        self.url=f'https://{addr}:{self.server.server_port}/#{token}'
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
     def close(self, store):
-        with store.db:
-            store.db.execute('DELETE FROM dl_qr WHERE token=?', (self.digest,))
-        self.server.shutdown()
-        self.server.server_close()
+        try:
+            with store.db:
+                store.db.execute('DELETE FROM dl_qr WHERE token=?', (self.digest,))
+        finally:
+            self.server.shutdown()
+            self.server.server_close()

@@ -21,7 +21,7 @@ function Install-WallficeTrial([string]$File, [string]$Step) {
     if ($result.ExitCode) { throw "Setup failed $Step, code $($result.ExitCode)" }
     $version = (Get-Item "$root/Wallfice.exe").VersionInfo.ProductVersion
     Write-Host "Wallfice $Step $version"
-    if (($Step -eq 'verify') -ne ($version -eq '3.0.0.8')) { throw 'Unexpected launcher version' }
+    if (($Step -eq 'verify') -ne ($version -eq '3.0.0.9')) { throw 'Unexpected launcher version' }
     & "$root/runtime/python.exe" -I -B -X utf8 (Join-Path $PSScriptRoot 'upgrade_profile.py') $Step
     if ($LASTEXITCODE) { throw "Profile failed $Step" }
 }

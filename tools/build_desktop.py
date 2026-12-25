@@ -5,6 +5,8 @@ import preview_rc4 as nsis
 from build import OUT,build,version
 from scripts.windows.offline_help import verify
 
+COMPONENTS = '494436d3a6760d0b209810bc596c64f4de66763f219c00634fcf1a1c0b8a37ea'
+
 def portable(stage, archive):
     with zipfile.ZipFile(archive,'x',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
         for path in sorted(stage.rglob('*')):
@@ -20,7 +22,7 @@ def package():
     build()
     stage=OUT/'stage'
     verify(stage)
-    if nsis.ov.digest(stage/'components.json')!=nsis.COMPONENTS:
+    if nsis.ov.digest(stage/'components.json')!=COMPONENTS:
         raise ValueError('Vendor lock changed. Review sources and file order before packaging.')
     output=Path('candidate').resolve()
     output.mkdir()
@@ -29,7 +31,7 @@ def package():
     checksum=nsis.ov.digest(archive)
     print('Portable',archive.stat().st_size,checksum,flush=True)
     with tempfile.TemporaryDirectory() as work:
-        nsis.package(archive,output,Path(work),expected=checksum)
+        nsis.package(archive,output,Path(work),expected=checksum,expected_components=COMPONENTS)
     for file in output.glob('*.exe'):version(file)
     for file in sorted(output.iterdir()):print('ASSET',file.name,file.stat().st_size,nsis.ov.digest(file))
 

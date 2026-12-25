@@ -479,7 +479,7 @@ def settings(s):
     for name, *keys in SETTINGS:
         if name == "Informacje o programie":
             info = label(
-                "Wallfice 3.0.0 · Windows x64   /   GPL-3.0-only", "mini"
+                "Wallfice 1.0 · 3.0.0.9 · Windows x64   /   GPL-3.0-only", "mini"
             )
             s.preference_targets[name] = info
             v.addWidget(info)

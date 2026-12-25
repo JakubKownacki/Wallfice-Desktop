@@ -1,6 +1,13 @@
-# Wallfice 3.0.0.8 · test bez podpisu · Instrukcja
+# Wallfice 3.0.0.9 · test bez podpisu · Instrukcja
 
 [Pobierz program](../README.md) · [27 zrzutów ekranu](Galeria.md) · [Katalog narzędzi](Funkcje.md) · [Wyniki i ograniczenia](RELEASE.md)
+
+## Polecenia z załącznikiem lub otwartą kartą
+
+* Dodaj jeden PDF i wpisz „Zakreśl na żółto tekst w PDF” lub „Dodaj notatkę do tego PDF-a”. Wybierz fragment albo miejsce na stronie. Zapisz kopię, jeśli chcesz zachować oryginał. Esc wyłącza narzędzie.
+* Dodaj plik ZIP i wpisz „Rozpakuj to archiwum”. Sprawdź folder docelowy i grupowanie plików. Kliknij „Rozpakuj do folderu”.
+* Bez załączników wpisz „Zrób kopię zapasową projektów” i wybierz miejsce zapisu. Sprawdź przywrócenie na oddzielnym profilu.
+* Wpisz „Otwórz kosztorys w nowym oknie”, gdy karta jest już otwarta w bieżącym projekcie. Przy kilku kosztorysach wybierz właściwy.
 
 ## Zacznij od Asystenta
 

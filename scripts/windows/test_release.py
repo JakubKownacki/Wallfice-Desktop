@@ -20,6 +20,12 @@ def main():
         if os.name == 'nt' and (Path(sys.executable).parent.parent / 'components.json').is_file():
             from importlib.util import find_spec
             import pypdf
+            from PySide6 import __version__ as binding
+            from PySide6.QtCore import qVersion
+            from shiboken6 import __version__ as shiboken
+            if (binding, qVersion(), shiboken) != ("6.12.1",)*3:
+                raise ValueError("Unexpected Qt runtime")
+            print("OK  Qt, PySide6, Shiboken 6.12.1")
             if pypdf.__version__ != '7.4.2' or any(find_spec(m) for m in ('PIL.ImageMath', 'PIL._imagingmath')):
                 raise ValueError('Unexpected PDF or image runtime')
             print("OK  pypdf 7.4.2, brak ImageMath i _imagingmath")

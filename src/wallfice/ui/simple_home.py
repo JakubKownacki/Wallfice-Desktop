@@ -529,7 +529,7 @@ class Home(QScrollArea):
         if path:
             self.open_path(path)
 
-    def open_path(self,path):
+    def open_path(self,path,*,pdf_mode=None):
         kind = Path(path).suffix.lower()[1:]
         if kind in ("xlsx","xlsm"):
             self.office.open_sheet(path=path)
@@ -541,7 +541,7 @@ class Home(QScrollArea):
             from .document_editor import show
             from wallfice.editors.files import read_file
             try:
-                show(self.office, kind, read_file(path), Path(path).stem, source_path=path)
+                return show(self.office, kind, read_file(path), Path(path).stem, source_path=path, pdf_mode=pdf_mode)
             except (OSError, ValueError) as exc:
                 QMessageBox.warning(self, "Otwórz plik", str(exc))
 

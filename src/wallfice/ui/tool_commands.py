@@ -46,6 +46,8 @@ def catalog_dialog(start, key=None):
             return
         if dlg.corrected and not confirm(start,'Otworzyć podpowiedziane narzędzie „'+dlg.title.text()+'”?'):
             return
+        if dlg.action:
+            return start.run(dlg.action, dlg.command())
         return execute(start,dlg.key,dlg.detail())
     finally:
         dlg.deleteLater()

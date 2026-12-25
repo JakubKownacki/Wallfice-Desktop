@@ -1,6 +1,6 @@
-Wallfice 3.0.0 • kompilacja Windows 3.0.0.8 • test bez podpisu • x64
+Wallfice 1.0 • kompilacja Windows 3.0.0.9 • test bez podpisu • x64
 
-Wybierz Asystent obok wyszukiwarki. Opisz zadanie albo wybierz narzędzie.
+Naciśnij Ctrl+K, aby otworzyć Asystenta, lub wpisz zadanie na pulpicie.
 W prezentacji wklej tytuł i notatki w osobnych wierszach, po czym wybierz
 „Ułóż slajdy z notatek”. W CV zacznij od wzoru, a w Studiu WWW od zakładki Start.
 

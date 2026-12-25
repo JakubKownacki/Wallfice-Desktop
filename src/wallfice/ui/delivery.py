@@ -688,12 +688,14 @@ class Delivery(QDialog):
         if not any((r['kind'] == 'Towar' for r in model.lines(self.store, self.p, self.c))):
             raise ValueError('Dodaj pozycję towarową.')
         ips = mobile.local_ips()
-        addr, = f.form(self, 'Odbiór przez QR', [('Adres IPv4 komputera', ips[0] if ips else '')], 'Połącz oba urządzenia z zaufaną siecią firmową. Kod działa przez 30 minut, gdy to okno pozostaje otwarte.', ok='Uruchom odbiór')
+        addr, = f.form(self, 'Odbiór przez QR', [('Adres IPv4 komputera', ips[0] if ips else '')], 'HTTPS w zaufanej sieci firmowej. Kod działa do 30 minut przy otwartym oknie. Porównaj odcisk certyfikatu przed przekazaniem danych.', ok='Uruchom odbiór')
         server = mobile.Receiver(self.store, self.p, self.c, addr)
         try:
             d, v = f.dialog(self, 'Odbiór zamówienia · ' + self.case.currentText())
             v.addWidget(f.image_label(mobile.qr_image(server.url)))
-            v.addWidget(label('Zeskanuj kod aparatem telefonu. Po potwierdzeniu przez magazyniera zamknij to okno, aby odświeżyć saldo.'))
+            mark = server.server.fingerprint
+            v.addWidget(label("HTTPS · Porównaj SHA-256 na telefonie. Jeśli nie możesz potwierdzić certyfikatu, przerwij.\n"+mark[:48]+"\n"+mark[48:]))
+            v.addWidget(label("Po potwierdzeniu przez magazyniera zamknij okno, aby odświeżyć saldo."))
             v.addWidget(btn('Kopiuj adres', lambda: QApplication.clipboard().setText(server.url)))
             v.addWidget(btn('Zamknij i odwołaj kod', d.accept))
             d.exec()

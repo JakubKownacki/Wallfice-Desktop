@@ -230,6 +230,9 @@ def tools(office):
         row.addWidget(part,2)
     notice=label("Odbiór z telefonu wyłączony.")
     scan.addWidget(notice)
+    fingerprint=label("")
+    scan.addWidget(fingerprint)
+    fingerprint.hide()
     def display():
         item=images.currentItem()
         preview.clear()
@@ -261,21 +264,30 @@ def tools(office):
         if server:server.close()
         server=None
         qr.clear()
+        fingerprint.clear()
+        fingerprint.hide()
         notice.setText("Odbiór z telefonu wyłączony.")
     def phone():
         stop()
-        if QMessageBox.question(dlg,"Skaner","Połączenie HTTP bez szyfrowania. Włącz na 5 minut tylko w zaufanej sieci Wi-Fi?",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)!=QMessageBox.Yes:return
+        if QMessageBox.question(dlg,"Skaner","Włączyć odbiór przez HTTPS na 5 minut? Używaj zaufanej sieci Wi-Fi. Przed wysłaniem zdjęć porównaj odcisk certyfikatu na obu urządzeniach.",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)!=QMessageBox.Yes:return
         ips=delivery_mobile.local_ips()
         if not ips:raise ValueError("Brak lokalnego adresu sieci.")
         addr,ok=QInputDialog.getItem(dlg,"Wi-Fi","Wybierz adres komputera",ips,0,False)
         if not ok:return
         nonlocal server
         server=studio.Scanner(addr)
-        buf=studio.BytesIO()
-        delivery_mobile.qr_image(server.url).save(buf,"PNG")
-        pix=QPixmap()
-        pix.loadFromData(buf.getvalue())
-        qr.setPixmap(pix)
+        try:
+            buf=studio.BytesIO()
+            delivery_mobile.qr_image(server.url).save(buf,"PNG")
+            pix=QPixmap()
+            pix.loadFromData(buf.getvalue())
+            qr.setPixmap(pix)
+            mark=server.server.fingerprint
+            fingerprint.setText("HTTPS · Porównaj odcisk SHA-256 na telefonie. Jeśli nie możesz go potwierdzić, przerwij.\n"+mark[:48]+"\n"+mark[48:])
+            fingerprint.show()
+        except Exception:
+            stop()
+            raise
     def tick():
         if not server:return
         if time.monotonic()>=server.until:return stop()

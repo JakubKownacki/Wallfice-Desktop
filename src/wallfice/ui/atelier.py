@@ -50,6 +50,9 @@ class Studio(QWidget):
         from .easy_start import BarTitle
         root.addLayout(row((BarTitle('CV' if cv else 'Prezentacja'),1),self.theme,
             btn('Wczytaj',self.load),btn('Zapisz projekt',self.store),btn('Zapisz PDF' if cv else 'Zapisz PPTX',self.export,role='go')))
+        privacy = ("Projekt zawiera dane CV, opis i ewentualne zdjęcie. Do udostępnienia wybierz PDF."
+                   if cv else "Projekt zawiera też notatki i opis dla AI. Do udostępnienia wybierz PPTX.")
+        root.addWidget(label(privacy, "mini", True))
         main=QHBoxLayout()
         root.addLayout(main,1)
         self.work=QStackedWidget()

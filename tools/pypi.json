@@ -1,11 +1,4 @@
 {
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl": {
-    "project": "PySide6_Essentials",
-    "sha256": "3c0fae5550aff69f2166f46476c36e0ef56ce73d84829eac4559770b0c034b07",
-    "size": 72191029,
-    "url": "https://files.pythonhosted.org/packages/8e/0f/5d8c6da7586e57ee032643e0c0e62335ef1a1add1a980160ddd1654f1d8d/PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
-    "version": "6.8.3"
-  },
   "av-19.1.0-cp312-abi3-win_amd64.whl": {
     "project": "av",
     "sha256": "08f65c244f6101d295d0562d7fccec842322c6835559054408d5a07a47b85bd7",
@@ -125,6 +118,13 @@
     "url": "https://files.pythonhosted.org/packages/5d/99/a37b6b902457569468ed5908c94e56cb6c4032541f02cf89f723d42a9148/pypdfium2-5.13.0-py3-none-win_amd64.whl",
     "version": "5.13.0"
   },
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl": {
+    "project": "PySide6_Essentials",
+    "sha256": "b5b31abbf2d5c64e8b756d81b198744ef62b0a3c47f0e33ca87523fdd369a9ea",
+    "size": 81906382,
+    "url": "https://files.pythonhosted.org/packages/6f/f0/8db372b4730d9a847edd7c1007f23a468e5ee529a322a2e7d26fc788186f/pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
+    "version": "6.12.1"
+  },
   "python_docx-1.2.0-py3-none-any.whl": {
     "project": "python_docx",
     "sha256": "3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7",
@@ -160,12 +160,12 @@
     "url": "https://files.pythonhosted.org/packages/a3/39/41b3c56beb8ced46bfb346a638ca588741fcd10b6e1143d9143787e1c66d/sentencepiece-0.2.3-cp313-cp313-win_amd64.whl",
     "version": "0.2.3"
   },
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl": {
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl": {
     "project": "shiboken6",
-    "sha256": "bca3a94513ce9242f7d4bbdca902072a1631888e0aa3a8711a52cc5dbe93588f",
-    "size": 1150998,
-    "url": "https://files.pythonhosted.org/packages/aa/29/e77f3fba5337f2d98f977eece0fd24cda6cf7d83be2699514d2ca1d34f6c/shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
-    "version": "6.8.3"
+    "sha256": "2f1946526681a6b18c5cb9bc3dd40c30d1eb1e074d5ae092ab05ecdd9b50b8ff",
+    "size": 1284082,
+    "url": "https://files.pythonhosted.org/packages/d7/6e/afda9ab9c5a148af65ac154815b1a857407e35c3b9a629bf08bceb308ff2/shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
+    "version": "6.12.1"
   },
   "spylls-0.1.7-py2.py3-none-any.whl": {
     "project": "spylls",

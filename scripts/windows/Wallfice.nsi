@@ -14,15 +14,15 @@ InstallDir "${BASE}\${VERSION}"
 SetCompressor zlib
 ShowInstDetails show
 !ifdef FINAL_UNINSTALLER
-BrandingText "Wallfice • 3.0.0"
+BrandingText "Wallfice 1.0 • 3.0.0.9"
 !else
-BrandingText "Wallfice • 3.0.0.8 • test bez podpisu"
+BrandingText "Wallfice • 3.0.0.9 • test bez podpisu"
 !endif
-VIProductVersion "3.0.0.8"
+VIProductVersion "3.0.0.9"
 VIAddVersionKey "ProductName" "Wallfice"
-VIAddVersionKey "ProductVersion" "${VERSION}.8"
+VIAddVersionKey "ProductVersion" "${VERSION}.9"
 VIAddVersionKey "FileDescription" "Instalator Wallfice dla Windows x64"
-VIAddVersionKey "FileVersion" "${VERSION}.8"
+VIAddVersionKey "FileVersion" "${VERSION}.9"
 VIAddVersionKey "LegalCopyright" "Wallfice contributors"
 !ifndef OFFLINE
 Var ModelArgs

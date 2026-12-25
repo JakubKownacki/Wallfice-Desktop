@@ -373,6 +373,10 @@ class Start(QWidget):
             if q.strip() in ('ai: narzedzia','ai: katalog','ai: 119'):return self.show_catalog()
             named=tool_commands.resolve(text,ALL)
             if named:return tool_commands.execute(self,*named)
+        from .context_actions import route as context_action
+        command = context_action(text, self.paths)
+        if command:
+            return self.run(command, text)
         keys=plan(text,self.paths)
         if keys:
             from .director import run
@@ -461,7 +465,8 @@ class Start(QWidget):
         return dom_tools.ai(self.h,'Dobór narzędzia przez lokalne AI',job,done)
     def run(self,k,text=''):
         from . import everyday
-        group={'smart_forms':'blank_pdf','last_document':'open','screen_capture':'record','film_guide':'timeline','shorts':'timeline'}.get(k,k)
+        group={'smart_forms':'blank_pdf','last_document':'open','screen_capture':'record','film_guide':'timeline','shorts':'timeline',
+               'pdf_highlight':'open','pdf_note':'open','detach_estimate':'project_estimate'}.get(k,k)
         if group not in ALL:raise ValueError('Nieznane narzędzie.')
         if group!='history':everyday.recent(self,group)
         try:return everyday.run(self,k,text)

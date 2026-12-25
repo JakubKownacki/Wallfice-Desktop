@@ -1,5 +1,6 @@
 """Vector artwork shared by the Windows icon, chrome and file pickers."""
 from functools import lru_cache
+from hashlib import sha256
 
 from PySide6.QtCore import Qt, QRectF
 from PySide6.QtGui import (
@@ -30,8 +31,19 @@ TONES = {
 def family():
     """Load both weights from the offline package after Qt has started."""
     name = "Segoe UI"
-    for weight in ("400Regular", "700Bold"):
-        index = QFontDatabase.addApplicationFont(str(RESOURCES / f"DMSans_{weight}.ttf"))
+    fonts = {
+        "400Regular": "20ccb90498d8ca511bb0be31a74eccd5f29fbe1161852ef72781b703929e98ec",
+        "700Bold": "3764a2ce62fa95596c3315c1a0ca379e7cf827ed397c97fc036925b9b20b74dc",
+    }
+    for weight, expected in fonts.items():
+        try:
+            with (RESOURCES / f"DMSans_{weight}.ttf").open("rb") as source:
+                data = source.read(2_000_000)
+        except OSError:
+            continue
+        if sha256(data).hexdigest() != expected:
+            continue
+        index = QFontDatabase.addApplicationFontFromData(data)
         if index >= 0:
             names = QFontDatabase.applicationFontFamilies(index)
             if names:

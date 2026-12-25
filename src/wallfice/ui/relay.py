@@ -1,5 +1,5 @@
 """Short local sessions. One transfer direction per session. No automatic clipboard reads."""
-import ssl,tempfile,threading,ipaddress,secrets,queue,time,datetime
+import ssl,threading,ipaddress,secrets,queue,time
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import quote,unquote
 from pathlib import Path
@@ -24,22 +24,7 @@ if(mode==='text'){let t=document.createElement('textarea');t.placeholder='Wpisz 
 if(mode==='remote')for(const [v,t] of [['next','Następny slajd'],['back','Poprzedni slajd'],['dark','Wygaszanie']])btn(t,()=>call(v))
 </script>"""
 
-def tls(address):
-    from cryptography import x509
-    from cryptography.hazmat.primitives import hashes,serialization
-    from cryptography.hazmat.primitives.asymmetric import ec
-    key=ec.generate_private_key(ec.SECP256R1())
-    name=x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME,'Wallfice')])
-    now=datetime.datetime.now(datetime.timezone.utc)
-    cert=(x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
-        .serial_number(x509.random_serial_number()).not_valid_before(now-datetime.timedelta(minutes=5))
-        .not_valid_after(now+datetime.timedelta(hours=1)).add_extension(x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address(address))]),False).sign(key,hashes.SHA256()))
-    ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    with tempfile.TemporaryDirectory() as td:
-        file=Path(td)/'keys.pem'
-        file.write_bytes(key.private_bytes(serialization.Encoding.PEM,serialization.PrivateFormat.PKCS8,serialization.NoEncryption())+cert.public_bytes(serialization.Encoding.PEM))
-        ctx.load_cert_chain(str(file))
-    return ctx,cert.fingerprint(hashes.SHA256()).hex(':')
+from wallfice.office.local_https import certificate
 
 class Session:
     def __init__(self,address,mode,share=None):
@@ -51,7 +36,7 @@ class Session:
         self.until=time.monotonic()+(1800 if mode=='remote' else 300);self.used=False
         if mode=='send' and (not share or share[0].suffix.lower() not in TYPES or len(share[1])>32000000):raise ValueError('Wybierz obsługiwany dokument do 32 MB.')
         owner=self;mutex=threading.Lock()
-        ctx,self.fingerprint=tls(address)
+        ctx,self.fingerprint,self.public_certificate=certificate(address)
         class Handler(BaseHTTPRequestHandler):
             def log_message(self,*a):pass
             def setup(self):

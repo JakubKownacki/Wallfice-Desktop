@@ -207,12 +207,16 @@ class Home(QWidget):
         self.change(False,False)
         self.w.office.simple.launch(kind)
 
-    def editor(self,path):
+    def editor(self,path,*,pdf_mode=None):
         path=Path(path)
         if not path.is_file():raise ValueError('Nie znaleziono pliku.')
         if not self.ready_to_open():return
         self.change(False,False)
-        self.w.office.simple.open_path(path)
+        if pdf_mode:
+            if not self.w.office.simple.open_path(path, pdf_mode=pdf_mode):return
+            self.start.input.clear()
+        else:
+            self.w.office.simple.open_path(path)
         self.start.side.remember(path)
         from .design.library import remember
         remember(self.w.store,self.w.project,path)

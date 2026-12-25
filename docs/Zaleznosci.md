@@ -1,10 +1,12 @@
 # Skład paczki Windows x64
 
-## Wallfice 3.0.0.8
+## Wallfice 3.0.0.9
 
 Składniki są odtwarzane z przypiętych źródeł i sprawdzane według SHA-256. Wersja Pillow 13.0.0 pozostaje przedmiotem kontroli GHSA-rr9w-vmjp-9cg9. Brak modułów ImageMath i _imagingmath w dystrybucji ogranicza zakres ekspozycji. Kontrola wersji pozostaje otwarta. Brak zatwierdzonego odstępstwa.
 
 W interfejsie aplikacji użyto DM Sans w odmianach Regular i Bold. Pliki i [licencja SIL Open Font License 1.1](../src/wallfice/resources/DMSans-OFL.txt) są w katalogu zasobów. [Lista zmian i kontrola zależności](RELEASE.md) · [Manifest USB](../releases/usb-3.0.0.json).
+
+W kompilacji 3.0.0.9 zaktualizowano Qt, PySide6 i Shiboken do 6.12.1. Nadal trwa kontrola [CVE-2026-124650](https://www.qt.io/blog/security-advisory-cve-2026-124650-qt). Aplikacja rejestruje tylko dwa własne pliki DM Sans po potwierdzeniu SHA-256. Należy sprawdzić wydanie z poprawką producenta przed zakończeniem przeglądu.
 
 ## Instalator internetowy 3.0.0
 
@@ -26,8 +28,8 @@ Instalator Online pobiera 28 pakietów z PyPI, silnik llama.cpp oraz trzy pakiet
 | Składnik | Wersja | Dystrybucja lub kod źródłowy |
 | --- | --- | --- |
 | CPython | 3.13.17 | https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip |
-| Qt | 6.8.3 | https://download.qt.io/archive/qt/6.8/6.8.3/single/ |
-| PySide6 Essentials, shiboken6 | 6.8.3 | https://pypi.org/project/PySide6-Essentials/6.8.3/ oraz https://code.qt.io/cgit/pyside/pyside-setup.git/tag/?h=v6.8.3 |
+| Qt | 6.12.1 | https://download.qt.io/archive/qt/6.12/6.12.1/single/ |
+| PySide6 Essentials, shiboken6 | 6.12.1 | https://pypi.org/project/PySide6-Essentials/6.12.1/ oraz https://code.qt.io/cgit/pyside/pyside-setup.git/tag/?h=v6.12.1 |
 | pypdf | 7.4.2 | https://pypi.org/project/pypdf/7.4.2/ |
 | python-pptx | 1.0.2 | https://pypi.org/project/python-pptx/1.0.2/ |
 | python-docx | 1.2.0 | https://pypi.org/project/python-docx/1.2.0/ |
@@ -62,7 +64,7 @@ XLSX czyta openpyxl 3.1.5 z et_xmlfile 2.0.0. Paczki i licencje znajdują się w
 
 ## Edytor Word w wersji 0.20
 
-Podgląd i druk korzystają z modułu QtPrintSupport w tej samej wersji PySide6 Essentials 6.8.3 co pozostałe widżety. Korektę pisowni wykonuje czysto pythonowy spylls 0.1.7 (licencja w licencje/spylls.txt). Polski słownik Hunspell pochodzi z materiałów SJP dystrybuowanych z phunspell 0.1.6. Informacje autora i warunki słownika są w src/wallfice/resources/slownik/README_en.txt.
+Podgląd i druk korzystają z modułu QtPrintSupport w tej samej wersji PySide6 Essentials 6.12.1 co pozostałe widżety. Korektę pisowni wykonuje czysto pythonowy spylls 0.1.7 (licencja w licencje/spylls.txt). Polski słownik Hunspell pochodzi z materiałów SJP dystrybuowanych z phunspell 0.1.6. Informacje autora i warunki słownika są w src/wallfice/resources/slownik/README_en.txt.
 
 ## Ikony edytora Word 0.21
 

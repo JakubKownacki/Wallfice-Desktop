@@ -12,7 +12,7 @@ Pracuj na swoim komputerze, bez konta i bez Microsoft Office.</p>
 <p align="center">3.0.0 RC7 · Windows x64 · Wersja testowa bez podpisu<br>
 <a href="https://jakubkownacki.github.io/Wallfice-Desktop/">Strona programu</a> · <a href="#którą-wersję-pobrać">Instalacja</a> · <a href="docs/RELEASE.md">Znane ograniczenia</a> · <a href="docs/README.en.md">English</a></p>
 
-**W tej gałęzi** rozwijamy Wallfice 3.0.0. Kompilacja 3.0.0.8 jest testowa i niepodpisana. Przyciski powyżej prowadzą do dotychczasowej wersji publicznej. Zestaw offline przygotuj wcześniej na komputerze z internetem. [Instrukcja](docs/Instrukcja.md) · [Poczta bez konta](docs/Poczta.md) · [Stan sprawdzenia](docs/odbior/README.md)
+**W tej gałęzi** przygotowujemy Wallfice 1.0. Numery techniczne Windows zachowują ciągłość wersji 3.0.0.x. Kompilacja 3.0.0.9 jest testowa i niepodpisana. Przyciski powyżej prowadzą do dotychczasowej wersji publicznej. Zestaw offline przygotuj wcześniej na komputerze z internetem. [Instrukcja](docs/Instrukcja.md) · [Poczta bez konta](docs/Poczta.md) · [Stan sprawdzenia](docs/odbior/README.md)
 
 
 https://github.com/user-attachments/assets/3e622f54-4259-40f7-b133-0f66aa2e9fc0

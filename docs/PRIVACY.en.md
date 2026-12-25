@@ -1,6 +1,6 @@
 # Privacy and system changes
 
-Build 3.0.0.8 does not include publisher Google sign-in. Local EML import works independently. Saving an app password requires opting in. Disconnecting an account does not remove earlier project copies or backups. Reply export creates a local draft.
+Build 3.0.0.9 does not include publisher Google sign-in. Local EML import works independently. Saving an app password requires opting in. Disconnecting an account does not remove earlier project copies or backups. Reply export creates a local draft.
 
 Commands and selected attachments are processed locally. Files are saved under Documents / Wallfice, which may be synced by your operating system.
 
@@ -32,7 +32,7 @@ Document editors, OCR, transcription, subtitle translation and local model infer
 - **Mail.** Connecting a mailbox uses the configured provider, including [Google](https://policies.google.com/privacy) for Gmail via its read-only OAuth scope or IMAP over TLS. Mail and attachments can be stored locally. Disable automatic import and revoke unwanted [account connections](https://myaccount.google.com/connections) or app passwords to stop access. Imported data remains. The optional [Gmail extension](../rozszerzenie-gmail/manifest.json) runs on Gmail pages and connects to the app on the same computer.
 - **AI.** The text assistant can download an additional model of about 2.5 GB with consent. A local file may be used instead. The [local inference server](../src/wallfice/ai/engine.py) uses 127.0.0.1. You can skip the text model and still use document editors and subtitles.
 - **Browser.** Choosing Google search sends the query to Google. Following links and previewing web pages can contact other sites. Their privacy policies apply.
-- **Local sharing.** Phone scanning, delivery forms and transfers can open temporary services on the local network. Scanning and delivery forms use unencrypted HTTP. Use a trusted network, share session links only with the intended device and close the session after use.
+- **Local sharing.** Phone scanning, delivery forms and transfers can open temporary services on the local network. Scanning, delivery forms and transfers use HTTPS with a temporary self-signed certificate. Verify its SHA-256 fingerprint on both devices. Stop if verification is unavailable or the values differ. Use a trusted network, share session links only with the intended device and close the session after use.
 - **Reminders.** Enabling [scheduled reminders](../src/wallfice/ui/alarm_task.py) requires a confirmation. This creates a Windows task that can check deadlines every five minutes after sign-in, even after the main window closes. Use the same control to remove it.
 
 ## Uninstalling and deleting data

@@ -66,6 +66,17 @@ def read_for(s,paths,done):
 
 def run(s,k,text=''):
     h=s.h;paths=list(s.paths)
+    if k in ('pdf_highlight', 'pdf_note', 'detach_estimate'):
+        from .context_actions import annotate, detach_estimate
+        return detach_estimate(s) if k == 'detach_estimate' else annotate(s, k)
+    if k == 'unzip' and text:
+        from .context_actions import one_file
+        archive = one_file(s, '.zip')
+        if archive:
+            return setfiles(s, [archive], k, text)
+        return
+    if k == 'project_backup' and paths:
+        raise ValueError('Kopia obejmuje projekty. Usuń załączniki, aby kontynuować, lub wybierz „Spakuj pliki do ZIP”.')
     if k=='smart_forms':
         from .smart_forms import open_form
         return open_form(s,paths)

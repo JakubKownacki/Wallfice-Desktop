@@ -109,9 +109,20 @@ def record(s,initial=0):
     monitor=combo([f'Ekran {i+1}   ·   {scr.name()}   ·   {scr.size().width()} × {scr.size().height()}' for i,scr in enumerate(screens)])
     monitor.setCurrentIndex(screens.index(s.screen()) if s.screen() in screens else 0)
     layout.addWidget(monitor)
+    # QScreen wrappers can be invalidated while the recording dialog is open.
+    # Reacquire the selected monitor and stop if its identity or geometry changes.
+    def identity(screen):
+        return (screen.name(), screen.serialNumber(), screen.geometry(), screen.devicePixelRatio())
+    selected_screens = [identity(screen) for screen in screens]
+    def selected_screen():
+        index = monitor.currentIndex()
+        current = QApplication.screens()
+        if not (0 <= index < len(current) and index < len(selected_screens)) or identity(current[index]) != selected_screens[index]:
+            raise ValueError("Zmienił się ekran. Otwórz nagrywanie ponownie i sprawdź kadr oraz maskę.")
+        return current[index]
     regions=[None,None]
     def pick(j):
-        dialog=Region(d,screens[monitor.currentIndex()])
+        dialog=Region(d,selected_screen())
         if dialog.exec():regions[j]=dialog.selection
         dialog.deleteLater();refresh()
     def refresh(reset=False):
@@ -160,12 +171,11 @@ def record(s,initial=0):
             if t>=(60000 if mode.currentIndex()==0 else 900000):return stop()
             if live[0]=='mic':return
             import av
-            dest,stream,screen,prev,geometry=live[0]
-            if screen.geometry()!=geometry[0] or screen.devicePixelRatio()!=geometry[1]:
-                raise ValueError('Zmieniono wymiary ekranu. Sprawdź obszar i maskę.')
+            dest,stream,prev=live[0]
+            screen=selected_screen()
             img=screen_image(screen,*regions)
             frame=av.VideoFrame.from_image(img).reformat(width=stream.width,height=stream.height,format='yuv420p')
-            frame.pts=live[0][3]=max(prev+1,round(t/100))
+            frame.pts=live[0][2]=max(prev+1,round(t/100))
             for packet in stream.encode(frame):dest.mux(packet)
         except Exception as exc:
             try:finish()
@@ -183,7 +193,7 @@ def record(s,initial=0):
         else:
             import av
             out[0]=quick.free_path(s.h.temp,'Ekran','.mp4')
-            screen=screens[monitor.currentIndex()];w,h=screen.size().width(),screen.size().height()
+            screen=selected_screen();w,h=screen.size().width(),screen.size().height()
             if regions[0]:w,h=regions[0][2:]
             if min(w,h)<32:raise ValueError('Powiększ obszar nagrania.')
 
@@ -201,7 +211,7 @@ def record(s,initial=0):
             settings.hide();consent.hide()
             pause.show()
             d.adjustSize()
-            live[0]=[dest,stream,screen,-1,(screen.geometry(),screen.devicePixelRatio())]
+            live[0]=[dest,stream,-1]
         consent.setEnabled(False);mode.setEnabled(False);start.setEnabled(False);end.setEnabled(True);timebox.start();timer.start(100);tick()
     def toggle():
         if timer.isActive():

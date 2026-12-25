@@ -362,6 +362,12 @@ class Guide(QDialog):
             keys, self.corrected=tool_results(cleaned,pool)
         if query and not keys and norm(query):
             keys = [k for k in pool if all(w in norm(GUIDES[k]) for w in norm(query).split())]
+        from .context_actions import GUIDED, route
+        self.action = route(query, self.start.paths)
+        if self.action:
+            key = GUIDED[self.action][0]
+            keys = [key] if key in pool else []
+            self.corrected = False
         self.keys = keys
         from .design.theme import current
         ink=current().accent
@@ -369,8 +375,9 @@ class Guide(QDialog):
         self.list.clear()
         for k in keys:
             _, icon, _ = metadata(k)
-            item = QListWidgetItem(glyph(icon,ink), ALL[k])
-            item.setToolTip(ALL[k]+' — '+GUIDES[k])
+            name, hint = GUIDED[self.action][1:] if self.action else (ALL[k], GUIDES[k])
+            item = QListWidgetItem(glyph(icon,ink), name)
+            item.setToolTip(name+' — '+hint)
             self.list.addItem(item)
         self.list.blockSignals(False)
         if keys:
@@ -397,6 +404,17 @@ class Guide(QDialog):
             self.info.clear()
             return
         self.group.setText(next(n for n,keys in self.groups if key in keys))
+        if self.action:
+            from .context_actions import GUIDED
+            _, title, step = GUIDED[self.action]
+            self.title.setText(title)
+            self.step.setText(step)
+            self.needs.setText("Załączniki · "+str(len(self.start.paths)))
+            for widget in (self.what,self.text,self.example):
+                widget.hide()
+            self.open.setText("Dalej")
+            self.info.setText("Otworzysz wskazaną czynność w bieżącym projekcie.")
+            return
         self.title.setText(ALL[key])
         self.step.setText(GUIDES[key])
         self.needs.setText(requirements(key)+'   ·   Załączniki '+str(len(self.start.paths)))
@@ -439,6 +457,8 @@ class Guide(QDialog):
 
     def command(self):
         from .launchpad import ALL
+        if self.action:
+            return self.search.text().strip()
         arg = self.detail()
         return 'AI: '+ALL[self.key]+(' | '+' '.join(arg.split()) if arg else '')
 
