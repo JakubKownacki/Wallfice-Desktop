@@ -16,13 +16,13 @@ ShowInstDetails show
 !ifdef FINAL_UNINSTALLER
 BrandingText "Wallfice • 3.0.0"
 !else
-BrandingText "Wallfice • 3.0.0.5 • test bez podpisu"
+BrandingText "Wallfice • 3.0.0.6 • test bez podpisu"
 !endif
-VIProductVersion "3.0.0.5"
+VIProductVersion "3.0.0.6"
 VIAddVersionKey "ProductName" "Wallfice"
-VIAddVersionKey "ProductVersion" "${VERSION}.5"
+VIAddVersionKey "ProductVersion" "${VERSION}.6"
 VIAddVersionKey "FileDescription" "Instalator Wallfice dla Windows x64"
-VIAddVersionKey "FileVersion" "${VERSION}.5"
+VIAddVersionKey "FileVersion" "${VERSION}.6"
 VIAddVersionKey "LegalCopyright" "Wallfice contributors"
 !ifndef OFFLINE
 Var ModelArgs

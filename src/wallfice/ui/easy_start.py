@@ -12,6 +12,25 @@ EXAMPLES = {
 }
 
 
+class BarTitle(QWidget):
+    """Give the actions priority over a title already present in the window frame."""
+    def __init__(self, text, role='heading'):
+        from PySide6.QtWidgets import QSizePolicy
+        super().__init__()
+        self.caption = label(text, role)
+        self.caption.setParent(self)
+        self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+
+    def sizeHint(self):
+        return self.caption.sizeHint()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        size = self.caption.sizeHint()
+        self.caption.setVisible(self.width() >= size.width())
+        self.caption.setGeometry(0, 0, self.width(), self.height())
+
+
 class Brief(QPlainTextEdit):
     def __init__(self, kind, value=''):
         super().__init__()
@@ -259,7 +278,7 @@ class Guide(QDialog):
         self.setWindowTitle('Wallfice   /   Asystent')
         self.setObjectName('dom')
         bind(self, STYLE)
-        fit(self, 890, 610)
+        fit(self, 890, 610, min_height=275)
         self.groups = groups_for(ALL)
         self.drafts = {}
         self.key = None

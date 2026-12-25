@@ -86,11 +86,11 @@ def current():
     return _current
 
 
-def fit(widget, width, height):
+def fit(widget, width, height, *, min_height=420):
     # Qt reports logical pixels (already adjusted for Windows display scaling).
     screen = widget.screen().availableGeometry()
     widget.resize(min(width, max(600, screen.width()-24)),
-                  min(height, max(420, screen.height()-64)))
+                  min(height, max(min_height, screen.height()-64)))
 
 
 def colors(mode):

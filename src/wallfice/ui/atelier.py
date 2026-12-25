@@ -31,7 +31,7 @@ class Studio(QWidget):
         self.setObjectName('dom')
         bind(self,STYLE)
         self.setWindowTitle('Wallfice   /   '+('Projekt CV' if cv else 'Projekt prezentacji'))
-        fit(self,1190,810)
+        fit(self,1190,810,min_height=275)
         root=QVBoxLayout(self)
         self.theme=QComboBox()
         self.theme.setIconSize(QSize(57,18))
@@ -47,7 +47,8 @@ class Studio(QWidget):
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.render)
         self.theme.currentIndexChanged.connect(self.change)
-        root.addLayout(row(label('CV' if cv else 'Prezentacja','heading'),self.theme,None,
+        from .easy_start import BarTitle
+        root.addLayout(row((BarTitle('CV' if cv else 'Prezentacja'),1),self.theme,
             btn('Wczytaj',self.load),btn('Zapisz projekt',self.store),btn('Zapisz PDF' if cv else 'Zapisz PPTX',self.export,role='go')))
         main=QHBoxLayout()
         root.addLayout(main,1)
@@ -156,7 +157,7 @@ class Studio(QWidget):
         stage=QVBoxLayout()
         main.addLayout(stage,4)
         self.view=QLabel()
-        self.view.setMinimumSize(260,240)
+        self.view.setMinimumSize(210,115)
         from PySide6.QtWidgets import QSizePolicy
         self.view.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Ignored)
         self.view.setAlignment(Qt.AlignCenter)

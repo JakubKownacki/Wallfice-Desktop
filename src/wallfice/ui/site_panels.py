@@ -156,7 +156,8 @@ class Designer(QWidget):
         v.addWidget(label('E-mail włącza przycisk otwierający pocztę odwiedzającego. Strona nie przesyła formularzy na serwer.','mini',True));v.addStretch()
         side,holder=card('card',9)
         self.toggle=btn('Telefon',self.mobile,'Scan')
-        holder.addLayout(row(label('Szkic układu','accent'),None,self.toggle,btn('Pełny widok',studio.browser,'Eye')))
+        from .easy_start import BarTitle
+        holder.addLayout(row((BarTitle('Szkic układu','accent'),1),self.toggle,btn('Pełny widok',studio.browser,'Eye')))
         self.preview=QScrollArea();self.preview.setFrameShape(QScrollArea.NoFrame);self.preview.setWidgetResizable(True);self.preview.setAlignment(Qt.AlignHCenter|Qt.AlignTop)
         self.canvas=Canvas();self.preview.setWidget(self.canvas);holder.addWidget(self.preview,1)
         layout.addLayout(row((self.tabs,4),(side,9)),1)

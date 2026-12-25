@@ -37,6 +37,24 @@ class StartTests(unittest.TestCase):
         s.input.setMaxLength(2000)
         self.addCleanup(s.deleteLater)
 
+    def test_small_creators_keep_export(self):
+        from PySide6.QtWidgets import QPushButton
+        for window, action in ((site_studio.Studio(self.s),'Zapisz ZIP'),
+                               (atelier.Studio(self.s,False),'Zapisz PPTX'),
+                               (atelier.Studio(self.s,True),'Zapisz PDF')):
+            with self.subTest(action=action):
+                window.show()
+                for width,height in [(683,384),(1092,614),(1366,768),(683,384)]:
+                    window.resize(width,height)
+                    self.app.processEvents()
+                    self.assertLessEqual(window.width(),width)
+                    self.assertLessEqual(window.height(),height)
+                    save=next(b for b in window.findChildren(QPushButton) if b.text()==action)
+                    self.assertTrue(save.isVisible())
+                    self.assertTrue(window.rect().contains(save.mapTo(window,save.rect().bottomRight())))
+                    self.assertGreaterEqual(save.width(),save.fontMetrics().horizontalAdvance(action))
+                window.hide()
+
     def test_entire_guide(self):
         guide=easy.Guide(self.s)
         self.assertEqual(len(guide.keys),119)

@@ -40,16 +40,17 @@ class LocalView(QTextBrowser):
 
 class Studio(QWidget):
     def __init__(self,start):
-        super().__init__(start.h.w,Qt.Window);self.setWindowTitle("Wallfice   /   Studio WWW");fit(self,1270,810)
+        super().__init__(start.h.w,Qt.Window);self.setWindowTitle("Wallfice   /   Studio WWW");fit(self,1270,810,min_height=275)
         self.s=start;self.setObjectName("dom");bind_theme(self,STYLE+"""
             QTabBar::tab{padding:10px 16px;background:#dfe9f0;color:#31506a}
             QTabBar::tab:selected{background:#122335;color:white} QTabWidget::pane{border:none}
             QLabel[role="heading"]{font-size:21px}""")
         self.tabs=QTabWidget();self.tabs.setTabsClosable(False);self.edits={};self.dirty=False;self.manual_change=False
-        box=QVBoxLayout(self);box.setContentsMargins(18,16,18,14);box.setSpacing(11)
+        box=QVBoxLayout(self);box.setContentsMargins(10,10,10,10);box.setSpacing(8)
         from . import site_actions
         self.mode=btn("Edytuj kod",self.toggle,"Braces")
-        box.addLayout(row(label("Studio WWW","heading"),None,site_actions.menu(self),btn('Nowy',self.reset_project),btn("Otwórz",self.choose,"FolderOpen"),
+        from .easy_start import BarTitle
+        box.addLayout(row((BarTitle('Studio WWW'),1),site_actions.menu(self),btn('Nowy',self.reset_project),btn("Otwórz",self.choose,"FolderOpen"),
             self.mode,btn("Sprawdź",self.audit,"ListChecks"),btn("Zapisz ZIP",self.export,"FileStack","go")))
         from .easy_start import Brief
         self.prompt=Brief('code')
@@ -68,7 +69,7 @@ class Studio(QWidget):
         advanced=QWidget();code=QVBoxLayout(advanced);code.setContentsMargins(0,0,0,0);self.pages.addWidget(advanced)
         code.addLayout(row((self.search,1),btn("Znajdź",self.find,"Search"),(self.rep,1),btn("Zamień",self.replace,"Replace"),
                           btn("Zapisz plik",self.single,"Save"),btn("Podgląd F5",self.browser,"Eye")))
-        split=QSplitter();code.addWidget(split);split.addWidget(self.tabs)
+        split=QSplitter();split.setMinimumHeight(115);code.addWidget(split);split.addWidget(self.tabs)
         self.view=LocalView();self.view.setOpenLinks(False);self.view.setOpenExternalLinks(False)
         self.view.setStyleSheet("border:0;background:white;padding:12px;border-radius:9px")
         split.addWidget(self.view);split.setSizes([630,530]);split.setStretchFactor(0,1);split.setStretchFactor(1,1)
