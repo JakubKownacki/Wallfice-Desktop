@@ -64,6 +64,25 @@ def preview(files):
     return '<!doctype html><meta charset="utf-8"><title>Wallfice · Podgląd lokalny</title><style>body{margin:0}iframe{border:0;width:100vw;height:100vh;display:block}</style><iframe sandbox="allow-scripts" referrerpolicy="no-referrer" srcdoc="'+html.escape(content,quote=True)+'"></iframe>'
 
 
+def review_flags(prompt,data):
+    """Flag high-impact claims absent from the source brief for human review."""
+    source=clean(prompt)
+    terms=(r"rejestr\w*|zarejestr\w*|zalog\w*|logowan\w*|kont[oa]",
+           r"android\w*|ios|windows\w*|macos|linux\w*|telefon\w*|mobiln\w*",
+           r"bezplatn\w*|darmow\w*|gratis",r"gwaran\w*",r"certyf\w*",
+           r"subskrypc\w*|abonament\w*",r"wysylk\w*|dostaw\w*")
+    absent=[r"\b(?:"+term+r")\b" for term in terms if not re.search(r"\b(?:"+term+r")\b",source)]
+    flags=set()
+    for key,value in data.items():
+        if not isinstance(value,str) or key.startswith('_'):continue
+        text=clean(value)
+        if (any(re.search(pattern,text) for pattern in absent)
+            or any(num not in re.findall(r"\d+",source) for num in re.findall(r"\d+",text))
+            or any(ref not in prompt for ref in re.findall(r"https?://\S+|\S+@\S+",value))):
+            flags.add(key)
+    return flags
+
+
 def facts(prompt,data):
     """Retain explicit facts in editable fields, even when no LLM is installed."""
     out=dict(data)

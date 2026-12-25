@@ -140,7 +140,22 @@ def test_project_search_keyboard_and_themes(profile, tmp_path):
     assert w.mode_stack.currentIndex() == 0
     h.routes[0][0].click()
     assert w.mode_stack.currentIndex() == 1
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QPushButton
+    from wallfice.ui.easy_start import Guide
+    opened=[]
+    def dismiss():
+        dlg=profile.app.activeModalWidget()
+        opened.append(isinstance(dlg,Guide))
+        if dlg:dlg.reject()
+    assert not any(b.isVisible() and b.text()=="Asystent" for b in w.findChildren(QPushButton))
+    assert profile.app.activeModalWidget() is None
+    QTimer.singleShot(100,dismiss)
     QTest.keyClick(w, Qt.Key_K, Qt.ControlModifier)
+    assert opened==[True]
+    w.activateWindow()
+    QTest.qWait(40)
+    QTest.mouseClick(h.search,Qt.LeftButton)
     assert h.search.hasFocus()
     h.search.setText("Dokument lokalny")
     QTest.qWait(260)

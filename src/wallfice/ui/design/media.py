@@ -110,7 +110,7 @@ class Media(QDialog):
             grid.addWidget(item,i//3,i%3)
         grid.addWidget(self.as_is,4,2)
         layout.addLayout(grid)
-        layout.addWidget(label("Tłumaczenie z polskiego, angielskiego, hiszpańskiego i niemieckiego. Dla pozostałych nagrań wybierz „Tylko oryginał”. Zawsze możesz poprawić tekst przed zapisem.", "mini", True))
+        layout.addWidget(label("Tłumaczenie z polskiego, angielskiego, hiszpańskiego i niemieckiego. Dla pozostałych nagrań wybierz „Tylko oryginał”. Lektor i rozszerzone tłumaczenia wymagają pełnego zestawu z pakietami mowy.", "mini", True))
         layout.addWidget(btn("Rozpoznaj mowę i przygotuj napisy", self.generate, "Mic", "go"))
         layout.addWidget(btn("Wznów korektę z pliku Transkrypcja.json", self.reopen))
         layout.addStretch()

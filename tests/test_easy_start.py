@@ -166,6 +166,34 @@ class StartTests(unittest.TestCase):
             self.assertEqual(w.values()['name'],'Ogród')
             self.assertEqual(w.total,2)
 
+    def test_site_review_and_switch_template(self):
+        from PySide6.QtWidgets import QPlainTextEdit
+        from wallfice.office import sites_local as sites
+        w=site_studio.Studio(self.s)
+        self.s.windows['code']=w
+        w.prompt.setText('Strona aplikacji „Nurt” dla fotografów')
+        w.designer.initial.setCurrentText('Studio produktu')
+        w.palette.setCurrentText('Północ')
+        data=sites.plan(w.prompt.text())
+        data['answer1']='Aplikacja działa na Androidzie i kosztuje 14 zł.'
+        self.assertIn('answer1',sites.review_flags(w.prompt.text(),data))
+        def approve():
+            dialog=self.app.activeModalWidget()
+            answer=dialog.findChild(QPlainTextEdit,'proposal_answer1')
+            if answer:answer.setPlainText('Wybierz zdjęcia i zapisz album.')
+            dialog.accept()
+        with patch('wallfice.ui.dom_tools.ai',side_effect=lambda h,t,job,done:done(data)),patch.object(site_studio,'confirm',return_value=True):
+            QTimer.singleShot(60,approve)
+            w.ai()
+        self.assertFalse(w.designer.canvas.images[0].isNull())
+        self.assertIn('class="workbench"',w.files()['index.html'])
+        w.designer.another()
+        self.assertIn('class="frontpage"',w.files()['index.html'])
+        self.assertIn('Wybierz zdjęcia i zapisz album.',w.files()['index.html'])
+        self.assertNotIn('Androidzie',w.files()['index.html'])
+        self.assertEqual(w.data['brand'],'Nurt')
+        w.timer.stop()
+
     def test_site_design_review_and_zip(self):
         w=site_studio.Studio(self.s)
         self.s.windows['code']=w

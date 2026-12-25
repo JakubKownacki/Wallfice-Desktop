@@ -71,6 +71,34 @@ class Tools(unittest.TestCase):
                 self.assertEqual(next(out.glob('*.png')).read_bytes(),data)
         self.assertEqual(file.read_bytes(),original)
 
+    def test_multilingual_editing(self):
+        from PySide6.QtWidgets import QApplication
+        from wallfice.ui.design.media import Media
+        from wallfice.ui.timeline import Movie
+        app=QApplication.instance() or QApplication([])
+        path=Path(__file__).resolve().parents[1]/'examples'/'Napisy'/'polski.mp4'
+        w=Media(None,path,'Lektor i napisy z polskiego na angielski hiszpański i niemiecki MKV')
+        self.addCleanup(w.deleteLater)
+        self.assertTrue(w.soft.isChecked())
+        w.four_languages()
+        keys=[k for k,box in w.choices.items() if box.isChecked()]
+        self.assertEqual(keys,['pl','en','es','de'])
+        w.review('pl',[dict(a=0,b=2000,pl='Test',en='Test',es='Hola',de='Guten Morgen')],keys)
+        w.slider.setValue(1700)
+        w.mark('b')
+        w.preview.setCurrentIndex(3)
+        captured=[]
+        with patch.object(Movie,'exec',lambda dialog:captured.append(dialog.selected()['sub'])):
+            w.open_movie()
+        self.assertIn('Guten Morgen',captured[0])
+        self.assertEqual(w.read()[0]['b'],1700)
+        self.assertTrue(w.batch.isChecked() and w.movie.isChecked())
+        w.set_preset(2)
+        self.assertEqual(w.speed.value(),166)
+        w.modified=False
+        w.reject()
+        app.processEvents()
+
     def test_narrator_preserves_pitch(self):
         hz=22050
         samples=(np.sin(2*np.pi*440*np.arange(hz)/hz)*16000).astype('<i2')

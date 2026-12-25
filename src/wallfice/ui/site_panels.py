@@ -7,6 +7,38 @@ from PySide6.QtWidgets import (QWidget,QVBoxLayout,QListWidget,QListWidgetItem,Q
     QSplitter,QDialog,QFormLayout,QComboBox,QLineEdit,QScrollArea,QFileDialog,QSizePolicy)
 from wallfice.office import webcraft as craft,sites_local as sites,site_layouts as variants
 from .dom_widgets import row,label,btn,edit,card,combo,num,guarded,notice,confirm,save,STYLE
+def cover(style,palette):
+    """Native preview for combinations without a packaged PNG or SVG plugin."""
+    ink,paper,accent=map(QColor,sites.PALETTES[palette])
+    image=QPixmap(520,420)
+    image.fill(Qt.transparent)
+    paint=QPainter(image)
+    paint.setRenderHint(QPainter.Antialiasing)
+    paint.setPen(Qt.NoPen)
+    paint.setBrush(accent)
+    paint.drawRoundedRect(0,0,520,420,190,190)
+    if style=='Aplikacja':
+        paint.setBrush(ink)
+        paint.drawRoundedRect(72,84,376,253,20,20)
+        paint.setBrush(paper)
+        paint.drawRoundedRect(80,92,360,237,14,14)
+        paint.setBrush(ink)
+        paint.drawEllipse(100,109,20,20)
+        paint.drawRect(79,142,362,9)
+        paint.drawRect(170,146,9,184)
+        for i,width in enumerate((177,144,112)):paint.drawRect(219,190+42*i,width,9)
+    else:
+        paint.setBrush(ink)
+        paint.drawEllipse(106,56,308,308)
+        paint.setPen(paper)
+        font=QFont('Georgia')
+        font.setPixelSize(150)
+        paint.setFont(font)
+        paint.drawText(image.rect(),Qt.AlignCenter,style[:1].upper())
+    paint.end()
+    return image
+
+
 class Canvas(QWidget):
     def __init__(self):
         super().__init__();self.data=None;self.mobile=False;self.setMinimumWidth(280)
@@ -18,7 +50,8 @@ class Canvas(QWidget):
             p=QPixmap();p.loadFromData(base64.b64decode(val));self.images.append(p)
         if not self.images:
             idx=list(craft.COPY).index(d['_style']);j=list(sites.PALETTES).index(palette)
-            self.images.append(QPixmap(str(Path(craft.__file__).parents[1]/'resources'/f'site{idx}-{j}.png')))
+            pm=QPixmap(str(Path(craft.__file__).parents[1]/'resources'/f'site{idx}-{j}.png'))
+            self.images.append(cover(d['_style'],palette) if pm.isNull() else pm)
         self.update()
     def paintEvent(self,ev):
         if not self.data:return
