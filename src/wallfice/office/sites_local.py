@@ -104,6 +104,14 @@ def facts(prompt,data):
         out['_layout']='Karta menu'
     elif find(r'\bgaleri\w* (prac|realizacji)\b'):
         out['_layout']='Galeria prac'
+    elif find(r'\b(gazet\w*|dziennik\w*|prasow\w*)\b'):
+        out['_layout']='Pierwsza strona gazety'
+    elif find(r'\b(atlas prac|mozaik\w*|wystaw\w* sztuki)\b'):
+        out['_layout']='Atlas prac'
+    elif find(r'\b(scena|festiwal\w*|line[- ]?up)\b'):
+        out['_layout']='Scena'
+    elif find(r'\b(studio produktu|landing page|stron\w* produktow\w*|stron\w* produktu)\b'):
+        out['_layout']='Studio produktu'
     if out.get('_layout')=='Katalog z kalkulatorem' and 'offer' not in out.get('_order',['offer']):
         out['_order']=['offer',*out['_order']]
     if re.search(r'\b(?:bez formularza|nie dodawaj formularza)',clean(prompt)):

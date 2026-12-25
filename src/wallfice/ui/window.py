@@ -304,7 +304,7 @@ class Window(QMainWindow):
             ("Ctrl+O", self.office.simple.open_existing if tabbed else self.choose_files),
             ("Ctrl+Shift+S", self.export_dialog),
             ("Ctrl+Z", self.undo),
-            ("Ctrl+K", lambda:self.dom.start.focus_command() if hasattr(self,"dom") else palette(self)),
+            ("Ctrl+K", self.show_guide),
         ]:
             s = QShortcut(QKeySequence(key), self)
             s.activated.connect(fun)
@@ -313,6 +313,15 @@ class Window(QMainWindow):
         self.setAcceptDrops(True)
         self.refresh()
         self.office.schedule(400)
+
+    def show_guide(self):
+        if not hasattr(self, "dom"):
+            from .desktop import palette
+            return palette(self)
+        from .tool_commands import catalog_dialog
+        start = self.dom.start
+        key = next((key for key, button in start.catalog.buttons.items() if button.hasFocus()), None)
+        catalog_dialog(start, key)
 
     def home(self):
         self.home_btn.setChecked(True)

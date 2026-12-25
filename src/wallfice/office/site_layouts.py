@@ -5,7 +5,9 @@ import re
 
 LAYOUTS = {'Strona aplikacji':'app','Klasyczny':'split','Odwrócony':'mirror','Magazyn':'mag','Plakat':'poster',
            'Karta menu':'menu','Galeria prac':'portfolio','Program wydarzenia':'schedule',
-           'Czytelnia':'editorial','Katalog z kalkulatorem':'catalog'}
+           'Czytelnia':'editorial','Katalog z kalkulatorem':'catalog',
+           'Studio produktu':'product','Pierwsza strona gazety':'press',
+           'Atlas prac':'atlas','Scena':'stage'}
 AUTO = {'Aplikacja':'app','Książka':'editorial','Portfolio':'portfolio','Pracownia':'mirror',
         'Wydarzenie':'schedule','Restauracja':'menu','Kawiarnia':'menu','Noclegi':'mag'}
 
@@ -21,6 +23,14 @@ def resolve(data):
 def offer(layout, items, fallback):
     if not items:
         return ''
+    if layout=='product':
+        return '<div class="steps">'+''.join(f'<details name="steps" {"open" if j==0 else ""}><summary><span>0{i}</span>{name}</summary><p>{desc}</p></details>' for j,(i,name,desc) in enumerate(items))+'</div>'
+    if layout=='press':
+        return '<div class="columns">'+''.join(f'<article><h3>{name}</h3><p>{desc}</p></article>' for _,name,desc in items)+'</div>'
+    if layout=='atlas':
+        return '<div class="mosaic">'+''.join(f'<article><span aria-hidden="true">0{i}</span><h3>{name}</h3><p>{desc}</p></article>' for i,name,desc in items)+'</div>'
+    if layout=='stage':
+        return '<ol class="setlist">'+''.join(f'<li><span>0{i}</span><h3>{name}</h3><p>{desc}</p></li>' for i,name,desc in items)+'</ol>'
     if layout=='menu':
         return '<dl class="dishes">'+''.join(f'<div><dt>{name}</dt><dd>{desc}</dd></div>' for _,name,desc in items)+'</dl>'
     if layout=='schedule':
@@ -52,6 +62,14 @@ def masthead(layout, t, art, button, event):
     intro=f'<small class="tag">{t["tag"]}</small>\n<h1>{t["line"]}</h1>'
     action=f'<p>{t["intro"]}</p>{button}{event}'
     image=f'<div class="art">{art}</div>'
+    if layout=='product':
+        return f'<div class="pitch">{intro}{action}</div><div class="workbench"><div class="bar"><span aria-hidden="true">● ● ●</span>{t["brand"]}</div>{image}</div>'
+    if layout=='press':
+        return f'<div class="headline">{intro}</div><div class="frontpage">{image}<div>{action}</div></div>'
+    if layout=='atlas':
+        return f'<div class="plate">{image}</div><div class="caption">{intro}{action}</div>'
+    if layout=='stage':
+        return f'<div class="bill">{intro}</div><div class="gig"><div>{action}</div>{image}</div>'
     if layout=='app':
         return f'<div class="lead">{intro}{action}</div>{image}'
     if layout=='portfolio':
@@ -68,6 +86,50 @@ def masthead(layout, t, art, button, event):
 
 
 CSS="""
+.product .hero,.press .hero,.stage .hero{display:block}
+.product .hero{text-align:center;background:radial-gradient(ellipse at 50% 110%,color-mix(in srgb,var(--accent) 42%,var(--ink)),var(--ink) 70%);padding-bottom:0}
+.pitch{margin:auto;max-width:970px}.pitch h1{font-size:clamp(38px,5.6vw,90px);line-height:1.04}
+.pitch .tag,.headline .tag{justify-content:center}.pitch .tag:before,.headline .tag:before{display:none}
+.pitch p{margin:1em auto}.pitch .cta{margin:6px;border-radius:12px}
+.pitch .alt-download{background:transparent;color:inherit;border:1px solid}
+.workbench{margin:clamp(32px,5vw,80px) auto 0;background:var(--paper);color:var(--ink);border-radius:20px 20px 0 0;max-width:940px;padding:12px;box-shadow:0 -10px 60px #0002}
+.workbench .bar{position:relative;font-size:14px;font-weight:650;padding:0 56px 10px}.bar span{position:absolute;left:8px;top:3px;font-size:10px}
+.workbench .art,.frontpage .art,.plate .art,.gig .art{width:100%;max-width:none}
+.workbench .art img{height:auto;aspect-ratio:auto;border-radius:10px}
+.workbench .art svg{height:clamp(210px,29vw,420px);background:var(--accent);border-radius:10px}
+.steps{max-width:880px;margin:auto}.steps summary{font-size:clamp(22px,3vw,40px);font-weight:bold;cursor:pointer}
+.steps span{font:500 15px monospace;margin-right:2em}.steps details[open]{background:var(--accent);border-radius:18px;border-color:transparent}.steps details{padding:1.4em}
+.press .hero{color:var(--ink);background:var(--paper);padding-block:26px 52px}
+.headline{text-align:center;border-block:5px double currentColor;padding-top:20px}.headline .tag{color:inherit}
+.press :is(h1,h2,h3){font-family:Georgia,serif;letter-spacing:-.04em}.headline h1{font-size:clamp(42px,6.6vw,108px);line-height:1.06;font-style:normal}
+.frontpage{display:grid;grid-template-columns:1.6fr 1fr;gap:4vw;align-items:center;margin-top:30px}
+.frontpage p{font:normal clamp(20px,2.1vw,36px)/1.34 Georgia,serif}.frontpage p:first-letter{font-size:2em;line-height:1}
+.frontpage .art>*{aspect-ratio:2/1;object-fit:cover;border-radius:0;filter:grayscale(100%)}
+.press .cta,.stage .cta{background:var(--ink);color:var(--paper);border-radius:0}
+.press #offer{border-block:1px solid;padding-block:38px}.columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vw}
+.columns article{border:0}.columns article+article{border-left:1px solid;padding-left:2vw}
+.atlas .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:5vw;padding-block:4vw}
+.plate{background:var(--accent);padding:clamp(12px,2vw,34px);border-radius:40% 40% 0 0}
+.plate .art>*{aspect-ratio:4/5;object-fit:cover;border-radius:48% 48% 0 0}
+.caption h1{font:italic 400 clamp(42px,5.5vw,94px)/1.02 Georgia,serif}
+.mosaic{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+.mosaic article{border:0;padding:clamp(22px,3vw,48px);background:var(--accent);border-radius:24px}
+.mosaic article:first-child{grid-row:span 2;background:var(--ink);color:var(--paper);display:flex;flex-direction:column;justify-content:end}
+.mosaic article span{font:italic 44px Georgia,serif}.mosaic article:first-child span{margin-bottom:auto;font-size:clamp(72px,12vw,166px)}
+.mosaic h3{margin-top:24px}.atlas .photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stage .hero{color:var(--ink);background:var(--accent);padding-block:4vw}
+.stage .tag{color:inherit}.bill h1{font-size:clamp(45px,8.2vw,140px);text-transform:uppercase;line-height:.96;font-weight:900;letter-spacing:-.06em}
+.gig{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6vw;border-top:2px solid;padding-top:24px}
+.gig .art>*{aspect-ratio:2/1;object-fit:cover;border-radius:150px}.gig p{margin-top:0}
+.setlist{padding:0;list-style:none}.setlist li{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:4vw;padding:26px 0;border-top:2px solid}
+.setlist span{font:bold 20px monospace}.setlist p{margin:0}.setlist h3{font-size:clamp(27px,3vw,52px)}
+@media(max-width:760px){
+ .frontpage,.atlas .hero,.columns,.mosaic,.gig{grid-template-columns:minmax(0,1fr);gap:24px}
+ .columns article+article{border:0;border-top:1px solid;padding:20px 0 0}
+ .atlas .hero,.stage .hero{padding-block:42px}.plate{order:2}.plate .art>*{aspect-ratio:1.3}
+ .setlist li{grid-template-columns:auto 1fr}.setlist p{grid-column:2}
+ .workbench{padding:8px}.steps details{padding:16px}.steps span{margin-right:12px}
+}
 .menu .hero{background:var(--paper);color:var(--ink);border-block:3px double;justify-content:center;text-align:center;padding-block:4vw}
 .menu .menu-title{max-width:740px}.menu .hero .art{width:min(27%,285px)}
 .menu .tag{justify-content:center;color:inherit}.menu .tag:before{display:none}

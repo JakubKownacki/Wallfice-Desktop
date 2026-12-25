@@ -6,22 +6,22 @@ RequestExecutionLevel user
 !ifdef RELEASE_WIZARD
 Name "Wallfice 3.0.0 • zestaw offline"
 !else
-Name "Wallfice 3.0.0.7 • test bez podpisu • zestaw offline"
+Name "Wallfice 3.0.0.8 • test bez podpisu • zestaw offline"
 !endif
 OutFile "${OUT}/Wallfice-3.0.0-USB.exe"
 !ifdef RELEASE_WIZARD
 InstallDir "$PROFILE\Downloads\Wallfice-3.0.0-USB"
 !else
-InstallDir "$PROFILE\Downloads\Wallfice-3.0.0.7-USB"
+InstallDir "$PROFILE\Downloads\Wallfice-3.0.0.8-USB"
 !endif
 BrandingText "Wallfice   /   Windows x64"
 SetCompressor zlib
 ShowInstDetails show
-VIProductVersion "3.0.0.7"
-VIAddVersionKey "ProductVersion" "3.0.0.7"
+VIProductVersion "3.0.0.8"
+VIAddVersionKey "ProductVersion" "3.0.0.8"
 VIAddVersionKey "ProductName" "Wallfice"
 VIAddVersionKey "FileDescription" "Pobierz pełny zestaw offline Wallfice"
-VIAddVersionKey "FileVersion" "3.0.0.7"
+VIAddVersionKey "FileVersion" "3.0.0.8"
 VIAddVersionKey "LegalCopyright" "Wallfice contributors"
 !define MUI_ICON "${WEB}/src/wallfice/resources/wallfice.ico"
 !ifdef RELEASE_WIZARD

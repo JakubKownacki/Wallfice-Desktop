@@ -1,8 +1,8 @@
-# Wallfice 3.0.0.7 · 119 narzędzi
+# Wallfice 3.0.0.8 · 119 narzędzi
 
 [Wyszukaj narzędzie](https://jakubkownacki.github.io/Wallfice-Desktop/#katalog) · [Pobierz program](../README.md) · [Instrukcja](Instrukcja.md)
 
-Wciśnij **Ctrl+K** i wpisz polecenie z ostatniej kolumny albo **AI: narzędzia**. [Przykłady z argumentami](Instrukcja.md#jedno-polecenie). Niektóre operacje wymagają plików lub potwierdzenia. Kliknij gwiazdkę, aby dodać ulubione. Prawy przycisk przypisuje skrót na pulpicie. [Skróty](Instrukcja.md#skróty-pliki-i-terminy) · [Galeria](Galeria.md)
+W polu na pulpicie wpisz polecenie z ostatniej kolumny albo **AI: narzędzia**. [Przykłady z argumentami](Instrukcja.md#jedno-polecenie). Niektóre operacje wymagają plików lub potwierdzenia. Kliknij gwiazdkę, aby dodać ulubione. Prawy przycisk przypisuje skrót na pulpicie. [Skróty](Instrukcja.md#skróty-pliki-i-terminy) · [Galeria](Galeria.md)
 
 ## Dokumenty i biuro
 

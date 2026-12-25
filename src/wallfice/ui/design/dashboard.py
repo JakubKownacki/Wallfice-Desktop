@@ -601,9 +601,9 @@ def navigation(h, root):
     h.search.setMaximumWidth(740)
     h.search.setMaxLength(2000)
     h.search.setPlaceholderText(
-        "Ctrl+K   ·   Szukaj lub opisz, co chcesz stworzyć"
+        "Szukaj lub opisz, co chcesz stworzyć"
     )
-    h.search.setAccessibleName("Szukaj plików, narzędzi i poleceń · Ctrl+K")
+    h.search.setAccessibleName("Szukaj plików, narzędzi i poleceń")
     h.search.addAction(glyph("Search", "#487789"), QLineEdit.LeadingPosition)
     h.connection = btn("Praca lokalna", lambda: h.start.run("project_privacy"))
     h.connection.setObjectName("connection")
@@ -616,7 +616,6 @@ def navigation(h, root):
     h.options.setMenu(menu)
     for name, fn in [
         ("Przykłady poleceń AI", lambda: examples(h)),
-        ("Polecenia wszystkich narzędzi", lambda: catalog(h)),
         ("Dodaj pliki", lambda: h.start.attach()),
         ("Wybierz folder", lambda: h.start.attach_folder()),
         ("Wklej", lambda: h.start.paste()),
@@ -625,9 +624,7 @@ def navigation(h, root):
         ("Wróć do kart", lambda: h.change(False, False)),
     ]:
         menu.addAction(name, guarded(h, fn))
-    assistant = btn('Asystent',lambda:catalog(h),'MessagesSquare','go')
-    assistant.setToolTip('Wybierz zadanie i zobacz, jak zacząć')
-    view.addLayout(row((h.search, 6), assistant, h.connection, h.options))
+    view.addLayout(row((h.search, 6), h.connection, h.options))
     h.title = label("", "heading", True)
     view.addWidget(h.title)
     h.due = h.routes[5][0]
@@ -777,10 +774,6 @@ def suggest(h):
     h.matches.setFixedHeight(min(252, 12 + max(1, h.matches.count()) * 34))
     h.matches.show()
 
-
-def catalog(h):
-    from ..tool_commands import catalog_dialog
-    catalog_dialog(h.start)
 
 def examples(h):
     from ..director import examples as show

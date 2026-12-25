@@ -27,9 +27,11 @@ class Canvas(QWidget):
         w=self.width();pad=max(18,int(w*.06));mw=w-2*pad
         small=w<530;style=d['_style'];serif=style in ('Kawiarnia','Pracownia','Restauracja','Książka','Noclegi')
         shape=variants.resolve(d)
-        mirror=shape in ('mirror','editorial')
-        poster=shape in ('poster','schedule','catalog')
-        mag=shape in ('mag','editorial','menu')
+        mirror=shape in ('mirror','editorial','atlas') and not small
+        poster=shape in ('poster','schedule','catalog','stage')
+        mag=shape in ('mag','editorial','menu','press')
+        serif|=shape in ('press','atlas')
+        small|=shape in ('product','press','stage')
         bg,fg,highlight=(accent,ink,ink) if poster else (paper,ink,ink) if mag else (ink,paper,accent)
         def rect(x,y,width,height,color,r=0):
             p.setPen(Qt.NoPen);p.setBrush(QColor(color));p.drawRoundedRect(x,y,width,height,r,r)
@@ -59,7 +61,7 @@ class Canvas(QWidget):
             txt((d['heading'] if 'offer' in d['_order'] else 'Kontakt')+'    ↓',x+16,y+10,min(lead-26,137),paper if poster else ink,13,True,lim=1)
             return y+39
         p.save();p.setClipRect(0,0,0,0);end=hero();p.restore()
-        iw=mw if small else int(mw*.43);ih=int(iw*.80)
+        iw=mw if small else int(mw*.43);ih=int(iw*(.44 if shape in ('product','press','stage') else .80))
         y=end+ih+59 if small else max(end+44,140+ih)
         if shape=='catalog':y=end+40
         rect(0,62,w,y-62,bg);hero()
@@ -69,7 +71,7 @@ class Canvas(QWidget):
                 y=txt(d['heading'],pad,y+36,mw,ink,30,True,True)+17;tops=[]
                 for j,k in enumerate(('first','second','third')):
                     if not d[k] and not d['desc'+str(j+1)]:continue
-                    stacked=small or shape in ('menu','schedule','portfolio','editorial')
+                    stacked=small or shape in ('menu','schedule','portfolio','editorial','product','stage')
                     cw=mw if stacked else (mw-32)//3;cx=pad if stacked else pad+j*(cw+16)
                     rect(cx,y,cw,1,ink);z=txt('0'+str(j+1),cx,y+12,cw,ink,12,True)
                     z=txt(d[k],cx,z+9,cw,ink,19,True,True)+5
@@ -119,6 +121,10 @@ class Designer(QWidget):
         v.addWidget(btn('Wstaw przykład', studio.prompt.example, role='tag'))
         v.addWidget(label('Rodzaj strony', 'accent'))
         v.addWidget(studio.kind)
+        v.addWidget(label('Układ nowej witryny','accent'))
+        self.initial=combo(['Automatyczny',*variants.LAYOUTS])
+        self.initial.setAccessibleName('Układ nowej witryny')
+        v.addWidget(self.initial)
         v.addWidget(label('Kolory', 'accent'))
         v.addWidget(studio.palette)
         v.addSpacing(6)
@@ -157,12 +163,21 @@ class Designer(QWidget):
         side,holder=card('card',9)
         self.toggle=btn('Telefon',self.mobile,'Scan')
         from .easy_start import BarTitle
-        holder.addLayout(row((BarTitle('Szkic układu','accent'),1),self.toggle,btn('Pełny widok',studio.browser,'Eye')))
+        holder.addLayout(row((BarTitle('Szkic układu','accent'),1),btn('Inny układ',self.another),self.toggle,btn('Pełny widok',studio.browser,'Eye')))
         self.preview=QScrollArea();self.preview.setFrameShape(QScrollArea.NoFrame);self.preview.setWidgetResizable(True);self.preview.setAlignment(Qt.AlignHCenter|Qt.AlignTop)
         self.canvas=Canvas();self.preview.setWidget(self.canvas);holder.addWidget(self.preview,1)
         layout.addLayout(row((self.tabs,4),(side,9)),1)
         self.clock=QTimer(self);self.clock.setSingleShot(True);self.clock.timeout.connect(self.update_page)
         self.pending=False
+    def another(self):
+        if not self.update_page():return
+        layouts=list(variants.LAYOUTS.values())
+        current=variants.resolve(self.studio.data)
+        next_index=(layouts.index(current)+1)%len(layouts) if current in layouts else 0
+        self.kind.setCurrentIndex(next_index+1)
+        if self.update_page():
+            self.preview.verticalScrollBar().setValue(0)
+            self.studio.info.setText('Układ   ·   '+self.kind.currentText()+'     /     Wybierz „Pełny widok”, aby sprawdzić stronę.')
     def mobile(self):
         self.canvas.mobile=not self.canvas.mobile;self.canvas.setMaximumWidth(375 if self.canvas.mobile else 16777215)
         self.toggle.setText('Komputer' if self.canvas.mobile else 'Telefon')

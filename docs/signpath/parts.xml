@@ -1,9 +1,9 @@
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
   <zip-file>
-    <pe-file path="Wallfice.exe" product-name="Wallfice" product-version="3.0.0.7" file-version="3.0.0.7">
+    <pe-file path="Wallfice.exe" product-name="Wallfice" product-version="3.0.0.8" file-version="3.0.0.8">
       <authenticode-sign />
     </pe-file>
-    <pe-file path="Odinstaluj.exe" product-name="Wallfice" product-version="3.0.0.7" file-version="3.0.0.7">
+    <pe-file path="Odinstaluj.exe" product-name="Wallfice" product-version="3.0.0.8" file-version="3.0.0.8">
       <authenticode-sign />
     </pe-file>
   </zip-file>

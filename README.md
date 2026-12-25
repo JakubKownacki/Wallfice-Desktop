@@ -12,14 +12,14 @@ Pracuj na swoim komputerze, bez konta i bez Microsoft Office.</p>
 <p align="center">3.0.0 RC7 · Windows x64 · Wersja testowa bez podpisu<br>
 <a href="https://jakubkownacki.github.io/Wallfice-Desktop/">Strona programu</a> · <a href="#którą-wersję-pobrać">Instalacja</a> · <a href="docs/RELEASE.md">Znane ograniczenia</a> · <a href="docs/README.en.md">English</a></p>
 
-**W tej gałęzi** rozwijamy Wallfice 3.0.0. Kompilacja 3.0.0.7 jest testowa i niepodpisana. Przyciski powyżej prowadzą do dotychczasowej wersji publicznej. Zestaw offline przygotuj wcześniej na komputerze z internetem. [Instrukcja](docs/Instrukcja.md) · [Poczta bez konta](docs/Poczta.md) · [Stan sprawdzenia](docs/odbior/README.md)
+**W tej gałęzi** rozwijamy Wallfice 3.0.0. Kompilacja 3.0.0.8 jest testowa i niepodpisana. Przyciski powyżej prowadzą do dotychczasowej wersji publicznej. Zestaw offline przygotuj wcześniej na komputerze z internetem. [Instrukcja](docs/Instrukcja.md) · [Poczta bez konta](docs/Poczta.md) · [Stan sprawdzenia](docs/odbior/README.md)
 
 
 https://github.com/user-attachments/assets/3e622f54-4259-40f7-b133-0f66aa2e9fc0
 
 ## Co nowego w RC7?
 
-Naciśnij **Ctrl+K** i wpisz **AI: narzędzia**. Wybierz dowolne ze [119 poleceń](docs/Funkcje.md) albo wpisz od razu np. **AI: Znajdź plik Kosztorys**. Część działań wymaga załączników, potwierdzenia lub pracy w otwartym edytorze.
+**Ctrl+K** otwiera okno Asystenta. Aby przeszukać katalog, wpisz **AI: narzędzia** w polu na pulpicie. Wybierz dowolne ze [119 poleceń](docs/Funkcje.md) albo wpisz od razu np. **AI: Znajdź plik Kosztorys**. Część działań wymaga załączników, potwierdzenia lub pracy w otwartym edytorze.
 
 > AI: Przygotuj prezentację o sadzeniu ziół na balkonie, 8 slajdów oraz DOCX
 
@@ -45,7 +45,7 @@ Wybierz **Dostosuj pulpit**, żeby zmienić kolejność, widoczność i szeroko�
 
 ## Od pomysłu do gotowych plików
 
-Naciśnij **Ctrl+K** i wpisz „Utwórz kosztorys, prezentację i stronę dla pracowni”. Wskaż materiały, sprawdź kwoty i wybierz folder. Każdy z wyników możesz później otworzyć osobno.
+Kliknij pole na pulpicie i wpisz „Utwórz kosztorys, prezentację i stronę dla pracowni”. Wskaż materiały, sprawdź kwoty i wybierz folder. Każdy z wyników możesz później otworzyć osobno.
 
 | Dokumenty i skany | Arkusze i kosztorysy |
 | --- | --- |

@@ -49,6 +49,51 @@ def _load():
     return lib, rate
 
 
+def _fit(data, hz, available):
+    """Time-stretch long lines at constant pitch, independently of resampling."""
+    import av
+    import numpy as np
+    from fractions import Fraction
+    if available<=0:
+        raise ValueError("Brak miejsca na wypowiedź.")
+    ratio=len(data)*RATE/(available*hz)
+    if ratio>1.015:
+        graph=av.filter.Graph()
+        source=tail=graph.add("abuffer",f"time_base=1/{hz}:sample_rate={hz}:sample_fmt=s16:channel_layout=mono")
+        while ratio>1:
+            factor=min(2.,ratio)
+            node=graph.add("atempo",f"{factor:.8f}")
+            tail.link_to(node)
+            tail=node
+            ratio/=factor
+        sink=graph.add("abuffersink")
+        tail.link_to(sink)
+        graph.configure()
+        frame=av.AudioFrame.from_ndarray(data.reshape(1,-1),format="s16",layout="mono")
+        frame.sample_rate=hz
+        frame.pts=0
+        frame.time_base=Fraction(1,hz)
+        source.push(frame)
+        source.push(None)
+        parts=[]
+        while True:
+            try:parts.append(sink.pull().to_ndarray().ravel())
+            except av.error.EOFError:break
+        if not parts:
+            raise ValueError("Wydłuż czas na odczytanie tekstu.")
+        data=np.concatenate(parts)
+    n=min(available,max(1,round(len(data)*RATE/hz)))
+    y=np.interp(np.linspace(0,len(data)-1,n),np.arange(len(data)),data)
+    fade=min(n//2,RATE//200)
+    if fade:
+        ramp=np.linspace(0,1,fade)
+        y[:fade]*=ramp
+        y[-fade:]*=ramp[::-1]
+    peak=max(1.,np.max(np.abs(y)))
+    y*=min(1.35,30000/peak)
+    return y
+
+
 def narrate(rows, language, file, seconds, stop, progress, speed=160, pitch=48, volume=90, variant=""):
     import numpy as np
     if language not in VOICES or variant not in ("", "+f3", "+m3"):
@@ -88,20 +133,24 @@ def narrate(rows, language, file, seconds, stop, progress, speed=160, pitch=48, 
                 progress(f"Lektor {language.upper()} · nagranie {i} z {len(rows)}")
                 first, last = (round(row[k]*RATE/1000) for k in ("a", "b"))
                 fill(first - out.tell())
-                buffers.clear()
                 src = row[language].replace("[[", " ").replace("]]", " ").encode("utf8")
-                rc = lib.espeak_Synth(src, len(src)+1, 0, 1, 0, 1, None, None)
-                speech.check(stop)
-                data = np.frombuffer(b"".join(buffers), dtype="<i2")
-                voiced = np.flatnonzero(data)
-                if rc or not len(voiced):
-                    raise ValueError(f"Wiersz {i} · lektor nie odczytał tego tekstu.")
-                data = data[:voiced[-1]+1]
-                # Shrink long speech to the available cue. Never drift into the next cue.
-                n = min(last-first, round(len(data)*RATE/hz))
-                if n <= 0:
-                    raise ValueError("Brak miejsca na wypowiedź.")
-                y = np.interp(np.linspace(0, len(data)-1, n), np.arange(len(data)), data)
+                pace=speed
+                for attempt in range(2):
+                    buffers.clear()
+                    lib.espeak_SetParameter(1,pace,0)
+                    rc=lib.espeak_Synth(src,len(src)+1,0,1,0,1,None,None)
+                    speech.check(stop)
+                    data=np.frombuffer(b"".join(buffers),dtype="<i2")
+                    voiced=np.flatnonzero(data)
+                    if rc or not len(voiced):
+                        raise ValueError(f"Wiersz {i} · lektor nie odczytał tego tekstu.")
+                    data=data[max(0,voiced[0]-hz//100):voiced[-1]+1]
+                    ratio=len(data)*RATE/(hz*max(1,last-first))
+                    if ratio<1.04 or pace==300 or attempt:break
+                    pace=min(300,round(speed*min(1.28,ratio)))
+                if ratio>2.5:
+                    raise ValueError(f"Wiersz {i} ({language.upper()}) · skróć tekst lub wydłuż czas lektora.")
+                y=_fit(data,hz,last-first)
                 out.writeframesraw(np.clip(y*volume/100, -32768, 32767).astype("<i2").tobytes())
             fill(round(seconds*RATE) - out.tell())
         finally:
@@ -113,6 +162,20 @@ def mix(samples, wav, pos, amount):
     wav.setpos(max(0, min(wav.getnframes(), pos)))
     values = np.frombuffer(samples, dtype="<f4")
     words = np.frombuffer(wav.readframes(len(values)), dtype="<i2")
-    audio = values * (amount/100)
+    cues=getattr(wav,"duck_cues",None)
+    if cues and 0<amount<100:
+        from bisect import bisect_left
+        t=np.arange(len(values))+pos
+        envelope=np.zeros(len(values))
+        attack,release=RATE*.12,RATE*.24
+        ends=wav.duck_ends
+        i=bisect_left(ends,pos-release)
+        while i<len(cues) and cues[i][0]<pos+len(t)+attack:
+            a,b=cues[i]
+            envelope=np.maximum(envelope,np.minimum(1+(t-a)/attack,1+(b-t)/release))
+            i+=1
+        audio=values*(1-(1-amount/100)*np.minimum(envelope,1))
+    else:
+        audio=values*(amount/100)
     audio[:len(words)] += words / 32768
     return np.clip(audio, -1, 1).astype("<f4").tobytes()

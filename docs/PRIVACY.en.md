@@ -1,6 +1,6 @@
 # Privacy and system changes
 
-Build 3.0.0.7 does not include publisher Google sign-in. Local EML import works independently. Saving an app password requires opting in. Disconnecting an account does not remove earlier project copies or backups. Reply export creates a local draft.
+Build 3.0.0.8 does not include publisher Google sign-in. Local EML import works independently. Saving an app password requires opting in. Disconnecting an account does not remove earlier project copies or backups. Reply export creates a local draft.
 
 Commands and selected attachments are processed locally. Files are saved under Documents / Wallfice, which may be synced by your operating system.
 

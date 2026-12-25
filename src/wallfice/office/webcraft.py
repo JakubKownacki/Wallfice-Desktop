@@ -173,11 +173,11 @@ def build(data,palette,mail=''):
 <small>Wiadomość wyślesz w swoim programie pocztowym.</small></form>'''
     if src.get('_noform'):form=''
     button=f'<a class="cta" href="#{order[0]}">{blocks[order[0]][0]} &nbsp; ↓</a>' if order else '<a class="cta" href="#kontakt">Kontakt ↓</a>'
-    if layout=='app':
-        links=''.join(f'<a class="cta {style_class}" href="{t[k]}">{title} ↓</a>'
+    if layout=='app' or kind=='Aplikacja' or layout=='product':
+        downloads=''.join(f'<a class="cta {style_class}" href="{t[k]}">{title} ↓</a>'
                       for k,title,style_class in [('weburl','Pobierz',''),('usburl','Wersja USB','alt-download')] if t.get(k))
-        if links:button=links
-        if not photos and items and 'offer' in order:
+        if downloads:button=downloads
+        if layout=='app' and not photos and items and 'offer' in order:
             preview=''.join(f'<details {"open" if i==1 else ""}><summary>{name}</summary><p>{desc}</p></details>' for i,name,desc in items)
             hero=f'<div class="screen"><b>{t["brand"]}</b>{preview}</div>'
     logo='<svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="14" fill="currentColor"/><path d="M8 21Q21 -2 34 21Q21 44 8 21Z" fill="'+accent+'"/><circle cx="21" cy="21" r="5" fill="currentColor"/></svg>'

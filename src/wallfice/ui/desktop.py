@@ -260,7 +260,7 @@ def palette(w):
     from .simple_home import source_view
     p=w.project
     dlg=QDialog(w)
-    dlg.setWindowTitle("Szukaj w projekcie · Ctrl+K")
+    dlg.setWindowTitle("Szukaj w projekcie")
     dlg.resize(835,500)
     area=QVBoxLayout(dlg)
     field=QLineEdit()
@@ -359,7 +359,7 @@ class SidePanel(QFrame):
         box=QVBoxLayout(self)
         top=QHBoxLayout()
         box.addLayout(top)
-        top.addWidget(label("Asystent","paneTitle"),1)
+        top.addWidget(label("Panel projektu","paneTitle"),1)
         top.addWidget(btn("×",self.hide))
         box.addWidget(label("Wybierz treść z aktywnego dokumentu lub wklej własny fragment.","sub"))
         self.origin=None
@@ -448,7 +448,7 @@ def install(w,shell,header):
     line.addWidget(Space(w.views),1)
     w.side=SidePanel(w)
     line.addWidget(w.side)
-    find=btn("Szukaj w projekcie     Ctrl+K",lambda:palette(w))
+    find=btn("Szukaj w projekcie",lambda:palette(w))
     find.setIcon(glyph("FileSearch","#125464"))
     header.insertWidget(1,find)
     def toggle_side():
@@ -469,7 +469,7 @@ def install(w,shell,header):
             a.setEndValue(255)
             a.finished.connect(w.side.hide)
         a.start()
-    header.addWidget(btn("Asystent",toggle_side))
+    header.addWidget(btn("Panel projektu",toggle_side))
     def theme():
         hub.put(w.store,0,"dark",int(hub.get(w.store,0,"dark")!="1"))
         w.scale_text()

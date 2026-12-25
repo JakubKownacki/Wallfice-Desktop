@@ -1,10 +1,10 @@
-# Wallfice 3.0.0.7 · test bez podpisu · Instrukcja
+# Wallfice 3.0.0.8 · test bez podpisu · Instrukcja
 
 [Pobierz program](../README.md) · [27 zrzutów ekranu](Galeria.md) · [Katalog narzędzi](Funkcje.md) · [Wyniki i ograniczenia](RELEASE.md)
 
 ## Zacznij od Asystenta
 
-Obok wyszukiwarki wybierz **Asystent**. Wpisz zadanie, np. „chcę zrobić prezentację”, i sprawdź nazwę narzędzia. Dla każdej pozycji zobaczysz pierwszy krok i wymagania. Wybierz **Otwórz narzędzie**. Tam, gdzie widać pole na opis, możesz zmienić przykład. **Wstaw polecenie** przenosi tekst do wyszukiwarki bez uruchamiania działania. Przy niektórych zadaniach program poprosi o plik, zgodę lub ustawienie lokalnego modelu. Menu pod prawym przyciskiem myszy na kafelku otwiera też instrukcję dla wybranego narzędzia.
+W głównym oknie naciśnij **Ctrl+K**, aby otworzyć Asystenta. Wpisz zadanie, np. „chcę zrobić prezentację”, i sprawdź nazwę narzędzia. Dla każdej pozycji zobaczysz pierwszy krok i wymagania. Wybierz **Otwórz narzędzie**. Tam, gdzie widać pole na opis, możesz zmienić przykład. **Wstaw polecenie** przenosi tekst do wyszukiwarki bez uruchamiania działania. Przy niektórych zadaniach program poprosi o plik, zgodę lub ustawienie lokalnego modelu. Gdy kafelek ma fokus, Ctrl+K otwiera instrukcję dla tego narzędzia.
 
 ### Prezentacja
 
@@ -40,7 +40,7 @@ Odzyskanie fragmentu tekstu nie odtwarza układu dokumentu. Naprawa tworzy prób
 
 Przed zapisem zestawu plików, prezentacji lub arkusza przez generator AI zobaczysz formaty, wielkości i użyte źródła. Dla prezentacji sprawdź tekst każdego slajdu. Anulowanie na tym ekranie pozostawia dysk bez nowego zestawu.
 
-Na pulpicie naciśnij **Ctrl+K**, wpisz polecenie i naciśnij **Enter**. Wpisz **AI: pomoc**, by wybrać jeden z dziesięciu przykładów, albo otwórz menu **••• → Przykłady poleceń AI**. Wstaw przykład, zmień jego treść i zatwierdź Enterem. Po automatycznym zapisie Wallfice otworzy nowy folder w **Dokumenty / Wallfice**. Kolejne uruchomienia zachowują poprzednie wersje. Sprawdź treści, liczby i układ przed wykorzystaniem. Folder Dokumenty może być synchronizowany przez system.
+Na pulpicie kliknij pole wyszukiwania, wpisz polecenie i naciśnij **Enter**. Wpisz **AI: pomoc**, by wybrać jeden z dziesięciu przykładów, albo otwórz menu **••• → Przykłady poleceń AI**. Wstaw przykład, zmień jego treść i zatwierdź Enterem. Po automatycznym zapisie Wallfice otworzy nowy folder w **Dokumenty / Wallfice**. Kolejne uruchomienia zachowują poprzednie wersje. Sprawdź treści, liczby i układ przed wykorzystaniem. Folder Dokumenty może być synchronizowany przez system.
 
 ### Jak wybrać narzędzie
 
@@ -129,7 +129,7 @@ Kliknij **Dostosuj pulpit** i rozmieść widżety. Otwórz dwie karty. Naciśnij
 
 ### Pulpit i narzędzia
 
-1. Naciśnij **Ctrl+K** albo otwórz katalog. Wpisz „kalenadrz”. Gdy nie ma dokładnego wyniku, program spróbuje rozpoznać literówkę. Zaznacz właściwą podpowiedź i potwierdź.
+1. Kliknij wyszukiwarkę albo otwórz katalog. Wpisz „kalenadrz”. Gdy nie ma dokładnego wyniku, program spróbuje rozpoznać literówkę. Zaznacz właściwą podpowiedź i potwierdź.
 2. Kliknij gwiazdkę na karcie lub użyj **Ctrl+D** po zaznaczeniu karty. Wybierz kategorię **Ulubione**.
 3. Kliknij kartę prawym przyciskiem. W menu **Szybkie działania na pulpicie** wskaż jedno z czterech miejsc. Jeśli narzędzie ma już skrót, oba skróty zamienią się miejscami.
 
@@ -163,18 +163,20 @@ To niepodpisany pakiet do testów. Nie ukończono weryfikacji na czystych Window
 ## Pierwsze kroki
 
 * Otwórz plik albo wybierz Dokument, Arkusz, Prezentację lub PDF. W edytorach zajrzyj do menu Więcej. Dokumenty o złożonej strukturze zapisuj najpierw jako kopie. Makra VBA nie są wykonywane.
-* Ctrl+K przenosi do głównego pola. Przykład polecenia brzmi „Utwórz kosztorys remontu”. Jeżeli widzisz kilka możliwości, wybierz właściwą pozycję i potwierdź Enterem. Esc zamyka wyniki.
+* Ctrl+K otwiera Asystenta. Pole na pulpicie przyjmuje polecenia. Przykład polecenia brzmi „Utwórz kosztorys remontu”. Jeżeli widzisz kilka możliwości, wybierz właściwą pozycję i potwierdź Enterem. Esc zamyka wyniki.
 * W Ustawieniach otwórz Profil i szybkie działania pulpitu. Wybierz profil lub cztery własne skróty. Pełny katalog jest zawsze dostępny.
 * Kalendarz i automatyzacje sprawdzaj w aktywnej aplikacji. Zewnętrzna poczta wymaga osobnego połączenia. Nie włączaj go do pracy lokalnej.
 
 ## Film, nagranie lub lekcja
 
-Przeciągnij jeden film do pola Ctrl+K i wpisz „Dodaj napisy po polsku, angielsku i hiszpańsku”. Możesz też wybrać Napisy i lektor w katalogu. Zaznacz języki, rozpocznij rozpoznawanie i sprawdź tekst. Jeśli automatyczne rozpoznanie się pomyli, wskaż język ręcznie. Sprawdź cyfry, imiona, tłumaczenia i czas czytania. Zmiana tekstu źródła nie przepisuje ręcznych tłumaczeń.
+Przeciągnij jeden film do pola na pulpicie i wpisz „Dodaj napisy po polsku, angielsku i hiszpańsku”. Możesz też wybrać Napisy i lektor w katalogu. Zaznacz języki, rozpocznij rozpoznawanie i sprawdź tekst. Jeśli automatyczne rozpoznanie się pomyli, wskaż język ręcznie. Sprawdź cyfry, imiona, tłumaczenia i czas czytania. Zmiana tekstu źródła nie przepisuje ręcznych tłumaczeń.
+
+Skrót **PL + EN + ES + DE** zaznacza cztery języki. Kliknięcie bloku na osi czasu wybiera wypowiedź. Ustaw suwak i wybierz **Początek tutaj** albo **Koniec tutaj**. **Montaż z napisami** przenosi aktualny język do edytora klipów. W zakładce z plikami odsłuchaj wiersz, wybierz tempo i ton. Zaznacz **Głos dla każdego wybranego języka**, aby przygotować oddzielne nagrania. Możesz dołączyć napisy do filmów z głosem oraz ściszać tło na czas wypowiedzi.
 
 Kliknięcie wiersza pokazuje kadr filmu. Czas można wpisać w formacie 00:01:02,350. Możesz dzielić i łączyć wiersze lub przesunąć całość w milisekundach. W trzeciej zakładce wybierz pliki i wskaż folder. Aby później poprawić napisy, wybierz to samo nagranie oraz Wznów korektę z pliku Transkrypcja.json. Po zmianie zawartości filmu program odrzuci niezgodną korektę.
 
 * Obsługiwane wejścia zależą od kodeka i poprawnej ścieżki audio. Lista wyboru uwzględnia MP4, M4V, MKV, MOV, AVI, WebM, MP3, WAV, FLAC, M4A, OGG, OPUS i AAC. Maksymalny czas wynosi 4 godziny. Krótki test wykonano na MP4 z polską mową.
-* Tłumaczenie napisów i zwykłego tekstu działa z języka polskiego, angielskiego lub hiszpańskiego. Lista wyników obejmuje polski, angielski, hiszpański, niemiecki, francuski, włoski, portugalski, ukraiński, rosyjski, czeski, japoński, koreański, chiński i arabski. Pośrednim językiem bywa angielski. Dla innych języków nagrań z listy wybierz Tylko oryginał. Jakość zależy od pary i nagrania.
+* Tłumaczenie napisów i zwykłego tekstu działa z języka polskiego, angielskiego lub hiszpańskiego. Niemieckie nagrania można również tłumaczyć przez angielski. Lista wyników obejmuje polski, angielski, hiszpański, niemiecki, francuski, włoski, portugalski, ukraiński, rosyjski, czeski, japoński, koreański, chiński i arabski. Pośrednim językiem bywa angielski. Dla innych języków nagrań z listy wybierz Tylko oryginał. Jakość zależy od pary i nagrania.
 * SRT, VTT, TXT, ASS i SSA są plikami tekstowymi. MKV zachowuje pierwszą ścieżkę audio i obrazu i dodaje napisy do wyboru. MP4 z napisami trwale zmienia obraz w kopii. Dla chińskiego, koreańskiego, japońskiego i arabskiego użyj MKV lub tekstu. Źródłowa transkrypcja może też trafić do DOCX i PDF.
 * Syntezator eSpeak NG tworzy głos komputerowy. Możesz zmienić jego tempo, ton i głośność. Suwak oryginału przycisza także muzykę. Aby zostawić sam głos, wybierz 0%. Nie ma klonowania głosów ani separacji rozmówców. Długie kwestie mogą brzmieć zbyt szybko.
 * Opcja nauki zapisuje cytaty z czasem źródłowym, prezentację, fiszki i test. Możliwe terminy i zadania wymagają potwierdzenia. Nic nie jest wysyłane.
@@ -205,10 +207,11 @@ Otwórz **Multimedia → Fala**. Dodaj pliki albo folder. Dwuklik włącza nagra
 
 1. Jeśli awarii uległ edytor, otwórz **Odzyskaj pliki** w biurze, wybierz **Awaria edytora lub niezapisane zmiany w projekcie**, a następnie **Szkice i wcześniejsze wersje**. Starszy zapis otwiera się jako osobna kopia. Sprawdź też **Karty ostatniej sesji** i kopie projektów. Ostatnie znaki przed zapisem mogły nie zostać zapamiętane.
 2. Przy podejrzeniu skasowania z dysku ogranicz zapis na tym urządzeniu. Nie instaluj na nim programu. Dla uszkodzonego fizycznie nośnika przerwij próby.
-3. W **Odzyskaj pliki → Sprawdź Kosz** wskaż dysk lub folder z kopiami par $I i $R. Lista zawiera dostępne pliki z Kosza, datę i wcześniejszy folder. Podgląd wpisu pokazuje metadane. Filtruj po miejscu, zaznacz plik i wybierz inny dysk fizyczny. Program zapisze osobny katalog z raportem i sumami. Nie zmienia zawartości Kosza. Raport zawiera prywatne ścieżki.
-4. Aby szukać na pendrivie bez gotowego obrazu, w menu Start systemu Windows kliknij prawym przyciskiem **Wallfice - Ratunek** i wybierz **Uruchom jako administrator**. Nie uruchamiaj całego biura jako administrator. Zamknij inne programy korzystające z nośnika. Kliknij **Wybierz nośnik**. Sprawdź literę, etykietę i pojemność. Na innym dysku przygotuj miejsce na całą pojemność wybranego woluminu oraz odzyskane pliki. Zapisz obraz IMG i potwierdź odczyt. Program nie zapisuje na wybranym źródle, ale nie blokuje zapisów innych programów i systemu. Chroń obraz tak samo jak prywatne dokumenty.
-5. Po utworzeniu obrazu poczekaj na listę. Szukaj po nazwie lub dawnym folderze. Jeśli brakuje pliku, kliknij **Szukaj też po zawartości**. Skanowanie po sygnaturach może pokazać również pliki, których nie usuwano. Sprawdź podgląd, zaznacz wyniki i wybierz **Odzyskaj zaznaczone**. Porównaj zapisane kopie z dostępnymi oryginałami. Przy przerwaniu tworzenia obrazu zachowaj pliki pomocnicze i przy kolejnej próbie wskaż tę samą nazwę.
-6. **Wybierz obraz** czyta istniejącą kopię sektorową IMG, DD, BIN lub RAW. Przy zachowanym wpisie FAT16, FAT32 lub exFAT możesz zobaczyć ścieżkę. Krótkie nazwy FAT mogą być niepełne. Dane podzielone na nieciągłe fragmenty mogą nie zostać odtworzone poprawnie. Nieznanych folderów NTFS i plików znalezionych po sygnaturze program nie zgaduje. Plik z końcówką .fragment może być niekompletny. Nie uruchamiaj go. Nadpisanie, szyfrowanie i TRIM mogą uniemożliwić odzyskanie.
+3. Użyj **Wybierz folder i szukaj** lub przeciągnij katalog do okna odzyskiwania. Sprawdzane są dostępne wpisy Twojego Kosza według pierwotnej ścieżki, również wewnątrz usuniętych katalogów, oraz lokalne kopie awaryjne. Jeśli katalog zniknął, wybierz nadrzędny. Skan folderu nie odczytuje wolnych sektorów. Do takiego wyszukiwania otwórz obraz dysku. Zapisuj kopie na innym fizycznym dysku.
+4. W **Odzyskaj pliki → Sprawdź Kosz** wskaż dysk lub folder z kopiami par $I i $R. Lista zawiera dostępne pliki z Kosza, datę i wcześniejszy folder. Dla obsługiwanych typów możesz podejrzeć zawartość przed zapisem. Filtruj po miejscu, zaznacz plik i wybierz inny dysk fizyczny. Program zapisze osobny katalog z raportem i sumami. Nie zmienia zawartości Kosza. Raport zawiera prywatne ścieżki.
+5. Aby szukać na pendrivie bez gotowego obrazu, w menu Start systemu Windows kliknij prawym przyciskiem **Wallfice - Ratunek** i wybierz **Uruchom jako administrator**. Nie uruchamiaj całego biura jako administrator. Zamknij inne programy korzystające z nośnika. Kliknij **Wybierz nośnik**. Sprawdź literę, etykietę i pojemność. Na innym dysku przygotuj miejsce na całą pojemność wybranego woluminu oraz odzyskane pliki. Zapisz obraz IMG i potwierdź odczyt. Program nie zapisuje na wybranym źródle, ale nie blokuje zapisów innych programów i systemu. Chroń obraz tak samo jak prywatne dokumenty.
+6. Po utworzeniu obrazu program sprawdza również utracone partycje i zawartość. Szukaj po nazwie lub dawnym folderze. Skanowanie po sygnaturach może pokazać również pliki, których nie usuwano. Sprawdź podgląd, zaznacz wyniki i wybierz **Odzyskaj zaznaczone**. Porównaj zapisane kopie z dostępnymi oryginałami. Przy przerwaniu tworzenia obrazu zachowaj pliki pomocnicze i przy kolejnej próbie wskaż tę samą nazwę.
+7. **Wybierz obraz** czyta istniejącą kopię sektorową IMG, DD, BIN lub RAW. Przy zachowanym wpisie FAT16, FAT32 lub exFAT możesz zobaczyć ścieżkę. Krótkie nazwy FAT mogą być niepełne. Dane podzielone na nieciągłe fragmenty mogą nie zostać odtworzone poprawnie. Nieznanych folderów NTFS i plików znalezionych po sygnaturze program nie zgaduje. Plik z końcówką .fragment może być niekompletny. Nie uruchamiaj go. Nadpisanie, szyfrowanie i TRIM mogą uniemożliwić odzyskanie.
 
 ## Kiedy dokument się nie otwiera
 
@@ -216,7 +219,7 @@ W **Odzyskaj pliki** wybierz problem z otwieraniem dokumentu i **Odbuduj kopię*
 
 ## Studio WWW
 
-Wpisz „Strona restauracji”, „Portfolio”, „Strona książki”, „Wydarzenie” lub „Katalog, Stół 1250,50 zł, Krzesło 210 zł”. Zmień **Układ**. W projekcie katalogu kalkulator liczy tylko jednoznaczne, stałe ceny w złotych. Dane możesz też wczytać przez **Projekty → Cennik z XLSX**. Nazwy wpisz w kolumnie A, ceny w B. Podgląd w edytorze jest poglądowy. F5 uruchamia podgląd w przeglądarce. Przed wysłaniem na hosting otwórz rozpakowany index.html i sprawdź menu, dane kontaktowe i ceny. Wstaw własne zdjęcia i opisy. Formularz kontaktowy przygotowuje treść do wysłania w programie pocztowym.
+Na karcie **Start** możesz wybrać układ przed tworzeniem strony z AI lub z szablonu. **Inny układ** zmienia kompozycję bieżącej witryny. Sprawdź wynik w przeglądarce przyciskiem **Pełny widok**. Wpisz „Strona restauracji”, „Portfolio”, „Strona książki”, „Wydarzenie” lub „Katalog, Stół 1250,50 zł, Krzesło 210 zł”. Zmień **Układ**. W projekcie katalogu kalkulator liczy tylko jednoznaczne, stałe ceny w złotych. Dane możesz też wczytać przez **Projekty → Cennik z XLSX**. Nazwy wpisz w kolumnie A, ceny w B. Podgląd w edytorze jest poglądowy. F5 uruchamia podgląd w przeglądarce. Przed wysłaniem na hosting otwórz rozpakowany index.html i sprawdź menu, dane kontaktowe i ceny. Wstaw własne zdjęcia i opisy. Formularz kontaktowy przygotowuje treść do wysłania w programie pocztowym.
 
 ## Ile potrwa pisanie
 

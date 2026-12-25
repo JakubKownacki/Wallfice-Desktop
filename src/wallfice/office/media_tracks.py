@@ -231,11 +231,12 @@ def study_pack(stage, rows, key):
 
 def export(path, folder, rows, original, selected, seconds, stop, progress, *, formats=("srt","vtt","txt"),
            docs=False, learn=False, burn=False, soft=False, voice="", movie=False, speed=160, pitch=48, volume=90,
-           background=18, variant="", style=None):
+           background=18, variant="", style=None, all_voices=False, duck=False, voice_captions=False):
     from . import dom_media
     keys = list(dict.fromkeys([original, *selected]))
     warnings = validate(rows, keys, round(seconds*1000))
-    if not selected or (voice and voice not in keys) or (movie and not voice):
+    voices=list(dict.fromkeys(selected if all_voices else ([voice] if voice else [])))
+    if not selected or (voice and voice not in keys) or (movie and not voices) or (voice_captions and not movie):
         raise ValueError("Wybierz gotowy język napisów lub lektora.")
     if not 0 <= background <= 100:
         raise ValueError("Sprawdź głośność tła.")
@@ -274,7 +275,7 @@ def export(path, folder, rows, original, selected, seconds, stop, progress, *, f
             dest = stage/"Film.mkv"
             mux(path,dest,rows,selected,stop)
             verify_movie(dest, seconds, [[(r["a"], r[k]) for r in rows] for k in selected],stop)
-        if voice:
+        for voice in voices:
             from .voice import narrate, RATE
             dest = stage / f"Lektor_{voice.upper()}.wav"
             narrate(rows,voice,dest,seconds,stop,progress,speed,pitch,volume,variant)
@@ -283,7 +284,13 @@ def export(path, folder, rows, original, selected, seconds, stop, progress, *, f
                     raise ValueError("Nie udało się potwierdzić nagrania.")
                 if movie:
                     dub = stage / f"Film_lektor_{voice.upper()}.mp4"
-                    dom_media.convert(path,dub,"mp4",cancel=stop,progress=progress,voice=wav,background=background)
+                    if voice_captions and voice in ("zh","ja","ko","ar"):
+                        raise ValueError("Dla tego języka zapisz napisy osobno lub w MKV.")
+                    if duck:
+                        wav.duck_cues=[(round(r["a"]*RATE/1000),round(r["b"]*RATE/1000)) for r in rows]
+                        wav.duck_ends=[b for a,b in wav.duck_cues]
+                    dom_media.convert(path,dub,"mp4",cancel=stop,progress=progress,voice=wav,background=background,
+                                      sub=subfile(rows,voice,"srt") if voice_captions else "",style=style)
                     verify_movie(dub, seconds)
         with (stage/"SHA256SUMS.txt").open("x", encoding="utf8") as report:
             for item in sorted(stage.iterdir()):

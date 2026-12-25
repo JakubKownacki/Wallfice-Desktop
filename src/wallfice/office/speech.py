@@ -199,7 +199,7 @@ def detect(w, ctx, samples, languages=("pl", "en")):
     return max(languages, key=lambda lang: scores[w.whisper_lang_id(lang)])
 
 
-def recognize(path, start, end, language="auto", stop=lambda: False, progress=lambda s: None, *, languages=("pl", "en")):
+def recognize(path, start, end, language="auto", stop=lambda: False, progress=lambda s: None, *, languages=("pl", "en"), english_for_de=False):
     import numpy as np
     import _pywhispercpp as w
     check(stop)
@@ -237,6 +237,8 @@ def recognize(path, start, end, language="auto", stop=lambda: False, progress=la
             if language == "auto":
                 language = detect(w, ctx, samples, languages)
             params.language = language
+            params.translate = False
+            block_start = len(rows)
             code = w.whisper_full(ctx, params, samples, len(samples))
             check(stop)
             if code:
@@ -250,11 +252,51 @@ def recognize(path, start, end, language="auto", stop=lambda: False, progress=la
                 if text and b > a:
                     rows.append(dict(a=a,b=b,pl="",en=""))
                     rows[-1][language] = text
+            if language == "de" and english_for_de:
+                # Translate bounded utterances with the same multilingual Whisper
+                # instance. Keep the German timestamps even when English is shorter.
+                lines = sentences(rows[block_start:], language)
+                params.translate = True
+                # Prefer full acoustic context, particularly for very short greetings.
+                # Use ordered sentence matches only if both passes agree on boundaries.
+                progress("Tłumaczę niemiecką ścieżkę z kontekstem…")
+                code=w.whisper_full(ctx,params,samples,len(samples))
+                check(stop)
+                translated=[]
+                if not code:
+                    for n in range(w.whisper_full_n_segments(ctx)):
+                        text=w.whisper_full_get_segment_text(ctx,n).decode("utf8","replace").strip()
+                        a=round(offset*1000)+w.whisper_full_get_segment_t0(ctx,n)*10
+                        b=round(offset*1000)+w.whisper_full_get_segment_t1(ctx,n)*10
+                        if text:translated.append(dict(en=text,a=a,b=b))
+                grouped=sentences(translated,"en")
+                if len(grouped)==len(lines) and all(abs(x['a']-y['a'])<1200 for x,y in zip(grouped,lines)):
+                    for line,other in zip(lines,grouped):
+                        line["en"]=other["en"]
+                    rows[block_start:]=lines
+                    continue
+                for j, line in enumerate(lines,1):
+                    check(stop)
+                    progress(f"Niemiecki → angielski · {j} z {len(lines)}")
+                    begin = max(0, round((line['a']/1000-offset)*RATE))
+                    finish = min(len(samples), round((line['b']/1000-offset)*RATE))
+                    segment=samples[begin:finish]
+                    if len(segment)<2*RATE:
+                        segment=np.pad(segment,(0,2*RATE-len(segment)))
+                    code=w.whisper_full(ctx,params,segment,len(segment))
+                    check(stop)
+                    if code:raise ValueError("Nie udało się przetłumaczyć niemieckiego nagrania.")
+                    line["en"]=" ".join(w.whisper_full_get_segment_text(ctx,n).decode("utf8","replace").strip()
+                                          for n in range(w.whisper_full_n_segments(ctx))).strip()
+                    if not line["en"]:
+                        raise ValueError(f"Brak tłumaczenia przy {line['a']/1000:.1f} s. Wybierz oryginał lub krótszy klip.")
+                rows[block_start:]=lines
     finally:
         w.clear_abort_callback(params)
         w.whisper_free(ctx)
     if not rows:
         raise SilentClip("Nie rozpoznano mowy w tym zakresie. Sprawdź dźwięk i język.")
+    if language=="de" and english_for_de:return language,rows
     return language, sentences(rows, language)
 
 

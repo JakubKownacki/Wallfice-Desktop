@@ -93,7 +93,7 @@ class Recycled:
         return f'{self.original}   ·   {self.date}   ·   {self.length:,} B'
 
 
-def pair(meta):
+def pair(meta, *, directory=False):
     if not regular(meta) or not re.fullmatch(r'\$I[^:<>"/\\|?*\x00-\x1f]+',meta.name,re.I):
         return
     with meta.open('rb') as src:
@@ -115,13 +115,129 @@ def pair(meta):
     if not re.match(r'^[A-Za-z]:\\',name) or ':' in name[2:] or _UNSAFE.search(name) or '..' in original.parts or not original.name:
         return
     file=meta.with_name('$R'+meta.name[2:])
-    if not regular(file):
+    if directory:
+        if file.is_symlink() or file.is_junction() or not file.is_dir():return
+    elif not regular(file):
         return
     stamp=disk.fingerprint(file)
-    if stamp[2]!=size or file.stat().st_nlink!=1:
+    if not directory and (stamp[2]!=size or file.stat().st_nlink!=1):
         return
     when=datetime(1601,1,1,tzinfo=timezone.utc)+timedelta(microseconds=ticks//10)
     return Recycled(original,when.astimezone().strftime('%Y-%m-%d %H:%M'),file,stamp,meta,head)
+
+
+@dataclass(frozen=True)
+class LocalCopy:
+    file: Path
+    original: object
+    date: str
+    stamp: tuple
+    parent: Recycled | None = None
+
+    @property
+    def length(self):
+        return self.stamp[2]
+
+    def title(self):
+        return self.original.name
+
+    def details(self):
+        return f'{origin(self)}   ·   {self.original}   ·   {self.date}   ·   {self.length:,} B'
+
+
+def origin(item):
+    if isinstance(item, Recycled):return 'Kosz'
+    return 'Usunięty folder' if item.parent else 'Kopia zapasowa'
+
+
+def current_copy(item):
+    local_folder(item.file.parent)
+    if isinstance(item, Recycled):return pair(item.meta)==item
+    if item.parent and (not item.file.is_relative_to(item.parent.file)
+                        or pair(item.parent.meta,directory=True)!=item.parent):
+        return False
+    return (regular(item.file) and item.file.stat().st_nlink==1
+            and disk.fingerprint(item.file)==item.stamp)
+
+
+def _tree(root, stop, progress, skipped, budget):
+    pending=[root]
+    while pending:
+        disk.check(stop)
+        directory=pending.pop()
+        try:
+            local_folder(directory)
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    disk.check(stop)
+                    budget[0]+=1
+                    if budget[0]>500000:
+                        raise ValueError('Ponad 500 000 wpisów. Wybierz mniejszy folder.')
+                    if budget[0]%500==0:progress(f'Sprawdzono {budget[0]:,} pozycji…')
+                    if entry.name.casefold() in {'$recycle.bin','system volume information','.git'}:continue
+                    try:
+                        path=Path(entry.path)
+                        if entry.is_symlink() or path.is_junction():continue
+                        if entry.is_dir(follow_symlinks=False):
+                            pending.append(path)
+                        elif entry.is_file(follow_symlinks=False):
+                            yield path
+                    except OSError:skipped[0]+=1
+        except OSError:skipped[0]+=1
+
+
+def scan_folder(folder,stop=disk.running,progress=disk.quiet,*,bins=None,scope=None):
+    """Match original path components in the owner's bin. Never scan live file contents."""
+    root=Path(folder).absolute()
+    local_folder(root)
+    target=PureWindowsPath(scope or str(root))
+    results=[]
+    skipped=[0]
+    budget=[0]
+    def collect(hit):
+        if len(results)>=50000:raise ValueError('Zbyt wiele wyników. Wybierz węższy zakres.')
+        results.append(hit)
+    progress('Sprawdzam wpisy Kosza dotyczące tego folderu…')
+    if bins is None:
+        try:bins=[path for _,path in local_bins() if path.drive.lower()==root.drive.lower()]
+        except OSError:bins=[];skipped[0]+=1
+    for trash in bins:
+        disk.check(stop)
+        if not trash.is_dir():continue
+        try:
+            local_folder(trash)
+            for i,meta in enumerate(trash.iterdir()):
+                disk.check(stop)
+                if i>=100000:raise ValueError('Ponad 100 000 wpisów w Koszu.')
+                if not meta.name.upper().startswith('$I'):continue
+                try:
+                    hit=pair(meta)
+                    if hit:
+                        if hit.original.is_relative_to(target):collect(hit)
+                        continue
+                    group=pair(meta,directory=True)
+                    if not group:continue
+                    if not (group.original.is_relative_to(target) or target.is_relative_to(group.original)):continue
+                    for src in _tree(group.file,stop,progress,skipped,budget):
+                        name=group.original.joinpath(*src.relative_to(group.file).parts)
+                        if not name.is_relative_to(target) or _UNSAFE.search(str(name)):continue
+                        if src.stat().st_nlink==1:
+                            collect(LocalCopy(src,name,group.date,disk.fingerprint(src),group))
+                except (OSError,UnicodeError,OverflowError):skipped[0]+=1
+        except OSError:skipped[0]+=1
+    progress('Szukam kopii zapasowych i zapisów awaryjnych w podfolderach…')
+    for src in _tree(root,stop,progress,skipped,budget):
+        lower=src.name.casefold()
+        if lower.startswith('~$') or _UNSAFE.search(lower):continue
+        if not lower.endswith(('.bak','.wbk','.asd','.autosave','.wallbackup','.old','.backup','~')):continue
+        try:
+            st=src.stat()
+            if not st.st_size or st.st_nlink!=1:continue
+            # Keep the backup suffix. Never promote arbitrary data to an executable.
+            collect(LocalCopy(src,src,datetime.fromtimestamp(st.st_mtime).strftime('%Y-%m-%d %H:%M'),disk.fingerprint(src)))
+        except (OSError,OverflowError):skipped[0]+=1
+    disk.check(stop)
+    return sorted(results,key=lambda x:x.date,reverse=True),skipped[0]
 
 
 def scan_bin(folder, stop=disk.running, progress=disk.quiet):
@@ -145,21 +261,42 @@ def scan_bin(folder, stop=disk.running, progress=disk.quiet):
     return sorted(items,key=lambda h:h.date,reverse=True)
 
 
+def backup_suffix(item):
+    if not isinstance(item,LocalCopy) or item.parent:return ''
+    name=item.file.name
+    base=name[:-1] if name.endswith('~') else item.file.stem
+    return Path(base).suffix.lower().lstrip('.')
+
+
+def restored_name(item,tmp,stop):
+    # Only give a backup a usable suffix after validating its actual contents.
+    ext=backup_suffix(item)
+    if ext not in disk.FORMATS or item.length>24*B:return ''
+    with tmp.open('rb') as f:
+        if ext in ('txt','csv','md','json') and disk.text_status(f,0,item.length):return ext
+        if ext in ('jpg','jpeg','png','bmp','webp','gif','docx','xlsx','pptx','odt','ods','odp','zip','epub'):
+            hit=disk.identify(f,0,item.length,stop)
+            if hit and hit.ext==('jpg' if ext=='jpeg' else ext) and hit.length==item.length and hit.status.startswith(('CRC','Nagłówek')):
+                return ext
+    return ''
+
+
 def restore_bin(items, folder, stop=disk.running, progress=disk.quiet):
     folder=Path(folder)
     local_folder(folder)
     if not items:
         raise ValueError("Zaznacz plik z Kosza.")
-    source=items[0].file.parent
-    local_folder(source)
-    disk.separate(source,folder)
+    for source in {x.file.parent for x in items}:
+        disk.check(stop)
+        local_folder(source)
+        disk.separate(source,folder)
     if sum(h.length for h in items)>shutil.disk_usage(folder).free:
         raise ValueError("Brak miejsca na zaznaczone kopie.")
     out=Path(tempfile.mkdtemp(prefix='Wallfice-Kosz-',dir=folder))
     with (out/'Wyniki.jsonl').open('x',encoding='utf8') as report:
         for i,item in enumerate(items,1):
             disk.check(stop)
-            if item.meta.parent!=source or pair(item.meta)!=item:
+            if not current_copy(item):
                 raise ValueError("Kosz zmienił się. Przeskanuj go ponownie.")
             label=re.sub(r'[^\w .()-]','_',item.title())[:130].strip(' .') or 'plik'
             dest=out/(f'{i:04d}-'+label)
@@ -179,12 +316,15 @@ def restore_bin(items, folder, stop=disk.running, progress=disk.quiet):
                         sha.update(chunk)
                     g.flush()
                     os.fsync(g.fileno())
-                if pair(item.meta)!=item or tmp.stat().st_size!=item.length or disk.digest(tmp,stop)!=sha.hexdigest():
+                if not current_copy(item) or tmp.stat().st_size!=item.length or disk.digest(tmp,stop)!=sha.hexdigest():
                     raise ValueError("Nie potwierdzono poprawności kopii.")
+                suffix=restored_name(item,tmp,stop)
+                if suffix:
+                    dest=out/(f'{i:04d}-'+label+'.'+suffix)
                 tmp.replace(dest)
             finally:
                 tmp.unlink(missing_ok=True)
-            report.write(json.dumps(dict(kopia=dest.name,oryginal=str(item.original),usunieto=item.date,sha256=sha.hexdigest()),ensure_ascii=False)+'\n')
+            report.write(json.dumps(dict(kopia=dest.name,oryginal=str(item.original),zrodlo=origin(item),usunieto=item.date if origin(item)!='Kopia zapasowa' else None,sha256=sha.hexdigest()),ensure_ascii=False)+'\n')
             report.flush()
     return out
 

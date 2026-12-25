@@ -1,6 +1,6 @@
 # Jak sprawdzić Wallfice 3.0.0 RC7
 
-## Odbiór 3.0.0.7
+## Odbiór 3.0.0.8
 
 [Wyniki i ograniczenia](odbior/README.md) · [Rejestr](odbior/rejestr.csv). Uruchom `scripts/review/suite.py` dwa razy w odrębnych katalogach. Na czystym profilu dodatkowo uruchom `scripts/review/word_cases.py` z pustym katalogiem wynikowym i `scripts/windows/check_documents.py`. Lokalna próba importu i odzyskania szkiców w `scripts/review/mail_3001.py` blokuje połączenia. `scripts/review/interop_3001.py` wymaga LibreOffice, Popplera, ReportLab i Tesseract z językiem angielskim. Narzędzia kontrolne pozostają poza paczką. Niżej podano wcześniejsze próby.
 
@@ -12,7 +12,7 @@ Użyj osobnego projektu i kopii przykładowego dokumentu. Pliki EXE są niepodpi
 
 ## Jedno polecenie w RC7
 
-1. Wciśnij Ctrl+K, wpisz **AI: narzędzia** i zweryfikuj liczbę 119. Wyszukaj „Porównaj dwa pisma DOCX”, dodaj dwa krótkie dokumenty i sprawdź raport z różnicami.
+1. Sprawdź otwieranie Asystenta wyłącznie przez Ctrl+K. Zamknij okno i w polu na pulpicie wpisz **AI: narzędzia** i zweryfikuj liczbę 119. Wyszukaj „Porównaj dwa pisma DOCX”, dodaj dwa krótkie dokumenty i sprawdź raport z różnicami.
 2. Wpisz **AI: Przywróć kopię projektów**, anuluj i sprawdź, czy projekt pozostał bez zmian.
 3. Z modelem Qwen przygotuj pokaz i DOCX o sadzeniu ziół. Zmień temat na literaturę, wybierz ciemny zielony motyw i dopisz „bez animacji”. Porównaj ilustracje, treść, animacje i notatki.
 4. Dodaj krótki PDF. Wpisz **AI: Zrób prezentację na podstawie tego PDF**. W folderze wynikowym powinien być tylko PPTX. Dodaj „oraz DOCX” i sprawdź również dokument Word.

@@ -1,4 +1,4 @@
-Wallfice 3.0.0 • kompilacja Windows 3.0.0.7 • test bez podpisu • x64
+Wallfice 3.0.0 • kompilacja Windows 3.0.0.8 • test bez podpisu • x64
 
 Wybierz Asystent obok wyszukiwarki. Opisz zadanie albo wybierz narzędzie.
 W prezentacji wklej tytuł i notatki w osobnych wierszach, po czym wybierz
@@ -14,7 +14,7 @@ pozwala przenieść całość na komputer bez internetu.
 Zachowaj kopię profilu przed testami. Pracuj na kopiach dokumentów.
 Pulpit pozwala utworzyć dokument, arkusz, prezentację lub PDF. Użyj Ctrl+O,
 aby otworzyć plik i Ctrl+S, aby zapisać pracę. W Plikach znajdziesz szkice.
-Ctrl+K wyszukuje narzędzia i zapisane materiały. Strzałkami wybierz wynik,
+Ctrl+K otwiera okno Asystenta. Wyszukiwarkę kliknij na pulpicie. Strzałkami wybierz wynik,
 Enter go uruchamia. Esc zamyka wyniki. Wygląd zmienisz w Ustawieniach.
 
 Nowe na pulpicie
@@ -25,7 +25,7 @@ przy wierszu, aby poprawić ścieżkę lub usunąć wpis z historii.
 W Kalendarzu wybierz Dzisiaj lub Zaległe. Przed zapisem sprawdź kolizję
 godzin rozpoczęcia. Przycisk Odłóż zmienia tylko przypomnienie.
 
-Wybierz „Utwórz projekt” albo wpisz w Ctrl+K „Utwórz prezentację,
+Wybierz „Utwórz projekt” albo wpisz na pulpicie „Utwórz prezentację,
 kosztorys i stronę dla pracowni”. Zaznacz pliki, wpisz opis i sprawdź kwoty.
 Wybierz folder i „Utwórz pliki”. Ceny na stronie wymagają osobnej zgody.
 Kolejna wersja trafi do nowego folderu. Pliki nie aktualizują się wzajemnie.

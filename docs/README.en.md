@@ -2,7 +2,7 @@
 
 # Wallfice 3.0.0 RC7
 
-The download buttons still point to the public preview. This branch builds unsigned test build 3.0.0.7. Use F1 for the offline guide. Import EML files without an account. Google access requires a separate configuration and consent. The USB kit must be prepared on a connected computer before installation.
+The download buttons still point to the public preview. This branch builds unsigned test build 3.0.0.8. Use F1 for the offline guide. Import EML files without an account. Google access requires a separate configuration and consent. The USB kit must be prepared on a connected computer before installation.
 
 A Polish desktop workspace for documents, spreadsheets, presentations, PDF files, video and projects. Editing local files requires no account or language model. Gmail synchronization requires an internet connection and separate consent.
 
@@ -12,7 +12,7 @@ A Polish desktop workspace for documents, spreadsheets, presentations, PDF files
 
 ## New in RC7
 
-Press Ctrl+K and enter **AI: narzędzia** to browse the [119 tool commands](Funkcje.md). Some actions require files, confirmation or an interactive editor.
+Press Ctrl+K for the assistant. Use the dashboard search field and enter **AI: narzędzia** to browse the [119 tool commands](Funkcje.md). Some actions require files, confirmation or an interactive editor.
 
 Try “AI: Przygotuj prezentację o sadzeniu ziół na balkonie, 8 slajdów oraz DOCX”. You can change the topic. Wallfice chooses editable illustrations from 16 subject groups and can use abstract shapes for other topics. The local model drafts the content. The app creates an editable PPTX in a new folder under Documents / Wallfice. For a presentation based strictly on your notes, add **Materiał:** followed by semicolon-separated notes. This mode works without a model. Include **styl literacki** before the notes for a serif layout with a cream callout. [Supported commands](Instrukcja.md)
 
@@ -34,7 +34,7 @@ Customize your dashboard, split the workspace between two live editors, move tab
 
 ## Getting started
 
-Press Ctrl+K to find a tool or a document. Select a result with the arrow keys and press Enter. Press Esc to dismiss. Open a file with Ctrl+O and save with Ctrl+S. Files includes project drafts. Settings controls shortcuts, appearance and motion.
+Click the dashboard search field to find a tool or a document. Select a result with the arrow keys and press Enter. Press Esc to dismiss. Open a file with Ctrl+O and save with Ctrl+S. Files includes project drafts. Settings controls shortcuts, appearance and motion.
 
 Drop a video into the search field and enter “Dodaj napisy po polsku, angielsku i hiszpańsku”. Review the transcript and timing before exporting sidecar subtitles, an MKV with selectable tracks or a new MP4 with captions. Translation starts from Polish, English or Spanish. The synthesized voice is a computer voice.
 
