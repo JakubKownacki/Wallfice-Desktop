@@ -11,10 +11,11 @@ def removal_commands(payload):
         item = str(path.relative_to(payload)).replace("/", "\\").replace("$", "$$")
         return '"$0\\' + item + '"'
     files = ["Delete " + dest(p) for p in entries if p.is_file()]
-    if (payload / "full-install.json").is_file():
-        for i in range(1,5):
-            name = f"Wallfice-Mowa.{i:03d}"
-            files.append("Delete " + dest(payload / "speech" / name))
+    # All editions share the same signed uninstaller. Never use a wildcard
+    # or recurse through a directory which can contain user files.
+    managed = [payload / "full-install.json", payload / "offline-sha256.json"]
+    managed.extend(payload / "speech" / f"Wallfice-Mowa.{i:03d}" for i in range(1, 5))
+    files.extend("Delete " + dest(p) for p in managed if not p.is_file())
     dirs = sorted((p for p in entries if p.is_dir()), key=lambda p: -len(p.parts))
     files.extend([r'Delete "$0\models\Qwen3-4B-Instruct-2507-Q4_K_M.gguf"', r'RMDir "$0\models"'])
     return "\n".join(files + ["RMDir " + dest(p) for p in dirs])

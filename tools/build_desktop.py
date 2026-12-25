@@ -5,6 +5,15 @@ import preview_rc4 as nsis
 from build import OUT,build,version
 from scripts.windows.offline_help import verify
 
+def portable(stage, archive):
+    with zipfile.ZipFile(archive,'x',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
+        for path in sorted(stage.rglob('*')):
+            if not path.is_file():continue
+            entry=zipfile.ZipInfo('Wallfice/'+path.relative_to(stage).as_posix(),(2026,12,24,0,0,0))
+            entry.compress_type=zipfile.ZIP_DEFLATED
+            with z.open(entry,'w') as stream,path.open('rb') as source:
+                shutil.copyfileobj(source,stream,1024*1024)
+
 def package():
     from scripts.windows.demo_data import generate
     generate(nsis.ROOT)
@@ -16,13 +25,7 @@ def package():
     output=Path('candidate').resolve()
     output.mkdir()
     archive=output/'Wallfice-3.0.0-Windows-x64.zip'
-    with zipfile.ZipFile(archive,'x',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
-        for path in sorted(stage.rglob('*')):
-            if not path.is_file():continue
-            entry=zipfile.ZipInfo('Wallfice/'+path.relative_to(stage).as_posix(),(2026,12,24,0,0,0))
-            entry.compress_type=zipfile.ZIP_DEFLATED
-            with z.open(entry,'w') as stream,path.open('rb') as source:
-                shutil.copyfileobj(source,stream,1024*1024)
+    portable(stage, archive)
     checksum=nsis.ov.digest(archive)
     print('Portable',archive.stat().st_size,checksum,flush=True)
     with tempfile.TemporaryDirectory() as work:

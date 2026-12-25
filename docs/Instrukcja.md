@@ -1,4 +1,4 @@
-# Wallfice 3.0.0.3 · test bez podpisu · Instrukcja
+# Wallfice 3.0.0.4 · test bez podpisu · Instrukcja
 
 [Pobierz program](../README.md) · [27 zrzutów ekranu](Galeria.md) · [Katalog narzędzi](Funkcje.md) · [Wyniki i ograniczenia](RELEASE.md)
 

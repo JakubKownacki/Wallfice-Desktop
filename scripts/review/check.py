@@ -8,7 +8,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text("utf8"))["project"]["version"]
-WINDOWS_VERSION = VERSION + ".3"
+WINDOWS_VERSION = VERSION + ".4"
 NS = "{http://signpath.io/artifact-configuration/v1}"
 
 
@@ -16,7 +16,8 @@ class Review(unittest.TestCase):
     def test_exact_signing_scope(self):
         for config, expected in {
             'parts': ['Wallfice.exe', 'Odinstaluj.exe'],
-            'installer': [f'Wallfice-{VERSION}-Windows-x64.exe', f'Wallfice-{VERSION}-Offline-x64.exe']
+            'installer': [f'Wallfice-{VERSION}-Windows-x64.exe', f'Wallfice-{VERSION}-Offline-x64.exe', 'Wallfice-Instaluj.exe'],
+            'wizard': [f'Wallfice-{VERSION}-USB.exe']
         }.items():
             root = ET.parse(ROOT / 'docs/signpath' / (config + '.xml')).getroot()
             self.assertEqual(root.tag, NS + 'artifact-configuration')
@@ -35,7 +36,7 @@ class Review(unittest.TestCase):
         installer = (ROOT / 'scripts/windows/Wallfice.nsi').read_text('utf8')
         for field in ('ProductVersion', 'FileVersion'):
             self.assertIn(f'VALUE "{field}", "{WINDOWS_VERSION}"', launcher)
-            self.assertIn('VIAddVersionKey "' + field + '" "${VERSION}.3"', installer)
+            self.assertIn('VIAddVersionKey "' + field + '" "${VERSION}.4"', installer)
         self.assertIn('VALUE "ProductName", "Wallfice"', launcher)
         self.assertIn('VIAddVersionKey "ProductName" "Wallfice"', installer)
         self.assertIn(f'!define VERSION "{VERSION}"', installer)

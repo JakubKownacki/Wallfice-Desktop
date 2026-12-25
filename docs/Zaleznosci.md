@@ -1,6 +1,6 @@
 # Skład paczki Windows x64
 
-## Wallfice 3.0.0.3
+## Wallfice 3.0.0.4
 
 Składniki są odtwarzane z przypiętych źródeł i sprawdzane według SHA-256. Wersja Pillow 13.0.0 pozostaje przedmiotem kontroli GHSA-rr9w-vmjp-9cg9. Brak modułów ImageMath i _imagingmath w dystrybucji ogranicza zakres ekspozycji. Kontrola wersji pozostaje otwarta. Brak zatwierdzonego odstępstwa.
 

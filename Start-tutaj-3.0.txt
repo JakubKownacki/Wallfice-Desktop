@@ -1,4 +1,4 @@
-Wallfice 3.0.0 • kompilacja Windows 3.0.0.3 • test bez podpisu • x64
+Wallfice 3.0.0 • kompilacja Windows 3.0.0.4 • test bez podpisu • x64
 
 F1 otwiera pomoc na dysku. Pliki instrukcji są w folderze docs.
 Do importu EML wystarczy Poczta projektu. Logowanie Google wydawcy

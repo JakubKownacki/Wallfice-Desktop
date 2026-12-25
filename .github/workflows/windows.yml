@@ -45,6 +45,7 @@ jobs:
           POLICY: ${{ vars.SIGNPATH_POLICY }}
           PARTS: ${{ vars.SIGNPATH_PARTS }}
           PACKAGE: ${{ vars.SIGNPATH_INSTALLER }}
+          WIZARD: ${{ vars.SIGNPATH_WIZARD }}
           SUBJECT: ${{ vars.SIGNPATH_SUBJECT }}
         run: |
           set -eu
@@ -52,7 +53,7 @@ jobs:
             echo "::error::Brak konfiguracji podpisu SignPath"
             exit 1
           fi
-          for v in ORG PROJECT POLICY PARTS PACKAGE SUBJECT; do
+          for v in ORG PROJECT POLICY PARTS PACKAGE WIZARD SUBJECT; do
             if [[ -z "${!v}" ]]; then
               echo "::error::Brak konfiguracji podpisu ($v). Najpierw uzyskaj zgodę SignPath."
               exit 1
@@ -71,7 +72,9 @@ jobs:
           source "$RUNNER_TEMP/toolenv/bin/activate"
           python -m pip install --only-binary=:all: --require-hashes -r tools/compiler.txt
           export ZIG="$(python -c 'import ziglang, pathlib; print(pathlib.Path(ziglang.__file__).parent/"zig")')"
+          export PYTHONPATH="$PWD/src:$PWD" PYTHONDONTWRITEBYTECODE=1
           python tools/prepare.py
+          python scripts/windows/demo_data.py
           python tools/build.py
           python scripts/windows/test_components.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -94,7 +97,7 @@ jobs:
           wait-for-completion: true
           output-artifact-directory: signed/parts
       - name: Dołącz podpisane pliki i ponownie porównaj zawartość
-        run: python3 tools/repack.py
+        run: python3 -B tools/repack.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         id: package
         with:
@@ -102,6 +105,7 @@ jobs:
           path: |
             out/candidate/Wallfice-3.0.0-Windows-x64.exe
             out/candidate/Wallfice-3.0.0-Offline-x64.exe
+            out/candidate/Wallfice-Instaluj.exe
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -115,6 +119,28 @@ jobs:
           github-artifact-id: ${{ steps.package.outputs.artifact-id }}
           wait-for-completion: true
           output-artifact-directory: signed/package
+      - name: Zbuduj kreator z sumą podpisanego instalatora USB i przygotuj ZIP
+        run: python3 -B tools/shipping.py wizard
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        id: wizard
+        with:
+          name: kreator-przed-podpisem
+          path: out/wizard/Wallfice-3.0.0-USB.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+      - uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_WIZARD }}
+          github-artifact-id: ${{ steps.wizard.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed/wizard
+      - name: Sprawdź manifest osadzony w podpisanym kreatorze
+        run: python3 -B tools/shipping.py finish
       - name: Include the reference manifest with the installer for the Windows test
         run: |
           test -f signed/package/Wallfice-3.0.0-Windows-x64.exe
@@ -122,13 +148,17 @@ jobs:
           cmp out/web/components.json out/files/components.json
           cp out/web/components.json out/files/offline-sha256.json signed/package/
           cd signed/package
-          sha256sum Wallfice-*.exe components.json offline-sha256.json > SHA256SUMS.txt
+          sha256sum Wallfice-*.exe Wallfice-*.zip usb-3.0.0.json components.json offline-sha256.json > SHA256SUMS.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: do-kontroli-windows
           path: |
             signed/package/Wallfice-3.0.0-Windows-x64.exe
             signed/package/Wallfice-3.0.0-Offline-x64.exe
+            signed/package/Wallfice-Instaluj.exe
+            signed/package/Wallfice-3.0.0-USB.exe
+            signed/package/Wallfice-3.0.0-Windows-x64.zip
+            signed/package/usb-3.0.0.json
             signed/package/components.json
             signed/package/offline-sha256.json
             signed/package/SHA256SUMS.txt
@@ -140,7 +170,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        setup: [Windows, Offline, Full-Offline]
+        setup: [Windows, Offline, Full-Offline, USB, Portable]
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
@@ -164,6 +194,10 @@ jobs:
             $name = $Matches[2]
             if ((Get-FileHash -LiteralPath "candidate/$name" -Algorithm SHA256).Hash -ne $Matches[1]) { throw "Checksum mismatch $name" }
           }
+          if ('${{ matrix.setup }}' -in @('USB','Portable')) {
+            ./scripts/windows/check_signed_extras.ps1 -Variant '${{ matrix.setup }}' -PublisherSubject $env:SUBJECT
+            exit 0
+          }
           if ('${{ matrix.setup }}' -eq 'Full-Offline') {
             # Prepare an isolated USB folder before launching NSIS. Only digests leave this test job.
             Copy-Item -LiteralPath 'candidate/Wallfice-3.0.0-Offline-x64.exe' -Destination $file
@@ -174,7 +208,7 @@ jobs:
             if ((Get-FileHash $model -Algorithm SHA256).Hash -ne '3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597') { throw 'Model digest mismatch' }
             ./scripts/review/check-usb.ps1 -Model $model
           }
-          ./scripts/windows/verify_signed.ps1 -Installer $file -PublisherSubject $env:SUBJECT
+          ./scripts/windows/verify_signed.ps1 -Installer $file -PublisherSubject $env:SUBJECT -ReferenceInstaller 'candidate/Wallfice-3.0.0-Windows-x64.exe'
           # Each isolated job attests the exact bytes it installed.
           (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content -Encoding ascii digest.txt
           if ('${{ matrix.setup }}' -eq 'Full-Offline') {

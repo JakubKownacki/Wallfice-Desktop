@@ -13,12 +13,16 @@ InstallDir "${BASE}\${VERSION}"
 ; Keep files independently decompressible for the 7-Zip verification gate.
 SetCompressor zlib
 ShowInstDetails show
-BrandingText "Wallfice • 3.0.0.3 • test bez podpisu"
-VIProductVersion "3.0.0.3"
+!ifdef FINAL_UNINSTALLER
+BrandingText "Wallfice • 3.0.0"
+!else
+BrandingText "Wallfice • 3.0.0.4 • test bez podpisu"
+!endif
+VIProductVersion "3.0.0.4"
 VIAddVersionKey "ProductName" "Wallfice"
-VIAddVersionKey "ProductVersion" "${VERSION}.3"
+VIAddVersionKey "ProductVersion" "${VERSION}.4"
 VIAddVersionKey "FileDescription" "Instalator Wallfice dla Windows x64"
-VIAddVersionKey "FileVersion" "${VERSION}.3"
+VIAddVersionKey "FileVersion" "${VERSION}.4"
 VIAddVersionKey "LegalCopyright" "Wallfice contributors"
 !ifndef OFFLINE
 Var ModelArgs
@@ -121,7 +125,11 @@ Function OptionsPage
   ${NSD_CreateLink} 0 103u 100% 14u "Prywatność i informacje o połączeniach"
   Pop $PrivacyButton
   ${NSD_OnClick} $PrivacyButton Privacy
+!ifdef FINAL_UNINSTALLER
+  ${NSD_CreateLabel} 0 122u 100% 16u "Przed aktualizacją zachowaj kopię danych."
+!else
   ${NSD_CreateLabel} 0 122u 100% 16u "Wersja testowa. Zachowaj kopię danych."
+!endif
   Pop $0
   GetDlgItem $0 $HWNDPARENT 1
   SendMessage $0 ${WM_SETTEXT} 0 "STR:Instaluj"

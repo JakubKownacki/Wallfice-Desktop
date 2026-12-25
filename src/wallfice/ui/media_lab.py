@@ -231,19 +231,25 @@ def record(s,initial=0):
     if k==0:
         def job(c,p):
             target=quick.free_path(s.h.temp,'Dyktowanie','.srt')
-            transcribe(out[0],target,c.is_set,p)
-            return ' '.join(x for x in target.read_text('utf8').splitlines() if x and '-->' not in x)
+            try:
+                transcribe(out[0],target,c.is_set,p)
+                return ' '.join(x for x in target.read_text('utf8').splitlines() if x and '-->' not in x)
+            finally:
+                out[0].unlink(missing_ok=True)
+                target.unlink(missing_ok=True)
         return comparison.run_job(s.h.w,s.h,'Dyktowanie',job,lambda t:(s.input.setText(t),s.input.setFocus()))
     if k==2:
         import av
         with av.open(str(out[0])) as movie:
             if not movie.streams.video or not next(movie.decode(video=0),None):raise ValueError('Nie odczytano nagrania. Spróbuj ponownie.')
-    dest=save(s,'Nagranie',out[0].suffix,out[0])
-    if dest:
-        out[0].unlink(missing_ok=True)
-        if k==2 and want_guide:
-            from .walkthrough import from_film
-            from_film(s,[dest])
+    try:
+        dest=save(s,'Nagranie',out[0].suffix,out[0])
+    except (OSError,ValueError) as exc:
+        raise ValueError(f'Nie zapisano kopii. {exc}\nPrzed zamknięciem programu skopiuj nagranie tymczasowe z {out[0]}') from exc
+    out[0].unlink(missing_ok=True)
+    if dest and k==2 and want_guide:
+        from .walkthrough import from_film
+        from_film(s,[dest])
     return dest
 
 def media(s,k,paths):
