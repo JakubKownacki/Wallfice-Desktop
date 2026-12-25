@@ -261,7 +261,9 @@ class Catalog(QWidget):
             if not event.isAutoRepeat():
                 self.toggle_favorite(obj.objectName()[8:])
             return True
-        if event.type()==QEvent.FocusIn:self.scroll.ensureWidgetVisible(obj,2,2)
+        # A mouse press must not move its own target before the matching release.
+        if event.type()==QEvent.FocusIn and event.reason()!=Qt.MouseFocusReason:
+            self.scroll.ensureWidgetVisible(obj,2,2)
         if event.type() in (QEvent.Enter,QEvent.FocusIn) and hasattr(self,'info'):
             k=obj.objectName()[8:]
             if k in self.buttons:self.info.setText(GUIDES[k]+'   ·   '+requirements(k))

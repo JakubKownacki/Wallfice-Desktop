@@ -55,6 +55,18 @@ class StartTests(unittest.TestCase):
                     self.assertGreaterEqual(save.width(),save.fontMetrics().horizontalAdvance(action))
                 window.hide()
 
+    def test_click_target_stays_put_during_press(self):
+        from PySide6.QtCore import QEvent, Qt
+        from PySide6.QtGui import QFocusEvent
+        from wallfice.ui.tool_catalog import Catalog
+        catalog=Catalog(self.s)
+        button=catalog.buttons['scan']
+        with patch.object(catalog.scroll,'ensureWidgetVisible') as reveal:
+            catalog.eventFilter(button,QFocusEvent(QEvent.FocusIn,Qt.MouseFocusReason))
+            reveal.assert_not_called()
+            catalog.eventFilter(button,QFocusEvent(QEvent.FocusIn,Qt.TabFocusReason))
+            reveal.assert_called_once_with(button,2,2)
+
     def test_entire_guide(self):
         guide=easy.Guide(self.s)
         self.assertEqual(len(guide.keys),119)

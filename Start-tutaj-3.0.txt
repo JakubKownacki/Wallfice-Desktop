@@ -1,4 +1,4 @@
-Wallfice 3.0.0 • kompilacja Windows 3.0.0.6 • test bez podpisu • x64
+Wallfice 3.0.0 • kompilacja Windows 3.0.0.7 • test bez podpisu • x64
 
 Wybierz Asystent obok wyszukiwarki. Opisz zadanie albo wybierz narzędzie.
 W prezentacji wklej tytuł i notatki w osobnych wierszach, po czym wybierz
