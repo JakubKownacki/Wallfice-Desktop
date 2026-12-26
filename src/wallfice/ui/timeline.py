@@ -148,7 +148,9 @@ class Movie(QDialog):
         v.setSpacing(9)
         self.undo = btn("Cofnij montaż",self.restore,"History")
         self.undo.hide()
-        from .edit_actions import Timeline,setup_project,project_buttons
+        from .edit_actions import Timeline,setup_project,project_buttons,workspace
+        from .easy_start import BarTitle
+        from PySide6.QtWidgets import QWidget
         setup_project(self)
         self.history=Timeline(budget=24_000_000)
         self.replaying=False
@@ -157,7 +159,7 @@ class Movie(QDialog):
         self.group.timeout.connect(self.remember)
         buttons=project_buttons(self,self.store,lambda:self.store(True),
                                 lambda:self.travel(False),lambda:self.travel(True))
-        v.addLayout(row(label("Montaż filmu","heading"),None,self.undo,
+        v.addLayout(row((BarTitle("Montaż filmu"),1),self.undo,
                         btn("Otwórz projekt",self.read,"FolderOpen"),*buttons))
         self.command = edit("Np. zmontuj film, dodaj efekty i napisy po polsku i angielsku")
         self.command.setText(text)
@@ -167,8 +169,10 @@ class Movie(QDialog):
         v.addLayout(row((self.command,1),self.demo,btn("Zmontuj",self.automatic,"Scissors","tag")))
         self.info = label("Przeciągaj klipy, aby zmienić kolejność. Wszystkie zmiany dotyczą kopii.","mini",True)
         v.addWidget(self.info)
-        box = QHBoxLayout()
-        v.addLayout(box,1)
+        canvas=QWidget()
+        box=QHBoxLayout(canvas)
+        box.setContentsMargins(0,0,0,0)
+        workspace(v,canvas)
         left = QVBoxLayout()
         right = QVBoxLayout()
         box.addLayout(left,2)
@@ -219,7 +223,8 @@ class Movie(QDialog):
         right.addLayout(row(btn("Napisy PL / EN",self.captions,"Mic","tag"),btn("Wklej SRT",self.srt),
                             btn("Rozmycie",self.blur),None,export_button(self,lambda:sub.joined(self.items()),"Montaż")))
         self.total = label("","accent")
-        v.addLayout(row(self.total,None,btn("Napisy i lektor",self.voice_editor,"Mic"),
+        self.total.setWordWrap(True)
+        v.addLayout(row((self.total,1),btn("Napisy i lektor",self.voice_editor,"Mic"),
                         btn("Zamknij",self.reject),btn("Eksportuj MP4",self.finish,"Save","go")))
         from PySide6.QtWidgets import QPushButton
         for b in self.findChildren(QPushButton):b.setAutoDefault(False)

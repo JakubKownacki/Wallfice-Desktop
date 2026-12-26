@@ -63,11 +63,12 @@ class Retouch(QWidget):
         self.links={}
         self.saved_ops={}
         buttons=project_buttons(self,self.store,lambda:self.store(True),self.undo,self.again)
-        body.addLayout(row(label('Zdjęcia','heading'),btn('Dodaj…',self.choose,'FolderOpen'),
-                           *buttons,None,btn('Wczytaj projekt',self.load),
-                           btn('Do dokumentu',self.portrait),btn('Zapisz kopię',self.export,'Image','go')))
+        from .easy_start import BarTitle
+        body.addLayout(row((BarTitle('Zdjęcia'),1),btn('Dodaj…',self.choose,'FolderOpen'),
+                           *buttons,btn('Wczytaj projekt',self.load),
+                           btn('Zapisz kopię',self.export,'Image','go')))
         main=QHBoxLayout();body.addLayout(main,1)
-        self.files=QListWidget();self.files.setFixedWidth(151);self.files.setAccessibleName('Zdjęcia i stan eksportu');main.addWidget(self.files)
+        self.files=QListWidget();self.files.setMinimumWidth(84);self.files.setMaximumWidth(151);self.files.setAccessibleName('Zdjęcia i stan eksportu');main.addWidget(self.files)
         self.files.currentRowChanged.connect(lambda i:guarded(self,lambda:self.select(i))())
         stage=QVBoxLayout();main.addLayout(stage,1)
         self.screen=Surface(self);self.area=QScrollArea();self.area.setWidget(self.screen);self.area.setAlignment(Qt.AlignCenter)
@@ -79,9 +80,10 @@ class Retouch(QWidget):
         self.zoom.currentIndexChanged.connect(self.draw);self.background.currentIndexChanged.connect(self.draw)
         stage.addLayout(row(self.zoom,self.background,None,self.compare));stage.addWidget(self.area,1)
         self.help=label('Dodaj zdjęcia lub przeciągnij je tutaj. Każdy plik ma własną historię zmian.','mini',True);stage.addWidget(self.help)
-        opt=QScrollArea();opt.setWidgetResizable(True);opt.setFrameShape(QFrame.NoFrame);opt.setFixedWidth(273);main.addWidget(opt)
+        opt=QScrollArea();opt.setWidgetResizable(True);opt.setFrameShape(QFrame.NoFrame);opt.setMinimumWidth(225);opt.setMaximumWidth(273);main.addWidget(opt)
         panel,v=card(margin=12);opt.setWidget(panel)
         v.addWidget(btn('Galeria i komiksy',self.gallery,'Image'))
+        v.addWidget(btn('Do dokumentu',self.portrait,'FileText'))
         v.addWidget(label('Tło i krawędzie','title'));v.addWidget(btn('Wytnij tło lokalnie',lambda:self.apply(('cut',['auto',self.tolerance.value(),None])),'Scissors','go'))
         self.tolerance=num(3,150,30);v.addLayout(row('Tolerancja',None,self.tolerance))
         v.addWidget(btn('Usuń tło od brzegu',lambda:self.apply(('cut',['edge',self.tolerance.value(),None]))))

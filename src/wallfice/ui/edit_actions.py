@@ -137,6 +137,17 @@ def setup_project(owner):
         node=node.parentWidget()
 
 
+def workspace(layout, widget):
+    """Let the editing canvas scroll independently of project actions."""
+    from PySide6.QtWidgets import QFrame,QScrollArea
+    scroll=QScrollArea()
+    scroll.setFrameShape(QFrame.NoFrame)
+    scroll.setWidgetResizable(True)
+    scroll.setWidget(widget)
+    layout.addWidget(scroll,1)
+    return scroll
+
+
 def project_buttons(owner, save, save_as, undo, redo, fields=()):
     """Compact controls keep the export button separate from project saves."""
     from .dom_widgets import btn

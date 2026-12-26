@@ -305,3 +305,24 @@ def test_implicit_suffix_never_overwrites(tmp_path):
     with pytest.raises(ValueError):
         chosen_path(str(p.with_suffix("")),".xlsx")
     assert p.read_bytes()==b"wersja na dysku"
+
+
+def test_small_editor_actions_stay_visible(profile):
+    from wallfice.ui.writer import Writer
+    from wallfice.ui.retouch import Retouch
+    from wallfice.ui.timeline import Movie
+    for w in (Writer(profile.h.start),Retouch(profile.w),Movie(profile.h,[MOVIE],"")):
+        try:
+            w.show()
+            for width,height in [(1092,614),(683,384)]:
+                w.resize(width,height)
+                profile.app.processEvents()
+                assert w.width()<=width and w.height()<=height
+                for button in w.edit_actions.values():
+                    assert button.isVisible() and w.rect().contains(button.mapTo(w,button.rect().bottomRight()))
+                if isinstance(w,Writer) and width==683:
+                    assert w.rail.isHidden() and w.body.width()>350
+                    w.focus_btn.click()
+                    assert not w.rail.isHidden()
+        finally:
+            w.close()
