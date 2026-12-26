@@ -1,5 +1,5 @@
 <p align="center"><img src="docs/site/wallfice.png" width="72" alt=""></p>
-<h1 align="center">Wallfice</h1>
+<h1 align="center">Wallfice 1.0</h1>
 <p align="center"><strong>Polskie biuro na Windows</strong><br>
 Twórz dokumenty, arkusze i prezentacje, edytuj pliki PDF i dodawaj napisy do filmów.<br>
 Pracuj na swoim komputerze, bez konta i bez Microsoft Office.</p>
@@ -77,6 +77,8 @@ Obraz i wyniki zapisuj na **innym dysku fizycznym**. Odzyskanie danych zależy o
 <br clear="all">
 
 ## Instalacja Wallfice
+
+**Wallfice 1.0** ma numer kompilacji Windows **3.0.0.11**. Po pobraniu możesz sprawdzić archiwum ZIP lub rozpakowany instalator EXE w sekcji [Sprawdź instalator](https://jakubkownacki.github.io/Wallfice-Desktop/#zip-check).
 
 Wybierz sposób uruchomienia tej samej kompilacji. Pobieranie przez Nightly.link działa bez logowania. Paczki testowe są dostępne do 9 stycznia 2027, godz. 14:03 czasu polskiego. Po uruchomieniu Wallfice możesz pracować bez konta.
 

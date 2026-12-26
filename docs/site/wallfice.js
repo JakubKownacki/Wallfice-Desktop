@@ -253,12 +253,23 @@ function initDownloads() {
   const picker = panel.querySelector('input');
   const status = panel.querySelector('[role=status]');
   panel.hidden = false;
+  function showVerifier() {
+    if (location.hash === '#zip-check' && !packages.hidden) {
+      panel.open = true;
+      panel.scrollIntoView();
+    }
+  }
+  showVerifier();
+  window.addEventListener('hashchange', showVerifier);
   picker.addEventListener('change', async () => {
     const file = picker.files[0];
     status.textContent = '';
     if (!file) return;
-    if (file.size !== Number(picker.dataset.size)) {
-      status.textContent = 'Inny rozmiar. Wskaż oryginalny ZIP instalatora, a nie plik EXE.';
+    const exe = file.name.toLowerCase().endsWith('.exe');
+    const size = Number(exe ? picker.dataset.exeSize : picker.dataset.size);
+    const expected = exe ? picker.dataset.exeSha : picker.dataset.sha;
+    if (file.size !== size || (!exe && !file.name.toLowerCase().endsWith('.zip'))) {
+      status.textContent = 'Plik nie pasuje do instalatora internetowego Wallfice 1.0. Sprawdź, czy wybrano właściwy ZIP lub EXE.';
       return;
     }
     status.textContent = 'Sprawdzam plik…';
@@ -266,8 +277,8 @@ function initDownloads() {
     try {
       const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
       const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
-      status.textContent = hex === picker.dataset.sha
-        ? 'Plik jest zgodny z paczką testową GitHub Actions. Instalator nie ma podpisu wydawcy.'
+      status.textContent = hex === expected
+        ? 'Plik jest zgodny z kompilacją Wallfice 1.0 (3.0.0.11). Instalator nie ma podpisu wydawcy.'
         : 'Suma SHA-256 jest inna. Nie uruchamiaj tego pliku.';
     } catch {
       status.textContent = 'Nie udało się odczytać pliku. Sprawdź sumę SHA-256 ręcznie.';

@@ -1,6 +1,6 @@
 <img src="site/wallfice.png" width="124" alt="Wallfice">
 
-# Wallfice
+# Wallfice 1.0
 
 A Polish desktop workspace for documents, spreadsheets, presentations, PDF files, video and projects. Editing local files requires no account or language model. Gmail synchronization requires an internet connection and separate consent.
 
@@ -44,7 +44,7 @@ A business project can include a budget, editable plan, presentation, product ca
 
 ## Test installation and privacy
 
-Temporary ZIP downloads via Nightly.link require no sign-in. Each option uses the same unsigned test build. Keep system protections enabled and back up your documents. [Test results, limitations and checksums](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-4b283a5.md).
+The Windows build number for Wallfice 1.0 is **3.0.0.11**. Temporary ZIP downloads via Nightly.link require no sign-in. Each option uses the same unsigned test build. Keep system protections enabled and back up your documents. [Test results, limitations and checksums](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-4b283a5.md).
 
 - [Windows installer](https://jakubkownacki.github.io/Wallfice-Desktop/#instalacja). Extract the ZIP and open the installer on a connected computer.
 - [USB setup](https://jakubkownacki.github.io/Wallfice-Desktop/#usb). Extract the package on a connected PC. Copy only Wallfice-Instaluj.exe into a new empty folder on the USB drive. Start the extracted USB wizard on the PC and point it to that folder to download the other nine parts. On the offline computer, run Wallfice-Instaluj.exe from the drive. Allow 5 GB on USB and 7 GB on the computer.
