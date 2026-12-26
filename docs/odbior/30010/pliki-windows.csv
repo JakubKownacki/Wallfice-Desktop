@@ -1,0 +1,219 @@
+﻿Ścieżka w wersji przenośnej,Bajty,SHA-256 pliku,Archiwum z components.json
+Wallfice.exe,59392,e2b7783b99ee42917ed478749a2269e37b9a364b8fce604a125dd5e1e5990036,Poza components.json
+engine/concrt140.dll,315704,821547c2e9a83693e27884cce4107a1c19a2249a81201069f3f0ab4d9b309c9d,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+engine/ggml-base.dll,676864,cad28857a667c02cf73c070a3724c0d73ba25099275d68468d5a2bb8307737e7,llama.zip
+engine/ggml-cpu-alderlake.dll,1071616,b95f5a83837c021086f71d37a6195268be38e92a15c4f81e9036207f89ed66c5,llama.zip
+engine/ggml-cpu-cannonlake.dll,1300992,207718ab292a3f79afd7212d562ff8e152159892dc9041af562d0198244fc08d,llama.zip
+engine/ggml-cpu-cascadelake.dll,1288704,fe4571c72c4733f7d041fe57754e922cc04afbe90ca5887199bd7783f1b4a8f8,llama.zip
+engine/ggml-cpu-cooperlake.dll,1289728,0c578f33c8b80311a83cffc3abda01f04707c4190ab87e101e6f79e6fb2315bd,llama.zip
+engine/ggml-cpu-haswell.dll,1075200,f347c332497c18f5bf2f884b6366c1c1cc43dd52f1fcbc566b0d236fe8f1afe0,llama.zip
+engine/ggml-cpu-icelake.dll,1295360,3ac011a88c4aab4212d1d734150b759c671990d39456138efbbccc02920c415c,llama.zip
+engine/ggml-cpu-ivybridge.dll,978944,ecd6169eda6c628b41644c9404f282a46e22259497687e735a2f172b045a96f8,llama.zip
+engine/ggml-cpu-piledriver.dll,981504,af9e5020e29581298969a2f1cd3cc0cce65271fe6c408434e135b3318fe5057f,llama.zip
+engine/ggml-cpu-sandybridge.dll,959488,76b9e0f2b75a0d9da721e59f3fef2ce5f33b5d8ac55e8e04c6df873cfb56d8e4,llama.zip
+engine/ggml-cpu-sapphirerapids.dll,1559552,256043c3df1e019cba83872a77cbb7462ad81f271c1b4877c4674050cd8a4372,llama.zip
+engine/ggml-cpu-skylakex.dll,1293824,61f79bbd6e0a9abb2b67ffd8a9829e857e1f13a4e661cb79f48e0ef8891fc4df,llama.zip
+engine/ggml-cpu-sse42.dll,797696,6cd3ed85db8df906e82545aee4f831114c79f6ec0ed9b618e492cce5354f602a,llama.zip
+engine/ggml-cpu-x64.dll,790528,13c94df72a811ffa0e070da309b54de744a9ecd9064a73c43fdc2faac3831ec7,llama.zip
+engine/ggml-cpu-zen4.dll,1296384,fce356dc6cdecd787232eede3cc967f7f212088d5dbe8200d88f8c9fd52cddf2,llama.zip
+engine/ggml-rpc.dll,142336,e69bfa14dc6fe00e896a58d0760940f31e8bcb40fa88250e127c3c1725346192,llama.zip
+engine/ggml.dll,96768,63b0da3f80f07eb8b19f8bfb5de394a7dda94aba72e181b4245d608b2e952394,llama.zip
+engine/libomp140.x86_64.dll,634936,9ab1cb787e52b2a36133899c01c1db1f876067d1471cd224ead85f40a8152b99,llama.zip
+engine/llama-server.exe,10406912,bc13433969e550bdb423e0d470d5f528e55b0064917690f75809f99b8caba0f8,llama.zip
+engine/llama.dll,2787840,feb382491d87190be4016d0975ece6b10831e5ba1b3414472c0659720235e38c,llama.zip
+engine/msvcp140.dll,549176,2869f84e6de14c91502fddde24b2e5922bffa7fc5bcf15148f062bd689c5bc78,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+engine/msvcp140_1.dll,27448,bda93874952535bd1e6a0d681f0858a1876c5eccd5734b0b3ad6558a0009e682,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+engine/msvcp140_2.dll,271672,ce032ef5f4b479dce9ec5535660957b77ddd17087038c8074a2cce376ca34334,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+engine/msvcp140_codecvt_ids.dll,23352,45009bceaf65a02302565a46e35d44a3888972a85f4cb251cf18f3ad3c7bf2b6,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+engine/mtmd.dll,874496,ac6b9d57f3cda729d81c90641c078a1a74c3092c82f67369d06ef2fefb6ddb50,llama.zip
+engine/vcruntime140.dll,116024,656637d48fd0a54d07dbde30db0a0c95fd78b6f5f14f152608e98fc437d5b4bf,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+engine/vcruntime140_1.dll,41272,8340fe33fa8de1a3173676bdaec686746affb8e6082d3b7201b2dc7492c0d552,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PIL/_avif.cp313-win_amd64.pyd,7890944,6c6e5d33db5ecd8a28252103c97ac7867d376371875b6baa609947d8e778022a,pillow-13.0.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/PIL/_imaging.cp313-win_amd64.pyd,2662400,832167d2ecd950dc2382a9866e346d5886262bc8790bbf24613f56ad19d52f82,pillow-13.0.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/PIL/_imagingcms.cp313-win_amd64.pyd,275456,4ab7b14029ea0a6bdb7f94b069ad3399d53fd192aaeed7460fbabba61d065b76,pillow-13.0.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/PIL/_imagingft.cp313-win_amd64.pyd,2250752,91f0a8e145163803637620517bad32ad5cb551d8a4dc02c3309811af24dbcbcc,pillow-13.0.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/PIL/_imagingmorph.cp313-win_amd64.pyd,12288,e50c8f830f06ced4cca8fd9f5cb10f0918a2d12c6263dd7bc1de1a3666b2102b,pillow-13.0.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/PIL/_imagingtk.cp313-win_amd64.pyd,14336,a7af2e099caae412470919646d5d1cf36566fbed697c4cd44e926029dd2c4ccf,pillow-13.0.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/PIL/_webp.cp313-win_amd64.pyd,415744,77ec2f34c0a33151c7b020dfc987163678e1e3428508117ca8cbc68dfb2af2b1,pillow-13.0.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/PySide6/Qt6Core.dll,10501944,2ddd0de52a60683fb8ae000e81755334a2892eb75e3b7a720a5cf721e6539835,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/Qt6Gui.dll,9795896,a03a55835fc415136c6853b3606dbf2bfb54869deffefb7b9529a2c56a8ca62e,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/Qt6PrintSupport.dll,403768,80553771c1218a852634533ba77720e36e93ebb1d0649490983db0a9dfea23fd,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/Qt6Test.dll,384824,1205e86e2d8c7afdecad2f6af6edc7c632dfc6c2e71a1eff349ac80237776bc5,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/Qt6Widgets.dll,6488376,2cc6d2221d25d95c2571baabf6afbf7f014f2831e38939f1a206883db264ac76,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/QtCore.pyd,3518776,ecc4112cb22e01739b93020a0a6ffb2e518abb8e743fa32aacc4b8ca0205e1ea,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/QtGui.pyd,3940664,e777a631975e6b0af4cab322ac8b36a9cc635c6935d158e208c1888cdadc2653,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/QtPrintSupport.pyd,281912,ff6eec5ee8c9f4b07b67c30bdbd948a4c93c8a9b82ab4d1f3c831ae814d5108f,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/QtTest.pyd,186168,db3f8ce24c8eebaa5c121a767e5bcfb64e1873c5162cf625545db72df420d65b,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/QtWidgets.pyd,4910904,1421084e9bd8423ba39b218ad7c5666515b517ec322580fc6dd94959dbe5581b,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/concrt140.dll,315704,821547c2e9a83693e27884cce4107a1c19a2249a81201069f3f0ab4d9b309c9d,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/msvcp140.dll,549176,2869f84e6de14c91502fddde24b2e5922bffa7fc5bcf15148f062bd689c5bc78,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/msvcp140_1.dll,27448,bda93874952535bd1e6a0d681f0858a1876c5eccd5734b0b3ad6558a0009e682,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/msvcp140_2.dll,271672,ce032ef5f4b479dce9ec5535660957b77ddd17087038c8074a2cce376ca34334,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/msvcp140_codecvt_ids.dll,23352,45009bceaf65a02302565a46e35d44a3888972a85f4cb251cf18f3ad3c7bf2b6,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/plugins/imageformats/qico.dll,46392,10c3cdab01620d0aeff37cec3ecd31426524c2419caf34d0e005539720ef4e86,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/plugins/imageformats/qjpeg.dll,592184,7ba4675b056c0ffe6bc71d64287fd84a85bf5cf806f7c2f3263af092d1b661cf,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/plugins/platforms/qoffscreen.dll,111416,a5db827c70745f2c48f100a2077374fb0e7bdecb94d18c4abd19297810cfe070,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/plugins/platforms/qwindows.dll,1004344,876b67dfb5157bd3193c4a7827d71bb5a80a1d9ebf9ac6b81347a17a2a3eecdc,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/plugins/styles/qmodernwindowsstyle.dll,240440,34c07709cdf0cbfd2192d02a2fcc4b0e1a298cfb77f2ae6cbd5611e2ac902358,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/pyside6.abi3.dll,261944,13b84605e0f3f40d63d628040430d0417a8e5482a07b463acbdd93df23a85773,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/vcamp140.dll,449848,b02e9217716432cbc6f7bfcf974f631e6ad9fe94788a1b57f313e8a071c4d008,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/vccorlib140.dll,343864,f9fe568a001f4575505d1b8b5c51a9ce992b4c5f8e5cca077fa95d7d42ac9031,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/vcomp140.dll,155448,115e5918b58f11509f6231cd698bfe1da1bafc3807497fa7d1a1e416574572f0,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/vcruntime140.dll,116024,656637d48fd0a54d07dbde30db0a0c95fd78b6f5f14f152608e98fc437d5b4bf,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/PySide6/vcruntime140_1.dll,41272,8340fe33fa8de1a3173676bdaec686746affb8e6082d3b7201b2dc7492c0d552,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/_cffi_backend.cp313-win_amd64.pyd,180736,21b7160d4a6da9590794fdb38718982060b5c92d56fb0e441fc8b62ee789be8d,cffi-2.1.1-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/_pillow_heif.cp313-win_amd64.pyd,65024,b660adf7164fae637ab1c0280f3d6c389da1fc2a4cfbfeea8bf3fbedc0b4219d,pillow_heif-1.9.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/_pywhispercpp.cp313-win_amd64.pyd,404992,a4e5a3d1d449064a2aa839362c0d43e6cc6f2ce62b6cdbbc3c4117e927f643d1,pywhispercpp-1.5.1-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/av.libs/avcodec-63-251c7aada62e1dd0afeb0443db3533af.dll,19792896,30d94bad23ebcdd726bf1cd62e5d92752c95a6b76b4c742d7be0cd9d44de1113,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/avdevice-63-e8a23dc28ecec7c13f392ee94eea143e.dll,151552,5c01ba127a8f5159bb4aff211dce4b3955c5b60f7db51e1d77d293179a9c40c7,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/avfilter-12-1333108996337a07e804cb9c80d8e2b2.dll,6342144,7a25442d653469c09fc277f1125c27c2c079a736cc026be201bb06486d1051d0,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/avformat-63-75f9cc2cce28377129c69547aedfd9e7.dll,2953216,d4e4e566890adcb54ad1f48023f1fd304447724d6d8cfcf282077922bbf38ea7,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/avutil-61-d8393545a3386f1ec403fd360938bbc2.dll,1169920,7718a0448231a5d63a64fc1a66717be726e6bd9cdaa6ce40199eb6f6742770c7,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libSvtAv1Enc-799656d927b95334753e70f40f8de9f6.dll,8161792,799656d927b95334753e70f40f8de9f60446de940de9632989d8b87dc3d1ba7c,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libdav1d-24f1241a0ee54d2000b3110fbbd7f0fa.dll,2199552,24f1241a0ee54d2000b3110fbbd7f0fa1d6360c478b47b2d6fc3380bc7a58cb1,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libfreetype-89a3dcc5a78de2c8fe336149957b28d2.dll,961536,89a3dcc5a78de2c8fe336149957b28d23d3b651b56ee9649711cacf30241edfc,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libfribidi-0-ea97fc562b20d7e86ef1f5da42eb4d5a.dll,155648,ea97fc562b20d7e86ef1f5da42eb4d5ade58d4091cd663aaede24624da66810a,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libgcc_s_seh-1-52bbf827c72889c7a9558ca412395cee.dll,147968,95f2e4500b5f2cee78981b192f474f35a8b6ce2f225f1f5dbd74cf798984a22f,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libharfbuzz-0-7ec9b2bd025f55e8d59421e83c169737.dll,2180096,99cf2fbf05d7abd05259a0990ddbe3271ffa1cc55c3b7f9dc18a14de596c0209,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libiconv-2-7804f97767ef6038d70778b837971b2a.dll,1139200,7804f97767ef6038d70778b837971b2aa80c0bc043950b4bf6d9197b35774328,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libopus-0-c2bd8d81f45bd5e3c5a21a9271c4ffdb.dll,479744,c2bd8d81f45bd5e3c5a21a9271c4ffdb70e22ff08e2d9bc5028b98575392f871,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libsharpyuv-4ab8c1a64b3188706ce380d1516ddd28.dll,48640,4ab8c1a64b3188706ce380d1516ddd28be7c15e8435d4c90dad424826ab3f255,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libstdc++-6-5c01b80734d44988f72668507b9028e0.dll,2652160,824947d3350557213234a7217654a4d35d9a1e9b6764f6b0092ed4a0240ae8b0,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libunibreak-8-bebba5d07f24484fd1af3ba9061a67ea.dll,152064,bebba5d07f24484fd1af3ba9061a67eaf83ab159644fe00f9373239d95e36848,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libvmaf-00fba204674ee3eb82dbe0d97207c926.dll,1637376,392d5923f02d820ba0ea4077e862150fa58672361cff9719b2faa0826b520ab9,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libvpl-e594364518723c8a3e1e742d72784995.dll,442368,d2a5a9f76181647b19e51c1c23d1c8e878146ca7cc14af42d73483c0426f91b7,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libvpx-1-2d59c8afe47c0100cca97440eadef2ba.dll,2580480,924f8cd1e3de965cccf9bba2cbe3e82efcee79989700ebd63a9a4b6817104cbe,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libwebp-9f913b3abc40788e9028d75fc2f96f4d.dll,754688,fd9fcca3eaae45ac66d819ed77bc2a321b63a48f09806a630ba2eebee3263b9d,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libwebpmux-6dc32796af1ede542ebcc707e76fc3ed.dll,74752,e688db6c5f4e85cc66ad811359fe8ad969eaa1de6e82c333023e56f82ddb09f3,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libwinpthread-1-2563ec9690e91111d7b5d9db5f397727.dll,69632,2563ec9690e91111d7b5d9db5f3977273b2f2f2f9ac383bb5dd7eb658275fcb4,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libx264-165-c7e23393c28c2687d94852ea95e77377.dll,2264064,c7e23393c28c2687d94852ea95e7737704eef47c104497b3e601b67b7dcdd0ef,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libx265-b6ce589a9447a92f155b07deef386dbb.dll,22465536,59961e76ccead5b870fbdfbacde2baec04728e4c9531420c8fd7508086487302,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/libz-1-5652c521083567dd5806967f6a916539.dll,146944,5652c521083567dd5806967f6a916539b9cc2c6a8605270b164c59fafcc9b6f2,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/swresample-7-2149a69dcc46352b585b3ab323279d76.dll,182784,ec5531b63a0eaf85666c8e6ffbc2f0838eac28c1b56164146c181fd0e5c17f07,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av.libs/swscale-10-b473d540f4391023891690b1fac8d86d.dll,2191360,9b72c1780065bbcd779345ba079672e52166941c35132bd7fd533d794d2ef9ae,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/av/_bundle.pyd,1794560,5d5ba88d0bb96dafdf5f05b5700514368cb24c73939f5d1fe2380b709b9c6e2c,av-19.1.0-cp312-abi3-win_amd64.whl
+runtime/Lib/site-packages/charset_normalizer/cd.cp313-win_amd64.pyd,119296,045ae2cee2aae7b46fc54e4a182d1a2631424309cf83e47cec52e0b5fef05526,charset_normalizer-3.5.3-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/charset_normalizer/md.cp313-win_amd64.pyd,211456,80039f296755d3d44880200862d60ddd3a6de19085493a4f479831bda0d7d270,charset_normalizer-3.5.3-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/cryptography/hazmat/bindings/_rust.pyd,10275328,2ae1a27cbab160132751b03aea62b83a397ba1c050e17e786204c1061dc3468b,cryptography-51.0.1-cp311-abi3-win_amd64.whl
+runtime/Lib/site-packages/ctranslate2/_ext.cp313-win_amd64.pyd,814080,11dd9e3edb5cbad9258067cc3c6952533f65cae0611c3da940f35629125e53e1,ctranslate2-4.9.3-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/ctranslate2/ctranslate2.dll,65512448,14b6670714bd7969e6d2f310ee46a2b3901b77e317e1d75d62870401a00823df,ctranslate2-4.9.3-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/ctranslate2/cudnn64_9.dll,266288,9edbcdff73b0af070eb160b2ce66e59feca04aa017351d8eedcc5e8e149967d2,ctranslate2-4.9.3-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/ctranslate2/libiomp5md.dll,1614192,982233366b0afcda1e0f55a0b134097e35b779613f54ddb69e685e6cd06b755f,ctranslate2-4.9.3-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/ggml-9e8b45288e7fae548eba6ed239c140c5.dll,67072,fad2c0f9e56f670dcd4dadf91e171372fd6c3cd36705f34e39d3b2247c425bda,pywhispercpp-1.5.1-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/ggml-base-8aed8421fa406a73e658b0899c281a6c.dll,638464,c732f8cc3a1f2f4af13a130d3db69580c7f501c4a14fe66b751760b410895ba3,pywhispercpp-1.5.1-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/ggml-cpu-b9a8a04fb0a7a75999f935c4c932382f.dll,785408,cc9bb719268d5fa3ef98ec4bdc94927ba40a9248ab51266dbb7d90a7f2f86abf,pywhispercpp-1.5.1-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/lameenc.cp313-win_amd64.pyd,223744,087c6361b6cb071b09f6ccdd0439993693a5ad9c3fcfdc8327b278e92dfadb06,lameenc-1.9.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/libde265-0-e5ea0237bf93c75d8d0228449f8b0782.dll,960000,abf411b637879382e6b4d0eac94f9c6a1ffeee93d5152da09c024eb67c62d483,pillow_heif-1.9.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/libgcc_s_seh-1-de983350ec3b4d248a1f7a9f96589247.dll,147968,81a65b52fb0cf249693cdba6d8e2e9f719fb9fa4e137af2af046c469ab482feb,pillow_heif-1.9.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/libheif-4b43c3b67a78628d49f433321cfa382f.dll,2221568,cef9b5f0296580bee510af069af5e1a259f3f8ab776077937ba49cfb1da0ae58,pillow_heif-1.9.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/libstdc++-6-5a48b730593dccfc96ec866a41503db3.dll,2652160,f15687ae71caa8fd661b0f71d71f3fa967f9e25dc003f00b46d5a6d0d630cf70,pillow_heif-1.9.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/libwinpthread-1-7db0c711c6dcbaf849b4d2cc41148b98.dll,69632,7db0c711c6dcbaf849b4d2cc41148b983fe523b58c9831f600e7490f29129a59,pillow_heif-1.9.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/libx265-217-2e0e7b68fcae2b35c80284fe8b149b78.dll,22658560,10aae2c4508b9277e0b3f06696759ce981af35c5ce0bbbc8692d70c78226c1bc,pillow_heif-1.9.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/lxml/_elementpath.cp313-win_amd64.pyd,154112,7f00a7394e090156d7f4fd09532ef60bb2c8648be2647f8debcb5241fb518306,lxml-6.2.1-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/lxml/builder.cp313-win_amd64.pyd,91648,5dfdb1000449e9318116008b41559022255b549973374621c67e14ef79cec81a,lxml-6.2.1-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/lxml/etree.cp313-win_amd64.pyd,4103168,50305cfb7430f51c26fc3e2f8b5f5c2300d82558455499a0645bc5f49bb0c0f0,lxml-6.2.1-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/lxml/html/_difflib.cp313-win_amd64.pyd,384512,7dcfce6cc309c6826e153a728bf868984afba77da4e7bb2e9cdf657244c192b8,lxml-6.2.1-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/lxml/html/diff.cp313-win_amd64.pyd,240128,b8fe5943108266476f609281ac788352fed196ab67e7bd33ad5b962f44c92b8f,lxml-6.2.1-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/lxml/objectify.cp313-win_amd64.pyd,1775104,882fabe6b5631a59bd13c8663dbf24a1aafa0a5731c3e6dc3c053f7d478b24bd,lxml-6.2.1-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/lxml/sax.cp313-win_amd64.pyd,125952,12a8e33e28643442bbd7cd908cbbfdccb5aa4cb9f4f38a9247e94ef28bb3ce6e,lxml-6.2.1-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll,575056,a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde,pywhispercpp-1.5.1-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy.libs/libscipy_openblas64_-9e3e5a4229c1ca39f10dc82bba9e2b2b.dll,20403712,9e3e5a4229c1ca39f10dc82bba9e2b2bf48037790932566f37aff1a7ccf3588f,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy.libs/msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll,575056,a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/_core/_multiarray_tests.cp313-win_amd64.pyd,63488,181efbd14d98fc4ccf96fc5c274fb7c85294e263a93320d8f261eb36881a9000,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/_core/_multiarray_umath.cp313-win_amd64.pyd,4528128,04a87dcb37e46eff7b931a45e6d87366ede144b5ff319070a2cb983a9b2e1bbc,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/_core/_operand_flag_tests.cp313-win_amd64.pyd,12288,28560c499d8c3086be7db1438e68824337c4c5e3df27d9e67101333d57d28857,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/_core/_rational_tests.cp313-win_amd64.pyd,39936,1400cb24611534b26d9ae7efd326cf99ab35fd59eea6f42cda567f6be70ea9b0,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/_core/_simd.cp313-win_amd64.pyd,2410496,29c67076acce4e18996e318ea5b8ce62667e5135fcbeb47d0db57a0567e47e80,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/_core/_struct_ufunc_tests.cp313-win_amd64.pyd,14336,fc8c492d7e590d6924bbabd5f6ecdf6a4e7226cf36a68c9b52d9ef686c766f27,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/_core/_umath_tests.cp313-win_amd64.pyd,34304,575c613565707e94d1ffa975aa2a5f96ded5c02bbe35941206fa7fdbe687b732,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/fft/_pocketfft_umath.cp313-win_amd64.pyd,276480,450931b90eabbb64b3f7936f06ee95250fb5b9d1c06cf3892efed36c025909e8,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/linalg/_umath_linalg.cp313-win_amd64.pyd,112128,ce9c95c3836521e26f4b34d71ad89ddc8e945fe72a2016f8b339999c6fb0edf4,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/linalg/lapack_lite.cp313-win_amd64.pyd,18432,f035059e2922723770f8c60af58e054102a0fb09c0b3455ee23fd95e2bd28f2a,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/random/_bounded_integers.cp313-win_amd64.pyd,206848,5423456cf271a96c9bf8376d5a49634465f393a681b8f29f0039a2206c542de6,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/random/_common.cp313-win_amd64.pyd,160768,db844232c16284032a353198f3606416ee1b7768ca46286e91819d34f645e627,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/random/_generator.cp313-win_amd64.pyd,584192,14fd4a00819b036bcaab9b92b9fadb5aad5dbcea00390a6b7e78bffe4ec13aa0,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/random/_mt19937.cp313-win_amd64.pyd,83456,1cd4a5e52ac6791d91b94bce072579804c7a01961691986441692285891c5194,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/random/_pcg64.cp313-win_amd64.pyd,92672,a26be0e497ed821f02a25c91c73e3487bcde37a2ae6643eeb2f8ea536eecd3da,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/random/_philox.cp313-win_amd64.pyd,77824,d7c2370679114aed54bdd64089d7f77b5d68261f1775967603376c72a593b001,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/random/_sfc64.cp313-win_amd64.pyd,58880,333b0369d2538ee4ca1db76734bc1c943a4e8cff1b8c8c3ded080f18ff71cc95,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/random/bit_generator.cp313-win_amd64.pyd,158208,9463c856a55cba2d6a5776954ce74ef7693030c1b9bc29ef9a1c9c26b87ba3d3,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/numpy/random/mtrand.cp313-win_amd64.pyd,482304,da9ea962151d7d6d140c1c6266dd3e2da61d9a2c84fea6d68917206c1dc72fad,numpy-2.3.5-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/pypdfium2_raw/pdfium.dll,7260672,fb898a1f5ace57805834f390407500bdb6ef93eff326a252ad334a8aae809d8e,pypdfium2-5.13.0-py3-none-win_amd64.whl
+runtime/Lib/site-packages/sentencepiece.libs/msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll,575056,a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde,sentencepiece-0.2.3-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/sentencepiece.libs/vcomp140-f96f3a14d88d8846f31f3ab38a490304.dll,213072,f96f3a14d88d8846f31f3ab38a490304ce7d6e4f70fae4304c63e59c7aea2d30,sentencepiece-0.2.3-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/sentencepiece/_sentencepiece.cp313-win_amd64.pyd,1722880,a8c5dd6bdc23f815e0bef432472125881bd1eade017270dda10dac4db44cb4a9,sentencepiece-0.2.3-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/shiboken6/Shiboken.pyd,33080,b2b93e18a3f2ffe36dba31a3449de30fe49cd9daafe308eaa84afe75a06c6394,shiboken6-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/shiboken6/concrt140.dll,315704,4998ec35da28fcf2f4669159f5cc528fad0e8f5a73105f438c84eff91ee3d149,shiboken6-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/shiboken6/msvcp140.dll,549176,2fb24e1c0f24b4f151a9b1675438050f5c7e5e7c136d00405b49e94f1deead8a,shiboken6-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/shiboken6/msvcp140_1.dll,27448,9be10e9f6e97e16a0d8ab85dce76fa27e46ddb3a841eb01f9ad6314c8fe01a01,shiboken6-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/shiboken6/msvcp140_2.dll,271672,29b06a2034f90bc236a05b035852ed7e94adad9b3c049cb7e2a1e3201b541f2e,shiboken6-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/shiboken6/msvcp140_codecvt_ids.dll,23352,45cc272e12a20ad04dab75d68aeb8c8d00d5a0db7200c18ab92453846feee01b,shiboken6-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/shiboken6/shiboken6.abi3.dll,401720,64634a0f9591481a8ff4ec218d6fa42c1d9712906a8cf6bdd5a419d42469885b,shiboken6-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/shiboken6/vcamp140.dll,449848,48544066cd47eb6eb1f09f187b1f770b76466f1b85cb68f8410a89209df97df7,shiboken6-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/shiboken6/vccorlib140.dll,343864,30d0e8a8a3e701797fcef63229379f9fce19d9dd2b3f68daf6b60f244d16aab5,shiboken6-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/shiboken6/vcomp140.dll,155448,1850bab0c2da534b75109f30e5ea7715e62ec60ac0eb14fe5f49a4af46553204,shiboken6-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/shiboken6/vcruntime140.dll,116024,4e58698afb96bdb81a954f55861238577331da333c0bcfdbb0b8b5d5bd722f7b,shiboken6-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/shiboken6/vcruntime140_1.dll,41272,55261fe7c673bcbe4e0623f798bac4e45f2187f44387a8c2bf3208a3402e99e6,shiboken6-6.12.1-cp310-abi3-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/Lerc-6327da11690eb9d3a15269759221b0b7.dll,542720,ec58419b0969396ac398836e14d9fc78440b640befac9d1480afa077f6d7ba74,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/archive-782c335418d810cd250b6e68f091f78c.dll,797184,1e8da35478ae8c2f90ec0c679e0884aeabe222af4cc2367fc935caba59be0e01,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/charset-4983c202d0424ad6e271741fb9453b7a.dll,12800,4983c202d0424ad6e271741fb9453b7a833bb1697854bc37046db39618234f14,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/deflate-6e3ddf8a9c567e31580aa381f058987c.dll,177664,6e3ddf8a9c567e31580aa381f058987c70848d2aead885e6d93edcf577aa68d4,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/gif-7-7c52dccd314fed907cdbb7b0e7f8ab61.dll,48128,7c52dccd314fed907cdbb7b0e7f8ab611c5feb973b1bc8f706ef682dd0810908,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/iconv-c2d775a215adb752cf5ad8784a130aa6.dll,1086464,2005b066f9281f1be2914faf44fac2d1c96ed6946cc4a42f3bcca00b23c5be06,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/icudt78-18dd8e1881c5d378de868f8f2c2309d9.dll,33110528,18dd8e1881c5d378de868f8f2c2309d95d3f6757ef40868b76657e7a1f061a51,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/icuuc78-2213e2e9892056109adf9f0c530d8036.dll,2728448,0b20f29eaeab8f736b7c954399560fc4c21696ccc33455860003dba84cb11c51,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/jpeg8-0a5c1178b599856420b9afe3d9eb53e4.dll,695808,0a5c1178b599856420b9afe3d9eb53e43ba83031123f3b72700d925023a752d5,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/leptonica-1.87.0-b3175453698a8126c7d1916fbde69ada.dll,2715648,572686152a905b887b48584fe7056f747f9ec7801392c04da412bbc11f9b241c,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/libbz2-7f3ddbb88b670d79ada028480067ccdf.dll,77824,7f3ddbb88b670d79ada028480067ccdf240601319128e40eec8dce1daf4a9238,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/libcrypto-3-x64-7ff26fb03c914b87e22f55c6abed6eda.dll,7203840,7ff26fb03c914b87e22f55c6abed6eda0bfbfc628f9c1f1fde67993ddf1f8d47,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/libcurl-e0fdbb063f598a8667e1c1cab385f36f.dll,808448,7e8b18666e5ffe67b1434b293ffb096658e92e66526e310b6e54b2ed77323750,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/liblzma-8439ed3564a8dbbf6355e29c92e88fdf.dll,188416,8439ed3564a8dbbf6355e29c92e88fdf1f6dee096504149fc051104155c868a9,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/libpng16-0bb95036074bc1e2acf41fe8590e18d3.dll,198656,8c9e2d87978385030f310c48b81f5cd46608172263f570e06c1dca8b44e8b43c,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/libsharpyuv-09e089c9ad5da983f04e98ccc8f41de1.dll,25600,09e089c9ad5da983f04e98ccc8f41de1750b0a351370a4d42b9080c3e68eac50,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/libssh2-8cd554a07fc36f18dfba4f0a358e9a54.dll,260608,c7bba7a075c796ae0f91dd8be8d180e8e1746a30194c304cf3216f1e87b3163d,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/libwebp-d3840055b4660e579d94d60722c712b7.dll,382976,c8e3097cc849cc7f65139c309c783986c274fcce6b390f9ec7d00e0a3dadaf06,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/libwebpmux-e5dee9448ea8f8f080bb950f4004014d.dll,43008,a3900210c40c3b3fc486639e5cf001ccac0dceb678e2b81fae788786329362fd,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/libxml2-65bbbd4e4c08dcb99590375fdca3ba17.dll,1221632,5dbb17f9ecbe45523f3686df4d82c4fd4ab775ec16b04dd2387fd010eb47a776,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/lz4-fa9b72d31492ee37c803a04100c79408.dll,139264,fa9b72d31492ee37c803a04100c7940895f3a39c5540492c003827349731b2cc,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/msvcp140-7c26614e1d733892c2deac7e245ce115.dll,643512,7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/openjp2-5d11a0abfa2b679c22f0d91df66bd2ab.dll,360448,5d11a0abfa2b679c22f0d91df66bd2abc83acb6988b050ad9e75ea0b0025e2b0,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/psl-5-425501677e4dfd6bb21ed49337032ba8.dll,77312,9cbcf0dedd7b37cf2ba79e1522782eb2a5697cae8307a0cc7a0c6a83c9bcd11f,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/tesseract55-a353c6df28c139558755a8cce82db953.dll,2923008,a55863277f34a0e062b438b1db10b6a9148e3ee9ccabdb8ca55be2210c9a2f73,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/tiff-a5f715a8d24c753abfed1b4282447ee3.dll,504320,e997e652bd0e714823b5d4868b5508e86191b9ece1a63fbb681b6c0eacbe4bea,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/zlib-f4f26ea6300c8449daad4650915e01ac.dll,90624,f4f26ea6300c8449daad4650915e01ac80aafc6ca8b73a50be450f1fb66cdd63,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr.libs/zstd-fcc1dc71b7df5489e37a78abab9c31d7.dll,657408,fcc1dc71b7df5489e37a78abab9c31d763570d55e93c67f388058c41c0d7b8df,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/tesserocr/tesserocr.cp313-win_amd64.pyd,429568,1ceb47740a563ce2b051dbb7562f68d9ca499ba4c3f73feb9d7af0b16f2df1c3,tesserocr-2.13.0-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/vcomp140-f96f3a14d88d8846f31f3ab38a490304.dll,213072,f96f3a14d88d8846f31f3ab38a490304ce7d6e4f70fae4304c63e59c7aea2d30,pywhispercpp-1.5.1-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/whisper-aaf6a029175d3b441a36aa749c44c36c.dll,1308160,a19ba067b47fbc00858fb440730e222c819e4b0fc3e890f2f9465cf77ec8bc21,pywhispercpp-1.5.1-cp313-cp313-win_amd64.whl
+runtime/Lib/site-packages/yaml/_yaml.cp313-win_amd64.pyd,252416,8b387cdcd88719896c4a5957bd51807f30418ddf645bc9ea8ef3a098fc9c0e71,pyyaml-6.0.4-cp313-cp313-win_amd64.whl
+runtime/_asyncio.pyd,72928,0e53f227048492830bf0328bbc3bebc336268821c88c1da1ba1711855b51cd01,Poza components.json
+runtime/_bz2.pyd,86752,0adf0680f54eec173401230df0aa561aa188c7f4d40e5f2ba790d333c6057d8d,Poza components.json
+runtime/_ctypes.pyd,134368,487d9041455132d74ed26c0eae514675c31010a926db0cd6c6f391fcccc66c42,Poza components.json
+runtime/_decimal.pyd,286432,7e8e5d026e22be2669b2ac6175fece6b7fbe2faf1e456fa4785130832d244955,Poza components.json
+runtime/_elementtree.pyd,136416,5436c3d722e4b7709d20cb9bbb8385253337651417cc6a5d447f7b9e8a9da7a9,Poza components.json
+runtime/_hashlib.pyd,69344,fc9075f3a836fdcbb826b541f4d1e9382d84c73f830f5f51f8ca3b9ccb9d42cb,Poza components.json
+runtime/_lzma.pyd,159456,09596ee41dadfabe006429f1cbb7505a3006daa80206ae2dd2d0d8d5936b6229,Poza components.json
+runtime/_multiprocessing.pyd,38112,56bc0f253e74f965d5565377e40737093ee084a8ca4b4347f2f6bb9c15661c6d,Poza components.json
+runtime/_overlapped.pyd,57568,b2dcaefadf6194783f24184fd074b83983091d46c6b50e88dc8a652a8569d614,Poza components.json
+runtime/_queue.pyd,35552,aa1bc394ac6ed619b2525e631665431e9fbd798cd7d8374755efed9c3d325539,Poza components.json
+runtime/_socket.pyd,86752,03ac131ec3fa4c550d36fa7c5cad3601cbe6c8f18e1a65b9bd8a65ce1131f9e1,Poza components.json
+runtime/_sqlite3.pyd,131296,721707b1a66b51e2c1a3be964f4d5d0c6eb89dc6671b8ea121a10d46f5041338,Poza components.json
+runtime/_ssl.pyd,190688,74bfe7a396737cf5910cf4a789d9cf4263ba6ba93c994ce8d5e2f61fa972097d,Poza components.json
+runtime/_uuid.pyd,27872,0d7589ac0965d1ad7b19bcdfddc726eefa5896aafa6702d68dc9ca6cd58820dc,Poza components.json
+runtime/_wmi.pyd,39648,927aab8eef564d2dee1bbcf8e11f488789f664eafb4a0d2aacd99e224be2f10a,Poza components.json
+runtime/_zoneinfo.pyd,51424,12603a4fd550248d86c41d6faef73c77b27e20ccf6a942cea1329ae393742e8b,Poza components.json
+runtime/libcrypto-3.dll,6021880,75495fe0e079ab00d49be740d3c710a0b94e3f74f9648cb7cc9f768fc7f52319,Poza components.json
+runtime/libffi-8.dll,39696,eff52743773eb550fcc6ce3efc37c85724502233b6b002a35496d828bd7b280a,Poza components.json
+runtime/libssl-3.dll,1308920,8957182a9c385bfd9f3f790921de2ddc614cf91f99edbed4e9e5446a46504e32,Poza components.json
+runtime/msvcp140.dll,549176,2869f84e6de14c91502fddde24b2e5922bffa7fc5bcf15148f062bd689c5bc78,pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl
+runtime/pyexpat.pyd,200416,4095f444c5d0fe9d24c1a46a8630459f8488c5392dc82be9af67f4045ea9c368,Poza components.json
+runtime/python.exe,105696,7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203,Poza components.json
+runtime/python3.dll,72416,a45d898ba8b796f1883fc2fcd55e4736163dfb7cea825d52e3477f1957dfb45a,Poza components.json
+runtime/python313.dll,6142688,26026530507a7389e7892ce130e7c1753b32a2df03ec3721d45ad8c1705d40eb,Poza components.json
+runtime/pythonw.exe,104160,9c1437a2e692e9ec9d8b9eb0fd8a6432f8376510ac81b174437ad6a216c2c84b,Poza components.json
+runtime/select.pyd,32992,f2b8f6008d9e8697700b73fd645a76d83e096e8214a6e31e644de32f56122f6a,Poza components.json
+runtime/sqlite3.dll,1584864,9044e1dea980cd0514dc2e266e039320e35b00c6326fd2c2d14c6b3301c8518d,Poza components.json
+runtime/unicodedata.pyd,712416,541f46cf1ab49239b008a563eee6762086c7288f64631cb5cf59451cf22fc70c,Poza components.json
+runtime/vcruntime140.dll,178616,d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7,Poza components.json
+runtime/vcruntime140_1.dll,50112,a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e,Poza components.json
+runtime/winsound.pyd,31968,be5394496d9ef633dc6d81d95c7816f0b0ffa3e90763af3aa41270fba0c16fe6,Poza components.json

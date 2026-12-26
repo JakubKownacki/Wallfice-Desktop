@@ -1,0 +1,120 @@
+﻿Narzędzie,Identyfikator,Widok po kliknięciu,Komenda wysłana do pola,Wywołana funkcja,Widok po komendzie,Dodatkowa próba z plikiem lub profilem,Zweryfikowany wynik dodatkowej próby
+Abonamenty,subs,Files,AI: Abonamenty,subs,Files,,
+Aktualizacja Wallfice,project_update,QMessageBox,AI: Aktualizacja Wallfice,project_update,QMessageBox,,
+Aktualizuj oferty,project_offers,QDialog,AI: Aktualizuj oferty,project_offers,QDialog,,
+Arkusz,sheet,Project#3,AI: Arkusz,sheet,Project#3,,
+Asystent poczty,project_mail,Desk,AI: Asystent poczty,project_mail,Desk,,
+Automatyzacje,project_automation,AutomationDialog,AI: Automatyzacje,project_automation,AutomationDialog,,
+Co wysyłam?,outbox,Files,AI: Co wysyłam?,outbox,Files,,
+Czekam na odpowiedź,project_waiting,ResultDialog,AI: Czekam na odpowiedź,project_waiting,ResultDialog,,
+Czytelnia,reader,Reader,AI: Czytelnia,reader,Reader,,
+Dane lokalne i miejsce na dysku,storage,QDialog,AI: Dane lokalne i miejsce na dysku,storage,QDialog,,
+Dodaj folder do projektu,project_folder,QFileDialog,AI: Dodaj folder do projektu,project_folder,QFileDialog,Profil próbny,Folder zarejestrowany w bazie
+Dokończ jutro,tomorrow,QDialog,AI: Dokończ jutro,tomorrow,QDialog,,
+Dokument,docx,Project#2,AI: Dokument,docx,Project#2,,
+Dokumenty i zdjęcia do PDF,doc,QFileDialog,AI: Dokumenty i zdjęcia do PDF,doc,QFileDialog,Etykieta.png + Etykieta.jpg,2 str. PDF
+Dostawy,project_delivery,Delivery,AI: Dostawy,project_delivery,Delivery,,
+Edytor zdjęć,retouch,Retouch,AI: Edytor zdjęć,retouch,Retouch,,
+Fala – muzyka MP3,fala,Player,AI: Fala – muzyka MP3,fala,Player,,
+Film i dźwięk,video,QDialog,AI: Film i dźwięk,video,QDialog,,
+Finanse i raport roczny,project_finance,QDialog,AI: Finanse i raport roczny,project_finance,QDialog,,
+Foldery i poczta,project_connections,Connections,AI: Foldery i poczta,project_connections,Connections,,
+Grafik pracy,project_roster,AutomationDialog,AI: Grafik pracy,project_roster,AutomationDialog,,
+Gwarancje,devices,Files,AI: Gwarancje,devices,Files,,
+Historia zmian projektu,project_changes,ChangeDialog,AI: Historia zmian projektu,project_changes,ChangeDialog,,
+Kalendarz,agenda,Agenda,AI: Kalendarz,agenda,Agenda,,
+Kalendarz projektu,project_calendar,QDialog,AI: Kalendarz projektu,project_calendar,QDialog,,
+Konfiguracja kosztorysu,project_setup,Project#0,AI: Konfiguracja kosztorysu,project_setup,Project#0,,
+Kontrahenci,project_clients,QDialog,AI: Kontrahenci,project_clients,QDialog,,
+Kopia projektów,project_backup,QFileDialog,AI: Kopia projektów,project_backup,QFileDialog,Profil próbny,12614 B .wallbackup
+Korespondencja seryjna z DOCX i XLSX,letters,QFileDialog,AI: Korespondencja seryjna z DOCX i XLSX,letters,QFileDialog,Biznesplan.docx + Kosztorys.xlsx,Tylko otwarcie widoku
+Kosztorys,project_estimate,Project#4,AI: Kosztorys,project_estimate,Project#4,,
+Koszyki zakupowe,project_orders,QDialog,AI: Koszyki zakupowe,project_orders,QDialog,,
+Kreator prezentacji z tekstu,gift,QDialog,AI: Kreator prezentacji z tekstu,gift,QDialog,,
+Licencja B2B,licence,Workshop,AI: Licencja B2B,licence,Workshop,,
+Lokalne AI,local_ai,QDialog,AI: Lokalne AI,local_ai,QDialog,,
+Moja teczka,casepack,Files,AI: Moja teczka,casepack,Files,,
+Moje zapisane pliki,project_library,QDialog,AI: Moje zapisane pliki,project_library,QDialog,,
+Nagrywanie i dyktowanie,record,QDialog,AI: Nagrywanie i dyktowanie,record,QDialog,,
+Napisy i lektor,captions,QFileDialog,AI: Napisy i lektor,captions,QFileDialog,polski.mp4,Tylko otwarcie widoku
+Napisz książkę,writer,Writer,AI: Napisz książkę,writer,Writer,,
+Narzędzia schowka,clip,QDialog,AI: Narzędzia schowka,clip,QDialog,,
+Nauka,quiz,QDialog,AI: Nauka,quiz,QDialog,,
+Notatka ze spotkania,meeting,QDialog,AI: Notatka ze spotkania,meeting,QDialog,,
+Nowy PDF,blank_pdf,PdfText,AI: Nowy PDF,blank_pdf,PdfText,,
+Odzyskaj pliki,rescue,Rescue,AI: Odzyskaj pliki,rescue,Rescue,,
+Odzyskaj tekst z dokumentu,recover,QFileDialog,AI: Odzyskaj tekst z dokumentu,recover,QFileDialog,Biznesplan.docx,379 znaków
+Ostatnie działania,history,QDialog,AI: Ostatnie działania,history,QDialog,,
+Otwórz plik,open,QFileDialog,AI: Otwórz plik,open,QFileDialog,Biznesplan.docx,Tylko otwarcie widoku
+Pamięć komputera,project_memory,MemoryDialog,AI: Pamięć komputera,project_memory,MemoryDialog,,
+Plan AI,project_plan,QDialog,AI: Plan AI,project_plan,QDialog,,
+Poczta,mail,Inbox,AI: Poczta,mail,Inbox,,
+Podłącz Gmail,project_connect_mail,QMessageBox,AI: Podłącz Gmail,project_connect_mail,QMessageBox,,
+Popraw zdjęcie lub skan,improve,QFileDialog,AI: Popraw zdjęcie lub skan,improve,QFileDialog,Etykieta.png,"(960, 440) PNG"
+Porządki,cleanup,Home#4/catalog,AI: Porządki,cleanup,Home#4/catalog,,
+Porządkowanie folderu projektu,project_sort,SortDialog,AI: Porządkowanie folderu projektu,project_sort,SortDialog,,
+Porównaj dwa PDF-y,compare,QFileDialog,AI: Porównaj dwa PDF-y,compare,QFileDialog,Katalog.pdf + Pakiety_biurowe.pdf,Tylko otwarcie widoku
+Porównaj dwa pisma DOCX,versions_doc,QFileDialog,AI: Porównaj dwa pisma DOCX,versions_doc,QFileDialog,Biznesplan.docx + Materiały.docx,Tylko otwarcie widoku
+Porównaj oferty,project_compare,QDialog,AI: Porównaj oferty,project_compare,QDialog,,
+Połącz w PDF,pdf,QFileDialog,AI: Połącz w PDF,pdf,QFileDialog,Katalog.pdf + Pakiety_biurowe.pdf,3 str. PDF
+Połącz z telefonem,phone,QMessageBox,AI: Połącz z telefonem,phone,QMessageBox,,
+Prezentacja,slides,Studio,AI: Prezentacja,slides,Studio,,
+Profil danych,project_profile,QInputDialog,AI: Profil danych,project_profile,QInputDialog,,
+Projekty,project_manage,QDialog,AI: Projekty,project_manage,QDialog,,
+Prywatność i tryb offline,project_privacy,QDialog,AI: Prywatność i tryb offline,project_privacy,QDialog,,
+Przenieś dane na nowy komputer,migrate,QFileDialog,AI: Przenieś dane na nowy komputer,migrate,QFileDialog,Profil próbny,Tylko otwarcie widoku
+Przetłumacz tekst,translate,Home#1/catalog,AI: Przetłumacz tekst,translate,Home#1/catalog,,
+Przygotuj instalator i model AI,offline_kit,QDialog,AI: Przygotuj instalator i model AI,offline_kit,QDialog,,
+Przygotuj pakiet oferty,project_quote,QInputDialog,AI: Przygotuj pakiet oferty,project_quote,QInputDialog,,
+Przygotuj teczkę na wizytę,visit,QDialog,AI: Przygotuj teczkę na wizytę,visit,QDialog,,
+Przytnij lub zmniejsz film,mp4,QFileDialog,AI: Przytnij lub zmniejsz film,mp4,QFileDialog,polski.mp4,209512 B .mp4
+Przywróć kopię projektów,project_restore,QFileDialog,AI: Przywróć kopię projektów,project_restore,QFileDialog,Profil próbny,Baza w osobnym profilu
+Raporty miesięczne,project_reports,Reports,AI: Raporty miesięczne,project_reports,Reports,,
+Reguły automatyczne,project_rules,QDialog,AI: Reguły automatyczne,project_rules,QDialog,,
+Rozmiar tekstu w projekcie,project_text_size,QInputDialog,AI: Rozmiar tekstu w projekcie,project_text_size,QInputDialog,,
+Rozpakuj ZIP,unzip,QFileDialog,AI: Rozpakuj ZIP,unzip,QFileDialog,Projekt.zip,Folder z DOCX
+Rozpoznaj rachunki,bill,QFileDialog,AI: Rozpoznaj rachunki,bill,QFileDialog,Faktura.txt,Tylko otwarcie widoku
+Skan dokumentu do PDF,scan,QFileDialog,AI: Skan dokumentu do PDF,scan,QFileDialog,Etykieta.png + Etykieta.jpg,2 str. PDF
+Skopiuj tekst ze skanu,ocr,QFileDialog,AI: Skopiuj tekst ze skanu,ocr,QFileDialog,Etykieta.png,109 znaków
+Spakuj pliki do ZIP,zip,QFileDialog,AI: Spakuj pliki do ZIP,zip,QFileDialog,Etykieta.png + Lista.txt,2 wpisów .zip
+Sprawdź duże pliki i duplikaty,space,QFileDialog,AI: Sprawdź duże pliki i duplikaty,space,QFileDialog,Profil próbny,Tylko otwarcie widoku
+Sprawdź plik,check,QFileDialog,AI: Sprawdź plik,check,QFileDialog,Etykieta.png,Tylko otwarcie widoku
+Sprawdź umowę,law,Workshop,AI: Sprawdź umowę,law,Workshop,,
+Sprawy projektu,project_cases,CaseView,AI: Sprawy projektu,project_cases,CaseView,,
+Strony PDF jako zdjęcia,pages,QFileDialog,AI: Strony PDF jako zdjęcia,pages,QFileDialog,Katalog.pdf,1 wpisów .zip
+Studio dokumentów AI,project_studio,QDialog,AI: Studio dokumentów AI,project_studio,QDialog,,
+Studio filmu,timeline,Movie,AI: Studio filmu,timeline,Movie,,
+Studio WWW,code,Studio,AI: Studio WWW,code,Studio,,
+Szybkie pliki,tools,Home#0/catalog,AI: Szybkie pliki,tools,Home#0/catalog,,
+Tabela ze zdjęcia,picture_table,QFileDialog,AI: Tabela ze zdjęcia,picture_table,QFileDialog,Etykieta.png,Tylko otwarcie widoku
+Tekst do pliku DOCX,merge,QFileDialog,AI: Tekst do pliku DOCX,merge,QFileDialog,Lista.txt + Faktura.txt,17 wpisów .docx
+Tekst i notatki,learn,Home#1/catalog,AI: Tekst i notatki,learn,Home#1/catalog,,
+Umowa B2B,service,Workshop,AI: Umowa B2B,service,Workshop,,
+Usuń jednolite tło,cut,QFileDialog,AI: Usuń jednolite tło,cut,QFileDialog,Etykieta.png,"(960, 440) PNG"
+Utwórz CV,cv,Studio,AI: Utwórz CV,cv,Studio,,
+Wersje,trace,Timeline,AI: Wersje,trace,Timeline,,
+Wspomnienia,memories,Files,AI: Wspomnienia,memories,Files,,
+Wybierz zadanie dla plików,actions,QDialog,AI: Wybierz zadanie dla plików,actions,QDialog,,
+Wyciągnij dźwięk MP3,mp3,QFileDialog,AI: Wyciągnij dźwięk MP3,mp3,QFileDialog,polski.mp4,158615 B .mp3
+Wydatki,archive,Home#3/catalog,AI: Wydatki,archive,Home#3/catalog,,
+Wygląd i kontrast,appearance,QInputDialog,AI: Wygląd i kontrast,appearance,QInputDialog,,
+Wyjaśnij komunikat błędu,explain,QDialog,AI: Wyjaśnij komunikat błędu,explain,QDialog,,
+Wynik porównania ofert,project_result,QDialog,AI: Wynik porównania ofert,project_result,QDialog,,
+Wznów pracę,project_resume,QDialog,AI: Wznów pracę,project_resume,QDialog,,
+Wzory pism,letter,Home#2/catalog,AI: Wzory pism,letter,Home#2/catalog,,
+Z dokumentów,brief,Workshop,AI: Z dokumentów,brief,Workshop,,
+Zakupy i terminy zwrotów,returns,QFileDialog,AI: Zakupy i terminy zwrotów,returns,QFileDialog,Faktura.txt,Tylko otwarcie widoku
+Zamień na PNG,png,QFileDialog,AI: Zamień na PNG,png,QFileDialog,Etykieta.jpg,"(960, 440) PNG"
+Zamień na WebP,webp,QFileDialog,AI: Zamień na WebP,webp,QFileDialog,Etykieta.jpg,"(960, 440) WEBP"
+Zapisz tekst do PDF,text_pdf,QDialog,AI: Zapisz tekst do PDF,text_pdf,QDialog,,
+Zapytaj AI o projekt,project_question,QInputDialog,AI: Zapytaj AI o projekt,project_question,QInputDialog,,
+Zasłoń prywatne dane,mask,QFileDialog,AI: Zasłoń prywatne dane,mask,QFileDialog,Katalog.pdf,Tylko otwarcie widoku
+Zdjęcia,jpg,QFileDialog,AI: Zdjęcia,jpg,QFileDialog,Etykieta.png,"(960, 440) JPEG"
+Zdjęcie do dokumentu,portrait,Portrait,AI: Zdjęcie do dokumentu,portrait,Portrait,,
+Zespół,project_team,Board,AI: Zespół,project_team,Board,,
+Zestaw rachunki w XLSX,receipts,QFileDialog,AI: Zestaw rachunki w XLSX,receipts,QFileDialog,Faktura.txt,Tylko otwarcie widoku
+Zestawienie wydatków,expense,QFileDialog,AI: Zestawienie wydatków,expense,QFileDialog,Profil próbny,10 wpisów .xlsx
+Zmień nazwy kopii,names,QFileDialog,AI: Zmień nazwy kopii,names,QFileDialog,Etykieta.png + Lista.txt,Tylko otwarcie widoku
+Zmniejsz załączniki,send_pack,QFileDialog,AI: Zmniejsz załączniki,send_pack,QFileDialog,Etykieta.png + Lista.txt,Tylko otwarcie widoku
+Znajdź plik,find,Finder,AI: Znajdź plik,find,Finder,,
+Znajdź rozwiązanie,project_help,HelpDialog,AI: Znajdź rozwiązanie,project_help,HelpDialog,,
