@@ -1,0 +1,87 @@
+name: Archive the already public unsigned Windows build 452036e
+on:
+  push:
+    branches: ['publish/windows-452036e']
+    paths: ['.github/workflows/archive-452036e.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency: archive-wallfice-452036e
+jobs:
+  verify:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.ref == 'refs/heads/publish/windows-452036e' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require exact unsigned run, all Windows checks and the runtime audit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess
+          def api(path):
+              return json.loads(subprocess.check_output(['gh', 'api', 'repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/'+path]))
+          def require(condition):
+              if not condition: raise SystemExit('Missing or inconsistent test evidence')
+          run = 'runs/52003471540'
+          r = api(run)
+          require(r['head_sha']=='452036ea4a550dc9451bfe78c5a32082a0e87b92' and r['event']=='push')
+          require(r['head_branch']=='release/desktop-3-0' and r['path']=='.github/workflows/validate-3001.yml')
+          require(r['conclusion']=='success' and r['run_attempt']==1)
+          jobs = api(run+'/jobs?per_page=100')['jobs']
+          require(len(jobs)==16 and all(j['conclusion']=='success' for j in jobs))
+          audit = api('jobs/160841186004')
+          require(audit['head_sha']=='260ac7a53396a8c1ecc9063f4daf22367adb7fd0' and audit['conclusion']=='success')
+          for aid in (17933558921,17934345334,17933269944):
+              a=api('artifacts/'+str(aid))
+              require(not a['expired'] and a['workflow_run']['id']==r['id'] and a['workflow_run']['head_sha']==r['head_sha'])
+          PY
+  archive:
+    needs: verify
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.ref == 'refs/heads/publish/windows-452036e' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publish only hash-pinned test downloads as a prerelease, never latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: JakubKownacki/Wallfice-Desktop
+        run: |
+          set -euo pipefail
+          tag=wallfice-1.0-452036e
+          web=Wallfice-30011-web-test-unsigned.zip
+          usb=Wallfice-30011-USB-preparation-test-unsigned.zip
+          exe=Wallfice-3.0.0-Windows-x64.exe
+          portable=Wallfice-3.0.0-Windows-x64.zip
+          fetch() {
+            gh api "repos/$GH_REPO/actions/artifacts/$1/zip" > "$2"
+            echo "$3  $2" | sha256sum --check
+          }
+          fetch 17933558921 "$web" 9301b7dd45a7649f02efcaa029cdbf576deb445f54796f4a092ddb224e426f2b
+          fetch 17934345334 portable.zip 813cd6ba3885024ed9e9e1a92aaa3033a0e577b2b126a9291310218e6e938de7
+          fetch 17933269944 "$usb" f6ce904a55a3429f8dcef96e500ed35c29fc0176341ca2264913edacae4f8750
+          unzip -p "$web" "$exe" > "$exe"
+          unzip -p portable.zip "$portable" > "$portable"
+          echo "1dc7a7d9a132973ea7f51cb941145989eeff4a3c4917bc4681e0ce9a9b0db919  $exe" | sha256sum --check
+          echo "7e4f9a29361635e83d97b8281b3fff097a2f78d7200374dd959860584c1d9d69  $portable" | sha256sum --check
+          sha256sum "$exe" "$web" "$usb" "$portable" > SHA256SUMS.txt
+          cat > notes.md <<'NOTES'
+          **Wallfice 1.0 dla Windows x64** · 3.0.0.11 · kompilacja 452036e
+
+          To wersja testowa bez podpisu cyfrowego. Zostaw włączoną ochronę systemu i pracuj na kopiach dokumentów.
+
+          - **Instalator przez internet** — wybierz plik EXE (22,6 MB). Ten sam instalator jest też w archiwum web-test.
+          - **Wersja przenośna** — rozpakuj Windows-x64.zip i uruchom Wallfice.exe.
+          - **Instalacja offline** — pobierz USB-preparation i [przygotuj pendrive](https://jakubkownacki.github.io/Wallfice-Desktop/#usb).
+
+          [Strona i instrukcja](https://jakubkownacki.github.io/Wallfice-Desktop/#instalacja) · [Testy, ograniczenia i sumy kontrolne](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-452036e.md)
+
+          Pliki są identyczne z wcześniej udostępnioną kompilacją. Nie zawierają modułów Pillow ImageMath i _imagingmath objętych CVE-2026-137940.
+          NOTES
+          gh release create "$tag" --prerelease --latest=false --target 452036ea4a550dc9451bfe78c5a32082a0e87b92 \
+            --title "Wallfice 1.0 · Windows x64 · 452036e" --notes-file notes.md \
+            "$exe" "$web" "$portable" "$usb" SHA256SUMS.txt

@@ -59,6 +59,15 @@ class Review(unittest.TestCase):
                     self.assertNotIn('pull_request', text)
                     self.assertIn("needs: verify", text)
                     self.assertEqual(text.count("github.ref == 'refs/heads/main'"), 2)
+                elif workflow.name == 'archive-452036e.yml':
+                    import hashlib
+                    self.assertEqual(hashlib.sha256(workflow.read_bytes()).hexdigest(),
+                                     '6b294ad96fcc14e4e566c5f7a10a06b016816f78f9e7ab201a525c27ffa46558')
+                    self.assertEqual(writes, [('contents', 'write')])
+                    self.assertIn('--prerelease --latest=false', text)
+                    self.assertIn('needs: verify', text)
+                    self.assertNotIn('uses:', text)
+                    self.assertNotIn('pull_request', text)
                 else:
                     self.assertEqual(writes, [])
                 self.assertRegex(text, r'(?m)^  contents: read$')
