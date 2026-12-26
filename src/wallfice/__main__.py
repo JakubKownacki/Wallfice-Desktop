@@ -49,7 +49,8 @@ def main():
     flags = sys.argv[1:]
     setup=flags[1] if len(flags)==2 and flags[0]=='--setup-ai' else None
     if setup is not None:flags=[]
-    action=flags[0] if flags and flags[0] in ("--quick","--pdf2","--jpg500","--actions","--read","--code","--write","--fala","--portrait","--ask") else ""
+    from .ui.file_choices import FLAGS
+    action=flags[0] if flags and flags[0] in (*FLAGS,"--quick","--pdf2","--jpg500","--actions","--read","--code","--write","--fala","--portrait","--ask") else ""
     quick=bool(action)
     args = flags[1:] if quick else flags
     paths = [Path(s).absolute() for s in args if s] if quick else [Path(s).absolute() for s in args if Path(s).is_file()]
@@ -87,14 +88,22 @@ def main():
         ) or store.new_project("Moje dokumenty")
     w = Window(store, dashboard=True, project=project,tabbed=True)
     preferred=hub.get(store,0,"desktop_mode","home" if new else "office")
-    if new:hub.put(store,0,"desktop_mode","home")
+    if new:
+        hub.put(store,0,"desktop_mode","home")
+        hub.put(store,0,"role_pending","1")
     basic=not quick and len(paths)==1 and paths[0].suffix.lower() in dom.quick.DOCUMENTS
     home=dom.install(w, not (basic and not quick and preferred=="office"))
     dom.listen(home,root)
     w.show()
     if not paths and not quick and not setup:
         from wallfice.ui.tour import offer
-        offer(home.start.dashboard,new)
+        if hub.get(store,0,"role_pending")=="1":
+            from wallfice.ui.personalize import offer as personalize
+            personalize(home.start.dashboard, first=True)
+        else:
+            offer(home.start.dashboard,new)
+        from wallfice.ui.studio_recovery import offer as offer_drafts
+        offer_drafts(home.start)
     from wallfice.ui.resume import start as start_desk
     start_desk(w)
     from PySide6.QtCore import QTimer

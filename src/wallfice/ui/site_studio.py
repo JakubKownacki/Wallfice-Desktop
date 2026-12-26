@@ -127,6 +127,7 @@ class Studio(QWidget):
         self.dirty=False;self.last=None;self.mail='';self.data=sites.plan('','Portfolio')
         self.manual_change=False;self.pages.setCurrentIndex(0);self.mode.setText('Edytuj kod')
         self.designer.load(self.data,'');self.base=sites.render(self.data,'Sosna');self.set_files(self.base);self.designer.tabs.setCurrentIndex(0);self.prompt.setFocus()
+        return True
     def editor(self,name):
         if name not in self.edits:
             edit=Source();self.edits[name]=edit;self.tabs.addTab(edit,name)

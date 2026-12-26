@@ -36,7 +36,8 @@ def text_page(home):
     def ask(action):
         text=source.toPlainText().strip()
         if not text:raise ValueError("Wprowadź tekst po lewej stronie.")
-        instruction={'translate':'Translate every sentence into '+language.currentText()+'. Return only the translation. Preserve dates, amounts and paragraph structure.',
+        instruction={'summary':'Streść dokument w punktach po polsku. Zachowaj terminy, kwoty i warunki. Podaj tylko fakty z materiału.',
+                     'translate':'Translate every sentence into '+language.currentText()+'. Return only the translation. Preserve dates, amounts and paragraph structure.',
                      'study':'Utwórz pytania i klucz odpowiedzi na podstawie materiału.','notes':'Napisz jasną notatkę z materiału, z najważniejszymi pojęciami.',
                      'ask':prompt.text().strip()}[action]
         if not instruction:raise ValueError("Wpisz polecenie.")
@@ -51,7 +52,15 @@ def text_page(home):
                 if not result.get("text"):raise ValueError("Brak odpowiedzi modelu.")
                 out.append(result['text'])
             return '\n\n'.join(out)
-        ai(home,'Lokalne AI',job,output.setPlainText)
+        project=home.w.project
+        previous=output.toPlainText()
+        def deliver(result):
+            if home.w.project!=project or source.toPlainText().strip()!=text or output.toPlainText()!=previous:
+                home.status.setText("Materiał lub wynik się zmienił. Spróbuj ponownie.")
+                return
+            output.setPlainText(result)
+        ai(home,'Lokalne AI',job,deliver)
+    home.summarize=lambda:ask("summary")
     f.addLayout(row(btn('Wczytaj / OCR',load,'Scan','go'),btn('Notatki',lambda:study("Notatki")),btn('Fiszki',lambda:study("Fiszki"),'BookOpen'),btn('Sprawdzian',lambda:study('Test')),None))
     f.addLayout(row((source,1),(output,1)),1)
     f.addLayout(row(btn('Kopiuj wynik',lambda:QApplication.clipboard().setText(chosen()),'Copy'),btn('Zapisz DOCX',lambda:save(w,'Notatki','.docx',personal.document('Notatki',chosen()))),btn('Do archiwum',lambda:home.toarchive(chosen())),None,btn('Wyczyść',lambda:(source.clear(),output.clear()))))

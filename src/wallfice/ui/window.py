@@ -795,6 +795,13 @@ class Window(QMainWindow):
     def dropEvent(self, e):
         if getattr(self,"dom",None) and self.dom.isVisible():return self.dom.dropEvent(e)
         if not self.busy:
+            if getattr(self,"dom",None) and self.tabbed and self.views.currentIndex()>=self.views.fixed:
+                from .dom_widgets import guarded
+                paths=[Path(u.toLocalFile()) for u in e.mimeData().urls() if u.isLocalFile()]
+                if paths and all(p.is_file() for p in paths):
+                    guarded(self,lambda:self.dom.external(paths,"--actions"))()
+                    e.acceptProposedAction()
+                    return
             self.import_paths(
                 [u.toLocalFile() for u in e.mimeData().urls() if u.isLocalFile()]
             )

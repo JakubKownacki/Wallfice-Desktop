@@ -257,9 +257,67 @@ Section "Wallfice • Centrum pracy" Main
   done:
 SectionEnd
 
+!macro FileAction Verb Title Flag Ext Mode
+  !define ActionPath "Software\Classes\SystemFileAssociations\${Ext}\shell\Wallfice${Verb}"
+  !if "${Mode}" == "install"
+    WriteRegStr HKCU "${ActionPath}" "" "${Title}"
+    WriteRegStr HKCU "${ActionPath}" "Icon" "$INSTDIR\Wallfice.exe,0"
+    WriteRegStr HKCU "${ActionPath}" "MultiSelectModel" "Single"
+    WriteRegStr HKCU "${ActionPath}\command" "" '"$INSTDIR\Wallfice.exe" --wf-${Flag} "%1"'
+  !else
+    DeleteRegKey HKCU "${ActionPath}"
+  !endif
+  !undef ActionPath
+!macroend
+
+!macro PictureActions Ext Mode
+  !insertmacro FileAction Cutout "Usuń tło zdjęcia" cutout ${Ext} ${Mode}
+  !insertmacro FileAction Pdf "Zamień na PDF" pdf ${Ext} ${Mode}
+  !insertmacro FileAction Combine "Połącz dokumenty…" combine ${Ext} ${Mode}
+!macroend
+
+!macro ExplorerActions Mode
+  !if "${Mode}" == "install"
+    WriteRegStr HKCU "Software\Classes\*\shell\WallficeOpen" "" "Otwórz w Wallfice"
+    WriteRegStr HKCU "Software\Classes\*\shell\WallficeOpen" "Icon" "$INSTDIR\Wallfice.exe,0"
+    WriteRegStr HKCU "Software\Classes\*\shell\WallficeOpen" "MultiSelectModel" "Single"
+    WriteRegStr HKCU "Software\Classes\*\shell\WallficeOpen\command" "" '"$INSTDIR\Wallfice.exe" --wf-open "%1"'
+  !else
+    DeleteRegKey HKCU "Software\Classes\*\shell\WallficeOpen"
+  !endif
+  !insertmacro FileAction Pdf "Zamień na PDF" pdf .docx ${Mode}
+  !insertmacro FileAction Combine "Połącz dokumenty…" combine .docx ${Mode}
+  !insertmacro FileAction Combine "Połącz dokumenty…" combine .pdf ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .pdf ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .docx ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .txt ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .pptx ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .xlsx ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .xlsm ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .csv ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .eml ${Mode}
+  !insertmacro FileAction Captions "Dodaj napisy do filmu" captions .mp4 ${Mode}
+  !insertmacro FileAction Captions "Dodaj napisy do filmu" captions .mkv ${Mode}
+  !insertmacro FileAction Captions "Dodaj napisy do filmu" captions .webm ${Mode}
+  !insertmacro FileAction Captions "Dodaj napisy do filmu" captions .mov ${Mode}
+  !insertmacro FileAction Captions "Dodaj napisy do filmu" captions .avi ${Mode}
+  !insertmacro FileAction Captions "Dodaj napisy do filmu" captions .wmv ${Mode}
+  !insertmacro PictureActions .jpg ${Mode}
+  !insertmacro PictureActions .jpeg ${Mode}
+  !insertmacro PictureActions .png ${Mode}
+  !insertmacro PictureActions .webp ${Mode}
+  !insertmacro PictureActions .bmp ${Mode}
+  !insertmacro PictureActions .tif ${Mode}
+  !insertmacro PictureActions .tiff ${Mode}
+  !insertmacro PictureActions .heic ${Mode}
+  !insertmacro PictureActions .heif ${Mode}
+  !insertmacro PictureActions .avif ${Mode}
+!macroend
+
 Section /o "Eksplorator • menu pliku i Wyślij do" Explorer
   SetShellVarContext current
   SetOutPath "$INSTDIR"
+  !insertmacro ExplorerActions install
   CreateShortCut "$SENDTO\Wallfice - Szybkie pliki.lnk" "$INSTDIR\Wallfice.exe" "--quick" "$INSTDIR\Wallfice.exe" 0
   CreateShortCut "$SENDTO\Wallfice - PDF do 2 MB.lnk" "$INSTDIR\Wallfice.exe" "--pdf2" "$INSTDIR\Wallfice.exe" 0
   CreateShortCut "$SENDTO\Wallfice - JPG do 500 KB.lnk" "$INSTDIR\Wallfice.exe" "--jpg500" "$INSTDIR\Wallfice.exe" 0
@@ -308,6 +366,7 @@ Section "Uninstall"
   RMDir "$INSTDIR"
   ReadRegStr $1 HKCU "Software\Wallfice" "ActiveDirectory"
   ${If} $1 == $INSTDIR
+    !insertmacro ExplorerActions remove
     Delete "$SENDTO\Wallfice - Szybkie pliki.lnk"
     Delete "$SENDTO\Wallfice - PDF do 2 MB.lnk"
     Delete "$SENDTO\Wallfice - JPG do 500 KB.lnk"

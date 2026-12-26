@@ -52,7 +52,7 @@ class Studio(QWidget):
             btn('Wczytaj',self.load),btn('Zapisz projekt',self.store),btn('Zapisz PDF' if cv else 'Zapisz PPTX',self.export,role='go')))
         privacy = ("Projekt zawiera dane CV, opis i ewentualne zdjęcie. Do udostępnienia wybierz PDF."
                    if cv else "Projekt zawiera też notatki i opis dla AI. Do udostępnienia wybierz PPTX.")
-        root.addWidget(label(privacy, "mini", True))
+        root.addWidget(label(privacy+" Kopia awaryjna co 4 s w projekcie. Zamknięcie bez zapisu ją usuwa.", "mini", True))
         main=QHBoxLayout()
         root.addLayout(main,1)
         self.work=QStackedWidget()
@@ -175,6 +175,8 @@ class Studio(QWidget):
         stage.addLayout(row(prev,(self.status,1),nxt))
         if not cv:stage.addWidget(btn('Otwórz w edytorze slajdów',self.open_editor))
         self.render()
+        from .studio_recovery import attach
+        attach(self)
 
     def classic(self):
         if self.cv:
@@ -326,20 +328,31 @@ class Studio(QWidget):
         desktop.present(h.w.office,slides.Editor(h.w.office,DocumentDraft(self.s.store,self.project,'pptx',self.values()['name'],self.output)))
         self.showMinimized()
 
-    def store(self):
+    def serialize(self):
         fields=self.values() if self.editing or not self.source.text() else {k:'' for k in self.inputs}
         doc=dict(format='Wallfice Studio 1',theme=self.theme.currentText(),fields=fields,
                  count=self.count.value(),
                  photo=base64.b64encode(self.photo).decode(),order=self.order.isChecked(),source=self.source.toPlainText())
         raw=json.dumps(doc,ensure_ascii=False).encode()
         if len(raw)>6000000:raise ValueError('Zbyt duży projekt.')
+        return raw
+
+    def store(self):
+        raw=self.serialize()
         if save(self,'Projekt CV' if self.cv else 'Projekt slajdów','.wcv' if self.cv else '.wslides',raw):
             self.dirty=False
+            from .studio_recovery import clear
+            clear(self)
 
     def load(self):
         name=QFileDialog.getOpenFileName(self,'Otwórz projekt','','CV (*.wcv)' if self.cv else 'Prezentacja (*.wslides)')[0]
         if not name or self.dirty and not confirm(self,'Zastąpić bieżący projekt?'):return
         with Path(name).open('rb') as f:raw=f.read(6000001)
+        self.load_data(raw)
+        from .studio_recovery import clear
+        clear(self)
+
+    def load_data(self,raw):
         if len(raw)>6000000:raise ValueError('Zbyt duży projekt.')
         doc=json.loads(raw)
         fields=doc['fields']
@@ -419,7 +432,11 @@ class Studio(QWidget):
 
     def closeEvent(self,event):
         if self.dirty and not confirm(self,'Zamknąć bez zapisania zmian w projekcie?'):event.ignore()
-        else:super().closeEvent(event)
+        else:
+            from .studio_recovery import clear
+            clear(self)
+            self.check_timer.stop()
+            super().closeEvent(event)
 
 def launch(s,cv,text=''):
     return s.open_window('atelier-'+('cv' if cv else 'slides'),lambda:Studio(s,cv,text))

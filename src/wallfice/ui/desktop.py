@@ -227,6 +227,12 @@ class Tabs(QTabWidget):
         e.hide()
         e.deleteLater()
         self.space.tidy()
+        if self.w.tabbed and not getattr(self.w,"closing_all",False):
+            from .resume import save
+            try:
+                save(self.w,final=True)
+            except Exception as exc:
+                self.w.notify("Nie zapisano układu kart · "+str(exc))
 
     def finish_all(self):
         try:

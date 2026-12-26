@@ -32,7 +32,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QApplication,
 )
-from wallfice.office import hub, planner, guard, intent, memory
+from wallfice.office import hub, planner, guard, intent, memory, cv_request
 from ..dom_widgets import label, btn, row, guarded, notice
 from ..word_icons import glyph
 from ..tool_catalog import metadata, GROUPS
@@ -153,7 +153,9 @@ class Dashboard(QWidget):
         self.adjust_desk=btn("Dostosuj pulpit",lambda:LayoutDialog(self).exec())
         self.guide=btn("Pomoc",lambda:help_menu(self))
         v.addLayout(row((heading,1),self.guide))
-        sub = label("Wszystko, czego potrzebujesz do pracy")
+        from ..personalize import KEY, PROFILES
+        name = hub.get(s.store, 0, KEY)
+        sub = self.tagline = label(name + "   ·   Twój pulpit" if name in PROFILES else "Wszystko, czego potrzebujesz do pracy")
         sub.setObjectName("tagline")
         v.addWidget(sub)
         v.addSpacing(6)
@@ -174,7 +176,8 @@ class Dashboard(QWidget):
         box.addLayout(grid, 1)
         grid.setSpacing(14)
         new, top = frame()
-        top.addWidget(title("Utwórz nowy"))
+        from ..template_library import browse
+        top.addLayout(row((title("Utwórz nowy"), 1), btn("Szablony", lambda: browse(s))))
         create = self.create = QGridLayout()
         create.setSpacing(8)
         top.addLayout(create, 1)
@@ -588,10 +591,14 @@ def navigation(h, root):
                 return super().dropEvent(e)
             paths = [Path(u.toLocalFile()) for u in e.mimeData().urls() if u.isLocalFile()]
             if paths:
-                guarded(self, lambda: h.start.assign(paths))()
-                self.setFocus()
-                if self.text().strip():
-                    suggest(h)
+                def dropped():
+                    h.start.assign(paths)
+                    self.setFocus()
+                    if self.text().strip():
+                        suggest(h)
+                    elif not paths[0].is_dir():
+                        h.start.run("actions")
+                guarded(self,dropped)()
                 e.acceptProposedAction()
 
     h.search = CommandField()
@@ -614,7 +621,13 @@ def navigation(h, root):
     h.options.setToolTip("Załączniki, dyktowanie i profile skrótów")
     menu = QMenu(h.options)
     h.options.setMenu(menu)
+    from ..personalize import offer as profile
+    from ..studio_recovery import choose as recover
+    from ..template_library import browse
     for name, fn in [
+        ("Biblioteka szablonów", lambda: browse(h.start)),
+        ("Odzyskaj CV lub prezentację", lambda: recover(h.start)),
+        ("Zmień profil pulpitu", lambda: (h.select(6), profile(h.start.dashboard))),
         ("Przykłady poleceń AI", lambda: examples(h)),
         ("Dodaj pliki", lambda: h.start.attach()),
         ("Wybierz folder", lambda: h.start.attach_folder()),
@@ -750,7 +763,10 @@ def suggest(h):
         target = ("captions" if lingua.intent(q) else
                   route(q) if not s.paths else None)
         from ...office.director import plan
-        if needle.startswith('ai:'):
+        if cv_request.matches(q,s.paths):
+            h.matches.insertItem(0,"CV   ·   Dobierz szablon i otwórz szkic do edycji")
+            h.selection.insert(0,command)
+        elif needle.startswith('ai:'):
             from ..tool_commands import resolve
             hit=resolve(q,ALL)
             title=ALL[hit[0]] if hit else 'Wykonaj polecenie'
@@ -782,7 +798,7 @@ def examples(h):
 def activate(h):
     from ...office.director import plan
     text=h.search.text().strip()
-    if (text.lower().startswith('ai:') or plan(text,h.start.paths)) and (not h.matches.isVisible() or h.matches.currentRow()<=0):
+    if (cv_request.matches(text,h.start.paths) or text.lower().startswith('ai:') or plan(text,h.start.paths)) and (not h.matches.isVisible() or h.matches.currentRow()<=0):
         if h.matches.isVisible() and h.search_project!=h.w.project:
             h.search.clear()
             return

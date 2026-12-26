@@ -49,6 +49,14 @@ def one_file(start, ext):
 
 def set_pdf_mode(editor, action):
     tabs = editor.ribbon.tabs
+    if action == "pdf_sign":
+        for i in range(tabs.count()):
+            if tabs.tabText(i) == "Edycja i podpis":
+                tabs.setCurrentIndex(i)
+                editor.ribbon.stack.show()
+                editor.status.setText("Ctrl + przeciągnięcie wskazuje miejsce. Wybierz Podpis → Odręczny lub Certyfikat PFX.")
+                return
+        raise ValueError("Nie znaleziono narzędzi podpisu.")
     for i in range(tabs.count()):
         if tabs.tabText(i) == "Notatki":
             tabs.setCurrentIndex(i)

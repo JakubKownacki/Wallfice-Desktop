@@ -237,6 +237,11 @@ class Home(QWidget):
         if not paths and action not in ("--code","--read","--write","--fala","--portrait","--ask"):return self.change(True,False)
         if any(str(p).startswith(('\\\\','//')) for p in paths):
             raise ValueError("Skopiuj pliki na dysk lokalny.")
+        from .file_choices import FLAGS,dispatch
+        if action in FLAGS:
+            self.change(True,False)
+            self.select(6)
+            return dispatch(self.start,paths,FLAGS[action])
         if action in ('--actions','--read','--code','--write','--fala','--portrait','--ask'):
             self.change(True,False);self.select(6);self.start.assign(paths)
             if action in ('--fala','--portrait'):self.start.run(action[2:])
@@ -274,7 +279,8 @@ class Home(QWidget):
         if event.mimeData().hasUrls():event.acceptProposedAction()
     def dropEvent(self,event):
         paths=[Path(u.toLocalFile()) for u in event.mimeData().urls() if u.isLocalFile()]
-        if self.tabs.currentIndex()==6:
+        if not paths:return
+        if self.tabs.currentIndex()!=0:
             def dropped():
                 if len(paths)==1 and paths[0].is_dir():
                     return self.start.use_folder(paths[0])
@@ -393,7 +399,8 @@ def listen(home,root):
             batches=json.loads(data)
             if not isinstance(batches,list) or len(batches)>16:return
             for action,paths in batches:
-                if action not in ("--quick","--pdf2","--jpg500","--actions","--read","--code","--write","--fala","--portrait","--ask",""):continue
+                from .file_choices import FLAGS
+                if action not in (*FLAGS,"--quick","--pdf2","--jpg500","--actions","--read","--code","--write","--fala","--portrait","--ask",""):continue
                 if not isinstance(paths,list) or len(paths)>500 or not all(isinstance(s,str) and Path(s).is_absolute() for s in paths):continue
                 pending.append((action,list(dict.fromkeys(map(Path,paths)))))
         except (ValueError,TypeError):return

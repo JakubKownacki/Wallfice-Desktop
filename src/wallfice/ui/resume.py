@@ -96,15 +96,34 @@ def restore(w):
         if count or failed:w.notify(f"Przywrócono karty · {count}   /   Pominięto · {failed}")
     finally:w.resuming=False
 
+def checkpoint(w):
+    if getattr(w, "resuming", False) or w.store.db.in_transaction:
+        return
+    # Bound the debounce delay even when typing continuously. Never write to the original.
+    for host in hosts(w):
+        for i in range(host.fixed, host.count()):
+            e = host.widget(i)
+            if e.project != w.project:
+                continue
+            try:
+                if getattr(e, "kind", "") == "docx" and e.dirty:
+                    e.commit()
+                elif hasattr(e, "pending_bar") and e.timer.isActive() and not e.pending_bar:
+                    e.flush()
+            except Exception as exc:
+                w.notify("Nie zapisano szkicu · " + str(exc))
+    save(w)
+
+
 def start(w):
     if hub.get(w.store,w.project,"resume_enabled","1")=="1":
         QTimer.singleShot(0,lambda:restore(w))
     w.session_timer=QTimer(w)
     def tick():
-        try:save(w)
+        try:checkpoint(w)
         except Exception as exc:w.notify("Nie zapisano układu kart · "+str(exc))
     w.session_timer.timeout.connect(tick)
-    w.session_timer.start(30000)
+    w.session_timer.start(4000)
 
 def desk(w):
     dlg=QDialog(w)

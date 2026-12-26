@@ -329,7 +329,8 @@ class Catalog(QWidget):
         self.search.setPlaceholderText('Szukaj we wszystkich narzędziach…' if simple else 'Szukaj: MP3, OCR, umowy, poczta…')
         if simple:
             category = 0
-        special = ESSENTIALS if simple and not query.strip() else None
+        from .personalize import starter
+        special = starter(self.store, ESSENTIALS) if simple and not query.strip() else None
         if category>len(self.groups):
             special=read_list(self.store,0,'favorite3' if category==len(self.groups)+1 else 'local_actions')
         pins = set(read_list(self.store, 0, "favorite3")) if self.store is not None else set()

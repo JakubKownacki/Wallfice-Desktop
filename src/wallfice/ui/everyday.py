@@ -129,7 +129,10 @@ def run(s,k,text=''):
         raise ValueError('Dodałeś folder. Wybierz „Z folderu do prezentacji” lub usuń folder z listy przed inną czynnością.')
     if k=='memories' and len(paths)==1 and paths[0].is_dir():
         paths=sorted(p for p in paths[0].iterdir() if p.suffix.lower() in q.PHOTOS and not p.is_symlink() and p.is_file())
-    if k in ('actions','all'):return s.pick(actions(paths) if k=='actions' else None)
+    if k=="actions":
+        from .file_choices import choose
+        return choose(s,paths)
+    if k=="all":return s.pick()
     if k=='history':return recent(s)
     if k not in ALL:raise ValueError('Wybierz narzędzie z listy.')
     recent(s,k)
