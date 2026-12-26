@@ -88,13 +88,17 @@ def quickbar(e, bar):
     from .design.studio import badge as set_badge
     set_badge(badge,"docx")
     row.addWidget(badge)
-    for title, action in [("Zapisz", e.save_file), ("Cofnij", lambda:e.history(False)), ("Ponów",lambda:e.history(True))]:
+    from .edit_actions import ACTIONS
+    e.edit_actions={}
+    for key, action in zip(ACTIONS,(e.save_file,e.export,lambda:e.history(False),lambda:e.history(True))):
+        title,icon,_=ACTIONS[key]
         b = e.button(row, title, action)
         b.setAccessibleName(title)
         b.setToolTip(title)
         panel.commands.append((b,title))
         if title=="Zapisz": b.setObjectName("saveLocal")
-        mark(b,LABELS.get((title).rstrip("…")))
+        e.edit_actions[key]=b
+        mark(b,icon)
         b.setIconSize(QSize(16,16))
     from . import file_search
     find=e.button(row,"Szukaj w pliku",lambda:file_search.open_search(e,"docx"))
@@ -168,7 +172,7 @@ def build(e):
     file.button("Otwórz…",e.open_file,1)
     file.button("Ostatnie…",e.recent,1)
     save = group("Plik","Zapisywanie i drukowanie")
-    save.button("Zapisz jako DOCX…",e.export)
+    save.button("Zapisz jako…",e.export)
     save.button("Eksportuj PDF…",lambda:word_tools.export_pdf(e),1)
     save.button("Drukuj…",lambda:print_doc(e))
     save.button("Podgląd wydruku",lambda:e.views.setCurrentIndex(1),1)
@@ -321,7 +325,7 @@ def build(e):
     completion.activated[str].connect(run_command)
     e.shortcuts=[]
     for key,fn in [("Alt+Q",lambda:e.show_commands()),("Ctrl+B",lambda:e.format_range("bold")),("Ctrl+I",lambda:e.format_range("italic")),
-        ("Ctrl+U",lambda:e.format_range("underline")),("Ctrl+S",e.save_file),("F12",e.export),
+        ("Ctrl+U",lambda:e.format_range("underline")),
         ("Ctrl+O",e.open_file),("Ctrl+N",e.new),("Ctrl+P",lambda:print_doc(e)),("Ctrl+Shift+K",lambda:command.add_link(e)),
         ("Ctrl+F",lambda:word_tools.search(e,False)),("Ctrl+H",lambda:word_tools.search(e,True)),
         ("Ctrl+Return",lambda:command.add_break(e,"page")),("Ctrl+Shift+Return",lambda:command.add_break(e,"column")),

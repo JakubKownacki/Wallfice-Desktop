@@ -10,7 +10,11 @@ def menu(st):
     return b
 def store(st):
     name,ok=QInputDialog.getText(st,'Zapisz wersję','Nazwa projektu. Zachowujemy 10 ostatnich wersji każdej nazwy.',text=st.data['brand'])
-    if ok:st.snapshot();wp.save_project(st.s.store,name);st.info.setText('Zapisano wersję projektu  ·  '+name)
+    if ok:
+        st.snapshot()
+        wp.save_project(st.s.store,name)
+        st.project_name=name.strip()
+        st.info.setText('Zapisano wersję projektu  ·  '+name)
 def restore(st):
     db=st.s.store.db
     rows=list(db.execute('SELECT id,name,created FROM web_versions ORDER BY id DESC')) if db.execute("SELECT 1 FROM sqlite_master WHERE name='web_versions'").fetchone() else []
@@ -20,6 +24,7 @@ def restore(st):
     if not ok:return
     data=json.loads(db.execute('SELECT content FROM web_versions WHERE id=?',(rows[labels.index(name)][0],)).fetchone()[0])
     st.snapshot();wp.save_project(st.s.store,'Przed otwarciem')
+    st.project_name=rows[labels.index(name)][1]
     st.backup();st.palette.setCurrentText(data['palette']);st.data=data['copy'];st.mail=data['mail'];st.manual_change=data['manual']
     for k in set(st.edits)-set(data['files']):
         e=st.edits.pop(k);st.tabs.removeTab(st.tabs.indexOf(e));e.deleteLater()

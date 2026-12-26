@@ -221,6 +221,11 @@ class Editor(QDialog):
         self.file_hash=None
         self.store=office.w.store
         self.office,self.draft,self.project=office,draft,draft.project
+        from .word_save import target
+        link=target(self)
+        if link:
+            self.file=Path(link["path"])
+            self.file_hash=bytes.fromhex(link["digest"])
         self.selected=-1
         self.index=0
         self.setWindowTitle(draft.title+" · Prezentacja")
@@ -276,34 +281,35 @@ class Editor(QDialog):
         if self.canvas.drag and self.canvas.moved:
             self.canvas.drag=None
             self.persist()
-        self.note.setText("Zapisano w projekcie. F12 zapisuje kopię na dysku.")
+        self.note.setText("Zapisano w projekcie. Ctrl+S zapisuje plik na dysku.")
     def undo(self,redo=False):
+        self.commit()
+        if not (self.draft.redo_stack if redo else self.draft.undo_stack):
+            self.note.setText("Brak zmian do ponowienia." if redo else "Brak zmian do cofnięcia.")
+            return
         self.draft.history(redo)
         self.refresh()
     def save_file(self):
-        from hashlib import sha256
-        if not self.file:return self.export()
-        if not self.file.is_file() or sha256(read_file(self.file)).digest()!=self.file_hash:
-            QMessageBox.information(self,"Zmieniony plik","Wykryto inną wersję poza Wallfice. Wybierz osobną kopię.")
-            return self.export()
-        from wallfice.office.preservation import checked_write
-        checked_write(self,self.file,self.draft.data,self.file_hash.hex())
-        self.file_hash=sha256(self.draft.data).digest()
-        self.note.setText("Zapisano · "+str(self.file))
+        from .word_save import save
+        return save(self)
+
     def export(self,pdf=False):
-        ext="pdf" if pdf else "pptx"
-        file,_=QFileDialog.getSaveFileName(self,"Zapisz kopię",self.draft.title+"."+ext,ext.upper()+" (*."+ext+")")
-        if file:
-            from hashlib import sha256
-            file=Path(file if file.casefold().endswith("."+ext) else file+"."+ext)
-            if self.file and file.resolve()==self.file.resolve() and self.file.is_file() and sha256(read_file(self.file)).digest()!=self.file_hash:
-                raise ValueError("Zachowano zewnętrzne zmiany. Wybierz inną nazwę pliku.")
-            from wallfice.office.preservation import checked_write
-            checked_write(self,file,pdf_copy(self.prs) if pdf else self.draft.data,self.file_hash.hex() if self.file and file.resolve()==self.file.resolve() else None)
-            if not pdf:
-                self.file=file
-                self.file_hash=sha256(self.draft.data).digest()
-            self.note.setText("Zapisano kopię · "+str(file))
+        if not pdf:
+            from .word_save import save
+            return save(self,choose=True)
+        self.commit()
+        file,_=QFileDialog.getSaveFileName(self,"Zapisz kopię PDF",self.draft.title+".pdf","PDF (*.pdf)")
+        if not file:
+            from .edit_actions import cancelled
+            cancelled(self)
+            return False
+        from .edit_actions import chosen_path
+        file=chosen_path(file,".pdf")
+        from wallfice.office.preservation import checked_write
+        checked_write(self,file,pdf_copy(self.prs))
+        self.note.setText("Zapisano kopię PDF · "+str(file))
+        return True
+
     def versions(self):
         from .daily import history
         history(self,self.kind)
@@ -510,6 +516,8 @@ def open_deck(office,path=None,ident=None):
     e=Editor(office,draft)
     if path:
         from hashlib import sha256
+        from .word_save import remember
+        remember(e,Path(path).absolute(),draft.data)
         e.file=Path(path)
         e.file_hash=sha256(draft.data).digest()
     present(office,e)

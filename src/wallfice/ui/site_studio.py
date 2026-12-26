@@ -3,7 +3,8 @@ import re,html,json
 from pathlib import Path
 from lxml import html as lhtml
 from .design.theme import bind as bind_theme, fit
-from PySide6.QtCore import Qt,QTimer,QUrl
+from PySide6.QtCore import Qt,QTimer,QUrl,QSignalBlocker
+from .edit_actions import Timeline,project_buttons
 from PySide6.QtGui import QSyntaxHighlighter,QColor,QFont,QShortcut,QKeySequence,QTextCursor,QDesktopServices
 from PySide6.QtWidgets import (QWidget,QPlainTextEdit,QTextBrowser,QTabWidget,QSplitter,QComboBox,QLineEdit,
     QVBoxLayout,QHBoxLayout,QFileDialog,QInputDialog,QApplication,QLabel,QDialog,QDialogButtonBox)
@@ -74,9 +75,12 @@ class Studio(QWidget):
         self.view.setStyleSheet("border:0;background:white;padding:12px;border-radius:9px")
         split.addWidget(self.view);split.setSizes([630,530]);split.setStretchFactor(0,1);split.setStretchFactor(1,1)
         self.info=label("","mini",True);self.pos=label("","mini")
-        box.addLayout(row((self.info,1),self.pos,btn("Poprzedni projekt",self.undo_design,"History")))
+        self.project_name=""
+        self.timeline=Timeline(budget=24_000_000)
+        buttons=project_buttons(self,self.save_current,self.save_named,self.undo_design,
+                                lambda:self.undo_design(True),self.designer.inputs.values())
+        box.addLayout(row((self.info,1),self.pos,*buttons))
         self.timer=QTimer(self);self.timer.setSingleShot(True);self.timer.timeout.connect(guarded(self,self.snapshot))
-        self.last=None
         for f in sites.FILES:self.editor(f)
         self.mail='';self.data=sites.plan('','Portfolio')
         self.tabs.currentChanged.connect(self.cursor)
@@ -91,14 +95,23 @@ class Studio(QWidget):
         self.designer.load(self.data,self.mail)
         self.refresh()
         self.palette.currentIndexChanged.connect(self.designer.dirty)
-        for key,fn in [('Ctrl+S',self.save_current),('Ctrl+Shift+S',self.export),('Ctrl+O',self.choose),
+        self.record(self.serialize())
+        for key,fn in [('Ctrl+O',self.choose),
                        ('Ctrl+F',self.search_code),('F3',self.find),('F5',self.browser)]:
             QShortcut(QKeySequence(key),self,activated=guarded(self,fn))
         self.setAcceptDrops(True)
     def ensure(self):return self.designer.update_page()
     def save_current(self):
-        if self.pages.currentIndex()==1:self.single()
-        else:self.export()
+        from wallfice.office.web_projects import save_project
+        if not self.ensure():return
+        name=self.project_name or self.data['brand'].strip()[:90] or "Moja strona"
+        self.snapshot()
+        save_project(self.s.store,name)
+        self.project_name=name
+        self.info.setText("Zapisano lokalnie w Projektach · "+name)
+    def save_named(self):
+        from .site_actions import store
+        if self.ensure():store(self)
     def search_code(self):
         if self.pages.currentIndex()==0:self.toggle()
         self.search.setFocus()
@@ -124,13 +137,15 @@ class Studio(QWidget):
             if f not in sites.FILES:
                 e=self.edits.pop(f);self.tabs.removeTab(self.tabs.indexOf(e));e.deleteLater()
         self.applied_prompt='';self.prompt.clear();self.search.clear();self.rep.clear();self.palette.setCurrentIndex(0);self.kind.setCurrentIndex(0);self.designer.initial.setCurrentIndex(0)
-        self.dirty=False;self.last=None;self.mail='';self.data=sites.plan('','Portfolio')
+        self.dirty=False;self.timeline.clear();self.project_name="";self.mail='';self.data=sites.plan('','Portfolio')
         self.manual_change=False;self.pages.setCurrentIndex(0);self.mode.setText('Edytuj kod')
         self.designer.load(self.data,'');self.base=sites.render(self.data,'Sosna');self.set_files(self.base);self.designer.tabs.setCurrentIndex(0);self.prompt.setFocus()
+        self.record(self.serialize())
         return True
     def editor(self,name):
         if name not in self.edits:
             edit=Source();self.edits[name]=edit;self.tabs.addTab(edit,name)
+            edit.installEventFilter(self.edit_filter)
             edit.textChanged.connect(self.changed);edit.cursorPositionChanged.connect(self.cursor)
         return self.edits[name]
     def cursor(self,*_):
@@ -144,10 +159,17 @@ class Studio(QWidget):
         self.tabs.setCurrentIndex(0);self.cursor();self.refresh()
     def changed(self):
         self.dirty=True;self.manual_change=True;self.timer.start(420)
-    def snapshot(self):
-        self.timer.stop();files=self.files()
+    def serialize(self):
+        files=self.files()
         if sum(map(len,files.values()))>3_000_000:raise ValueError("Projekt jest za duży. Zapisz pliki oddzielnie.")
-        hub.put(self.s.store,0,'site_scratch',json.dumps({'files':files,'base':self.base if self.manual_change else None,'manual':self.manual_change,'copy':self.data,'mail':self.mail,'palette':self.palette.currentText()},ensure_ascii=False))
+        return json.dumps({'files':files,'base':self.base if self.manual_change else None,'manual':self.manual_change,'copy':self.data,'mail':self.mail,'palette':self.palette.currentText()},ensure_ascii=False)
+    def record(self,raw):
+        self.timeline.record(raw,4*len(raw))
+    def snapshot(self):
+        self.timer.stop()
+        raw=self.serialize()
+        hub.put(self.s.store,0,'site_scratch',raw)
+        self.record(raw)
         self.refresh()
     def refresh(self):
         if not self.pages.currentIndex():
@@ -219,13 +241,31 @@ class Studio(QWidget):
         quick.write_new(p,q.encode('utf8'))
         if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(p))):raise ValueError("Nie można otworzyć przeglądarki.")
     def backup(self):
-        self.previous_base=self.base
-        self.last=(self.files(),self.data.copy(),self.mail,self.palette.currentText(),self.manual_change)
-    def undo_design(self):
-        if self.last is None:raise ValueError("Po zmianie projektu będzie tu poprzednia wersja.")
+        if self.timer.isActive():self.snapshot()
+    def undo_design(self,redo=False):
         if not self.ensure():return
-        old=self.last;prev=self.previous_base;self.backup();self.base=prev;files,self.data,self.mail,palette,self.manual_change=old
-        self.palette.setCurrentText(palette);self.designer.load(self.data,self.mail);self.set_files(files);self.snapshot()
+        self.backup()
+        def restore(raw):
+            state=json.loads(raw)
+            active=self.tabs.tabText(self.tabs.currentIndex())
+            for name in set(self.edits)-set(state['files']):
+                e=self.edits.pop(name)
+                self.tabs.removeTab(self.tabs.indexOf(e))
+                e.deleteLater()
+            self.data=state['copy']
+            self.mail=state['mail']
+            self.manual_change=state['manual']
+            self.base=state['base'] or sites.render(self.data,state['palette'],self.mail)
+            with QSignalBlocker(self.palette):
+                self.palette.setCurrentText(state['palette'])
+            self.designer.load(self.data,self.mail)
+            self.set_files(state['files'])
+            if active in self.edits:self.tabs.setCurrentWidget(self.edits[active])
+            self.dirty=True
+            self.applied_prompt=''
+            hub.put(self.s.store,0,'site_scratch',raw)
+        if not self.timeline.move(redo,restore):
+            self.info.setText("Brak zmian do ponowienia." if redo else "Brak zmian do cofnięcia.")
     def apply(self,data,mail=None):
         if not self.ensure():return
         data.setdefault("_style",self.data.get("_style","Usługi"))

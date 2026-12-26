@@ -57,7 +57,15 @@ class Retouch(QWidget):
         fit(self,1170,790);bind_theme(self,STYLE);self.setAcceptDrops(True)
         self.states={};self.path=None;self.job=None;self.redo=[];self.display=None
         body=QVBoxLayout(self);body.setContentsMargins(18,16,18,16)
-        body.addLayout(row(label('Zdjęcia','heading'),btn('Dodaj…',self.choose,'FolderOpen'),btn('Cofnij',self.undo,'Undo2'),btn('Ponów',self.again,'Redo2'),None,btn('Wczytaj projekt',self.load),btn('Projekt',self.store),btn('Do dokumentu',self.portrait),btn('Zapisz kopię',self.export,'Save','go')))
+        from .edit_actions import project_buttons,setup_project
+        setup_project(self)
+        self.redo_by_path={}
+        self.links={}
+        self.saved_ops={}
+        buttons=project_buttons(self,self.store,lambda:self.store(True),self.undo,self.again)
+        body.addLayout(row(label('Zdjęcia','heading'),btn('Dodaj…',self.choose,'FolderOpen'),
+                           *buttons,None,btn('Wczytaj projekt',self.load),
+                           btn('Do dokumentu',self.portrait),btn('Zapisz kopię',self.export,'Image','go')))
         main=QHBoxLayout();body.addLayout(main,1)
         self.files=QListWidget();self.files.setFixedWidth(151);self.files.setAccessibleName('Zdjęcia i stan eksportu');main.addWidget(self.files)
         self.files.currentRowChanged.connect(lambda i:guarded(self,lambda:self.select(i))())
@@ -98,8 +106,7 @@ class Retouch(QWidget):
         self.note=label('Bez wysyłania zdjęć  ·  oryginał pozostaje bez zmian','mini',True)
         self.stop=btn('Zatrzymaj',lambda:self.job.stop.set());self.stop.hide()
         body.addLayout(row((self.note,1),self.stop))
-        for key,fn in (('Ctrl+Z',self.undo),('Ctrl+Y',self.again),('Ctrl+S',self.export),('Ctrl+O',self.choose)):
-            QShortcut(QKeySequence(key),self,activated=guarded(self,fn))
+        QShortcut(QKeySequence('Ctrl+O'),self,activated=guarded(self,self.choose))
         self.throttle=QTimer(self);self.throttle.setSingleShot(True);self.throttle.timeout.connect(self.draw)
     def guide(self,i):
         self.screen.corners=[];self.screen.update()
@@ -126,6 +133,7 @@ class Retouch(QWidget):
         if i<0:return
         self.path=None;self.screen.clear();self.display=None;self.screen.corners=[];self.redo=[]
         p=list(self.states)[i];ops,stamp=self.states[p]
+        self.redo=self.redo_by_path.setdefault(p,[])
         if stamp and fingerprint(p)!=stamp:raise ValueError('Zdjęcie źródłowe zmieniło się.')
         im=quick.pic(p);self.dim=im.size;im.thumbnail((1500,1500))
         self.states[p][1]=fingerprint(p);self.source=im;self.ops=ops
@@ -158,14 +166,30 @@ class Retouch(QWidget):
         pm=pixmap(im).scaled(max(1,round(im.width*factor)),max(1,round(im.height*factor)),Qt.KeepAspectRatio,Qt.SmoothTransformation)
         self.screen.setPixmap(pm);self.screen.resize(pm.size())
         self.note.setText(f'Oryginał {self.dim[0]} × {self.dim[1]}   ·   podgląd {im.width} × {im.height}   ·   zmian {len(self.ops)}')
-    def store(self):
-        if self.path:save(self,self.path.stem,'.wfoto',rt.project(self.path,self.ops))
+    def store(self,choose=False):
+        from .edit_actions import project_file
+        if not self.path:raise ValueError("Najpierw otwórz zdjęcie.")
+        if fingerprint(self.path)!=self.states[self.path][1]:raise ValueError("Zdjęcie źródłowe zmieniło się.")
+        link=project_file(self,self.links.get(self.path),"Projekt zdjęcia",".wfoto",
+                          rt.project(self.path,self.ops),choose)
+        if link:
+            self.saved_ops[self.path]=deepcopy(self.ops)
+            self.links[self.path]=link
+            self.note.setText("Zapisano projekt · "+link[0].name)
+        else:self.note.setText("Anulowano zapis projektu.")
     def load(self):
         if not self.path:raise ValueError('Najpierw otwórz oryginał.')
         x=QFileDialog.getOpenFileName(self,'Historia zmian dla bieżącego zdjęcia','','Projekt (*.wfoto)')[0]
         if x and (not self.ops or confirm(self,'Zastąpić bieżącą historię?')):
             if Path(x).stat().st_size>6000000:raise ValueError('Projekt jest za duży.')
-            self.change(rt.load(self.path,Path(x).read_bytes()));self.redo.clear()
+            from hashlib import sha256
+            data=Path(x).read_bytes()
+            self.change(rt.load(self.path,data))
+            self.redo.clear()
+            self.saved_ops[self.path]=deepcopy(self.ops)
+            self.links.pop(self.path,None)
+            if Path(x).suffix.lower()==".wfoto":
+                self.links[self.path]=(Path(x).absolute(),sha256(data).digest())
     def settings(self):return self.fmt.currentText(),['transparent','white','black','#d9edfb'][self.back.currentIndex()],self.preset.currentIndex()
     def export(self):
         if not self.path:raise ValueError('Najpierw otwórz zdjęcie.')
@@ -238,5 +262,5 @@ class Retouch(QWidget):
     def closeEvent(self,event):
         if self.job:
             self.job.stop.set();event.ignore()
-        elif any(v[0] for v in self.states.values()) and not confirm(self,'Zamknąć edytor? Zapisane kopie pozostaną na dysku. Niezapisana historia zmian zniknie.'):event.ignore()
+        elif any(v[0]!=self.saved_ops.get(p,[]) for p,v in self.states.items()) and not confirm(self,'Zamknąć edytor? Zapisane kopie pozostaną na dysku. Niezapisana historia zmian zniknie.'):event.ignore()
 

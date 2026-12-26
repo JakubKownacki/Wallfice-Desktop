@@ -15,14 +15,20 @@ from .design.theme import bind,fit
 from .dom_widgets import label,btn,row,save,STYLE,confirm,guarded
 
 class Studio(QWidget):
-    def __init__(self,start,cv,source=''):
+    def __init__(self,start,cv,source='',initial=None):
         super().__init__(start,Qt.Window)
         self.s,self.cv=start,cv
         self.project=start.h.w.project
+        self.project_store=start.store
         self.fields=art.CV if cv else art.DECK
         from wallfice.office.studio_samples import RESUMES,SLIDES
         self.examples=RESUMES if cv else SLIDES
         self.example=next(iter(self.examples.values()))[1]
+        from .edit_actions import Timeline
+        self.timeline=Timeline()
+        self.replaying=False
+        self.render_key=None
+        self.project_link=None
         self.inputs={}
         self.photo=b''
         self.output=self.current=None
@@ -48,8 +54,12 @@ class Studio(QWidget):
         self.timer.timeout.connect(self.render)
         self.theme.currentIndexChanged.connect(self.change)
         from .easy_start import BarTitle
+        save_project=btn("Zapisz projekt",self.store,"Save")
+        save_as=btn("",lambda:self.store(True),"SaveAs")
+        save_as.setAccessibleName("Zapisz jako…")
+        export=btn("Zapisz PDF" if cv else "Zapisz PPTX",self.export,role="go")
         root.addLayout(row((BarTitle('CV' if cv else 'Prezentacja'),1),self.theme,
-            btn('Wczytaj',self.load),btn('Zapisz projekt',self.store),btn('Zapisz PDF' if cv else 'Zapisz PPTX',self.export,role='go')))
+            btn('Wczytaj',self.load),save_project,save_as,export))
         privacy = ("Projekt zawiera dane CV, opis i ewentualne zdjęcie. Do udostępnienia wybierz PDF."
                    if cv else "Projekt zawiera też notatki i opis dla AI. Do udostępnienia wybierz PPTX.")
         root.addWidget(label(privacy+" Kopia awaryjna co 4 s w projekcie. Zamknięcie bez zapisu ją usuwa.", "mini", True))
@@ -111,7 +121,11 @@ class Studio(QWidget):
         self.work.addWidget(self.edit)
         editor=QVBoxLayout(self.edit)
         editor.setContentsMargins(0,0,0,0)
-        editor.addLayout(row(btn('‹  Pomysł i AI',self.show_brief),None,label('Edycja','accent')))
+        undo=btn("",lambda:self.history(False),"Undo2")
+        redo=btn("",lambda:self.history(True),"Redo2")
+        undo.setAccessibleName("Cofnij")
+        redo.setAccessibleName("Ponów")
+        editor.addLayout(row(btn('‹  Pomysł i AI',self.show_brief),None,undo,redo))
         self.sections=QTabWidget()
         editor.addWidget(self.sections)
         groups=(('Dane','Profil','Kariera','Inne') if cv else ('Okładka','Slajdy','Cytat'))
@@ -174,7 +188,13 @@ class Studio(QWidget):
         nxt.setAccessibleName('Następna strona')
         stage.addLayout(row(prev,(self.status,1),nxt))
         if not cv:stage.addWidget(btn('Otwórz w edytorze slajdów',self.open_editor))
-        self.render()
+        from .edit_actions import bind as bind_edits
+        bind_edits(self,dict(save=save_project,save_as=save_as,undo=undo,redo=redo),self.inputs.values())
+        if initial is None:
+            self.render()
+        else:
+            self.theme.setCurrentText(initial.theme)
+            self.begin(False,values=initial.data)
         from .studio_recovery import attach
         attach(self)
 
@@ -218,7 +238,7 @@ class Studio(QWidget):
         self.work.setCurrentIndex(0)
         self.source.setFocus()
 
-    def begin(self,ai,example=False):
+    def begin(self,ai,example=False,values=None):
         if ai:
             return self.show_brief()
         self.work.setCurrentIndex(1)
@@ -227,8 +247,8 @@ class Studio(QWidget):
             self.templates.hide()
             self.manual.setText('Wróć do edycji')
             for k,w in self.inputs.items():w.setPlaceholderText(self.example.get(k,'')[:96])
-            self.fill(self.example if example else {})
-            self.dirty=bool(self.source.text() or example)
+            self.fill(values if values is not None else self.example if example else {})
+            self.dirty=bool(self.source.text() or example or values)
         self.inputs['name'].setFocus()
 
     def set_photo(self,raw):
@@ -243,6 +263,7 @@ class Studio(QWidget):
             self.set_photo(quick.encode(quick.white(im),'JPEG',quality=94))
 
     def fill(self,values):
+        if self.timeline.entries and self.timer.isActive():self.remember_state()
         for k,v in values.items():
             w=self.inputs[k]
             if isinstance(w,QLineEdit):w.setText(v)
@@ -258,12 +279,42 @@ class Studio(QWidget):
         self.dirty=self.dirty or self.editing or bool(self.source.text())
         self.timer.start(320)
 
+    def remember_state(self):
+        if not self.editing or self.replaying:
+            return
+        text=tuple(w.text() if isinstance(w,QLineEdit) else w.toPlainText() for w in self.inputs.values())
+        state=(text,self.theme.currentText(),self.photo,self.order.isChecked())
+        self.timeline.record(state,len(self.photo)+4*sum(map(len,text))+64)
+
+    def history(self,redo):
+        if not self.editing or self.work.currentIndex()!=1:
+            return
+        self.remember_state()
+        def restore(state):
+            fields,theme,photo,order=state
+            self.replaying=True
+            try:
+                self.theme.setCurrentText(theme)
+                self.photo=photo
+                self.order.setChecked(order)
+                self.fill(dict(zip(self.inputs,fields)))
+                self.dirty=True
+            finally:
+                self.replaying=False
+        if not self.timeline.move(redo,restore):
+            self.status.setText("Brak zmian do ponowienia." if redo else "Brak zmian do cofnięcia.")
+
     def render(self):
         self.timer.stop()
+        self.remember_state()
         try:
             values=self.values()
             if sum(map(len,values.values()))>28000:raise ValueError('Skróć tekst do 28 000 znaków.')
             theme=self.theme.currentText()
+            key=(values,theme,self.photo,self.order.isChecked(),self.editing)
+            if self.output is not None and key==self.render_key:
+                if self.index!=self.render_index:self.turn(0)
+                return
             if self.cv:
                 self.output=Book(values,theme,QImage.fromData(self.photo) if self.photo else None,self.order.isChecked())
                 self.total=len(self.output.pages)
@@ -272,6 +323,7 @@ class Studio(QWidget):
                 self.deck=Presentation(BytesIO(self.output))
                 self.total=len(self.deck.slides)
             self.turn(0)
+            self.render_key=key
         except Exception as exc:
             self.current=self.output=None
             self.view.clear()
@@ -280,6 +332,7 @@ class Studio(QWidget):
     def turn(self,delta):
         if self.output is None:return
         self.index=min(self.total-1,max(0,self.index+delta))
+        self.render_index=self.index
         if self.cv:self.current=QPixmap.fromImage(self.output.image(self.index))
         else:
             from .slides import draw
@@ -337,18 +390,30 @@ class Studio(QWidget):
         if len(raw)>6000000:raise ValueError('Zbyt duży projekt.')
         return raw
 
-    def store(self):
-        raw=self.serialize()
-        if save(self,'Projekt CV' if self.cv else 'Projekt slajdów','.wcv' if self.cv else '.wslides',raw):
-            self.dirty=False
-            from .studio_recovery import clear
-            clear(self)
+    def store(self,choose=False):
+        from .edit_actions import project_file
+        from .studio_recovery import clear
+        self.remember_state()
+        result=project_file(self,self.project_link,"Projekt CV" if self.cv else "Projekt slajdów",
+                            ".wcv" if self.cv else ".wslides",self.serialize(),choose)
+        if result is None:
+            self.status.setText("Anulowano zapis projektu.")
+            return False
+        self.project_link=result
+        self.dirty=False
+        clear(self)
+        self.status.setText("Zapisano plik · "+result[0].name)
+        self.status.setToolTip(str(result[0]))
+        return True
 
     def load(self):
         name=QFileDialog.getOpenFileName(self,'Otwórz projekt','','CV (*.wcv)' if self.cv else 'Prezentacja (*.wslides)')[0]
         if not name or self.dirty and not confirm(self,'Zastąpić bieżący projekt?'):return
         with Path(name).open('rb') as f:raw=f.read(6000001)
         self.load_data(raw)
+        from hashlib import sha256
+        if Path(name).suffix.lower()==(".wcv" if self.cv else ".wslides"):
+            self.project_link=Path(name).absolute(),sha256(raw).digest()
         from .studio_recovery import clear
         clear(self)
 
@@ -367,6 +432,8 @@ class Studio(QWidget):
                 if max(im.size)>1200:raise ValueError('Zdjęcie jest za duże.')
                 im.load()
                 photo=quick.encode(im.convert('RGB'),'JPEG',quality=94)
+        self.project_link=None
+        self.timeline.clear()
         self.work.setCurrentIndex(1)
         self.editing=True
         self.templates.hide()

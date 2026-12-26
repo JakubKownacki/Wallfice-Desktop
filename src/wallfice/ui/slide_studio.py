@@ -203,10 +203,8 @@ def build(e):
     mark=QLabel()
     badge(mark,'pptx')
     r.top.addWidget(mark)
-    b('Zapisz','Save',e.save_file,'Ctrl+S',primary=True)
-    b('Zapisz jako…','SaveAs',e.export,'F12',tiny=True)
-    b('Cofnij','Undo2',e.undo,'Ctrl+Z',tiny=True)
-    b('Ponów','Redo2',lambda:e.undo(True),'Ctrl+Y',tiny=True)
+    from .edit_actions import strip_commands
+    strip_commands(e,r,e.undo,lambda:e.undo(True))
     from . import file_search
     b('Szukaj w pliku','FileSearch',lambda:file_search.open_search(e,'pptx'),'Ctrl+Shift+F',tiny=True)
     def print_slides():

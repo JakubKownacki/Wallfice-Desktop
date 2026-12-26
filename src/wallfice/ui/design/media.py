@@ -5,7 +5,8 @@ from PySide6.QtCore import QElapsedTimer
 from PySide6.QtWidgets import QInputDialog, QPushButton
 from .media_preview import Canvas, Frames, preview_sound
 from ...office import fala
-import os,re
+import os,re,json
+from ..edit_actions import Timeline,setup_project,project_buttons
 from PySide6.QtCore import Qt, QUrl, QTimer, QTemporaryDir
 from PySide6.QtGui import QDesktopServices, QColor, QPainter
 from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QFrame, QGridLayout,
@@ -325,7 +326,18 @@ class Media(QDialog):
         self.next = btn("Dalej", self.proceed, role="go")
         self.open_final = btn("Otwórz folder",self.show_folder)
         self.open_final.hide()
-        root.addLayout(row((self.status,1),self.open_final,btn("Zamknij",self.reject),self.next))
+        setup_project(self)
+        self.recording_hash=None
+        self.history=Timeline(budget=24_000_000)
+        self.history_timer=QTimer(self)
+        self.history_timer.setSingleShot(True)
+        self.history_timer.timeout.connect(self.remember_cues)
+        self.project_buttons=project_buttons(self,self.save_cues,lambda:self.save_cues(True),
+            lambda:self.restore_cues(False),lambda:self.restore_cues(True),[self.line])
+        self.project_buttons[0].setText("Zapisz napisy")
+        self.project_buttons[0].setAccessibleName("Zapisz napisy w pliku JSON")
+        self.project_buttons[0].setToolTip("Zapisz korektę napisów (JSON)    ·    Ctrl+S")
+        root.addLayout(row((self.status,1),*self.project_buttons,self.open_final,btn("Zamknij",self.reject),self.next))
         self.tabs.currentChanged.connect(self.update_buttons)
         self.dub = any(w in prompt for w in ("lektor","dubbing")) and not re.search(r"bez (?:lektor|dubbing)",prompt)
         self.summary=label("", "mini", True)
@@ -478,6 +490,9 @@ class Media(QDialog):
         elif tab==0:
             self.start_layout.insertWidget(0,self.vbox,1)
             self.vbox.show()
+        for button in self.project_buttons:
+            button.setVisible(tab!=0)
+            button.setEnabled(tab!=0 and bool(self.keys))
         self.next.setVisible(tab!=0)
         self.next.setText(("Zapisz film MP4" if self.video else "Zapisz nagranie") if tab==1 else "Zapisz w folderze…")
         if self.path:self.tick.start(20)
@@ -519,6 +534,10 @@ class Media(QDialog):
             item.setEnabled(self.video)
             if not self.video:item.setChecked(False)
         self.cut.setEnabled(self.video)
+        self.history_timer.stop()
+        self.history.clear()
+        self.recording_hash=None
+        self.project_link=None
         self.keys.clear()
         self.strip.rows=[]
         self.starts=[]
@@ -547,9 +566,14 @@ class Media(QDialog):
             return
         file=QFileDialog.getOpenFileName(self,"Otwórz korektę do wybranego nagrania",str(self.path.parent),"Transkrypcja (*.json)")[0]
         if file:
+            from hashlib import sha256
+            path=Path(file).absolute()
+            if path.stat().st_size>67_108_864:raise ValueError("Plik korekty jest za duży.")
+            digest=sha256(path.read_bytes()).digest()
             data=work(self,"Sprawdzam zgodność nagrania",lambda c,p:tracks.resume(file,self.path,self.seconds,c.is_set))
             if data:
                 self.review(*data)
+                if path.suffix.lower()==".json":self.project_link=(path,digest)
                 self.modified=False
 
     def output_plan(self,*_):
@@ -574,7 +598,50 @@ class Media(QDialog):
         if result:
             self.review(*result, selected)
 
+    def save_cues(self,choose=False):
+        from ..edit_actions import project_file
+        self.pause()
+        rows,warnings=self.checked()
+        if self.identity()!=self.stamp:
+            raise ValueError("Nagranie się zmieniło. Wybierz je ponownie.")
+        if not self.recording_hash:
+            digest=work(self,"Sprawdzam nagranie",lambda c,p:tracks.fingerprint(self.path,c.is_set))
+            if not digest:return
+            if self.identity()!=self.stamp:
+                raise ValueError("Nagranie się zmieniło. Wybierz je ponownie.")
+            self.recording_hash=digest
+        data=dict(source=self.path.name,language=self.source,duration=self.seconds,rows=rows,
+                  tracks=self.selected,sha256=self.recording_hash,review=warnings)
+        link=project_file(self,self.project_link,"Napisy",".json",json.dumps(data,ensure_ascii=False).encode(),
+                          choose,limit=67_108_864)
+        if link:
+            self.project_link=link
+            self.modified=False
+            self.status.setText("Zapisano tekst, czasy i pozycje · "+link[0].name)
+        else:self.status.setText("Anulowano zapis napisów.")
+
+    def remember_cues(self):
+        self.history_timer.stop()
+        if self.strip.rows:
+            raw=json.dumps(self.strip.rows,ensure_ascii=False).encode()
+            self.history.record(raw,len(raw))
+
+    def restore_cues(self,redo):
+        row=max(0,self.table.currentRow())
+        def restore(raw):
+            rows=json.loads(raw)
+            self.populate(rows,min(row,len(rows)-1),replay=True)
+        if not self.strip.rows and not redo and self.history.index>=0:
+            restore(self.history.entries[self.history.index][0])
+            return
+        self.remember_cues()
+        if not self.history.move(redo,restore):
+            self.status.setText("Brak zmian do ponowienia." if redo else "Brak zmian do cofnięcia.")
+
     def review(self, source, rows, selected):
+        self.history_timer.stop()
+        self.history.clear()
+        self.project_link=None
         self.pause()
         self.active=-1
         self.voice_cache=None
@@ -602,7 +669,8 @@ class Media(QDialog):
         self.tabs.setCurrentIndex(1)
         self.populate(rows)
 
-    def populate(self, rows, active=0):
+    def populate(self, rows, active=0, replay=False):
+        if self.history_timer.isActive() and not replay:self.remember_cues()
         self.pause()
         self.table.blockSignals(True)
         self.table.clearContents()
@@ -628,6 +696,8 @@ class Media(QDialog):
         self.table.setCurrentCell(active,2+self.preview.currentIndex())
         self.table.blockSignals(False)
         self.updated()
+        self.history_timer.stop()
+        if not replay:self.remember_cues()
         self.seek_row()
 
     def read(self):
@@ -650,6 +720,7 @@ class Media(QDialog):
         try:
             rows, warnings = self.checked()
             self.strip.rows=rows
+            self.history_timer.start(350)
             self.starts=[r["a"] for r in rows]
             self.strip.update()
             self.status.setText(("Sprawdź tempo czytania w wierszach "+", ".join(warnings[:6])) if warnings else
@@ -724,7 +795,28 @@ class Media(QDialog):
         i=self.table.currentRow()
         if i>=0:
             item=self.table.item(i,2+self.preview.currentIndex())
-            if item:item.setText(text)
+            if not item:return
+            # The editor changes only text. Previously checked neighbouring timestamps
+            # cannot change here. Validate the whole table again on save/export.
+            if i>=len(self.strip.rows):
+                item.setText(text)
+                return
+            cue=dict(self.strip.rows[i])
+            key=self.preview.currentData()
+            cue[key]=text.strip()
+            try:
+                warnings=tracks.validate([cue],self.keys,self.slider.maximum())
+            except ValueError:
+                item.setText(text)
+                return
+            from PySide6.QtCore import QSignalBlocker
+            with QSignalBlocker(self.table):item.setText(text)
+            self.strip.rows[i]=cue
+            self.modified=True
+            self.voice_cache=None
+            self.history_timer.start(350)
+            self.status.setText(("Sprawdź tempo czytania · " if warnings else "Edycja napisu · ")+str(i+1))
+            self.tick.start(35)
 
     def add_caption(self):
         self.pause()
@@ -754,6 +846,7 @@ class Media(QDialog):
 
     def reset_positions(self,*_):
         if not self.keys:return
+        self.remember_cues()
         self.table.blockSignals(True)
         for i in range(self.table.rowCount()):
             self.table.item(i,0).setData(Qt.UserRole,None)
@@ -764,7 +857,9 @@ class Media(QDialog):
         if not 0<=self.active<len(self.strip.rows):return
         self.pause()
         pos=[round(x,5),round(y,5)]
+        if not self.strip.rows[self.active].get("xy"):self.remember_cues()
         self.strip.rows[self.active]["xy"]=pos
+        self.history_timer.start(350)
         self.table.blockSignals(True)
         self.table.item(self.active,0).setData(Qt.UserRole,pos)
         self.table.blockSignals(False)

@@ -141,10 +141,8 @@ def build(e):
     mark=QLabel()
     badge(mark,'pdf')
     r.top.addWidget(mark)
-    b('Zapisz','Save',e.save_file,'Ctrl+S',primary=True)
-    b('Zapisz jako…','SaveAs',e.export,'F12',tiny=True)
-    b('Cofnij','Undo2',lambda:e.history(False),'Ctrl+Z',tiny=True)
-    b('Ponów','Redo2',lambda:e.history(True),'Ctrl+Y',tiny=True)
+    from .edit_actions import strip_commands
+    strip_commands(e,r,lambda:e.history(False),lambda:e.history(True))
     from . import file_search
     b('Szukaj w pliku','FileSearch',lambda:file_search.open_search(e,'pdf'),'Ctrl+Shift+F',tiny=True)
     r.title()

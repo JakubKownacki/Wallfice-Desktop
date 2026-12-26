@@ -114,7 +114,7 @@ class Ribbon(QTabWidget):
         self.group('Zapisywanie')
         self.button('Zapisz',editor.save_file,'Ctrl+S',icon='Save')
         self.second()
-        self.button('Zapisz jako…',editor.download,'F12',icon='SaveAs')
+        self.button('Zapisz jako…',editor.download,'Ctrl+Shift+S / F12',icon='SaveAs')
         self.group('Drukowanie')
         self.button('Drukuj…',lambda:sheet_print.print_dialog(editor),icon='Printer')
         self.button('Podgląd wydruku',lambda:sheet_print.print_dialog(editor,True),icon='FileSearch')
@@ -242,7 +242,7 @@ class Ribbon(QTabWidget):
         self.shortcut('Ctrl+1',lambda:extra.formats(editor))
         self.shortcut('Ctrl+Shift+V',lambda:extra.paste(editor,'values'))
         self.last_query='' 
-        for key,act in [('Ctrl+P',lambda:sheet_print.print_dialog(editor)),('Ctrl+S',editor.save_file),('F12',editor.download),('Ctrl+Shift+S',editor.download),('Ctrl+O',editor.open_file),('Ctrl+N',editor.new),('Ctrl+G',self.go_to),('Ctrl+F',self.find),('Ctrl+H',lambda:cmd.replace_text(editor)),('F3',lambda:self.find(True)),('Alt+=',self.sum),('Ctrl+D',lambda:self.fill(True)),('Ctrl+R',lambda:self.fill(False))]:
+        for key,act in [('Ctrl+P',lambda:sheet_print.print_dialog(editor)),('Ctrl+O',editor.open_file),('Ctrl+N',editor.new),('Ctrl+G',self.go_to),('Ctrl+F',self.find),('Ctrl+H',lambda:cmd.replace_text(editor)),('F3',lambda:self.find(True)),('Alt+=',self.sum),('Ctrl+D',lambda:self.fill(True)),('Ctrl+R',lambda:self.fill(False))]:
             self.shortcut(key,act)
         self.setCurrentIndex(1)
 

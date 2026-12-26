@@ -77,11 +77,7 @@ def preview(item):
 
 def studio(start, item, source=""):
     from .atelier import Studio
-    win = start.open_window(object(),lambda:Studio(start, item.kind=="cv", source))
-    win.begin(False)
-    win.theme.setCurrentText(item.theme)
-    win.fill(item.data.copy())
-    win.dirty=True
+    win = start.open_window(object(),lambda:Studio(start, item.kind=="cv", source,initial=item))
     return win
 
 
@@ -130,7 +126,11 @@ class Library(QDialog):
         layout.addWidget(side)
         right=QVBoxLayout()
         layout.addLayout(right,1)
+        from collections import OrderedDict
+        self.cache=OrderedDict()
+        self.cache_bytes=0
         self.entries=list(templates.items())
+        self.search_index=[(x,clean(x.group+" "+x.title+" "+str(x.data))) for x in self.entries]
         self.filter=QComboBox()
         self.filter.setAccessibleName("Rodzaj szablonu")
         self.filter.addItems(["Wszystkie kategorie",*dict.fromkeys(x.group for x in self.entries)])
@@ -181,10 +181,10 @@ class Library(QDialog):
         self.search()
 
     def search(self):
-        q=clean(self.query.text()).strip()
-        self.matches=[x for x in self.entries if
-                      (not self.filter.currentIndex() or self.filter.currentText()==x.group) and
-                      all(part in clean(x.group+" "+x.title+" "+str(x.data)) for part in q.split())]
+        words=clean(self.query.text()).split()
+        group=self.filter.currentText() if self.filter.currentIndex() else None
+        self.matches=[x for x,tokens in self.search_index
+                      if (not group or group==x.group) and all(part in tokens for part in words)]
         self.total.setText(f"Wyniki    {len(self.matches)} / {len(self.entries)}")
         with QSignalBlocker(self.list):
             self.list.clear()
@@ -202,11 +202,27 @@ class Library(QDialog):
         self.name.setText(self.chosen.title if self.chosen else "Brak wyników")
         self.hint.setText("Przygotowuję podgląd…" if self.chosen else "Zmień kategorię lub skróć wyszukiwanie.")
         if self.chosen:
-            self.timer.start(85)
+            if (self.chosen.group,self.chosen.title) in self.cache:
+                self.render()
+            else:
+                self.timer.start(85)
 
     def render(self):
         try:
-            self.pix=preview(self.chosen)
+            if self.chosen is None:
+                return
+            key=self.chosen.group,self.chosen.title
+            if key not in self.cache:
+                self.pix=preview(self.chosen)
+                size=self.pix.width()*self.pix.height()*self.pix.depth()//8
+                if size<=24*1024**2:
+                    while self.cache and self.cache_bytes+size>24*1024**2:
+                        self.cache_bytes-=self.cache.popitem(last=False)[1][1]
+                    self.cache[key]=(self.pix,size)
+                    self.cache_bytes+=size
+            else:
+                self.pix=self.cache[key][0]
+                self.cache.move_to_end(key)
             self.fit()
             self.apply.setEnabled(True)
             self.hint.setText(self.chosen.group+"   ·   "+{

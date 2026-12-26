@@ -281,9 +281,11 @@ class SheetEditor(QDialog):
         bar.addWidget(self.title,1)
         self.save_button=self.button(bar,'Zapisz',self.save_file)
         self.save_button.setObjectName('saveLocal')
+        self.download_button = self.button(bar,'Zapisz jako…',self.download)
         self.back = self.button(bar, 'Cofnij', lambda: self.history(False))
         self.forward = self.button(bar, 'Ponów', lambda: self.history(True))
-        self.download_button = self.button(bar,'Zapisz jako…',self.download)
+        from .edit_actions import bind
+        bind(self,dict(save=self.save_button,save_as=self.download_button,undo=self.back,redo=self.forward))
         from .word_icons import glyph
         for button,icon in [(self.save_button,'Save'),(self.back,'Undo2'),(self.forward,'Redo2'),(self.download_button,'SaveAs')]:
             button.setIcon(glyph(icon,'#18593f'))
@@ -522,6 +524,7 @@ class SheetEditor(QDialog):
         return True
 
     def history(self, redo):
+        self.finish_cell()
         self.commit_bar()
         active = self.current()[1]
         previous = set(self.book.sheets)

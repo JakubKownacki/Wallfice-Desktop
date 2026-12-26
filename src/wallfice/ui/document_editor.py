@@ -54,6 +54,9 @@ class Editor(QDialog):
         self.outer.addWidget(self.status)
         self.current_index=-1
         self.build()
+        if kind=="docx":
+            from .edit_actions import bind
+            bind(self,self.edit_actions,[self.edit])
         self.refresh()
         self.list.currentRowChanged.connect(lambda index:self.safe(lambda:self.navigation_selected(index) if kind=="docx" else self.select(index)))
 
@@ -105,6 +108,9 @@ class Editor(QDialog):
 
     def history(self,redo):
         self.commit()
+        if not (self.draft.redo_stack if redo else self.draft.undo_stack):
+            self.status.setText("Brak zmian do ponowienia." if redo else "Brak zmian do cofnięcia.")
+            return
         self.draft.history(redo)
         self.refresh(self.current_index)
 
@@ -137,11 +143,11 @@ class Editor(QDialog):
 
     def save_file(self):
         from .word_save import save
-        save(self)
+        return save(self)
 
     def export(self):
         from .word_save import save
-        save(self, choose=True)
+        return save(self, choose=True)
 
     def done(self,result):
         if getattr(self,"tabhost",None):
