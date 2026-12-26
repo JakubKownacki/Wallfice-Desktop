@@ -1,0 +1,29 @@
+﻿Pakiet,Wersja,SHA-256 paczki zgodny z tools/wheels.txt,Pliki ze spisu,Informacje licencyjne w dist-info (liczba plików według ścieżki),Deklaracja dostawcy (skrót)
+av,19.1.0,08f65c244f6101d295d0562d7fccec842322c6835559054408d5a07a47b85bd7,101,2,BSD-3-Clause
+cffi,2.1.1,1aa5645c30469b09530c4ebca77ebf8f17618293c58f8549cb1a543a50236e7d,31,1,MIT-0
+charset-normalizer,3.5.3,cb18428af7399e0a6f7e3b45f110d57a1a47cf07fd4b3ce50e2366d99a38959a,21,1,MIT
+cryptography,51.0.1,4cff43c6fde29acf0466adca952a9be5832e08fc4486d2e2bc500578b15c4854,121,3,Apache-2.0 OR BSD-3-Clause
+ctranslate2,4.9.3,09aa8b2d1f910c7653496a4e1ab4b4f7ffa9b882715b3d41497db241b6389e43,36,0,MIT
+et_xmlfile,2.0.0,7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa,10,2,MIT
+lameenc,1.9.0,1cfc5fd2843ad464e24fbb96990c3ac1bd02dd989957e75038c47ae4ff438650,6,1,LGPL-3.0-or-later
+lxml,6.2.1,312dcab1b25318de631490c7ba849bf4fcaa93715a3f79ac1ef05c4f2835a368,178,2,BSD-3-Clause
+numpy,2.3.5,00dc4e846108a382c5869e77c6ed514394bdeb3403461d25a829711041217d5b,429,1,"Copyright (c) 2005-2025, NumPy Developers. All rights reserved. Redistribution and use in source and binary forms, with "
+openpyxl,3.1.5,5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2,195,1,MIT
+pdfminer.six,20251230,9ff2e3466a7dfc6de6fd779478850b6b7c2d9e9405aa2a5869376a822771f485,187,1,MIT
+pdfplumber,0.11.9,33ec5580959ba524e9100138746e090879504c42955df1b8a997604dd326c443,27,1,MIT License
+pillow,13.0.0,9dda0788a9932776a75d8bcc020076edc308ce2508b51f6739a45e3158b3fc42,117,1,MIT-CMU
+pillow_heif,1.9.0,82ac7e36788841a933b63ce5621d6cb20631b3e6d82df8a7f934f5271f3a1610,26,2,BSD-3-Clause
+pycparser,3.12,a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e,13,1,BSD-3-Clause
+pypdf,7.4.2,50c057d2928b337757944aff50d9da4f72666381f9f94f3684f490f1380bd3f7,65,1,BSD-3-Clause
+pypdfium2,5.13.0,47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb,72,19,"BSD-3-Clause, Apache-2.0, dependency licenses"
+PySide6_Essentials,6.12.1,b5b31abbf2d5c64e8b756d81b198744ef62b0a3c47f0e33ca87523fdd369a9ea,50,1,LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+python-docx,1.2.0,3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7,124,1,MIT
+python-pptx,1.0.2,160838e0b8565a8b1f67947675886e9fea18aa5e795db7ae531606d68e785cba,115,1,MIT
+pywhispercpp,1.5.1,d1d31e95972416a089769db2c8db9661c639a1c8be4ecdd97f0712d9e8e77b08,26,1,MIT
+PyYAML,6.0.4,0a3a351f04dc124f9357512bdb80ac37cd1750cf1371da33e7cbb96d80ac865f,24,1,MIT
+sentencepiece,0.2.3,84e9def430ca8cc848b84adb304ffb77bff151cfc7dc66eb881f0385258f536b,19,0,Apache-2.0
+shiboken6,6.12.1,2f1946526681a6b18c5cb9bc3dd40c30d1eb1e074d5ae092ab05ecdd9b50b8ff,24,1,LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+spylls,0.1.7,0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776,24,1,UNKNOWN
+tesserocr,2.13.0,980236d904b58f10b4251a015d0262968e1cb51aeb00e47c608e666c32ab4027,73,37,MIT
+typing_extensions,4.16.0,481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8,5,1,PSF-2.0
+xlsxwriter,3.2.9,9a5db42bc5dff014806c58a20b9eae7322a134abb6fce3c92c181bfb275ec5b3,47,1,BSD-2-Clause

@@ -1,0 +1,17 @@
+﻿Zadanie,System,Wynik,Testy unittest w dzienniku,Przebiegi Piper PL,Potwierdzenie Qwen na CPU,Potwierdzenie CV i slajdów z Qwen,Dziennik GitHub Actions
+build,Ubuntu 24.04,success,16,0,0,0,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160548663279
+upgrade (4),Windows Server 2022,success,0,0,0,0,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160550132837
+upgrade (7),Windows Server 2022,success,0,0,0,0,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160550132897
+"install (windows-11-arm, web, 1)",Microsoft Windows 11 Enterprise 26200 on ARM64,success,83,0,1,1,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160550133016
+"install (windows-11-arm, usb, 1)",Microsoft Windows 11 Enterprise 26200 on ARM64,success,83,0,1,1,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160550133026
+"install (windows-11-arm, usb, 2)",Microsoft Windows 11 Enterprise 26200 on ARM64,success,83,0,1,1,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160550133037
+"install (windows-11-arm, portable, 1)",Microsoft Windows 11 Enterprise 26200 on ARM64,success,0,2,0,0,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160550133049
+"install (windows-11-arm, web, 2)",Microsoft Windows 11 Enterprise 26200 on ARM64,success,83,0,1,1,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160550133056
+"install (windows-11-arm, portable, 2)",Microsoft Windows 11 Enterprise 26200 on ARM64,success,0,2,0,0,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160550133065
+"install (windows-2022, usb, 2)",Microsoft Windows Server 2022 Datacenter 20348 on AMD64,success,83,0,1,1,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160550133069
+"install (windows-2022, web, 2)",Microsoft Windows Server 2022 Datacenter 20348 on AMD64,success,83,0,1,1,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160550133136
+"install (windows-2022, portable, 1)",Microsoft Windows Server 2022 Datacenter 20348 on AMD64,success,0,2,0,0,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160550133159
+"install (windows-2022, usb, 1)",Microsoft Windows Server 2022 Datacenter 20348 on AMD64,success,83,0,1,1,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160550133169
+"install (windows-11-arm, silent, 1)",Microsoft Windows 11 Enterprise 26200 on ARM64,success,83,0,0,0,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160550133171
+"install (windows-2022, web, 1)",Microsoft Windows Server 2022 Datacenter 20348 on AMD64,success,83,0,1,1,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160550133183
+"install (windows-2022, portable, 2)",Microsoft Windows Server 2022 Datacenter 20348 on AMD64,success,0,2,0,0,https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/job/160550133280
