@@ -253,3 +253,11 @@ footer b { margin-right: auto }
   .intro .notice { font-size: .8rem }
   footer .wrap { gap: 14px 18px }
 }
+
+/* ZIP verification sits on the dark installation panel. */
+#zip-check { margin-top: .9rem; border-color: #365669 }
+#zip-check summary, #zip-check summary::after { color: #8ce5dc }
+#zip-check summary { padding: .8rem 0; font-size: 1rem }
+#zip-check summary:hover { color: white }
+#zip-check input { max-width: 100%; margin: .6rem 0; color: white }
+#zip-check [role=status] { font-weight: 600 }

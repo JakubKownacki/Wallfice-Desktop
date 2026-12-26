@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://jakubkownacki.github.io/Wallfice-Desktop/spot/Wallfice-3.0.0.png">
 <link rel="icon" href="site/wallfice.png">
 <link rel="apple-touch-icon" href="site/wallfice.png">
-<link rel="stylesheet" href="site/wallfice.css?site1">
+<link rel="stylesheet" href="site/wallfice.css?public2">
 <link rel="stylesheet" href="site/poradniki.css?v=1">
 <link rel="preload" as="image" href="spot/Wallfice-3.0.0.webp" fetchpriority="high">
 <script type="application/ld+json">
@@ -51,7 +51,7 @@
   }
 }
 </script>
-<script defer src="site/wallfice.js?downloads1"></script>
+<script defer src="site/wallfice.js?public2"></script>
 </head>
 <body>
 <a class="skip" href="#pobierz">Przejdź do pobierania</a>
@@ -65,7 +65,7 @@
   <a href="#katalog">Katalog narzędzi</a>
   <a href="#pytania">Pytania</a>
 </div>
-<a class="top" href="#instalacja"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Pobierz</a>
+<a class="top" href="https://nightly.link/JakubKownacki/Wallfice-Desktop/actions/runs/51951054015/Wallfice-30011-web-test-unsigned.zip" referrerpolicy="no-referrer" aria-describedby="installer-info"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Pobierz</a>
 </nav></header>
 <main>
 <section id="pobierz" class="hero"><div class="wrap split">
@@ -73,12 +73,12 @@
 <h1><span class="tag">Wallfice</span> Polskie biuro<br> <em>na Windows.</em></h1>
 <p>Bezpłatny pakiet biurowy z lokalną AI. Twórz dokumenty, arkusze i prezentacje. Edytuj pliki PDF. Dodawaj napisy i głos lektora do filmów. Pracuj bez konta, także offline.</p>
 <div class="downloads" id="download-options">
-  <a class="button" href="#instalacja" aria-describedby="installer-info"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Pobierz na Windows</a>
-  <small id="installer-info">Windows x64 · ZIP 22,6 MB · konto GitHub</small>
-  <a class="button alt" href="#usb" aria-describedby="offline-info"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9V3h8v6M10.5 6v.4M13.5 6v.4M6 9h12v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2ZM10 17h4"/></svg>Przygotuj zestaw offline</a>
-  <small id="offline-info">ZIP 510 MB · 5 GB na pendrivie · konto GitHub</small>
+  <a class="button" href="https://nightly.link/JakubKownacki/Wallfice-Desktop/actions/runs/51951054015/Wallfice-30011-web-test-unsigned.zip" referrerpolicy="no-referrer" aria-describedby="installer-info"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Pobierz na Windows</a>
+  <small id="installer-info">Windows x64 · ZIP 22,6 MB · bez logowania</small>
+  <a class="button alt" href="https://nightly.link/JakubKownacki/Wallfice-Desktop/actions/runs/51951054015/Wallfice-30011-USB-preparation-test-unsigned.zip" referrerpolicy="no-referrer" aria-describedby="offline-info"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9V3h8v6M10.5 6v.4M13.5 6v.4M6 9h12v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2ZM10 17h4"/></svg>Pobierz zestaw USB</a>
+  <small id="offline-info">ZIP 510 MB · 5 GB na pendrivie · bez logowania</small>
 </div>
-<p class="notice">Kompilacja testowa bez podpisu · <a href="#instalacja">Jak zainstalować?</a></p>
+<p class="notice">Test bez podpisu · Nightly.link · <a href="#instalacja">Jak zainstalować?</a></p>
 </div>
 <figure id="film">
 <p hidden id="film-summary">W rytm muzyki pojawiają się cztery edytory, wyszukiwanie narzędzi mimo literówki i kalendarz, który proponuje wolną godzinę. Kolejne sceny pokazują napisy w dwóch językach, odzyskiwanie plików z Kosza oraz pracę z lokalną AI.</p>
@@ -200,26 +200,30 @@ Twoja przeglądarka nie obsługuje tego formatu wideo.
 <p>Po awarii edytora zajrzyj do szkiców i wcześniejszych wersji. Jeśli plik został usunięty, wybierz <strong>Odzyskaj pliki</strong> i przeszukaj Kosz lub obraz nośnika.</p>
 <p>Przy zachowanych wpisach FAT16, FAT32 lub exFAT możesz znaleźć dawny folder. Opcja <strong>Odbuduj kopię</strong> pomaga przy niektórych uszkodzeniach DOCX, XLSX, PPTX i ZIP.</p>
 <p class="warning">Przestań używać nośnika źródłowego. Obraz i wyniki zapisz na innym dysku fizycznym. Odzyskanie danych nie zawsze jest możliwe.</p>
-<a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/41a8f39b462b9ddc694c705079fcc596e8740e3b/docs/Instrukcja.md#kiedy-plik-zniknął">Zobacz instrukcję odzyskiwania</a></div>
+<a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/4b283a5a95c47c4c840eb77147a84180b174f413/docs/Instrukcja.md#kiedy-plik-zniknął">Zobacz instrukcję odzyskiwania</a></div>
 </section>
 <section class="deep" id="instalacja"><div class="wrap area">
 <span class="tag">Windows x64</span><h2>Jak zainstalować Wallfice?</h2>
-<div id="packages" data-until="2027-01-09T09:25:00Z">
-<p><strong>Pobranie wymaga konta GitHub.</strong> Bez logowania GitHub może wyświetlić błąd 404. Wszystkie paczki zawierają tę samą kompilację testową bez podpisu cyfrowego. Pliki są dostępne do <time datetime="2027-01-09T09:25:00Z">9 stycznia 2027, godz. 10:25 czasu polskiego</time>. Zostaw włączoną ochronę systemu i pracuj na kopiach dokumentów.</p>
+<div id="packages" data-until="2027-01-09T13:03:22Z">
+<p><strong>Bez konta i bez opłat.</strong> Nightly.link przekieruje Cię do paczki z GitHub Actions. Wszystkie paczki zawierają tę samą kompilację testową bez podpisu cyfrowego. Pliki są dostępne do <time datetime="2027-01-09T13:03:22Z">9 stycznia 2027, godz. 14:03 czasu polskiego</time>. Zostaw włączoną ochronę systemu i pracuj na kopiach dokumentów.</p>
 <div class="columns"><div><h3>Instalacja przez internet</h3><ol>
-<li><a href="https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/artifacts/17903544407">Pobierz instalator (ZIP, 22,6 MB)</a> · <a aria-label="Zaloguj się i pobierz instalator z GitHuba" href="https://github.com/login?return_to=%2FJakubKownacki%2FWallfice-Desktop%2Factions%2Fruns%2F51927471296%2Fartifacts%2F17903544407">Zaloguj się i pobierz</a><br>Rozpakuj archiwum.</li>
+<li><a referrerpolicy="no-referrer" href="https://nightly.link/JakubKownacki/Wallfice-Desktop/actions/runs/51951054015/Wallfice-30011-web-test-unsigned.zip">Pobierz instalator (ZIP, 22,6 MB)</a><br>Rozpakuj archiwum.
+<details id="zip-check" hidden><summary>Sprawdź pobrany ZIP</summary>
+<label>Wybierz ZIP instalatora (22,6 MB). Plik pozostaje na komputerze.<br>
+<input type="file" accept=".zip" data-size="22583744" data-sha="5e509778b9124757dd1d16da0e18456b5403aa36a3f629df54e69d7a64dababf"></label>
+<div role="status"></div></details></li>
 <li>Uruchom plik z końcówką <strong>Windows-x64.exe</strong>. Wybierz, czy chcesz pobrać lokalny model AI.</li>
 <li>Przygotuj 5 GB miejsca i kliknij <strong>Instaluj</strong>. Do zakończenia instalacji potrzebujesz internetu.</li>
 </ol></div><div id="usb"><h3>Na komputerze bez internetu</h3><ol>
-<li><a href="https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/artifacts/17904581145">Pobierz zestaw USB z GitHuba (ZIP, 510 MB)</a> · <a aria-label="Zaloguj się i pobierz zestaw USB z GitHuba" href="https://github.com/login?return_to=%2FJakubKownacki%2FWallfice-Desktop%2Factions%2Fruns%2F51927471296%2Fartifacts%2F17904581145">Zaloguj się i pobierz</a><br>Rozpakuj go na komputerze z internetem.</li>
+<li><a referrerpolicy="no-referrer" href="https://nightly.link/JakubKownacki/Wallfice-Desktop/actions/runs/51951054015/Wallfice-30011-USB-preparation-test-unsigned.zip">Pobierz zestaw USB (ZIP, 510 MB)</a><br>Rozpakuj go na komputerze z internetem.</li>
 <li>Na pendrivie z 5 GB wolnego miejsca utwórz pusty folder. Skopiuj do niego tylko <strong>Wallfice-Instaluj.exe</strong> z tej paczki.</li>
 <li>Na komputerze uruchom rozpakowany kreator z końcówką <strong>USB.exe</strong>. Wskaż ten folder i pobierz pozostałe 9 części.</li>
 <li>Na komputerze docelowym przygotuj 7 GB miejsca. Uruchom <strong>Wallfice-Instaluj.exe</strong> z pendrive’a. Zostaw obok wszystkie części.</li>
 </ol></div></div>
-<p id="przenosna"><strong>Bez instalacji.</strong> <a href="https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/artifacts/17904486643">Pobierz paczkę przenośną z GitHuba (ZIP, 500,5 MB)</a> · <a aria-label="Zaloguj się i pobierz paczkę przenośną z GitHuba" href="https://github.com/login?return_to=%2FJakubKownacki%2FWallfice-Desktop%2Factions%2Fruns%2F51927471296%2Fartifacts%2F17904486643">Zaloguj się i pobierz</a><br>Rozpakuj pobrany ZIP, a potem archiwum ZIP ze środka. Otwórz <strong>Wallfice.exe</strong> w rozpakowanym folderze. Model AI pobierzesz osobno.</p>
+<p id="przenosna"><strong>Bez instalacji.</strong> <a referrerpolicy="no-referrer" href="https://nightly.link/JakubKownacki/Wallfice-Desktop/actions/runs/51951054015/Wallfice-30011-portable-test-unsigned.zip">Pobierz paczkę przenośną (ZIP, 500,5 MB)</a><br>Rozpakuj pobrany ZIP, a potem archiwum ZIP ze środka. Otwórz <strong>Wallfice.exe</strong> w rozpakowanym folderze. Model AI pobierzesz osobno.</p>
 </div>
-<p id="unavailable" hidden>Termin pobierania paczek testowych minął. Nadal możesz <a href="https://github.com/JakubKownacki/Wallfice-Desktop/tree/41a8f39b462b9ddc694c705079fcc596e8740e3b">zobaczyć kod tej kompilacji</a>.</p>
-<p><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/41a8f39b462b9ddc694c705079fcc596e8740e3b/docs/odbior/30011.md">Wyniki testów, ograniczenia i sumy SHA-256</a> · <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/41a8f39b462b9ddc694c705079fcc596e8740e3b/docs/Instrukcja.md">Instrukcja Wallfice</a></p>
+<p id="unavailable" hidden>Termin pobierania paczek testowych minął. Nadal możesz <a href="https://github.com/JakubKownacki/Wallfice-Desktop/tree/4b283a5a95c47c4c840eb77147a84180b174f413">zobaczyć kod tej kompilacji</a>.</p>
+<p><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-4b283a5.md">Testy, ograniczenia i sumy SHA-256</a> · <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/4b283a5a95c47c4c840eb77147a84180b174f413/docs/Instrukcja.md">Instrukcja Wallfice</a></p>
 </div></section>
 <section class="wrap area" id="katalog">
 <span class="tag">7 kategorii · Wallfice</span><h2>119 narzędzi w jednym miejscu</h2>
@@ -364,11 +368,11 @@ Twoja przeglądarka nie obsługuje tego formatu wideo.
 <div class="wrap area faq">
   <div><span class="tag">Pytania i odpowiedzi</span><h2>Zanim pobierzesz</h2>
     <p>Potrzebujesz pomocy z programem?</p>
-    <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/41a8f39b462b9ddc694c705079fcc596e8740e3b/docs/Instrukcja.md">Przeczytaj instrukcję Wallfice</a>
+    <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/4b283a5a95c47c4c840eb77147a84180b174f413/docs/Instrukcja.md">Przeczytaj instrukcję Wallfice</a>
   </div>
   <div>
     <details><summary>Czy Wallfice jest darmowy?</summary>
-      <p>Tak. Wallfice jest bezpłatny. Konto GitHub służy do pobrania paczki testowej. W programie możesz pracować bez logowania. <a href="https://github.com/JakubKownacki/Wallfice-Desktop/tree/41a8f39b462b9ddc694c705079fcc596e8740e3b">Kod źródłowy</a> jest dostępny na GitHubie.</p></details>
+      <p>Tak. Wallfice jest bezpłatny. Zarówno pobieranie, jak i praca z dokumentami są dostępne bez logowania. <a href="https://github.com/JakubKownacki/Wallfice-Desktop/tree/4b283a5a95c47c4c840eb77147a84180b174f413">Kod źródłowy</a> jest dostępny na GitHubie.</p></details>
     <details><summary>Czy mogę pracować bez internetu i bez AI?</summary>
       <p>Tak. Po instalacji edytory działają lokalnie. Podczas instalacji możesz pominąć pobieranie modelu AI. Na komputer bez internetu przenieś <a href="#instalacja">gotowy zestaw offline</a>. Funkcje sieciowe, takie jak synchronizacja poczty, wymagają połączenia.</p></details>
     <details><summary>Jakie pliki mogę otworzyć?</summary>
@@ -376,11 +380,11 @@ Twoja przeglądarka nie obsługuje tego formatu wideo.
     <details id="portable-help"><summary>Czy mogę wypróbować program bez instalacji?</summary>
       <p>Tak. W sekcji <a href="#przenosna">Bez instalacji</a> znajdziesz instrukcję uruchomienia z folderu. Ustawienia i historia są zapisywane w profilu użytkownika.</p></details>
     <details><summary>Co warto wiedzieć przed instalacją?</summary>
-      <p>Trwają testy Wallfice. Pliki EXE nie mają podpisu cyfrowego. Pozostaw włączoną ochronę systemu, zrób kopię dokumentów i sprawdź <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/41a8f39b462b9ddc694c705079fcc596e8740e3b/docs/odbior/30011.md">wyniki testów oraz znane ograniczenia</a>.</p></details>
+      <p>Trwają testy Wallfice. Pliki EXE nie mają podpisu cyfrowego. Pozostaw włączoną ochronę systemu, zrób kopię dokumentów i sprawdź <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-4b283a5.md">wyniki testów oraz znane ograniczenia</a>.</p></details>
   </div>
 </div></section>
 </main>
 <dialog id="zoom" aria-label="Powiększony zrzut ekranu"><form method="dialog"><button autofocus>Zamknij</button></form><img alt="" tabindex="0" role="button" aria-label="Zmień powiększenie obrazu" aria-pressed="false"></dialog>
-<footer><div class="wrap"><b>Wallfice</b><a href="#pobierz">Wróć do pobierania ↑</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/41a8f39b462b9ddc694c705079fcc596e8740e3b/docs/Instrukcja.md">Instrukcja</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/41a8f39b462b9ddc694c705079fcc596e8740e3b/docs/PRIVACY.md">Prywatność</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/issues">Zgłoś błąd</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop">GitHub</a></div></footer>
+<footer><div class="wrap"><b>Wallfice</b><a href="#pobierz">Wróć do pobierania ↑</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/4b283a5a95c47c4c840eb77147a84180b174f413/docs/Instrukcja.md">Instrukcja</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/4b283a5a95c47c4c840eb77147a84180b174f413/docs/PRIVACY.md">Prywatność</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/issues">Zgłoś błąd</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop">GitHub</a></div></footer>
 <!--usb-manifest--><script src="site/usb.js"></script>
 </body></html>

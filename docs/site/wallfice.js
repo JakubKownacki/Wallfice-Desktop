@@ -235,6 +235,8 @@ function initDownloads() {
     document.getElementById('unavailable').hidden = false;
     document.getElementById('download-options').hidden = true;
     document.querySelector('.intro .notice').textContent = 'Pobieranie paczek testowych zakończone.';
+    document.querySelector('header .top').href = '#instalacja';
+    document.querySelector('header .top').removeAttribute('aria-describedby');
     document.querySelector('header .top').textContent = 'Dostępność';
     document.querySelector('#instalacja h2').textContent = 'Dostępność Wallfice';
     document.getElementById('portable-help').hidden = true;
@@ -246,6 +248,33 @@ function initDownloads() {
     }
   }
   checkExpiry();
+  const panel = document.getElementById('zip-check');
+  if (!panel || !window.crypto?.subtle) return;
+  const picker = panel.querySelector('input');
+  const status = panel.querySelector('[role=status]');
+  panel.hidden = false;
+  picker.addEventListener('change', async () => {
+    const file = picker.files[0];
+    status.textContent = '';
+    if (!file) return;
+    if (file.size !== Number(picker.dataset.size)) {
+      status.textContent = 'Inny rozmiar. Wskaż oryginalny ZIP instalatora, a nie plik EXE.';
+      return;
+    }
+    status.textContent = 'Sprawdzam plik…';
+    picker.disabled = true;
+    try {
+      const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+      status.textContent = hex === picker.dataset.sha
+        ? 'Plik jest zgodny z paczką testową GitHub Actions. Instalator nie ma podpisu wydawcy.'
+        : 'Suma SHA-256 jest inna. Nie uruchamiaj tego pliku.';
+    } catch {
+      status.textContent = 'Nie udało się odczytać pliku. Sprawdź sumę SHA-256 ręcznie.';
+    } finally {
+      picker.disabled = false;
+    }
+  });
 }
 
 initDownloads();
