@@ -60,7 +60,7 @@ def settings(parent,office):
     tray=QCheckBox("Po zamknięciu okna tego projektu kontynuuj pracę w zasobniku systemowym")
     tray.setChecked(hub.get(store,p,"tray")=="1")
     box.addWidget(tray)
-    box.addWidget(label("Blokuje połączenia sieciowe modułów Pythona poza tym komputerem. Osobne programy i dyski sieciowe mają własne ustawienia."))
+    box.addWidget(label("Blokuje połączenia sieciowe modułów Pythona poza tym komputerem. Możesz osobno zezwolić na pobranie modelu lub głosu. Osobne programy i dyski sieciowe mają własne ustawienia."))
     box.addWidget(label("Zaznacz źródła dla analizy AI w tle, podpowiedzi pocztowych i zapytań do modelu o projekt. Zmiana pozostawia wcześniejsze wyniki, raporty i ręczne operacje w edytorach."))
     box.addWidget(label("Po lewej źródła dla AI. Po prawej źródła dla poleceń tworzących raporty, arkusze, prezentacje i oferty."))
     line=QHBoxLayout()

@@ -1,6 +1,8 @@
 # Privacy and system changes
 
-Build 3.0.0.10 does not include publisher Google sign-in. Local EML import works independently. Saving an app password requires opting in. Disconnecting an account does not remove earlier project copies or backups. Reply export creates a local draft.
+Build 3.0.0.11 does not include publisher Google sign-in. Local EML import works independently. Saving an app password requires opting in. Disconnecting an account does not remove earlier project copies or backups. Reply export creates a local draft.
+
+Optional local voices require explicit consent for downloads from PyPI, Hugging Face and their delivery networks, including a one-time exception when offline. Providers receive the IP address and requested package names. No caption text or recordings are sent. Close the app and remove the models/piper subdirectory under the data directory to remove these files.
 
 Commands and selected attachments are processed locally. Files are saved under Documents / Wallfice, which may be synced by your operating system.
 

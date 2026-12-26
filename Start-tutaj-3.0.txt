@@ -1,4 +1,4 @@
-Wallfice 1.0 • kompilacja Windows 3.0.0.10 • test bez podpisu • x64
+Wallfice 1.0 • kompilacja Windows 3.0.0.11 • test bez podpisu • x64
 
 Naciśnij Ctrl+K, aby otworzyć Asystenta, lub wpisz zadanie na pulpicie.
 W prezentacji wklej tytuł i notatki w osobnych wierszach, po czym wybierz

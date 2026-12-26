@@ -1,4 +1,4 @@
-# Wallfice 3.0.0.10 · test bez podpisu · Instrukcja
+# Wallfice 3.0.0.11 · test bez podpisu · Instrukcja
 
 [Pobierz program](../README.md) · [27 zrzutów ekranu](Galeria.md) · [Katalog narzędzi](Funkcje.md) · [Wyniki i ograniczenia](RELEASE.md)
 
@@ -181,6 +181,12 @@ To niepodpisany pakiet do testów. Nie ukończono weryfikacji na czystych Window
 3. Kliknij obraz, aby odtwarzać lub zatrzymać film. Wybierz wypowiedź na osi albo w tabeli i popraw tekst obok obrazu. Przeciągnij napis w kadrze. Przesunięcie całego paska na osi zmienia czas wypowiedzi i głosu, a pociągnięcie za koniec paska skraca go lub wydłuża. Sąsiednie wypowiedzi nie mogą na siebie nachodzić.
 4. Włącz **Napisy na filmie**, **Lektor** albo obie opcje. Możesz zmienić rozmiar i tło tekstu, styl lektora i głośność filmu. **Odsłuchaj** czyta wybrany wiersz. **Odtwórz** włącza film z aktualnym głosem. Przy pierwszym odtworzeniu lub po zmianie tekstu poczekaj na przygotowanie głosu.
 5. Wybierz **Zapisz film MP4** i wskaż folder. W nowym podfolderze znajdziesz film w języku podglądu, pliki SRT i Transkrypcja.json. Po włączeniu lektora otrzymasz też WAV. Oryginał pozostaje bez zmian. Użyj **Wznów korektę** z tym samym nagraniem, aby odzyskać tekst, czasy i pozycje napisów. Ustawienia wyglądu i głosu wybierz ponownie.
+
+**Jak zmienić lektora**
+
+W polu **Głos** wybierz **Gosia** lub **Darkman** dla polskiego. Po zmianie języka dostępne są też Alba (EN), Davefx (ES) oraz Thorsten (DE). Wybierz **Odsłuchaj**, aby przetestować krótką wypowiedź. Za pierwszym razem potwierdź pobranie około 116 MB dla Windows. Każdy dodatkowy głos zajmuje około 63 MB. Jeśli rezygnujesz z pobierania, możesz wybrać **Klasyczny · eSpeak NG** z pakietu mowy. Ten głos obsługuje też pozostałe języki.
+
+Tempo zmienisz stylem lektora lub w opcjach eksportu. Ton i wariant dotyczą głosu klasycznego. Gdy wypowiedź się nie mieści, przeciągnij krawędź paska lub skróć zdanie. Po kliknięciu **Odtwórz** Wallfice zachowa gotową ścieżkę do eksportu, dopóki nie zmienisz tekstu, czasów albo parametrów głosu. Jeśli weryfikacja plików zawiedzie, wybierz **Opcje eksportu** i **Sprawdź pakiet głosu**.
 
 **Więcej opcji** otwiera przesunięcie wszystkich wierszy i zastępowanie tekstu. **Opcje eksportu** pozwalają wybrać inne formaty, głos dla każdego języka lub materiały do nauki. Przekazanie SRT do montażu przenosi tylko tekst i czasy. Aby zachować wygląd i lektora, użyj zapisanego MP4.
 

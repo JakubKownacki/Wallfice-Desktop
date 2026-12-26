@@ -127,6 +127,7 @@ def test_narration_for_silent_clip(silent,tmp_path):
         w.show()
         w.review("pl",[dict(a=0,b=2500,pl="Tekst")],["pl"])
         w.dubbing.setChecked(True)
+        w.engine.setCurrentIndex(w.engine.findData("classic"))
         with patch.object(voice,"narrate",tone),patch.object(QFileDialog,"getExistingDirectory",return_value=str(tmp_path)):
             preview=w.voice_preview()
             samples=b"".join(preview(1,lambda:False))
@@ -152,3 +153,25 @@ def test_from_timeline_preserves_edited_cut(tmp_path):
         w.dirty=False
         w.reject()
         w.deleteLater()
+
+
+def test_natural_choice_and_cancel(silent):
+    w=Media(None,silent)
+    try:
+        w.review("pl",[dict(a=0,b=2500,pl="Dzień dobry.",en="Hello.")],["pl","en"])
+        w.dubbing.setChecked(True)
+        assert w.engine.currentText().startswith("Gosia")
+        w.engine.setCurrentIndex(w.engine.findData("darkman"))
+        assert w.voice_args()[-1]=="darkman" and not w.pitch.isEnabled()
+        w.preview.setCurrentIndex(1)
+        assert w.engine.currentText().startswith("Alba")
+        w.preview.setCurrentIndex(0)
+        assert w.engine.currentText().startswith("Darkman")
+        with patch("wallfice.ui.design.media.confirm",return_value=False), \
+                patch("wallfice.office.natural.install") as install, \
+                patch("wallfice.office.natural.missing",return_value=[("",10,"")]):
+            assert w.voice_preview() is None
+            install.assert_not_called()
+        w.engine.setCurrentIndex(w.engine.findData("classic"))
+        assert w.pitch.isEnabled() and w.voice_args()[-1]==""
+    finally:close(w)

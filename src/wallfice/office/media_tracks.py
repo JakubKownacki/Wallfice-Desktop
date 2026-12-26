@@ -236,7 +236,7 @@ def study_pack(stage, rows, key):
 
 def export(path, folder, rows, original, selected, seconds, stop, progress, *, formats=("srt","vtt","txt"),
            docs=False, learn=False, burn=False, soft=False, voice="", movie=False, speed=160, pitch=48, volume=90,
-           background=18, variant="", style=None, all_voices=False, duck=False, voice_captions=False, quick_video=""):
+           background=18, variant="", style=None, all_voices=False, duck=False, voice_captions=False, quick_video="", preview_audio=None):
     from . import dom_media
     keys = list(dict.fromkeys([original, *selected]))
     warnings = validate(rows, keys, round(seconds*1000))
@@ -288,7 +288,14 @@ def export(path, folder, rows, original, selected, seconds, stop, progress, *, f
         for voice in voices:
             from .voice import narrate, RATE
             dest = stage / f"Lektor_{voice.upper()}.wav"
-            narrate(rows,voice,dest,seconds,stop,progress,speed,pitch,volume,variant)
+            if preview_audio and preview_audio[0] == voice:
+                # The editor only supplies a complete preview with identical text, timing and settings.
+                with preview_audio[1].open("rb") as src, dest.open("xb") as out:
+                    while chunk := src.read(1024 * 1024):
+                        speech.check(stop)
+                        out.write(chunk)
+            else:
+                narrate(rows,voice,dest,seconds,stop,progress,speed,pitch,volume,variant)
             with wave.open(str(dest), "rb") as wav:
                 if wav.getnframes()!=round(seconds*RATE) or wav.getframerate()!=RATE:
                     raise ValueError("Nie udało się potwierdzić nagrania.")

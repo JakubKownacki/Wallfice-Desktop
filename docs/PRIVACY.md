@@ -1,6 +1,6 @@
 # Prywatność w Wallfice 3.0.0 RC7
 
-W kompilacji 3.0.0.10 lokalny import EML jest dostępny bez konta. Brakuje konfiguracji Google wydawcy. Domyślne ustawienie nie zachowuje hasła aplikacji. Odłączenie nie usuwa już pobranych kopii. [Szczegóły](Poczta.md).
+W kompilacji 3.0.0.11 lokalny import EML jest dostępny bez konta. Brakuje konfiguracji Google wydawcy. Domyślne ustawienie nie zachowuje hasła aplikacji. Odłączenie nie usuwa już pobranych kopii. [Szczegóły](Poczta.md).
 
 Generator przetwarza polecenie i treść wybranych załączników lokalnie. Wyniki trafiają do Dokumentów w podfolderze Wallfice. System może synchronizować ten folder z chmurą.
 
@@ -25,6 +25,7 @@ Domyślny katalog danych w Windows to `%LOCALAPPDATA%\Wallfice`. Zmienna WALLFIC
 ## Kiedy dane mogą trafić poza komputer
 
 - **Gmail.** Po podłączeniu skrzynki program komunikuje się z Google za pomocą interfejsu Gmail lub IMAP przez TLS. Pobiera wiadomości do analizy na komputerze. Połączenie OAuth korzysta z uprawnienia odczytu. Opcjonalne rozszerzenie przeglądarki łączy się z usługą Wallfice na tym samym komputerze. Wyłączenie synchronizacji nie kasuje zaimportowanych kopii. Uprawnieniami można zarządzać na [koncie Google](https://myaccount.google.com/connections).
+- **Naturalny lektor.** Po osobnej zgodzie, także w trybie offline, program pobiera pliki z PyPI i Hugging Face oraz ich serwerów dystrybucyjnych. Dostawcy widzą adres IP i nazwę pakietu. Tekst i nagrania pozostają na komputerze. Po pobraniu synteza działa bez sieci. Aby usunąć pakiety, zamknij aplikację i usuń podfolder `models/piper` z katalogu danych.
 - **Pobieranie AI.** Wybranie pobierania dodatkowego modelu tekstowego łączy program z Hugging Face i jego dostawcami plików. Dostawca może otrzymać adres IP i informacje o pobieranym pliku. Zamiast pobierania można wybrać lokalny model lub pominąć tę funkcję.
 - **Przeglądarka.** Wybranie wyszukiwania w Google przekazuje wpisaną frazę do Google. Otwarcie linku lub podglądu strony może połączyć przeglądarkę z serwerami wskazanymi w treści. Nie umieszczaj poufnych danych w wyszukiwanej frazie.
 - **Urządzenia w tej samej sieci.** Skaner, odbiór dostawy i przesyłanie plików mogą uruchomić tymczasową usługę sieciową. Skaner, formularz dostawy i przesyłanie plików korzystają z HTTPS z tymczasowym certyfikatem sesji. Porównaj odcisk SHA-256 na komputerze i telefonie. Jeśli nie możesz potwierdzić zgodności, przerwij połączenie. Używaj ich w zaufanej sieci. Udostępniaj kody QR i odnośniki sesji wyłącznie właściwemu odbiorcy. Zamknij sesję po zakończeniu.

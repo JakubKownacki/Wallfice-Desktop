@@ -11,7 +11,7 @@ from PySide6.QtGui import QDesktopServices, QColor, QPainter
 from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QFrame, QGridLayout,
     QHeaderView, QScrollArea, QSlider, QTableWidget, QTableWidgetItem, QTabWidget,
     QVBoxLayout, QWidget)
-from ...office import lingua, media_tracks as tracks, subtitles
+from ...office import lingua, media_tracks as tracks, subtitles, natural, guard
 from ..dom_widgets import btn, label, combo, edit, row, num, confirm, notice, guarded
 from ..caption_studio import work
 from .theme import bind
@@ -198,7 +198,7 @@ class Media(QDialog):
         self.expand_languages()
         layout.addLayout(grid)
         layout.addLayout(row(self.as_is,self.more_lang,None,btn("Wznów korektę…",self.reopen)))
-        layout.addWidget(label("Tłumaczenie z PL, EN, ES i DE. Dla innych nagrań wybierz tylko oryginał. Lektor wymaga pakietu mowy.", "mini", True))
+        layout.addWidget(label("Tłumaczenie z PL, EN, ES i DE. Dla innych nagrań wybierz tylko oryginał. Głosy naturalne pobierasz przy pierwszym użyciu.", "mini", True))
         self.auto=btn("Dodaj napisy",lambda:self.begin(False),"Mic","go")
         self.narrate=btn("Dodaj lektora",lambda:self.begin(True))
         layout.addLayout(row((self.auto,1),(self.narrate,1),btn("Wpisz ręcznie",self.manual)))
@@ -231,6 +231,11 @@ class Media(QDialog):
         self.top.setAccessibleName("Domyślne położenie")
         self.top.activated.connect(self.reset_positions)
         box.addLayout(row(self.size,self.box,(self.top,1)))
+        self.engine=combo([])
+        self.engine.setAccessibleName("Głos lektora")
+        self.engine.setToolTip("Głosy naturalne działają na komputerze. Klasyczny korzysta z pakietu mowy eSpeak NG.")
+        box.addLayout(row("Głos",(self.engine,1)))
+        self.mode="natural"
         self.preset=combo(["Standardowy","Spokojny","Reportaż","Dynamiczny"])
         self.preset.activated.connect(self.set_preset)
         self.preset.setAccessibleName("Styl lektora")
@@ -290,7 +295,10 @@ class Media(QDialog):
         self.color = combo(["Biały","Kremowy","Błękitny"])
         layout.addLayout(row((self.font,1),(self.color,1)))
         layout.addWidget(label("Rozmiar, położenie napisów, styl lektora i głośność filmu zmienisz w edytorze.","mini",True))
-        layout.addWidget(label("Syntezator głosu offline   ·   eSpeak NG","big"))
+        layout.addWidget(label("Głos lektora","big"))
+        self.export_engine=combo([])
+        self.export_engine.setAccessibleName("Głos do eksportu")
+        layout.addLayout(row((self.export_engine,1),btn("Sprawdź pakiet głosu",self.check_pack)))
         self.voice = combo(["Bez lektora"])
         self.variant = combo(["Domyślny","Wyższy","Niższy"])
         self.movie = QCheckBox("Dodaj film MP4 z głosem")
@@ -308,6 +316,9 @@ class Media(QDialog):
         self.movie.toggled.connect(self.voice_controls)
         self.batch.toggled.connect(self.voice_controls)
         self.voice.currentIndexChanged.connect(self.voice_controls)
+        for ctrl in (self.engine,self.export_engine):
+            ctrl.currentIndexChanged.connect(lambda _, box=ctrl:self.set_engine(box))
+        self.update_engines()
         layout.addWidget(label("Odsłuch używa wiersza wybranego w korekcie. W trybie wielu głosów usłyszysz język podglądu. Lektor zapisuje się także jako WAV. Ustaw 0% oryginału, by całkowicie wyciszyć tło.", "mini", True))
         layout.addStretch()
         self.status = label("Pracujesz lokalnie. Oryginał pozostanie bez zmian.", "mini", True)
@@ -345,7 +356,64 @@ class Media(QDialog):
         self.pitch.setValue(pitch)
         self.variant.setCurrentIndex(variant)
 
+    def set_engine(self,ctrl):
+        self.mode=ctrl.currentData()
+        self.update_engines()
+        self.refresh()
+
+    def update_engines(self):
+        main=self.preview.currentData() or "pl"
+        export=(self.voice.currentData() or main) if not self.batch.isChecked() else None
+        for ctrl,key in ((self.engine,main),(self.export_engine,export)):
+            ctrl.blockSignals(True)
+            ctrl.clear()
+            if key is None:
+                ctrl.addItem("Naturalne PL, EN, ES, DE · pozostałe klasyczne","natural")
+                if "pl" in getattr(self,"selected",[]):
+                    ctrl.addItem("Naturalne z Darkman PL · pozostałe klasyczne","darkman")
+            elif key in natural.DEFAULTS:
+                name=natural.NAMES[natural.DEFAULTS[key]]
+                ctrl.addItem(name+" · naturalny","natural")
+                if key=="pl":ctrl.addItem("Darkman · naturalny","darkman")
+            ctrl.addItem("Klasyczny · eSpeak NG","classic")
+            ctrl.setCurrentIndex(max(0,ctrl.findData(self.mode)))
+            ctrl.blockSignals(False)
+        classic=self.export_engine.currentData()=="classic"
+        self.variant.setEnabled(classic)
+        self.pitch.setEnabled(classic)
+        self.speed.setRange(85 if classic else 120,300 if classic else 200)
+
+    def voice_args(self,advanced=False):
+        mode=(self.export_engine if advanced else self.engine).currentData()
+        variant=["","+f3","+m3"][self.variant.currentIndex()] if mode=="classic" else mode
+        return self.speed.value(),self.pitch.value(),self.volume.value(),variant
+
+    def check_pack(self):
+        keys=self.selected if self.batch.isChecked() else [self.voice.currentData() or self.preview.currentData()]
+        if self.export_engine.currentData()=="classic":
+            return notice(self,"Głos klasyczny korzysta z zestawu mowy Wallfice. Wybierz głos naturalny, aby sprawdzić jego pakiet.")
+        if self.ensure_voices(keys,self.export_engine.currentData(),True):
+            self.status.setText("Pakiet głosu jest gotowy.")
+
+    def ensure_voices(self,keys,mode,repair=False):
+        if not keys or mode not in ("natural","darkman"):return True
+        names=list(dict.fromkeys(n for key in keys if (n:=natural.profile(key,mode))))
+        if not names:return True
+        items=natural.files(names) if repair else natural.missing(names)
+        if not items:return True
+        size=sum(item[1] for item in items)
+        action="Sprawdzić pakiet i pobrać brakujące lub uszkodzone pliki" if repair else "Pobrać pakiet głosu"
+        question=(action+" · "+", ".join(natural.NAMES[n] for n in names)+
+                  f" (do {(size+999999)//1000000} MB)?\n\n"+
+                  ("Zezwalasz na jednorazowe połączenie w trybie offline. " if guard.offline else "")+
+                  "Pliki Piper i ONNX Runtime pochodzą z PyPI, a głosy z Hugging Face. "+
+                  "Film i tekst zostają na komputerze. Po pobraniu możesz pracować bez internetu. "+
+                  "Możesz też wybrać głos klasyczny z zestawu mowy.")
+        if not confirm(self,question):return False
+        return bool(work(self,"Pakiet lektora",lambda c,p:natural.install(names,c.is_set,p,consent=True)))
+
     def voice_controls(self,*_):
+        self.update_engines()
         many=self.batch.isChecked()
         self.voice.setDisabled(many)
         enabled=bool(getattr(self,"video",False) and (many or self.voice.currentData()))
@@ -364,7 +432,8 @@ class Media(QDialog):
         duration=r["b"]-r["a"]
         if not self.samples.isValid():raise ValueError("Brak folderu tymczasowego do odsłuchu.")
         file=Path(self.samples.path())/"glos.wav"
-        args=(self.speed.value(),self.pitch.value(),self.volume.value(),["","+f3","+m3"][self.variant.currentIndex()])
+        args=self.voice_args(self.tabs.currentIndex()==2)
+        if not self.ensure_voices([key],args[-1]):return
         if os.name=="nt":
             import winsound
             winsound.PlaySound(None,0)
@@ -622,6 +691,7 @@ class Media(QDialog):
     def dub_changed(self,enabled):
         self.pause()
         self.preset.setEnabled(enabled)
+        self.engine.setEnabled(enabled)
         self.background.setEnabled(enabled and getattr(self,"has_audio",False))
         if self.keys:
             self.voice.setCurrentIndex(self.preview.currentIndex()+1 if enabled else 0)
@@ -634,6 +704,7 @@ class Media(QDialog):
         if not self.keys:return
         self.pause()
         if self.dubbing.isChecked():self.voice.setCurrentIndex(self.preview.currentIndex()+1)
+        self.update_engines()
         self.sync_text()
         self.tick.start(1)
 
@@ -725,9 +796,10 @@ class Media(QDialog):
         from ...office import voice
         rows,_=self.checked()
         key=self.preview.currentData()
-        args=(self.speed.value(),self.pitch.value(),self.volume.value(),["","+f3","+m3"][self.variant.currentIndex()])
+        args=self.voice_args()
         cache=(key,args)
         if self.voice_cache!=cache:
+            if not self.ensure_voices([key],args[-1]):return None
             if not self.samples.isValid():raise ValueError("Brak folderu do odsłuchu.")
             path=Path(self.samples.path())/("voice-"+os.urandom(6).hex()+".wav")
             def create(cancel,progress):
@@ -901,7 +973,7 @@ class Media(QDialog):
             docs=self.docs.isChecked(),learn=self.learn.isChecked(),soft=self.soft.isChecked(),burn=self.burn.isChecked(),
             voice=self.voice.currentData() or "", movie=self.movie.isChecked(),
             speed=self.speed.value(),pitch=self.pitch.value(),volume=self.volume.value(),
-            background=self.background.value(),variant=["","+f3","+m3"][self.variant.currentIndex()],
+            background=self.background.value(),variant=self.voice_args(not quick)[-1],
             style=self.style_options(),all_voices=self.batch.isChecked(),duck=self.duck.isChecked(),
             voice_captions=self.movie.isChecked() and self.with_text.isChecked())
         selected=self.selected
@@ -916,6 +988,11 @@ class Media(QDialog):
                         voice=key if use_voice else "",movie=bool(use_voice and self.video),
                         all_voices=False,voice_captions=bool(use_voice and self.video and show),
                         quick_video=key if self.video and not use_voice else "")
+        keys=selected if opts["all_voices"] else ([opts["voice"]] if opts["voice"] else [])
+        if self.voice_cache and self.voice_cache[0] in keys and self.voice_cache[1]==self.voice_args(not quick):
+            opts["preview_audio"]=(self.voice_cache[0],self.narration)
+            keys=[key for key in keys if key!=self.voice_cache[0]]
+        if not self.ensure_voices(keys,opts["variant"]):return
         folder = QFileDialog.getExistingDirectory(self,"Gdzie zapisać osobny folder wyników?",str(self.path.parent))
         if folder:
             result = work(self,"Zapis i kontrola plików",lambda c,p:tracks.export(

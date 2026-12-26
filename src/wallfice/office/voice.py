@@ -1,4 +1,4 @@
-"""Synchronised local narration. One native engine, never an internet voice."""
+"""Synchronised local narration. Local neural speech or a classic compact voice."""
 import ctypes as ct
 from functools import lru_cache
 import os
@@ -94,12 +94,60 @@ def _fit(data, hz, available):
     return y
 
 
+def _natural(rows, language, file, seconds, stop, progress, speed, volume, profile):
+    from contextlib import closing
+    from . import natural
+    import numpy as np
+    # Keep text literal, including inputs which look like Piper phoneme overrides.
+    lines = [" ".join(r[language].replace("[", " ").replace("]", " ").split()) for r in rows]
+    if any(not line or len(line) > 350 for line in lines):
+        raise ValueError("Sprawdź tekst lektora. Maksymalnie 350 znaków na wiersz.")
+    total = round(seconds * RATE)
+    spans = [(round(r["a"] * RATE / 1000), round(r["b"] * RATE / 1000)) for r in rows]
+    end = 0
+    for a, b in spans:
+        if not end <= a < b <= total:
+            raise ValueError("Napisy zachodzą na siebie lub wykraczają poza film.")
+        end = b
+
+    with wave.open(str(file), "wb") as out, closing(natural.render(lines, profile, speed, stop, progress)) as clips:
+        out.setparams((1, 2, RATE, 0, "NONE", ""))
+
+        def silence(until):
+            while out.tell() < until:
+                speech.check(stop)
+                out.writeframesraw(bytes(2 * min(RATE, until - out.tell())))
+
+        for i, ((a, b), clip) in enumerate(zip(spans, clips, strict=True), 1):
+            speech.check(stop)
+            if not len(clip):
+                raise ValueError(f"Wiersz {i} · wpisz tekst do przeczytania.")
+            # Keep pauses and normal diction. Don't turn an overfull subtitle into a speed run.
+            if len(clip) * 2 > (b-a) * 1.22:
+                raise ValueError(f"Wiersz {i} ({language.upper()}) · wydłuż pasek do ok. "
+                                 f"{len(clip)/22050+.1:.1f} s lub skróć tekst lektora.")
+            silence(a)
+            y = _fit(clip, 22050, b-a)
+            # Gentle peak limiting instead of clipping the tops of loud vowels.
+            y *= volume / 100
+            loud = np.abs(y) > 28000
+            y[loud] = np.sign(y[loud]) * (28000 + 4500 * np.tanh((np.abs(y[loud])-28000)/4500))
+            out.writeframesraw(y.astype("<i2").tobytes())
+        silence(total)
+
+
 def narrate(rows, language, file, seconds, stop, progress, speed=160, pitch=48, volume=90, variant=""):
     import numpy as np
-    if language not in VOICES or variant not in ("", "+f3", "+m3"):
+    from . import natural
+    if language not in VOICES or variant not in ("", "+f3", "+m3", "natural", "darkman"):
         raise ValueError("Wybierz jeden z dostępnych głosów.")
     if not (85 <= speed <= 300 and 0 <= pitch <= 99 and 5 <= volume <= 150 and 0 < seconds <= 14400):
         raise ValueError("Sprawdź ustawienia lektora.")
+    if variant in ("natural", "darkman"):
+        profile = natural.profile(language, variant)
+        if profile:
+            return _natural(rows, language, file, seconds, stop, progress, speed, volume, profile)
+        variant = ""
     with _LOCK:
         lib, hz = _load()
     with _LOCK, wave.open(str(file), "wb") as out:
