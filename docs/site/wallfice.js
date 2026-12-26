@@ -219,6 +219,36 @@ function initMovie() {
   });
 }
 
+// GitHub Actions keeps test packages for a limited time.
+function initDownloads() {
+  const packages = document.getElementById('packages');
+  if (!packages) return;
+  const deadline = Date.parse(packages.dataset.until);
+
+  function checkExpiry() {
+    const remaining = deadline - Date.now();
+    if (remaining > 0) {
+      window.setTimeout(checkExpiry, Math.min(remaining, 2147483647));
+      return;
+    }
+    packages.hidden = true;
+    document.getElementById('unavailable').hidden = false;
+    document.getElementById('download-options').hidden = true;
+    document.querySelector('.intro .notice').textContent = 'Pobieranie paczek testowych zakończone.';
+    document.querySelector('header .top').textContent = 'Dostępność';
+    document.querySelector('#instalacja h2').textContent = 'Dostępność Wallfice';
+    document.getElementById('portable-help').hidden = true;
+    for (const link of document.querySelectorAll('a[href="#przenosna"], a[href="#usb"]')) {
+      link.href = '#instalacja';
+    }
+    if (['#przenosna', '#usb'].includes(location.hash)) {
+      location.replace('#instalacja');
+    }
+  }
+  checkExpiry();
+}
+
+initDownloads();
 initNavigation();
 initCatalog();
 initGallery();

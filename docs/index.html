@@ -20,9 +20,9 @@
 <meta property="og:image:alt" content="Wallfice. Twoje biuro. Na Twoim dysku. Dokumenty, arkusze, prezentacje i PDF.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://jakubkownacki.github.io/Wallfice-Desktop/spot/Wallfice-3.0.0.png">
-<link rel="icon" href="site/wallfice.png?rc2">
-<link rel="apple-touch-icon" href="site/wallfice.png?rc2">
-<link rel="stylesheet" href="site/wallfice.css?rc2web">
+<link rel="icon" href="site/wallfice.png">
+<link rel="apple-touch-icon" href="site/wallfice.png">
+<link rel="stylesheet" href="site/wallfice.css?site1">
 <link rel="stylesheet" href="site/poradniki.css?v=1">
 <link rel="preload" as="image" href="spot/Wallfice-3.0.0.webp" fetchpriority="high">
 <script type="application/ld+json">
@@ -36,12 +36,11 @@
   "applicationCategory": "BusinessApplication",
   "applicationSubCategory": "Pakiet biurowy",
   "operatingSystem": "Windows 10 x64, Windows 11 x64",
-  "softwareVersion": "3.0.0 RC7",
   "inLanguage": "pl",
   "isAccessibleForFree": true,
   "image": "https://jakubkownacki.github.io/Wallfice-Desktop/site/wallfice.png",
   "screenshot": "https://jakubkownacki.github.io/Wallfice-Desktop/site/desk.webp",
-  "downloadUrl": "https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.7/Wallfice-3.0.0-Windows-x64.exe",
+  "installUrl": "https://jakubkownacki.github.io/Wallfice-Desktop/#instalacja",
   "license": "https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/LICENSE",
   "sameAs": "https://github.com/JakubKownacki/Wallfice-Desktop",
   "offers": {
@@ -52,16 +51,16 @@
   }
 }
 </script>
-<script defer src="site/wallfice.js?rc2web"></script>
+<script defer src="site/wallfice.js?downloads1"></script>
 </head>
 <body>
 <a class="skip" href="#pobierz">Przejdź do pobierania</a>
 <header><nav class="wrap" aria-label="Nawigacja">
-<a class="brand" href="#pobierz" aria-label="Wallfice"><img width="40" height="40" alt="" src="site/wallfice.png?rc2"><span>Wallfice</span></a>
+<a class="brand" href="#pobierz" aria-label="Wallfice"><img width="40" height="40" alt="" src="site/wallfice.png"><span>Wallfice</span></a>
 <button id="menu" type="button" aria-expanded="false" aria-controls="sections" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Menu</button>
 <div id="sections">
   <a href="#galeria">Galeria</a>
-  <a href="#nowosci">Co nowego</a>
+  <a href="#nowosci">Obszar pracy</a>
   <a href="#poradniki">Poradniki</a>
   <a href="#katalog">Katalog narzędzi</a>
   <a href="#pytania">Pytania</a>
@@ -71,15 +70,15 @@
 <main>
 <section id="pobierz" class="hero"><div class="wrap split">
 <div class="intro">
-<h1><span class="tag">Wallfice 3.0.0 RC7</span> Polskie biuro<br> <em>na Windows.</em></h1>
-<p>Bezpłatny pakiet biurowy z lokalną AI. Twórz dokumenty, arkusze i prezentacje. Edytuj pliki PDF i dodawaj napisy do filmów. Pracuj bez konta, także offline.</p>
-<div class="downloads">
-  <a class="button" href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.7/Wallfice-3.0.0-Windows-x64.exe" aria-describedby="installer-info"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Pobierz na Windows</a>
-  <small id="installer-info">Windows 10 i 11 x64 · 22,4 MB · wymaga internetu</small>
-  <a class="button alt" href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.7/Wallfice-3.0.0-USB.exe" aria-describedby="offline-info"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9V3h8v6M10.5 6v.4M13.5 6v.4M6 9h12v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2ZM10 17h4"/></svg>Przygotuj zestaw offline</a>
-  <small id="offline-info">Kreator 11,6 MB pobierze 4,53 GB z AI i mową</small>
+<h1><span class="tag">Wallfice</span> Polskie biuro<br> <em>na Windows.</em></h1>
+<p>Bezpłatny pakiet biurowy z lokalną AI. Twórz dokumenty, arkusze i prezentacje. Edytuj pliki PDF. Dodawaj napisy i głos lektora do filmów. Pracuj bez konta, także offline.</p>
+<div class="downloads" id="download-options">
+  <a class="button" href="#instalacja" aria-describedby="installer-info"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Pobierz na Windows</a>
+  <small id="installer-info">Windows x64 · ZIP 22,6 MB · konto GitHub</small>
+  <a class="button alt" href="#usb" aria-describedby="offline-info"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9V3h8v6M10.5 6v.4M13.5 6v.4M6 9h12v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2ZM10 17h4"/></svg>Przygotuj zestaw offline</a>
+  <small id="offline-info">ZIP 510 MB · 5 GB na pendrivie · konto GitHub</small>
 </div>
-<p class="notice">Wersja testowa bez podpisu · <a href="#instalacja">Jak zainstalować?</a></p>
+<p class="notice">Kompilacja testowa bez podpisu · <a href="#instalacja">Jak zainstalować?</a></p>
 </div>
 <figure id="film">
 <p hidden id="film-summary">W rytm muzyki pojawiają się cztery edytory, wyszukiwanie narzędzi mimo literówki i kalendarz, który proponuje wolną godzinę. Kolejne sceny pokazują napisy w dwóch językach, odzyskiwanie plików z Kosza oraz pracę z lokalną AI.</p>
@@ -141,12 +140,12 @@ Twoja przeglądarka nie obsługuje tego formatu wideo.
 <article data-name="Montaż" data-group="Multimedia"><div><span class="tag">Multimedia</span><h3>Przytnij nagranie</h3><p>Otwórz film i wybierz fragmenty na osi czasu. Obejrzyj materiał przed eksportem.</p><a href="site/film.webp?rc2">Powiększ zrzut</a></div><a class="shot" href="site/film.webp?rc2"><img src="site/film.webp?rc2" alt="Wallfice · Montaż" loading="lazy" width="1300" height="810" decoding="async"></a></article>
 <article data-name="Transkrypcja" data-group="Multimedia"><div><span class="tag">Multimedia</span><h3>Z nagrania do tekstu</h3><p>Wybierz język nagrania i potrzebne tłumaczenia. Dodatkowe języki mogą wymagać pakietów mowy.</p><a href="site/media.webp?rc2">Powiększ zrzut</a></div><a class="shot" href="site/media.webp?rc2"><img src="site/media.webp?rc2" alt="Wallfice · Transkrypcja" loading="lazy" width="980" height="710" decoding="async"></a></article>
 <article data-name="Napisy" data-group="Multimedia"><div><span class="tag">Multimedia</span><h3>Popraw tekst i czas</h3><p>Porównaj polski tekst z angielską wersją. W razie potrzeby podziel lub połącz wiersze.</p><a href="site/subs.webp?rc2">Powiększ zrzut</a></div><a class="shot" href="site/subs.webp?rc2"><img src="site/subs.webp?rc2" alt="Wallfice · Napisy" loading="lazy" width="980" height="710" decoding="async"></a></article>
-<article data-name="Eksport" data-group="Multimedia"><div><span class="tag">Multimedia</span><h3>Zapisz napisy lub film</h3><p>Wybierz plik SRT, VTT albo film z napisami. W pełnym pakiecie możesz też przygotować ścieżkę lektora.</p><a href="site/export.webp?rc2">Powiększ zrzut</a></div><a class="shot" href="site/export.webp?rc2"><img src="site/export.webp?rc2" alt="Wallfice · Eksport" loading="lazy" width="980" height="710" decoding="async"></a></article>
+<article data-name="Eksport" data-group="Multimedia"><div><span class="tag">Multimedia</span><h3>Zapisz napisy lub film</h3><p>Przesuń napisy na osi czasu, wybierz głos i odsłuchaj nagranie. Zapisz film MP4 albo same napisy w SRT lub VTT.</p><a href="site/export.webp?rc2">Powiększ zrzut</a></div><a class="shot" href="site/export.webp?rc2"><img src="site/export.webp?rc2" alt="Wallfice · Eksport" loading="lazy" width="980" height="710" decoding="async"></a></article>
 <article data-name="Muzyka" data-group="Multimedia"><div><span class="tag">Multimedia</span><h3>Twoja biblioteka w Fali</h3><p>Wyszukaj album na dysku, dodaj utwory do kolejki i zapisz playlistę M3U8.</p><a href="site/fala.webp?rc2">Powiększ zrzut</a></div><a class="shot" href="site/fala.webp?rc2"><img src="site/fala.webp?rc2" alt="Wallfice · Muzyka" loading="lazy" width="1090" height="710" decoding="async"></a></article>
 </div>
 </section>
 <section id="nowosci" class="wrap area changes">
-<span class="tag">Nowości w RC3</span><h2>Praca z kilkoma plikami</h2>
+<span class="tag">Organizacja pracy</span><h2>Praca z kilkoma plikami</h2>
 <div class="three">
 <article><a class="shot" href="site/rc3-pulpit.png"><img src="site/rc3-pulpit.png" loading="lazy" alt="Pulpit z ostatnimi dokumentami na pełną szerokość" width="1536" height="890" decoding="async"></a><h3>Pulpit po swojemu</h3><p>Kliknij „Dostosuj pulpit”. Wybierz widżety, przesuń je i ustaw ich szerokość. Przypięte pliki zostaną pod ręką.</p></article>
 <article><a class="shot" href="site/rc3-obok.png"><img src="site/rc3-obok.png" loading="lazy" alt="Cennik PDF obok otwartej oferty" width="1536" height="890" decoding="async"></a><h3>Dwa pliki obok siebie</h3><p>W menu karty wybierz „Pokaż obok”. Sprawdzaj ceny w PDF podczas pisania oferty lub przenieś dokument do drugiego okna.</p></article>
@@ -201,24 +200,29 @@ Twoja przeglądarka nie obsługuje tego formatu wideo.
 <p>Po awarii edytora zajrzyj do szkiców i wcześniejszych wersji. Jeśli plik został usunięty, wybierz <strong>Odzyskaj pliki</strong> i przeszukaj Kosz lub obraz nośnika.</p>
 <p>Przy zachowanych wpisach FAT16, FAT32 lub exFAT możesz znaleźć dawny folder. Opcja <strong>Odbuduj kopię</strong> pomaga przy niektórych uszkodzeniach DOCX, XLSX, PPTX i ZIP.</p>
 <p class="warning">Przestań używać nośnika źródłowego. Obraz i wyniki zapisz na innym dysku fizycznym. Odzyskanie danych nie zawsze jest możliwe.</p>
-<a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/Instrukcja.md#kiedy-plik-zniknął">Zobacz instrukcję odzyskiwania</a></div>
+<a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/41a8f39b462b9ddc694c705079fcc596e8740e3b/docs/Instrukcja.md#kiedy-plik-zniknął">Zobacz instrukcję odzyskiwania</a></div>
 </section>
 <section class="deep" id="instalacja"><div class="wrap area">
-<span class="tag">Windows 10 i 11 x64 · 3.0.0 RC7</span><h2>Jak zainstalować Wallfice?</h2>
-<div class="columns"><div><h3>Instalator internetowy</h3><ol>
-<li><a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.7/Wallfice-3.0.0-Windows-x64.exe">Pobierz instalator (22,4 MB)</a> i otwórz go w Windows.</li>
-<li>Zdecyduj, czy pobrać lokalną AI. Instalacja pobierze około 3,06 GB z modelem lub 562 MB bez niego.</li>
-<li>Przygotuj 5 GB wolnego miejsca, kliknij <strong>Instaluj</strong> i poczekaj na uruchomienie pulpitu.</li>
-</ol></div><div><h3>Pełny zestaw na pendrive</h3><ol>
-<li><a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.7/Wallfice-3.0.0-USB.exe">Pobierz kreator (11,6 MB)</a> i uruchom go z internetem. Wybierz folder z 5 GB wolnego miejsca.</li>
-<li>Kreator pobierze i sprawdzi 10 plików. Przenieś cały folder na komputer bez internetu.</li>
-<li>Przygotuj 7 GB miejsca i uruchom tylko <strong>Wallfice-Instaluj.exe</strong>. Modele zostaw obok.</li>
-</ol><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/USB.md">Pobierz części ręcznie</a></div></div>
-<p><strong>Bez instalacji.</strong> <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.7/Wallfice-3.0.0-RC7-Windows-x64.zip">Pobierz wersję przenośną (ZIP, 499 MB)</a>, rozpakuj ją do osobnego folderu i uruchom Wallfice.exe. Opcjonalny duży model AI pobiera się oddzielnie.</p>
-<p>Pliki EXE są niepodpisane. Zachowaj włączoną ochronę systemu i wykonaj kopię dokumentów przed aktualizacją. <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/RELEASE.md">Testy i ostrzeżenia dotyczące bibliotek</a> · <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.7/SHA256SUMS.txt">Sumy SHA-256</a></p>
+<span class="tag">Windows x64</span><h2>Jak zainstalować Wallfice?</h2>
+<div id="packages" data-until="2027-01-09T09:25:00Z">
+<p><strong>Zaloguj się na GitHubie przed pobraniem.</strong> Każda paczka zawiera tę samą kompilację testową bez podpisu cyfrowego. Pliki są dostępne do <time datetime="2027-01-09T09:25:00Z">9 stycznia 2027, godz. 10:25 czasu polskiego</time>. Zostaw włączoną ochronę systemu i pracuj na kopiach dokumentów.</p>
+<div class="columns"><div><h3>Instalacja przez internet</h3><ol>
+<li><a href="https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/artifacts/17903544407">Pobierz instalator (ZIP, 22,6 MB)</a> i rozpakuj archiwum.</li>
+<li>Uruchom plik z końcówką <strong>Windows-x64.exe</strong>. Wybierz, czy chcesz pobrać lokalny model AI.</li>
+<li>Przygotuj 5 GB miejsca i kliknij <strong>Instaluj</strong>. Do zakończenia instalacji potrzebujesz internetu.</li>
+</ol></div><div id="usb"><h3>Na komputerze bez internetu</h3><ol>
+<li><a href="https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/artifacts/17904581145">Pobierz zestaw USB z GitHuba (ZIP, 510 MB)</a> i rozpakuj go na komputerze z internetem.</li>
+<li>Na pendrivie z 5 GB wolnego miejsca utwórz pusty folder. Skopiuj do niego tylko <strong>Wallfice-Instaluj.exe</strong> z tej paczki.</li>
+<li>Na komputerze uruchom rozpakowany kreator z końcówką <strong>USB.exe</strong>. Wskaż ten folder i pobierz pozostałe 9 części.</li>
+<li>Na komputerze docelowym przygotuj 7 GB miejsca. Uruchom <strong>Wallfice-Instaluj.exe</strong> z pendrive’a. Zostaw obok wszystkie części.</li>
+</ol></div></div>
+<p id="przenosna"><strong>Bez instalacji.</strong> <a href="https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51927471296/artifacts/17904486643">Pobierz paczkę przenośną z GitHuba (ZIP, 500,5 MB)</a>. Rozpakuj pobrany ZIP, a potem archiwum ZIP ze środka. Otwórz <strong>Wallfice.exe</strong> w rozpakowanym folderze. Model AI pobierzesz osobno.</p>
+</div>
+<p id="unavailable" hidden>Termin pobierania paczek testowych minął. Nadal możesz <a href="https://github.com/JakubKownacki/Wallfice-Desktop/tree/41a8f39b462b9ddc694c705079fcc596e8740e3b">zobaczyć kod tej kompilacji</a>.</p>
+<p><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/41a8f39b462b9ddc694c705079fcc596e8740e3b/docs/odbior/30011.md">Wyniki testów, ograniczenia i sumy SHA-256</a> · <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/41a8f39b462b9ddc694c705079fcc596e8740e3b/docs/Instrukcja.md">Instrukcja Wallfice</a></p>
 </div></section>
 <section class="wrap area" id="katalog">
-<span class="tag">7 kategorii · Wallfice 3.0.0</span><h2>119 narzędzi w jednym miejscu</h2>
+<span class="tag">7 kategorii · Wallfice</span><h2>119 narzędzi w jednym miejscu</h2>
 <div class="filter" hidden><input type="search" aria-label="Szukaj w katalogu" placeholder="Szukaj, np. PDF lub kosztorys"><select aria-label="Kategoria"><option value="">Wszystkie kategorie</option></select><button id="reset" type="button">Wyczyść</button><div class="results"><output aria-live="polite"></output><button type="button" id="expand">Rozwiń wszystkie</button></div></div>
 <div id="items"><!--catalog:start-->
 <section class="group"><h3>Dokumenty i biuro</h3><ul>
@@ -360,23 +364,23 @@ Twoja przeglądarka nie obsługuje tego formatu wideo.
 <div class="wrap area faq">
   <div><span class="tag">Pytania i odpowiedzi</span><h2>Zanim pobierzesz</h2>
     <p>Potrzebujesz pomocy z programem?</p>
-    <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/Instrukcja.md">Przeczytaj instrukcję Wallfice</a>
+    <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/41a8f39b462b9ddc694c705079fcc596e8740e3b/docs/Instrukcja.md">Przeczytaj instrukcję Wallfice</a>
   </div>
   <div>
     <details><summary>Czy Wallfice jest darmowy?</summary>
-      <p>Tak. Program pobierzesz bez opłat. Do tworzenia dokumentów na swoim komputerze nie potrzebujesz konta. <a href="https://github.com/JakubKownacki/Wallfice-Desktop">Kod źródłowy</a> jest dostępny na GitHubie.</p></details>
+      <p>Tak. Wallfice jest bezpłatny. Konto GitHub służy do pobrania paczki testowej. W programie możesz pracować bez logowania. <a href="https://github.com/JakubKownacki/Wallfice-Desktop/tree/41a8f39b462b9ddc694c705079fcc596e8740e3b">Kod źródłowy</a> jest dostępny na GitHubie.</p></details>
     <details><summary>Czy mogę pracować bez internetu i bez AI?</summary>
       <p>Tak. Po instalacji edytory działają lokalnie. Podczas instalacji możesz pominąć pobieranie modelu AI. Na komputer bez internetu przenieś <a href="#instalacja">gotowy zestaw offline</a>. Funkcje sieciowe, takie jak synchronizacja poczty, wymagają połączenia.</p></details>
     <details><summary>Jakie pliki mogę otworzyć?</summary>
       <p>Wallfice obsługuje dokumenty DOCX, arkusze XLSX, prezentacje PPTX i pliki PDF. Złożone dokumenty zapisz najpierw jako kopię i sprawdź ich układ. Program nie uruchamia makr VBA.</p></details>
-    <details><summary>Czy mogę wypróbować program bez instalacji?</summary>
-      <p><a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v3.0.0-rc.7/Wallfice-3.0.0-RC7-Windows-x64.zip">Pobierz ZIP (499 MB)</a>, rozpakuj całość do nowego folderu i uruchom <strong>Wallfice.exe</strong>. Program zapisuje ustawienia i historię w profilu użytkownika. Model AI pobierzesz osobno.</p></details>
-    <details><summary>Co oznacza wersja testowa RC7?</summary>
-      <p>To wydanie przedpremierowe. Pliki EXE nie mają podpisu cyfrowego. Pozostaw włączoną ochronę systemu, zrób kopię dokumentów i sprawdź <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/RELEASE.md">wyniki testów oraz znane ograniczenia</a>.</p></details>
+    <details id="portable-help"><summary>Czy mogę wypróbować program bez instalacji?</summary>
+      <p>Tak. W sekcji <a href="#przenosna">Bez instalacji</a> znajdziesz instrukcję uruchomienia z folderu. Ustawienia i historia są zapisywane w profilu użytkownika.</p></details>
+    <details><summary>Co warto wiedzieć przed instalacją?</summary>
+      <p>Trwają testy Wallfice. Pliki EXE nie mają podpisu cyfrowego. Pozostaw włączoną ochronę systemu, zrób kopię dokumentów i sprawdź <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/41a8f39b462b9ddc694c705079fcc596e8740e3b/docs/odbior/30011.md">wyniki testów oraz znane ograniczenia</a>.</p></details>
   </div>
 </div></section>
 </main>
 <dialog id="zoom" aria-label="Powiększony zrzut ekranu"><form method="dialog"><button autofocus>Zamknij</button></form><img alt="" tabindex="0" role="button" aria-label="Zmień powiększenie obrazu" aria-pressed="false"></dialog>
-<footer><div class="wrap"><b>Wallfice 3.0.0 RC7</b><a href="#pobierz">Wróć do pobierania ↑</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/Instrukcja.md">Instrukcja</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.md">Prywatność</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/issues">Zgłoś błąd</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop">GitHub</a></div></footer>
+<footer><div class="wrap"><b>Wallfice</b><a href="#pobierz">Wróć do pobierania ↑</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/41a8f39b462b9ddc694c705079fcc596e8740e3b/docs/Instrukcja.md">Instrukcja</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/41a8f39b462b9ddc694c705079fcc596e8740e3b/docs/PRIVACY.md">Prywatność</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/issues">Zgłoś błąd</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop">GitHub</a></div></footer>
 <!--usb-manifest--><script src="site/usb.js"></script>
 </body></html>
