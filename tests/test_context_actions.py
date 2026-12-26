@@ -15,6 +15,28 @@ from wallfice.ui import context_actions, dom
 from wallfice.ui.document_editor import PdfEditor
 
 
+def test_fit_dialog_with_controls_named_like_qt_geometry_methods():
+    from PySide6.QtWidgets import QDialog, QLabel, QPushButton, QSpinBox, QVBoxLayout, QWidget
+    from wallfice.ui.viewport import fit
+
+    window = QDialog()
+    layout = QVBoxLayout(window)
+    window.screen, window.size, window.move = QLabel("Film"), QSpinBox(), QPushButton("Przenieś")
+    for control in (window.screen, window.size, window.move):
+        layout.addWidget(control)
+    window.size.setValue(42)
+    area = QWidget.screen(window).availableGeometry()
+    try:
+        window.show()
+        window.resize(area.width() + 200, area.height() + 200)
+        QWidget.move(window, area.left() - 150, area.top() - 40)
+        fit(window)
+        assert area.contains(window.frameGeometry())
+        assert window.size.value() == 42 and window.move.isVisible()
+    finally:
+        window.close()
+
+
 @pytest.fixture
 def home(tmp_path):
     w, h, _ = launch(tmp_path / "context")

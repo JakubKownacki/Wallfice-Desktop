@@ -36,13 +36,16 @@ def wrap(window,layout,limit):
 
 def fit(window):
     if not isValid(window) or not window.isVisible() or window.isMaximized() or window.isFullScreen():return
-    screen=window.screen()
+    # Movie, Captions and SortDialog use screen, size and move for controls.
+    # Resolve geometry through Qt directly, independent of dialog field names.
+    screen=QWidget.screen(window)
     if not screen or window.layout() is None:return
     area=screen.availableGeometry().adjusted(6,6,-6,-6)
-    delta=window.frameGeometry().size()-window.size()
+    current=QWidget.size(window)
+    delta=window.frameGeometry().size()-current
     limit=area.size()-QSize(max(0,delta.width()),max(0,delta.height()))
     if limit.isEmpty():return
-    size=window.size().boundedTo(limit)
+    size=current.boundedTo(limit)
     required=window.minimumSizeHint().expandedTo(window.minimumSize())
     if required.width()>limit.width() or required.height()>limit.height():
         wrap(window,window.layout(),limit)
@@ -50,7 +53,7 @@ def fit(window):
     frame=window.frameGeometry()
     x=max(area.x(),min(frame.x(),area.right()+1-frame.width()))
     y=max(area.y(),min(frame.y(),area.bottom()+1-frame.height()))
-    if frame.x()!=x or frame.y()!=y:window.move(x,y)
+    if frame.x()!=x or frame.y()!=y:QWidget.move(window,x,y)
 
 class Bounds(QObject):
     def eventFilter(self,obj,ev):
@@ -63,8 +66,10 @@ class Bounds(QObject):
         obj._fit_pending=True
         def apply():
             if isValid(obj):
-                fit(obj)
-                if isValid(obj):obj._fit_pending=False
+                try:
+                    fit(obj)
+                finally:
+                    if isValid(obj):obj._fit_pending=False
         QTimer.singleShot(0,obj,apply)
         return False
 

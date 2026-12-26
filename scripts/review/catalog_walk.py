@@ -1,8 +1,8 @@
-"""Click each visible catalog button in a disposable profile. Stop at input boundaries."""
+"""Exercise buttons or --commands in a disposable profile. Stop at input boundaries."""
 from pathlib import Path
 import sys,os,json,time,tempfile,traceback
 from PySide6.QtCore import Qt,QTimer,QCoreApplication,QEvent
-from PySide6.QtWidgets import QDialog,QFileDialog,QApplication
+from PySide6.QtWidgets import QDialog,QFileDialog,QApplication,QMessageBox
 from PySide6.QtTest import QTest
 from shiboken6 import isValid
 from wallfice.ui.launchpad import ALL
@@ -11,6 +11,16 @@ from wallfice.ui.design import theme
 from wallfice.__main__ import open_workspace,Window
 from wallfice.ui import dom
 from wallfice.office import guard
+from wallfice.ui import tool_commands
+commands='--commands' in sys.argv[2:]
+groups=[arg for arg in sys.argv[2:] if arg!='--commands']
+if commands:
+ real=tool_commands.execute
+ def execute(start,k,*args,**kw):
+  assert k==key, (k,key)
+  routed.append(k)
+  return real(start,k,*args,**kw)
+ tool_commands.execute=execute
 folder=Path(os.environ.get('WALLFICE_CAPTURE','../evidence'))/sys.argv[1]
 folder.mkdir(parents=True,exist_ok=True)
 fake=tempfile.TemporaryDirectory()
@@ -35,6 +45,9 @@ def capture(win):
 def close_modal():
  modal=app.activeModalWidget()
  if modal and isinstance(modal,QDialog):
+  if commands and isinstance(modal,QMessageBox) and modal.text()=='Uruchomić narzędzie „'+ALL[key]+'”?':
+   modal.button(QMessageBox.Yes).click()
+   return
   timer.stop()
   try:
    if len(shots)<4:shots.append((type(modal).__name__,capture(modal)))
@@ -56,7 +69,12 @@ def play(key):
  if os.environ.get('WALLFICE_FILTER'):
   cat.search.setText(ALL[key]);app.processEvents();assert key in cat.visible_keys
  cat.buttons[key].setFocus();app.processEvents()
- cat.buttons[key].click()
+ if commands:
+  s.input.setText('AI: '+ALL[key])
+  s.go()
+  assert routed==[key]
+ else:
+  cat.buttons[key].click()
  QTest.qWait(70)
  end=time.monotonic()+60
  while getattr(w,'ai_worker',None) is not None and time.monotonic()<end:QTest.qWait(50)
@@ -73,16 +91,22 @@ def play(key):
  for win in app.topLevelWidgets():
   if isValid(win) and win is not w and win.isVisible():win.hide()
  QCoreApplication.sendPostedEvents(None,QEvent.DeferredDelete)
+failed=[]
+seen=set()
 for i,(group,keys) in enumerate(GROUPS,1):
- if sys.argv[2:] and str(i) not in sys.argv[2:]:continue
+ if groups and str(i) not in groups:continue
  for key in keys:
-  if (folder/(key+'.json')).is_file():continue
+  seen.add(key)
   print('START',key,flush=True)
-  shots=[];errors=[]
+  shots=[];errors=[];routed=[]
   try:play(key)
   except Exception as exc:issue(type(exc),exc,exc.__traceback__)
   finally:timer.stop()
   out=dict(key=key,title=ALL[key],views=shots,errors=errors)
+  if commands:out['routed']=routed
+  if errors or not shots:failed.append(key)
   (folder/(key+'.json')).write_text(json.dumps(out,ensure_ascii=False))
   print('END',key,shots,errors,flush=True)
 w.hide();assert guard.offline;store.db.close()
+if not seen or (not groups and seen!=set(ALL)):raise SystemExit('Incomplete tool catalog')
+if failed:raise SystemExit('Failed tools: '+', '.join(failed))
