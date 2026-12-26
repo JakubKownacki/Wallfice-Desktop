@@ -1,12 +1,12 @@
 # Skład paczki Windows x64
 
-## Wallfice 3.0.0.9
+## Wallfice 3.0.0.10
 
 Składniki są odtwarzane z przypiętych źródeł i sprawdzane według SHA-256. Wersja Pillow 13.0.0 pozostaje przedmiotem kontroli GHSA-rr9w-vmjp-9cg9. Brak modułów ImageMath i _imagingmath w dystrybucji ogranicza zakres ekspozycji. Kontrola wersji pozostaje otwarta. Brak zatwierdzonego odstępstwa.
 
 W interfejsie aplikacji użyto DM Sans w odmianach Regular i Bold. Pliki i [licencja SIL Open Font License 1.1](../src/wallfice/resources/DMSans-OFL.txt) są w katalogu zasobów. [Lista zmian i kontrola zależności](RELEASE.md) · [Manifest USB](../releases/usb-3.0.0.json).
 
-W kompilacji 3.0.0.9 zaktualizowano Qt, PySide6 i Shiboken do 6.12.1. Nadal trwa kontrola [CVE-2026-124650](https://www.qt.io/blog/security-advisory-cve-2026-124650-qt). Aplikacja rejestruje tylko dwa własne pliki DM Sans po potwierdzeniu SHA-256. Należy sprawdzić wydanie z poprawką producenta przed zakończeniem przeglądu.
+W kompilacji 3.0.0.10 zaktualizowano Qt, PySide6 i Shiboken do 6.12.1. Nadal trwa kontrola [CVE-2026-124650](https://www.qt.io/blog/security-advisory-cve-2026-124650-qt). Aplikacja rejestruje tylko dwa własne pliki DM Sans po potwierdzeniu SHA-256. Należy sprawdzić wydanie z poprawką producenta przed zakończeniem przeglądu.
 
 ## Instalator internetowy 3.0.0
 

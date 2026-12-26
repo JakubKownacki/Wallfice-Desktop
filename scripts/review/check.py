@@ -8,7 +8,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text("utf8"))["project"]["version"]
-WINDOWS_VERSION = VERSION + ".9"
+WINDOWS_VERSION = VERSION + ".10"
 NS = "{http://signpath.io/artifact-configuration/v1}"
 
 
@@ -36,7 +36,7 @@ class Review(unittest.TestCase):
         installer = (ROOT / 'scripts/windows/Wallfice.nsi').read_text('utf8')
         for field in ('ProductVersion', 'FileVersion'):
             self.assertIn(f'VALUE "{field}", "{WINDOWS_VERSION}"', launcher)
-            self.assertIn('VIAddVersionKey "' + field + '" "${VERSION}.9"', installer)
+            self.assertIn('VIAddVersionKey "' + field + '" "${VERSION}.10"', installer)
         self.assertIn('VALUE "ProductName", "Wallfice"', launcher)
         self.assertIn('VIAddVersionKey "ProductName" "Wallfice"', installer)
         self.assertIn(f'!define VERSION "{VERSION}"', installer)

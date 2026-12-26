@@ -1,4 +1,4 @@
-# Wallfice 3.0.0.9 · test bez podpisu · Instrukcja
+# Wallfice 3.0.0.10 · test bez podpisu · Instrukcja
 
 [Pobierz program](../README.md) · [27 zrzutów ekranu](Galeria.md) · [Katalog narzędzi](Funkcje.md) · [Wyniki i ograniczenia](RELEASE.md)
 
@@ -176,13 +176,15 @@ To niepodpisany pakiet do testów. Nie ukończono weryfikacji na czystych Window
 
 ## Film, nagranie lub lekcja
 
-Przeciągnij jeden film do pola na pulpicie i wpisz „Dodaj napisy po polsku, angielsku i hiszpańsku”. Możesz też wybrać Napisy i lektor w katalogu. Zaznacz języki, rozpocznij rozpoznawanie i sprawdź tekst. Jeśli automatyczne rozpoznanie się pomyli, wskaż język ręcznie. Sprawdź cyfry, imiona, tłumaczenia i czas czytania. Zmiana tekstu źródła nie przepisuje ręcznych tłumaczeń.
+1. Wybierz **Napisy i lektor** i otwórz film. Możesz go od razu odtworzyć lub przewinąć. W oknie **Montaż filmu** ten sam przycisk otwiera edytor dla gotowego montażu. Jeżeli klip został zmieniony, najpierw zapisz jego kopię.
+2. Zaznacz język wyniku. Kliknij **Dodaj napisy** lub **Dodaj lektora**. Jeśli chcesz ułożyć tekst samodzielnie albo film jest niemy, ustaw suwak w miejscu pierwszego napisu i wybierz **Wpisz ręcznie**. Do lektora i rozszerzonych tłumaczeń potrzebny jest zestaw z pakietami mowy.
+3. Kliknij obraz, aby odtwarzać lub zatrzymać film. Wybierz wypowiedź na osi albo w tabeli i popraw tekst obok obrazu. Przeciągnij napis w kadrze. Przesunięcie całego paska na osi zmienia czas wypowiedzi i głosu, a pociągnięcie za koniec paska skraca go lub wydłuża. Sąsiednie wypowiedzi nie mogą na siebie nachodzić.
+4. Włącz **Napisy na filmie**, **Lektor** albo obie opcje. Możesz zmienić rozmiar i tło tekstu, styl lektora i głośność filmu. **Odsłuchaj** czyta wybrany wiersz. **Odtwórz** włącza film z aktualnym głosem. Przy pierwszym odtworzeniu lub po zmianie tekstu poczekaj na przygotowanie głosu.
+5. Wybierz **Zapisz film MP4** i wskaż folder. W nowym podfolderze znajdziesz film w języku podglądu, pliki SRT i Transkrypcja.json. Po włączeniu lektora otrzymasz też WAV. Oryginał pozostaje bez zmian. Użyj **Wznów korektę** z tym samym nagraniem, aby odzyskać tekst, czasy i pozycje napisów. Ustawienia wyglądu i głosu wybierz ponownie.
 
-Do lektora i rozszerzonych tłumaczeń potrzebny jest pełny zestaw z pakietami mowy. Skrót **PL + EN + ES + DE** zaznacza cztery języki. Kliknięcie bloku na osi czasu wybiera wypowiedź. Ustaw suwak i wybierz **Początek tutaj** albo **Koniec tutaj**. **Montaż z napisami** przenosi aktualny język do edytora klipów. W zakładce z plikami odsłuchaj wiersz, wybierz tempo i ton. Zaznacz **Głos dla każdego wybranego języka**, aby przygotować oddzielne nagrania. Możesz dołączyć napisy do filmów z głosem oraz ściszać tło na czas wypowiedzi.
+**Więcej opcji** otwiera przesunięcie wszystkich wierszy i zastępowanie tekstu. **Opcje eksportu** pozwalają wybrać inne formaty, głos dla każdego języka lub materiały do nauki. Przekazanie SRT do montażu przenosi tylko tekst i czasy. Aby zachować wygląd i lektora, użyj zapisanego MP4.
 
-Kliknięcie wiersza pokazuje kadr filmu. Czas można wpisać w formacie 00:01:02,350. Możesz dzielić i łączyć wiersze lub przesunąć całość w milisekundach. W trzeciej zakładce wybierz pliki i wskaż folder. Aby później poprawić napisy, wybierz to samo nagranie oraz Wznów korektę z pliku Transkrypcja.json. Po zmianie zawartości filmu program odrzuci niezgodną korektę.
-
-* Obsługiwane wejścia zależą od kodeka i poprawnej ścieżki audio. Lista wyboru uwzględnia MP4, M4V, MKV, MOV, AVI, WebM, MP3, WAV, FLAC, M4A, OGG, OPUS i AAC. Maksymalny czas wynosi 4 godziny. Krótki test wykonano na MP4 z polską mową.
+* Obsługiwane wejścia zależą od kodeka. Lista wyboru uwzględnia MP4, M4V, MKV, MOV, AVI, WebM, MP3, WAV, FLAC, M4A, OGG, OPUS i AAC. Maksymalny czas wynosi 4 godziny. Rozpoznawanie mowy wymaga ścieżki audio.
 * Tłumaczenie napisów i zwykłego tekstu działa z języka polskiego, angielskiego lub hiszpańskiego. Niemieckie nagrania można również tłumaczyć przez angielski. Lista wyników obejmuje polski, angielski, hiszpański, niemiecki, francuski, włoski, portugalski, ukraiński, rosyjski, czeski, japoński, koreański, chiński i arabski. Pośrednim językiem bywa angielski. Dla innych języków nagrań z listy wybierz Tylko oryginał. Jakość zależy od pary i nagrania.
 * SRT, VTT, TXT, ASS i SSA są plikami tekstowymi. MKV zachowuje pierwszą ścieżkę audio i obrazu i dodaje napisy do wyboru. MP4 z napisami trwale zmienia obraz w kopii. Dla chińskiego, koreańskiego, japońskiego i arabskiego użyj MKV lub tekstu. Źródłowa transkrypcja może też trafić do DOCX i PDF.
 * Syntezator eSpeak NG tworzy głos komputerowy. Możesz zmienić jego tempo, ton i głośność. Suwak oryginału przycisza także muzykę. Aby zostawić sam głos, wybierz 0%. Nie ma klonowania głosów ani separacji rozmówców. Długie kwestie mogą brzmieć zbyt szybko.

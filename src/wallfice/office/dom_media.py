@@ -19,7 +19,7 @@ def captions(text):
         rows.append((t0,t1,'\n'.join(lines[1:])))
     return rows
 
-def stamp(frame,caption,style=None):
+def stamp(frame,caption,style=None,position=None):
     style=style or {}
     w,h=frame.size
     initial=max(10,int(min(h//19,w//21)*style.get("size",100)/100))
@@ -40,12 +40,34 @@ def stamp(frame,caption,style=None):
                 and all(font.getlength(line)<w*.94 for line,_ in lines)):break
     else:raise ValueError('Napis nie mieści się w kadrze. Skróć tekst albo podziel go na dwa wiersze z różnymi czasami.')
     draw=ImageDraw.Draw(frame)
+    padding=max(1,size//12)
+    width=max(font.getlength(line) for line,_ in lines)
+    cx=w/2
+    last=h*.075+len(lines)*size*1.25 if style.get('top') else h*.914
+    if position is not None:
+        # Coordinates are fractions of the picture, independent of preview size.
+        edge=min(w/2,width/2+padding+7)
+        cx=max(edge,min(w-edge,w*position[0]))
+        last=min(h-size*.35-padding-3,max((len(lines)-1)*size*1.25+size+padding+3,
+                 h*position[1]+(len(lines)-1)*size*.625+size*.35))
+    bounds=[]
     for i,(line,n) in enumerate(reversed(lines)):
-        xy=(w/2,(h*.075+(len(lines)-i)*size*1.25) if style.get('top') else h*.914-i*size*1.25)
+        xy=(cx,last-i*size*1.25)
+        x,y,r,b=draw.textbbox(xy,line,font=font,anchor="ms")
+        bounds.append((x-6,y-2,r+6,b+2))
         if style.get("box"):
-            x,y,r,b=draw.textbbox(xy,line,font=font,anchor="ms")
             draw.rectangle((x-6,y-2,r+6,b+2),fill="#112638")
-        draw.text(xy,line,font=font,anchor='ms',fill=style.get("color") or ('#ffdf8a' if n else 'white'),stroke_width=max(1,size//12),stroke_fill='#0a1119')
+        draw.text(xy,line,font=font,anchor='ms',fill=style.get("color") or ('#ffdf8a' if n else 'white'),stroke_width=padding,stroke_fill='#0a1119')
+    return tuple(fn(v[i] for v in bounds) for i,fn in enumerate((min,min,max,max)))
+
+
+def orientation(video):
+    import struct,math
+    matrix=video.cctx.coded_side_data.get('display_matrix')
+    if matrix and len(matrix)==36:
+        a,b=struct.unpack_from("=ii",matrix)
+        return round(math.degrees(math.atan2(-b,a))/90)*90%360
+    return 0
 
 
 def grade_frame(im,grade,fade,t,start,end):
@@ -107,11 +129,7 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
             if not mp3:
                 import struct,math
                 width0,height0=video.cctx.width,video.cctx.height
-                matrix=video.cctx.coded_side_data.get('display_matrix')
-                turn=0
-                if matrix and len(matrix)==36:
-                    a,b=struct.unpack_from("=ii",matrix)
-                    turn=round(math.degrees(math.atan2(-b,a))/90)*90%360
+                turn=orientation(video)
                 if turn in (90,270):width0,height0=height0,width0
                 factor=min(1,height/height0)
                 rate=video.average_rate or Fraction(30)
@@ -124,7 +142,7 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
                 vs.pix_fmt="yuv420p"
                 vs.options={'crf':str(quality),'preset':'veryfast'}
                 vs.codec_context.time_base=Fraction(1,90000)
-                if audio:
+                if audio or voice is not None:
                     aus=dest.add_stream('aac',rate=44100)
                     aus.layout='stereo'
                     aus.bit_rate=160000
@@ -154,6 +172,15 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
                     for packet in aus.encode(piece):dest.mux(packet)
                 audio_count+=n
             finished=set()
+            def fill_voice(until):
+                # Silent video or the part after a shorter audio track.
+                while audio_count<until:
+                    if cancel():raise InterruptedError("Anulowano.")
+                    count=min(4096,until-audio_count)
+                    block=av.AudioFrame(format="fltp",layout="stereo",samples=count)
+                    for plane in block.planes:plane.update(bytes(plane.buffer_size))
+                    block.sample_rate=44100
+                    emit_audio(block)
             prev=-1
             for frame in inp.decode(*streams):
                 if cancel():raise InterruptedError("Anulowano.")
@@ -165,6 +192,8 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
                     continue
                 if isinstance(frame,av.VideoFrame):
                     if t<start:continue
+                    if voice is not None and not audio:
+                        fill_voice(min(voice.getnframes(),round((t-start)*44100)))
                     if effect in ('portrait','square','wide','blur'):
                         from PIL import ImageOps,ImageFilter
                         im=frame.to_image().rotate(turn,expand=True) if turn else frame.to_image()
@@ -191,7 +220,9 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
                     label=subs[subidx][2] if subidx<len(subs) and subs[subidx][0]<=t else caption
                     if label or fade or grade!="original":
                         im=grade_frame(f.to_image(),grade,fade,t,start,end)
-                        if label:stamp(im,label,style)
+                        if label:
+                            positions=(style or {}).get('positions',())
+                            stamp(im,label,style,positions[subidx] if subidx<len(positions) else None)
                         f=av.VideoFrame.from_image(im).reformat(format='yuv420p')
                     f.time_base=Fraction(1,90000)
                     f.pts=prev=max(prev+1,round((t-start)*90000))
@@ -209,7 +240,9 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
             else:
                 if not encoded:raise ValueError("Brak klatek w wybranym zakresie.")
                 for packet in vs.encode():dest.mux(packet)
-                if audio:
+                if voice is not None:
+                    fill_voice(min(voice.getnframes(),round((end-start)*44100)) if end else voice.getnframes())
+                if audio or voice is not None:
                     for packet in aus.encode():dest.mux(packet)
     return out.stat().st_size
 

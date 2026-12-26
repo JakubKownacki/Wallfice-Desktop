@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[2]
 DOCS=('Instrukcja.md','Funkcje.md','Poczta.md','Zaleznosci.md','Praca-z-plikami.md')
 PICTURES=('tools.webp','missing.webp','conflict.webp')
 LINK=re.compile(r'\[([^\[\]]+)\]\(([^()]+)\)')
-VERSION='3.0.0.9'
+VERSION='3.0.0.10'
 
 def install(root):
     folder=root/'docs'
@@ -28,7 +28,7 @@ def install(root):
         s=LINK.sub(replace,s)
         if name=='Instrukcja.md':s=s.replace('· Instalacja offline','· [Instalacja offline](USB.md)')
         (folder/name).write_text(s,'utf8')
-    (folder/'USB.md').write_text('''# Wallfice 3.0.0.9 · zestaw testowy bez podpisu
+    (folder/'USB.md').write_text('''# Wallfice 3.0.0.10 · zestaw testowy bez podpisu
 
 Na komputerze z internetem utwórz pusty folder na nośniku z 5 GB wolnego miejsca. Skopiuj do niego Wallfice-Instaluj.exe z archiwum tej kompilacji. Otwórz Wallfice-3.0.0-USB.exe i wybierz ten folder. Kreator sprawdzi istniejące pliki i pobierze brakujące części. W razie błędu sumy przenieś błędny plik poza folder, zachowaj pozostałe i ponów.
 

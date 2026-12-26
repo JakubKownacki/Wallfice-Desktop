@@ -3,7 +3,7 @@ from pathlib import Path
 import os,sys,hashlib,subprocess,shutil,re,struct,ast,zipfile
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'out'
-VER='3.0.0.9'
+VER='3.0.0.10'
 PKG='Wallfice-3.0.0-Windows-x64.exe'
 def check_deps():
     paths=set()

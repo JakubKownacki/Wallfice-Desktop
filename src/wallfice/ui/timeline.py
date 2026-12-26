@@ -207,7 +207,8 @@ class Movie(QDialog):
         right.addLayout(row(btn("Napisy PL / EN",self.captions,"Mic","tag"),btn("Wklej SRT",self.srt),
                             btn("Rozmycie",self.blur),None,export_button(self,lambda:sub.joined(self.items()),"Montaż")))
         self.total = label("","accent")
-        v.addLayout(row(self.total,None,btn("Zamknij",self.reject),btn("Eksportuj MP4",self.finish,"Save","go")))
+        v.addLayout(row(self.total,None,btn("Napisy i lektor",self.voice_editor,"Mic"),
+                        btn("Zamknij",self.reject),btn("Eksportuj MP4",self.finish,"Save","go")))
         from PySide6.QtWidgets import QPushButton
         for b in self.findChildren(QPushButton):b.setAutoDefault(False)
         self.add(paths)
@@ -456,6 +457,23 @@ class Movie(QDialog):
         self.undo.hide()
         self.dirty=False
 
+    def voice_editor(self):
+        from .design.media import Media
+        self.stop()
+        data=self.items()
+        validate(data)
+        first=data[0]
+        if (len(data)==1 and first["start"]==0 and first["end"]==first["length"]
+                and first["gain"]==100 and not any(first.get(k) for k in ("caption","sub","blur","fade"))
+                and first.get("canvas","original")==first.get("grade","original")=="original"):
+            path=Path(first["path"])
+        else:
+            path=self.finish()
+            if not path:return
+        editor=Media(self,path)
+        try:editor.exec()
+        finally:editor.deleteLater()
+
     def finish(self):
         self.stop()
         data=self.items()
@@ -466,6 +484,7 @@ class Movie(QDialog):
         if name.exists():raise ValueError("Podaj nową nazwę pliku.")
         result=work(self,"Eksport filmu",lambda c,p:render(data,name,c.is_set,p))
         if result:self.info.setText("Zapisano film   ·   "+str(result))
+        return result
 
     def reject(self):
         self.stop()
