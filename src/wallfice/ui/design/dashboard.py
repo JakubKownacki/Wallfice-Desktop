@@ -550,9 +550,9 @@ def navigation(h, root):
             ("Finanse", "ChartNoAxesColumn", lambda: h.start.show_catalog(6)),
             ("Multimedia", "Image", lambda: h.start.show_catalog(3)),
             (
-                f"Wszystkie narzędzia ({len(ALL)})",
+                "Narzędzia",
                 "Grid2X2",
-                lambda: h.start.show_catalog(),
+                lambda: h.start.show_catalog(h.start.catalog.simple_index),
             ),
             ("Ustawienia", "Settings2", lambda: show_settings(h.start)),
             ("Tryb ciemny", "CircleDot", lambda: h.switch_theme()),

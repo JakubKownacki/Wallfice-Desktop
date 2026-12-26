@@ -5,13 +5,16 @@ from collections import Counter
 import re
 def inspect(data):
     with ZipFile(BytesIO(data)) as z:
-        important={n for n in z.namelist() if any(v in n.lower() for v in ('/media/','/embeddings/','/charts/','/pivot','/externallinks/','vba','/notes','/slidemaster','/footnotes','/endnotes','/comments','/header','/footer','customxml/','_xmlsignatures/'))}
+        entries = z.infolist()
+        if len(entries) > 20000 or sum(f.file_size for f in entries) > 512_000_000:
+            raise ValueError('Dokument przekracza limit porównania. Zapisz kopię.')
+        important={n for n in z.namelist() if any(v in n.lower() for v in ('/media/','/diagrams/','/activex/','/ctrlprops/','/slicers/','/slicercaches/','/threadedcomments/','/persons/','/customxml/','/model/','/embeddings/','/charts/','/pivot','/externallinks/','vba','/notes','/slidemaster','/footnotes','/endnotes','/comments','/header','/footer','customxml/','_xmlsignatures/'))}
         features=Counter()
-        for f in z.infolist():
-            if not (re.fullmatch(r'(?:xl/workbook|xl/worksheets/sheet\d+|ppt/slides/slide\d+|word/document)\.xml',f.filename)):continue
+        for f in entries:
+            if not (re.fullmatch(r'(?:xl/workbook|xl/worksheets/[^/]+|ppt/presentation|ppt/slides/[^/]+|word/document)\.xml',f.filename)):continue
             if f.file_size>16000000:raise ValueError('Za duży plik do sprawdzenia. Użyj nowej nazwy.')
             raw=z.read(f)
-            features.update(v.decode() for v in re.findall(rb'<(?:\w+:)?(fldSimple|fldChar|footnoteReference|endnoteReference|object|definedName|cxnSp|sldMasterId|commentRangeStart|bookmarkStart|ins|del|moveFrom|moveTo|sdt|altChunk|oleObject|hyperlink|pic|legacyDrawing|tbl|sectPr|anchor)\b',raw))
+            features.update(v.decode() for v in re.findall(rb'<(?:\w+:)?(dataValidation|conditionalFormatting|tablePart|graphicFrame|smartTag|customShow|custShow|oMath|contentPart|fldSimple|fldChar|footnoteReference|endnoteReference|object|definedName|cxnSp|sldMasterId|commentRangeStart|bookmarkStart|ins|del|moveFrom|moveTo|sdt|altChunk|oleObject|hyperlink|pic|legacyDrawing|tbl|sectPr|anchor)\b',raw))
             features['ukryte arkusze lub slajdy']+=len(re.findall(rb'(?:state="(?:veryHidden|hidden)"|show="0")',raw))
         return important,features
 def losses(old,new):

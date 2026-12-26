@@ -651,7 +651,15 @@ class Book:
                             grid.insert(i, row)
                         dimension = root.find(tag('dimension'))
                         if dimension is not None:
-                            dimension.set('ref', f'A1:{get_column_letter(tab.last_col)}{tab.last_row}')
+                            # Keep styled/merged ranges outside the last populated cell.
+                            end_col, end_row = tab.last_col, tab.last_row
+                            try:
+                                _, _, right, bottom = range_boundaries(dimension.get('ref', ''))
+                                end_col = max(end_col, right or 1)
+                                end_row = max(end_row, bottom or 1)
+                            except ValueError:
+                                pass
+                            dimension.set('ref', f'A1:{get_column_letter(end_col)}{end_row}')
                     modified[target] = serialize(root)
             if self.new_sheets:
                 modified['xl/_rels/workbook.xml.rels'] = serialize(rels)
@@ -659,7 +667,12 @@ class Book:
             if changes:
                 calc = wb.find(tag('calcPr'))
                 if calc is None:
-                    calc = xml.SubElement(wb, tag('calcPr'))
+                    # ECMA-376 puts calcPr before pivot caches and workbook extensions.
+                    calc = xml.Element(tag('calcPr'))
+                    after = {tag(t) for t in ('oleSize','customWorkbookViews','pivotCaches',
+                             'smartTagPr','smartTagTypes','webPublishing','fileRecoveryPr',
+                             'webPublishObjects','extLst')}
+                    wb.insert(next((i for i, el in enumerate(wb) if el.tag in after),len(wb)),calc)
                 calc.set('fullCalcOnLoad', '1')
                 calc.set('forceFullCalc', '1')
                 # Excel rebuilds the calculation chain when formulas are inserted or removed.

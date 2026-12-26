@@ -23,11 +23,26 @@ def open_workspace(home, *, include_examples=False):
     return store
 
 
+def unexpected_image_math(runtime):
+    """Check installed and portable Windows copies after upgrades, not development venvs."""
+    if not (runtime.parent / "components.json").is_file():
+        return False
+    pil = runtime / "Lib" / "site-packages" / "PIL"
+    return any(path.name.casefold().startswith(("imagemath.", "_imagingmath."))
+               for path in pil.rglob("*") if path.is_file())
+
+
 def main():
     if sys.platform == "win32":
         from ctypes import windll
 
         windll.shell32.SetCurrentProcessExplicitAppUserModelID("Wallfice.Desktop")
+        if unexpected_image_math(Path(sys.executable).parent):
+            windll.user32.MessageBoxW(None,
+                "W folderze programu wykryto pozostałości ImageMath. "
+                "Zainstaluj Wallfice w nowym folderze lub rozpakuj czystą kopię programu. "
+                "Twoje dokumenty pozostają bez zmian.", "Wallfice", 0x10)
+            raise SystemExit(1)
     if sys.argv[1:]==["--rescue"]:
         from .ui import rescue
         return rescue.main()

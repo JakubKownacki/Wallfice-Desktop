@@ -189,6 +189,9 @@ class ToolCard(motion.HoverButton):
         painter.end()
 
 
+ESSENTIALS = frozenset(('open','docx','sheet','slides','cv','pdf','scan','captions'))
+
+
 class Catalog(QWidget):
     def __init__(self,start):
         super().__init__(start)
@@ -213,6 +216,10 @@ class Catalog(QWidget):
         for title,_ in self.groups:self.category.addItem(title)
         if self.store is not None:
             self.category.addItems(['Ulubione','Ostatnio używane'])
+        self.simple_index = self.category.count()
+        self.category.addItem('Na początek')
+        self.switch = btn('Pokaż wszystkie', self.toggle_simple)
+        head.insertWidget(1, self.switch)
         filters.addWidget(self.search,1);filters.addWidget(self.category);root.addLayout(filters)
         self.scroll=QScrollArea();self.scroll.setWidgetResizable(True)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -309,18 +316,28 @@ class Catalog(QWidget):
         if columns!=self.columns:
             self.columns=columns
             self.refresh()
+    def toggle_simple(self):
+        self.search.clear()
+        self.category.setCurrentIndex(0 if self.category.currentIndex() == self.simple_index else self.simple_index)
+        self.focus()
+
     def refresh(self,*_):
         from .launchpad import ALL,tool_results
         query=self.search.text();category=self.category.currentIndex()
-        special=None
+        simple = category == self.simple_index
+        self.switch.setText('Pokaż wszystkie' if simple else 'Na początek')
+        self.search.setPlaceholderText('Szukaj we wszystkich narzędziach…' if simple else 'Szukaj: MP3, OCR, umowy, poczta…')
+        if simple:
+            category = 0
+        special = ESSENTIALS if simple and not query.strip() else None
         if category>len(self.groups):
             special=read_list(self.store,0,'favorite3' if category==len(self.groups)+1 else 'local_actions')
-        state=(query,category,self.columns,tuple(special or ()))
+        pins = set(read_list(self.store, 0, "favorite3")) if self.store is not None else set()
+        state=(query,category,self.columns,frozenset(special or ()),frozenset(pins),simple)
         if getattr(self,'last_filter',None)==state:
             return
         self.last_filter=state
         self.visible_keys=[]
-        pins = set(read_list(self.store, 0, "favorite3")) if self.store is not None else set()
         candidates = [k for i, (_, keys) in enumerate(self.groups, 1)
                       if not category or special is not None or category == i
                       for k in keys if special is None or k in special]
