@@ -23,7 +23,8 @@ def probe(root, online=True):
         natural.install(["gosia"], stop, lambda _: None, consent=True)
     assert guard.offline and not natural.missing(["gosia"])
     wav = root / "próba.wav"
-    voice.narrate(rows, "pl", wav, seconds, stop, print, variant="natural")
+    for attempt in range(2):
+        voice.narrate(rows, "pl", wav, seconds, stop, print, variant="natural")
     with wave.open(str(wav)) as stream:
         assert stream.getnframes() == round(seconds * voice.RATE)
         signal = np.frombuffer(stream.readframes(stream.getnframes()), dtype="<i2")

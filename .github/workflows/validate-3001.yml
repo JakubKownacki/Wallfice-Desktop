@@ -129,10 +129,8 @@ jobs:
             if ($LASTEXITCODE) {throw "ZIP document check failed"}
             & $py -I -B -X utf8 scripts/windows/test_release.py
             if ($LASTEXITCODE) {throw 'Portable test failed'}
-            if ('${{ matrix.round }}' -eq '1') {
-              & $py -I -B -X utf8 scripts/windows/check_voice.py
-              if ($LASTEXITCODE) {throw 'Piper voice check failed'}
-            }
+            & $py -I -B -X utf8 scripts/windows/check_voice.py
+            if ($LASTEXITCODE) {throw 'Piper voice check failed'}
             exit 0
           }
           $dir = Join-Path $env:RUNNER_TEMP 'manifest'

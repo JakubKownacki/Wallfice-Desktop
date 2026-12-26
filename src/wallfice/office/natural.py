@@ -2,12 +2,15 @@
 from hashlib import sha256
 from pathlib import Path
 import os
+import shutil
+from contextlib import contextmanager
 import platform
 import subprocess
 import sys
 import tempfile
 import time
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+from urllib.parse import urlsplit
 from zipfile import ZipFile
 
 from . import guard, speech, voice_assets as assets
@@ -78,6 +81,17 @@ def _copy(source, dest, item, stop, progress):
     speech.check(stop)
 
 
+class _SecureRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urlsplit(newurl).scheme != "https":
+            raise ValueError("Pobranie lektora wymaga HTTPS.")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def urlopen(request, timeout):
+    return build_opener(_SecureRedirect()).open(request, timeout=timeout)
+
+
 def install(names, stop, progress, *, consent=False):
     """Call only after explicit consent. Preserve the previous file on failure."""
     if not consent:
@@ -139,12 +153,43 @@ def prepare(name, folder, stop):
     return target(assets.VOICES[name][0]).name
 
 
+@contextmanager
+def _workspace():
+    # Windows on ARM can release mapped x64 DLLs shortly after the process handle signals.
+    folder = Path(tempfile.mkdtemp(prefix="wf-voice-"))
+    try:
+        yield folder
+    finally:
+        for attempt in range(10):
+            try:
+                shutil.rmtree(folder)
+                break
+            except FileNotFoundError:
+                break
+            except PermissionError:
+                if attempt == 9:
+                    raise
+                time.sleep(min(.05 * 2**attempt, .8))
+
+
+def _finish(proc, completed):
+    if completed and proc.poll() is None:
+        # EOF lets the runtime unload its providers on the normal exit path.
+        try:
+            proc.stdin.close()
+            proc.wait(timeout=5)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    if proc.poll() is None:
+        proc.kill()
+    proc.wait()
+
+
 def render(lines, name, speed, stop, progress):
     """Load once per track. Only a single cue can be in flight, even for long movies."""
     import json
     import numpy as np
-    with tempfile.TemporaryDirectory(prefix="wf-voice-") as temp:
-        folder = Path(temp)
+    with _workspace() as folder:
         progress(f"Przygotowuję głos · {NAMES[name]}")
         model = prepare(name, folder, stop)
         worker = Path(__file__).with_name("voice_worker.py").resolve()
@@ -152,6 +197,7 @@ def render(lines, name, speed, stop, progress):
         speech.check(stop)
         with subprocess.Popen(cmd, cwd=folder, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
                               stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as proc:
+            completed = False
             try:
                 output = folder / "voice.pcm"
                 for i, line in enumerate(lines, 1):
@@ -171,7 +217,6 @@ def render(lines, name, speed, stop, progress):
                     data = np.fromfile(output, dtype="<i2")
                     output.unlink()
                     yield data
+                completed = True
             finally:
-                if proc.poll() is None:
-                    proc.kill()
-                proc.wait()
+                _finish(proc, completed)

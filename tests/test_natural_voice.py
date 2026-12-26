@@ -70,3 +70,37 @@ def test_diction_timing_and_literal_text(tmp_path):
         rows[0]["b"]=500
         with pytest.raises(ValueError,match="Wiersz 1"):
             voice.narrate(rows,"pl",out,2,lambda:False,print,variant="darkman")
+
+
+def test_release_delayed_voice_library():
+    import shutil
+    remove = shutil.rmtree
+    attempts = []
+    def cleanup(folder):
+        attempts.append(folder)
+        if len(attempts) < 3:
+            raise PermissionError("DLL still mapped")
+        remove(folder)
+    with patch.object(natural.shutil, "rmtree", cleanup), patch.object(natural.time, "sleep"):
+        with natural._workspace() as folder:
+            assert folder.is_dir()
+    assert len(attempts) == 3 and not folder.exists()
+
+
+def test_finish_voice_process():
+    from unittest.mock import Mock
+    process = Mock()
+    process.poll.side_effect = [None, 0]
+    natural._finish(process, True)
+    process.stdin.close.assert_called_once()
+    process.kill.assert_not_called()
+    process = Mock()
+    process.poll.return_value = None
+    natural._finish(process, False)
+    process.kill.assert_called_once()
+    process.wait.assert_called_once()
+
+
+def test_voice_redirect_requires_tls():
+    with pytest.raises(ValueError, match="HTTPS"):
+        natural._SecureRedirect().redirect_request(None, None, 301, "", {}, "http://example.org")
