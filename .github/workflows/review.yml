@@ -47,5 +47,5 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/audit"
           source "$RUNNER_TEMP/audit/bin/activate"
           python -m pip install pip-audit
-          cut -d' ' -f1 tools/wheels.txt > "$RUNNER_TEMP/locks"
-          pip-audit --disable-pip --no-deps --strict -r "$RUNNER_TEMP/locks"
+          python -I scripts/review/test_runtime_audit.py
+          python -I scripts/review/audit_runtime.py
