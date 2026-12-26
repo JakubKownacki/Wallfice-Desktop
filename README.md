@@ -5,7 +5,7 @@ Twórz dokumenty, arkusze i prezentacje, edytuj pliki PDF i dodawaj napisy do fi
 Pracuj na swoim komputerze, bez konta i bez Microsoft Office.</p>
 
 <p align="center">
-  <a href="https://jakubkownacki.github.io/Wallfice-Desktop/#instalacja"><img src="docs/site/pobierz.svg" width="294" alt="Pobierz na Windows x64"></a>
+  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-452036e/Wallfice-3.0.0-Windows-x64.exe"><img src="docs/site/pobierz.svg" width="294" alt="Pobierz na Windows x64"></a>
   <a href="https://jakubkownacki.github.io/Wallfice-Desktop/#usb"><img src="docs/site/offline.svg" width="294" alt="Przygotuj zestaw USB"></a>
 </p>
 

@@ -34,7 +34,7 @@ Customize your dashboard, split the workspace between two live editors, move tab
 - **Files.** Filter missing or externally modified files, reconnect moved documents and remove recent entries without deleting the original.
 - **Calendar.** Today and overdue filters, warnings for identical start times and four snooze choices. Meeting duration is not checked.
 
-[Screenshots](https://jakubkownacki.github.io/Wallfice-Desktop/#galeria) · [Download Wallfice for Windows x64](https://jakubkownacki.github.io/Wallfice-Desktop/#instalacja)
+[Screenshots](https://jakubkownacki.github.io/Wallfice-Desktop/#galeria) · [Download Wallfice for Windows x64](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-452036e/Wallfice-3.0.0-Windows-x64.exe)
 
 ## Getting started
 
