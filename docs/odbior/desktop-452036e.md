@@ -6,11 +6,11 @@
 
 ## Jak sprawdzić pobrany plik
 
-Na [stronie Wallfice](https://jakubkownacki.github.io/Wallfice-Desktop/#instalacja) pobierzesz paczkę bez logowania. Nightly.link przekieruje Cię do pliku z GitHub Actions. Termin dostępności paczek to **9 stycznia 2027, godz. 21:25 czasu polskiego**.
+Na [stronie Wallfice](https://jakubkownacki.github.io/Wallfice-Desktop/#instalacja) pobierzesz paczkę bez logowania. Pliki z [GitHub Releases](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/wallfice-1.0-452036e) nie mają terminu wygaśnięcia. Instalator EXE i przenośny ZIP są dostępne bez dodatkowego opakowania. Zestaw USB i alternatywny ZIP instalatora są identyczne z archiwami z GitHub Actions. [Sumy plików do pobrania](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-452036e/SHA256SUMS.txt)
 
-W sekcji [Sprawdź instalator](https://jakubkownacki.github.io/Wallfice-Desktop/#zip-check) wybierz pobrany ZIP instalatora internetowego lub rozpakowany plik EXE. Przeglądarka porówna sumę SHA-256 lokalnie. Inne pliki sprawdzisz w PowerShell poleceniem `Get-FileHash -Algorithm SHA256 -LiteralPath 'ścieżka do pliku'`. Jeśli suma się różni, nie uruchamiaj pliku. Zgodność z kompilacją nie potwierdza tożsamości wydawcy.
+W sekcji [Sprawdź instalator](https://jakubkownacki.github.io/Wallfice-Desktop/#zip-check) wybierz pobrany instalator internetowy EXE lub jego archiwum ZIP. Przeglądarka porówna sumę SHA-256 lokalnie. Inne pliki sprawdzisz w PowerShell poleceniem `Get-FileHash -Algorithm SHA256 -LiteralPath 'ścieżka do pliku'`. Jeśli suma się różni, nie uruchamiaj pliku. Zgodność z kompilacją nie potwierdza tożsamości wydawcy.
 
-| Archiwum GitHub Actions | Bajty | SHA-256 |
+| Oryginalne archiwum GitHub Actions | Bajty | SHA-256 |
 | --- | ---: | --- |
 | Wallfice-30011-web-test-unsigned.zip | 22614751 | `9301b7dd45a7649f02efcaa029cdbf576deb445f54796f4a092ddb224e426f2b` |
 | Wallfice-30011-portable-test-unsigned.zip | 500497686 | `813cd6ba3885024ed9e9e1a92aaa3033a0e577b2b126a9291310218e6e938de7` |
@@ -28,11 +28,19 @@ W sekcji [Sprawdź instalator](https://jakubkownacki.github.io/Wallfice-Desktop/
 - Wszystkie 16 zadań budowania i weryfikacji na GitHubie zakończyło się pomyślnie. Obejmowały instalację przez internet, wariant USB, wersję przenośną i dwie próby aktualizacji. Środowiska to Windows 11 ARM64 i Windows Server 2022 x64.
 - Na Linuksie przeszło 847 testów i 195 podtestów w 72 modułach. Sprawdzono między innymi obsługę skrótów z klawiatury, zmianę nazwy pliku, anulowanie zapisu i cofanie zmian w aktywnej karcie.
 - Pobrano wszystkie trzy archiwa bez logowania. Ich rozmiary i sumy odpowiadają danym z GitHub Actions. W instalatorze internetowym oraz wersji przenośnej porównano ze źródłami 314 plików Pythona.
-- W przeglądarce przy szerokościach 320, 390 i 1366 pikseli sprawdzono przycisk pobierania. Weryfikator rozpoznał prawidłowe pliki ZIP i EXE, odrzucił wcześniejszą paczkę oraz zmieniony plik o takim samym rozmiarze. Po symulacji upływu terminu strona ukryła odnośniki do pobierania.
+- W przeglądarce przy szerokościach 320, 390 i 1366 pikseli sprawdzono przycisk pobierania. Weryfikator rozpoznał prawidłowe pliki ZIP i EXE, odrzucił wcześniejszą paczkę oraz zmieniony plik o takim samym rozmiarze. Po przejściu na GitHub Releases usunięto mechanizm wygaszania linków. W symulacji daty 2 lutego 2028 wszystkie siedem odnośników do plików pozostało dostępnych. Pobrano też cztery pliki i listę sum z GitHub Releases bez logowania. Sumy wszystkich plików były zgodne.
 - [Pulpit, 107 szablonów i odzyskiwanie szkiców](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/docs/odbior/pulpit-szablony.md) · [Zapisywanie, cofanie i pomiary szybkości](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/docs/odbior/spojne-edytory.md)
+
+## Kontrola Pillow
+
+[Audyt 28 zależności](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/52019779212/job/160841186004) obejmuje również pełne Pillow 13.0.0. W tej bibliotece zgłoszono [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9). Moduły, których dotyczy zgłoszenie, nie są częścią środowiska Wallfice dla Windows.
+
+Porównano 117 plików z oryginalnym pakietem Pillow według SHA-256. Sprawdzono listę składników instalatora internetowego, zawartość Wallfice-Instaluj.exe z zestawu USB i wersję przenośną. We wszystkich trzech wariantach pominięto dokładnie ImageMath.py, _imagingmath.cp313-win_amd64.pyd oraz _imagingmath.pyi. Instalator usuwa te pliki także podczas aktualizacji.
+
+Polecenie `python scripts/review/audit_runtime.py --portable Wallfice-3.0.0-Windows-x64.zip` na gałęzi main wymaga pip-audit i dostępu do PyPI. Sprawdza archiwum przed oceną zgłoszeń. Zmiana zawartości biblioteki, pominięcie pakietu w raporcie, inna podatność lub wskazanie poprawionej wersji przez audyt zatrzyma kontrolę. Ocena dotyczy tylko powyższych pakietów Windows. Pełne instalacje Pillow, np. w środowisku programisty, nadal wymagają aktualizacji po wydaniu poprawki.
 
 ## Ograniczenia
 
 - Nadal brakuje prób na zwykłych komputerach z Windows 10 x64 i Windows 11 x64 oraz podpisu wydawcy.
-- [Audyt zależności](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/51976397968/job/160702634923) zgłasza Pillow 13.0.0. W paczce przenośnej pominięto moduły ImageMath oraz _imagingmath. [Poprzedni raport](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-4b283a5.md) opisuje również otwartą kwestię Qt 6.12.1. Testy instalacji nie zamykają tych kwestii.
+- [Poprzedni raport](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-4b283a5.md) opisuje również otwartą kwestię Qt 6.12.1. Testy instalacji nie zamykają tych kwestii.
 - Do potwierdzenia pozostają warunki redystrybucji niektórych składników, w tym spylls i opcjonalnych głosów. [Rejestr zależności](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/THIRD-PARTY-NOTICES.md)

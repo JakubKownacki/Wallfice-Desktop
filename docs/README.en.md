@@ -46,11 +46,11 @@ A business project can include a budget, editable plan, presentation, product ca
 
 ## Test installation and privacy
 
-**Wallfice 1.0** for Windows · **3.0.0.11** · build **452036e**. Downloads expire on 9 January 2027 at 21:25 CET. Temporary ZIP downloads via Nightly.link require no sign-in. Each option uses the same unsigned test build. Keep system protections enabled and back up your documents. [Test results, limitations and checksums](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-452036e.md).
+**Wallfice 1.0** for Windows · **3.0.0.11** · build **452036e**. Downloads from [GitHub Releases](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/wallfice-1.0-452036e) have no expiration date and require no sign-in. Each option uses the same unsigned test build. Keep system protections enabled and back up your documents. [Test results, limitations and checksums](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-452036e.md).
 
-- [Windows installer (ZIP, 22.6 MB)](https://nightly.link/JakubKownacki/Wallfice-Desktop/actions/runs/52003471540/Wallfice-30011-web-test-unsigned.zip). Extract the ZIP and open the installer on a connected computer.
-- [USB setup](https://jakubkownacki.github.io/Wallfice-Desktop/#usb). Extract the package on a connected PC. Copy only Wallfice-Instaluj.exe into a new empty folder on the USB drive. Start the extracted USB wizard on the PC and point it to that folder to download the other nine parts. On the offline computer, run Wallfice-Instaluj.exe from the drive. Allow 5 GB on USB and 7 GB on the computer.
-- [Portable ZIP](https://jakubkownacki.github.io/Wallfice-Desktop/#przenosna). Extract the downloaded ZIP and the archive inside, then open Wallfice.exe.
+- [Windows installer (EXE, 22.6 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-452036e/Wallfice-3.0.0-Windows-x64.exe). Open the installer on a connected computer.
+- [USB setup](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-452036e/Wallfice-30011-USB-preparation-test-unsigned.zip). Extract the package on a connected PC. Copy only Wallfice-Instaluj.exe into a new empty folder on the USB drive. Start the extracted USB wizard on the PC and point it to that folder to download the other nine parts. On the offline computer, run Wallfice-Instaluj.exe from the drive. Allow 5 GB on USB and 7 GB on the computer.
+- [Portable ZIP](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-452036e/Wallfice-3.0.0-Windows-x64.zip). Extract the downloaded ZIP, then open Wallfice.exe.
 
 The suggested 16 GB RAM for long jobs is a planning estimate. Complex document elements may change during editing. Check AI and OCR output against the original. The vault creates a separate encrypted copy and cannot reset forgotten passwords.
 

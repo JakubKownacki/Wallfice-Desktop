@@ -86,15 +86,15 @@ Obraz i wyniki zapisuj na **innym dysku fizycznym**. Odzyskanie danych zależy o
 
 ## Instalacja Wallfice
 
-**Wallfice 1.0** dla Windows · **3.0.0.11** · kompilacja **452036e**. Po pobraniu możesz sprawdzić archiwum ZIP lub rozpakowany instalator EXE w sekcji [Sprawdź instalator](https://jakubkownacki.github.io/Wallfice-Desktop/#zip-check).
+**Wallfice 1.0** dla Windows · **3.0.0.11** · kompilacja **452036e**. Po pobraniu możesz sprawdzić instalator EXE lub jego archiwum ZIP w sekcji [Sprawdź instalator](https://jakubkownacki.github.io/Wallfice-Desktop/#zip-check).
 
-Wybierz sposób uruchomienia tej samej kompilacji. Pobieranie przez Nightly.link działa bez logowania. Paczki testowe są dostępne do 9 stycznia 2027, godz. 21:25 czasu polskiego. Po uruchomieniu Wallfice możesz pracować bez konta.
+Wybierz sposób uruchomienia tej samej kompilacji. Pliki są dostępne w [GitHub Releases](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/wallfice-1.0-452036e) bez logowania i bez terminu wygaśnięcia. Po uruchomieniu Wallfice możesz pracować bez konta.
 
 | Sposób | Pierwsze kroki |
 | --- | --- |
-| [Pobierz instalator na Windows (ZIP, 22,6 MB)](https://nightly.link/JakubKownacki/Wallfice-Desktop/actions/runs/52003471540/Wallfice-30011-web-test-unsigned.zip) | Rozpakuj ZIP. Uruchom instalator i wybierz, czy pobrać model AI. |
-| [Zestaw na pendrive](https://jakubkownacki.github.io/Wallfice-Desktop/#usb) | Przygotuj zestaw na komputerze z internetem. Na pendrivie potrzebujesz 5 GB miejsca. |
-| [Uruchomienie z folderu](https://jakubkownacki.github.io/Wallfice-Desktop/#przenosna) | Rozpakuj oba archiwa po kolei i uruchom **Wallfice.exe**. |
+| [Pobierz instalator na Windows (EXE, 22,6 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-452036e/Wallfice-3.0.0-Windows-x64.exe) | Uruchom instalator i wybierz, czy pobrać model AI. |
+| [Zestaw na pendrive (ZIP, 510 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-452036e/Wallfice-30011-USB-preparation-test-unsigned.zip) | [Przygotuj zestaw](https://jakubkownacki.github.io/Wallfice-Desktop/#usb) na komputerze z internetem. Na pendrivie potrzebujesz 5 GB miejsca. |
+| [Uruchomienie z folderu (ZIP, 500,5 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-452036e/Wallfice-3.0.0-Windows-x64.zip) | Rozpakuj ZIP i uruchom **Wallfice.exe**. |
 
 Pliki są bez podpisu wydawcy. Pozostaw włączoną ochronę systemu i pracuj na kopiach dokumentów. [Testy, ograniczenia i sumy SHA-256](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-452036e.md)
 

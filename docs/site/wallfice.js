@@ -219,42 +219,14 @@ function initMovie() {
   });
 }
 
-// GitHub Actions keeps test packages for a limited time.
 function initDownloads() {
-  const packages = document.getElementById('packages');
-  if (!packages) return;
-  const deadline = Date.parse(packages.dataset.until);
-
-  function checkExpiry() {
-    const remaining = deadline - Date.now();
-    if (remaining > 0) {
-      window.setTimeout(checkExpiry, Math.min(remaining, 2147483647));
-      return;
-    }
-    packages.hidden = true;
-    document.getElementById('unavailable').hidden = false;
-    document.getElementById('download-options').hidden = true;
-    document.querySelector('.intro .notice').textContent = 'Pobieranie paczek testowych zakończone.';
-    document.querySelector('header .top').href = '#instalacja';
-    document.querySelector('header .top').removeAttribute('aria-describedby');
-    document.querySelector('header .top').textContent = 'Dostępność';
-    document.querySelector('#instalacja h2').textContent = 'Dostępność Wallfice';
-    document.getElementById('portable-help').hidden = true;
-    for (const link of document.querySelectorAll('a[href="#przenosna"], a[href="#usb"]')) {
-      link.href = '#instalacja';
-    }
-    if (['#przenosna', '#usb'].includes(location.hash)) {
-      location.replace('#instalacja');
-    }
-  }
-  checkExpiry();
   const panel = document.getElementById('zip-check');
   if (!panel || !window.crypto?.subtle) return;
   const picker = panel.querySelector('input');
   const status = panel.querySelector('[role=status]');
   panel.hidden = false;
   function showVerifier() {
-    if (location.hash === '#zip-check' && !packages.hidden) {
+    if (location.hash === '#zip-check') {
       panel.open = true;
       panel.scrollIntoView();
     }
