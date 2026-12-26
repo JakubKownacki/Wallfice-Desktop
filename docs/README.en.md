@@ -4,7 +4,7 @@
 
 A Polish desktop workspace for documents, spreadsheets, presentations, PDF files, video and projects. Editing local files requires no account or language model. Gmail synchronization requires an internet connection and separate consent.
 
-[Watch the 36-second film in Polish](https://jakubkownacki.github.io/Wallfice-Desktop/#film) · [Polski](../README.md) · [Installation and user guide in Polish](https://github.com/JakubKownacki/Wallfice-Desktop/blob/4b283a5a95c47c4c840eb77147a84180b174f413/docs/Instrukcja.md) · [Test evidence and limitations](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-4b283a5.md)
+[Watch the 36-second film in Polish](https://jakubkownacki.github.io/Wallfice-Desktop/#film) · [Polski](../README.md) · [Installation and user guide in Polish](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/docs/Instrukcja.md) · [Test evidence and limitations](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-452036e.md)
 
 ![Wallfice running in Qt on a test profile](site/desk.webp)
 
@@ -16,13 +16,15 @@ Open **Napisy i lektor**, choose a video and drag the captions on the timeline. 
 
 Press Ctrl+K and enter **AI: narzędzia** to browse the [119 tool commands](https://jakubkownacki.github.io/Wallfice-Desktop/#katalog). Some actions require files, confirmation or an interactive editor.
 
-Try “AI: Przygotuj prezentację o sadzeniu ziół na balkonie, 8 slajdów oraz DOCX”. You can change the topic. Wallfice chooses editable illustrations from 16 subject groups and can use abstract shapes for other topics. The local model drafts the content. The app creates an editable PPTX in a new folder under Documents / Wallfice. For a presentation based strictly on your notes, add **Materiał:** followed by semicolon-separated notes. This mode works without a model. Include **styl literacki** before the notes for a serif layout with a cream callout. [Supported commands](https://github.com/JakubKownacki/Wallfice-Desktop/blob/4b283a5a95c47c4c840eb77147a84180b174f413/docs/Instrukcja.md)
+Try “AI: Przygotuj prezentację o sadzeniu ziół na balkonie, 8 slajdów oraz DOCX”. You can change the topic. Wallfice chooses editable illustrations from 16 subject groups and can use abstract shapes for other topics. The local model drafts the content. The app creates an editable PPTX in a new folder under Documents / Wallfice. For a presentation based strictly on your notes, add **Materiał:** followed by semicolon-separated notes. This mode works without a model. Include **styl literacki** before the notes for a serif layout with a cream callout. [Supported commands](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/docs/Instrukcja.md)
 
 ## CVs and presentations
 
 Choose from 24 visual themes for CVs and presentations. Start with an example, a blank form or the local model. Export a searchable PDF or editable PPTX. The new project files include the source text and any portrait you add. Double-click a tab to detach it. The PDF editor now supports drag highlighting and individual sticky notes. The photo gallery reads CBZ archives and the disk image scanner can look for additional filesystem headers.
 
 ## Workspace
+
+Choose a profile to customize the dashboard and preview 107 templates. In 11 editors, use **Ctrl+S** to save, **Ctrl+Shift+S** to save as, **Ctrl+Z** to undo and **Ctrl+Y** to redo. [Editor guide and performance measurements in Polish](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/docs/odbior/spojne-edytory.md)
 
 Customize your dashboard, split the workspace between two live editors, move tabs between windows and press Ctrl+Alt+J for focus mode. Open Help to try all five steps with sample files.
 
@@ -44,12 +46,12 @@ A business project can include a budget, editable plan, presentation, product ca
 
 ## Test installation and privacy
 
-The Windows build number for Wallfice 1.0 is **3.0.0.11**. Temporary ZIP downloads via Nightly.link require no sign-in. Each option uses the same unsigned test build. Keep system protections enabled and back up your documents. [Test results, limitations and checksums](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-4b283a5.md).
+**Wallfice 1.0** for Windows · **3.0.0.11** · build **452036e**. Downloads expire on 9 January 2027 at 21:25 CET. Temporary ZIP downloads via Nightly.link require no sign-in. Each option uses the same unsigned test build. Keep system protections enabled and back up your documents. [Test results, limitations and checksums](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-452036e.md).
 
-- [Windows installer](https://jakubkownacki.github.io/Wallfice-Desktop/#instalacja). Extract the ZIP and open the installer on a connected computer.
+- [Windows installer (ZIP, 22.6 MB)](https://nightly.link/JakubKownacki/Wallfice-Desktop/actions/runs/52003471540/Wallfice-30011-web-test-unsigned.zip). Extract the ZIP and open the installer on a connected computer.
 - [USB setup](https://jakubkownacki.github.io/Wallfice-Desktop/#usb). Extract the package on a connected PC. Copy only Wallfice-Instaluj.exe into a new empty folder on the USB drive. Start the extracted USB wizard on the PC and point it to that folder to download the other nine parts. On the offline computer, run Wallfice-Instaluj.exe from the drive. Allow 5 GB on USB and 7 GB on the computer.
 - [Portable ZIP](https://jakubkownacki.github.io/Wallfice-Desktop/#przenosna). Extract the downloaded ZIP and the archive inside, then open Wallfice.exe.
 
 The suggested 16 GB RAM for long jobs is a planning estimate. Complex document elements may change during editing. Check AI and OCR output against the original. The vault creates a separate encrypted copy and cannot reset forgotten passwords.
 
-[Build](https://github.com/JakubKownacki/Wallfice-Desktop/blob/4b283a5a95c47c4c840eb77147a84180b174f413/docs/BUILD.md) · [Privacy](https://github.com/JakubKownacki/Wallfice-Desktop/blob/4b283a5a95c47c4c840eb77147a84180b174f413/docs/PRIVACY.en.md) · [Security](../SECURITY.md) · [License](../LICENSE) · [Third-party notices](https://github.com/JakubKownacki/Wallfice-Desktop/blob/4b283a5a95c47c4c840eb77147a84180b174f413/THIRD-PARTY-NOTICES.md) · [Report a problem](https://github.com/JakubKownacki/Wallfice-Desktop/issues)
+[Build](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/docs/BUILD.md) · [Privacy](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/docs/PRIVACY.en.md) · [Security](../SECURITY.md) · [License](../LICENSE) · [Third-party notices](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/THIRD-PARTY-NOTICES.md) · [Report a problem](https://github.com/JakubKownacki/Wallfice-Desktop/issues)
