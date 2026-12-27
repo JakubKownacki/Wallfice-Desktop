@@ -16,7 +16,7 @@ ShowInstDetails show
 !ifdef FINAL_UNINSTALLER
 BrandingText "Wallfice 1.0 • 3.0.0.11"
 !else
-BrandingText "Wallfice • 3.0.0.11 • test bez podpisu"
+BrandingText "Wallfice 1.0 • bez podpisu cyfrowego"
 !endif
 VIProductVersion "3.0.0.11"
 VIAddVersionKey "ProductName" "Wallfice"
@@ -128,7 +128,7 @@ Function OptionsPage
 !ifdef FINAL_UNINSTALLER
   ${NSD_CreateLabel} 0 122u 100% 16u "Przed aktualizacją zachowaj kopię danych."
 !else
-  ${NSD_CreateLabel} 0 122u 100% 16u "Wersja testowa. Zachowaj kopię danych."
+  ${NSD_CreateLabel} 0 122u 100% 16u "Przed aktualizacją zrób kopię danych."
 !endif
   Pop $0
   GetDlgItem $0 $HWNDPARENT 1

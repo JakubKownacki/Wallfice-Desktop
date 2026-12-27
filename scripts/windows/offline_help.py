@@ -14,26 +14,19 @@ def install(root):
     for pic in PICTURES:copy2(ROOT/'docs/site'/pic,folder/'site'/pic)
     def replace(m):
         text,target=m.groups()
-        if target.split('#')[0] in DOCS:return f'[{text}]({target.split("#")[0]})'
+        if target.split('#')[0] in (*DOCS,'USB.md'):return f'[{text}]({target.split("#")[0]})'
         if target.startswith('site/') and target[5:] in PICTURES:return m.group()
         if target.startswith(('https://','http://')):return text+' (online)'
         return text
     for name in DOCS:
         s=(ROOT/'docs'/name).read_text('utf8')
         if name=='Instrukcja.md':
-            s=s.replace(s.splitlines()[2],'[Katalog narzędzi](Funkcje.md) · [Poczta](Poczta.md) · [Instalacja offline](USB.md)')
             s=re.sub(r'\[!\[(.*?)\]\((.*?)\)\]\(.*?\)',r'![\1](\2)',s)
         if name=='Funkcje.md':
             s=s.replace(s.splitlines()[2],'[Instrukcja](Instrukcja.md)')
         s=LINK.sub(replace,s)
-        if name=='Instrukcja.md':s=s.replace('· Instalacja offline','· [Instalacja offline](USB.md)')
         (folder/name).write_text(s,'utf8')
-    (folder/'USB.md').write_text('''# Wallfice 3.0.0.11 · zestaw testowy bez podpisu
-
-Na komputerze z internetem utwórz pusty folder na nośniku z 5 GB wolnego miejsca. Skopiuj do niego Wallfice-Instaluj.exe z archiwum tej kompilacji. Otwórz Wallfice-3.0.0-USB.exe i wybierz ten folder. Kreator sprawdzi istniejące pliki i pobierze brakujące części. W razie błędu sumy przenieś błędny plik poza folder, zachowaj pozostałe i ponów.
-
-Po sprawdzeniu kompletu dziesięciu plików przenieś cały folder. Na drugim komputerze przygotuj 7 GB wolnego miejsca i uruchom Wallfice-Instaluj.exe. Nie łącz części ręcznie. Przed ponowną instalacją zamknij program i zachowaj osobną kopię profilu.
-''','utf8')
+    copy2(ROOT/'docs/USB.md',folder/'USB.md')
     verify(root)
 
 def verify(root):
@@ -41,7 +34,7 @@ def verify(root):
     count=0
     for name in (*DOCS,'USB.md'):
         s=(folder/name).read_text('utf8')
-        if name!='Praca-z-plikami.md' and VERSION not in s[:100]:raise ValueError(name)
+        if VERSION not in s[:100]:raise ValueError(name)
         for _,target in LINK.findall(s):
             path=(folder/target).resolve()
             if not path.is_relative_to(folder.resolve()) or not path.is_file():raise ValueError((name,target))

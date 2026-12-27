@@ -19,26 +19,18 @@ ZIP = PKG.removesuffix(".exe") + ".zip"
 
 
 def public_help(stage):
-    """Adjust staging only. Test instructions stay in unsigned builds."""
+    """Keep signing and USB instructions specific to the signed package."""
     changes = {
         "Pierwsze-kroki.txt": [
-            (" • test bez podpisu", ""),
-            ("W teście USB skopiuj Wallfice-Instaluj.exe z paczki do folderu zestawu\nprzed uruchomieniem kreatora.", "Do przygotowania USB uruchom Wallfice-3.0.0-USB.exe i wybierz folder."),
-            ("przed testami", "przed aktualizacją"),
+            (" • bez podpisu cyfrowego", ""),
+            ("Skopiuj Wallfice-Instaluj.exe z archiwum USB do pustego folderu na pendrivie.", "Utwórz pusty folder na pendrivie."),
         ],
         "docs/USB.md": [
-            ("zestaw testowy bez podpisu", "zestaw offline"),
+            ("Instalator nie ma podpisu cyfrowego.", "Przed instalacją sprawdź podpis cyfrowy."),
             ("Skopiuj do niego Wallfice-Instaluj.exe z archiwum tej kompilacji. ", ""),
         ],
         "docs/Instrukcja.md": [
-            (" · test bez podpisu", ""),
-            ("To niepodpisany pakiet do testów. Nie ukończono weryfikacji na czystych Windows 10 i 11 x64. ",
-             "Sprawdź podpis pobranego pliku i porównaj sumę SHA-256 z wydaniem. "),
-            (" Użyj osobnego środowiska do prób.", ""),
-        ],
-        "docs/Praca-z-plikami.md": [
-            ("Lokalna wersja testowa na podstawie RC2 (22cf2255adb0803d4469dc14840d36f6d339c460).",
-             "Wallfice 3.0.0 dla Windows x64."),
+            ("Instalator nie ma podpisu cyfrowego.", "Przed instalacją sprawdź podpis cyfrowy."),
         ],
     }
     for name, edits in changes.items():

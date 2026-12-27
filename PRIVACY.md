@@ -1,4 +1,4 @@
-# Prywatność w Wallfice 3.0.0
+# Prywatność w Wallfice 1.0
 
 [English privacy notice](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.en.md) · [Bezpieczeństwo](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/SECURITY.md)
 
@@ -35,9 +35,9 @@ Aby przerwać import, wyłącz powiązane źródła i synchronizację w programi
 
 Nie umieszczaj dokumentów, wiadomości, profili, tokenów ani danych osobowych w publicznych zgłoszeniach. Do opisania problemu użyj sztucznych danych.
 
-## Instalacja z nośnika w 3.0.0
+## Instalacja z nośnika
 
-Wariant Offline ma własny weryfikator i kompletny lokalny zestaw zależności. Full wymaga ponadto pliku GGUF lub jego pięciu części obok instalatora. Weryfikator nie pobiera brakujących danych. Ochrona operacji Pythona nie zastępuje zapory systemowej i nie izoluje wszystkich bibliotek natywnych ani procesów potomnych.
+Kreator USB pobiera części zestawu z GitHub Releases. Instalacja z gotowego nośnika wymaga kompletu dziesięciu plików. Weryfikator nie pobiera brakujących danych. Ochrona operacji Pythona nie zastępuje zapory systemowej i nie izoluje wszystkich bibliotek natywnych ani procesów potomnych.
 
 ## Sejf i transkrypcja
 

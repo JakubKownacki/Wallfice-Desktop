@@ -1,4 +1,4 @@
-# Poczta projektu w Wallfice 3.0.0.11
+# Wallfice 1.0 · Poczta projektu · 3.0.0.11
 
 ## Najpierw otwórz plik EML
 

@@ -22,14 +22,22 @@ class ShippingTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.work = Path(temp.name)
 
-    def test_release_help_matches_source_and_keeps_test_instructions_separate(self):
+    def test_release_help_distinguishes_signed_and_unsigned_installers(self):
         from scripts.windows.offline_help import install
         first = self.work / "Pierwsze-kroki.txt"
         shutil.copyfile(ROOT / "Start-tutaj-3.0.txt", first)
         install(self.work)
-        self.assertIn("test bez podpisu", first.read_text("utf8"))
+        self.assertIn("bez podpisu cyfrowego", first.read_text("utf8"))
+        self.assertIn("Skopiuj Wallfice-Instaluj.exe", first.read_text("utf8"))
+        for path in (self.work / "docs").glob("*.md"):
+            self.assertNotRegex(path.read_text("utf8"), r"(?i)\bRC[0-9]+|wersja testowa|test bez podpisu")
+        for file in ("USB.md", "Instrukcja.md"):
+            self.assertIn("nie ma podpisu cyfrowego", (self.work / "docs" / file).read_text("utf8"))
+        self.assertIn("zrób mi fiszki", (self.work / "docs/Instrukcja.md").read_text("utf8"))
         self.shipping.public_help(self.work)
-        self.assertNotIn("test bez podpisu", first.read_text("utf8"))
+        self.assertNotIn("bez podpisu cyfrowego", first.read_text("utf8"))
+        for file in ("USB.md", "Instrukcja.md"):
+            self.assertIn("sprawdź podpis cyfrowy", (self.work / "docs" / file).read_text("utf8"))
         self.assertIn("Wallfice-3.0.0-USB.exe", first.read_text("utf8"))
         self.assertNotIn("z archiwum", (self.work / "docs/USB.md").read_text("utf8"))
 
