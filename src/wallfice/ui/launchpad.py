@@ -365,6 +365,9 @@ class Start(QWidget):
         q=intent.clean(text)
         if re.match(r'^(?:nie|anuluj|zatrzymaj)\b',q):
             notice(self,'Nie uruchomiono narzędzia. Wpisz jednoznaczne polecenie lub wybierz funkcję z katalogu.');return
+        from .edu_quick import flash_request,run_flashcards
+        if flash_request(text):
+            return run_flashcards(self,text)
         if re.search(r"\b(?:wallfice edu|korepetytor\w*|naucz mnie|przygotuj mnie do|matura probna|probna matura|egzamin osmoklasisty)\b",q):
             return self.run("quiz",text)
         from ..office.director import plan

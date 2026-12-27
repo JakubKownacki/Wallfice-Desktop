@@ -384,7 +384,9 @@ def bind(widget, original, editing=False):
 
 
 def render(widget, original, editing):
-    if editing:
+    if callable(original):
+        widget.setStyleSheet(original(_current))
+    elif editing:
         widget.setStyleSheet(original + editor(_current))
     else:
         widget.setStyleSheet(original + common(_current))

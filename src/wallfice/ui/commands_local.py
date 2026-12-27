@@ -34,7 +34,9 @@ def commands(e):
         add(-1,'Skupienie · Ctrl+Alt+J',lambda:e.tabhost.space.focus_mode(e.tabhost),e.windowIcon())
     return options
 
-def search(e):
+def search(e, start=None):
+    from .edu_quick import flash_request,run_flashcards
+    from .dom_widgets import guarded
     index=commands(e);r=e.ribbon
     dlg=QDialog(e);dlg.setWindowTitle("Polecenia");dlg.resize(550,445)
     dlg.setStyleSheet("""QDialog {background:#f4f7f9} QLineEdit,QListWidget{background:white;color:#19344a;border:1px solid #c5d3dd;border-radius:7px;padding:8px} QListWidget::item{padding:7px;border-radius:4px} QListWidget::item:selected{color:#064363;background:#daedf9} QLabel{color:#40576c;background:transparent}""")
@@ -43,6 +45,15 @@ def search(e):
     label=QLabel();box.addWidget(label)
     def refresh(q):
         items.clear()
+        if start is not None and flash_request(q):
+            edit=getattr(e,"edit",None)
+            if hasattr(edit,"toPlainText") and edit.toPlainText().strip():
+                selected=hasattr(edit,"textCursor") and edit.textCursor().hasSelection()
+                items.addItem("Utwórz fiszki z zaznaczenia" if selected else "Utwórz fiszki z dokumentu")
+            items.addItem("Utwórz fiszki z pliku…")
+            items.setCurrentRow(0)
+            label.setText("Enter   Utwórz fiszki w Wallfice Edu")
+            return
         for k in sorted(index,key=lambda x:(not fold(x).startswith(fold(q)),fold(x))):
             if all(word in fold(k) for word in fold(q).split()):items.addItem(QListWidgetItem(index[k][2],k))
         items.setCurrentRow(0)
@@ -55,6 +66,15 @@ def search(e):
     items.itemClicked.connect(accept);query.returnPressed.connect(accept)
     refresh('');query.setFocus()
     if dlg.exec() and items.currentItem():
+        if start is not None and flash_request(query.text()):
+            material=""
+            if items.currentItem().text().endswith("z dokumentu"):
+                material=e.edit.toPlainText()
+            elif items.currentItem().text().endswith("z zaznaczenia"):
+                material=e.edit.textCursor().selectedText().replace(chr(8233),"\n")
+            guarded(e,lambda:run_flashcards(start,query.text(),paths=[],material=material))()
+            dlg.deleteLater()
+            return
         i,fn,_=index[items.currentItem().text()]
         if i>=0:
             if hasattr(r,'stack'):r.tabs.setCurrentIndex(i);r.stack.show()

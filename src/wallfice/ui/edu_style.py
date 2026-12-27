@@ -18,50 +18,58 @@ from PySide6.QtWidgets import (
 )
 from .dom_widgets import guarded
 
-CSS = """
-#edu { background:#f4f6fb; }
-#edu QWidget { color:#182d42; font-size:14px; font-family:"Segoe UI","DejaVu Sans"; }
-#edu QScrollArea,#edu QWidget#canvas,#edu QWidget#viewport {background:#f4f6fb;border:0}
-#edu QFrame#bar {background:#ffffff; border-bottom:1px solid #e4e9f2}
-#edu QFrame#panel {background:#ffffff; border:1px solid #dfe6f0; border-radius:16px}
-#edu QFrame#hero {background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #103945,stop:1 #146362); border-radius:20px}
-#edu QFrame#sky {background:#e8efff; border-radius:13px}
-#edu QFrame#mint {background:#ddf6ed; border-radius:13px}
-#edu QFrame#rose {background:#fcece3; border-radius:13px}
-#edu QFrame#violet {background:#efeafb; border-radius:13px}
-#edu QLabel {background:transparent; border:none; padding:0}
-#edu QLabel#brand {color:#11665f;font-size:21px;font-weight:800}
-#edu QLabel#title {font-size:26px;font-weight:750}
-#edu QLabel#heroTitle {font-size:26px;font-weight:750;color:white}
-#edu QLabel#heroOver {font-size:12px;color:#99ead5;font-weight:700;letter-spacing:1px}
-#edu QLabel#heroSub {color:#dcf7ee; font-size:14px}
-#edu QLabel#subtitle {font-size:17px;font-weight:680}
-#edu QLabel#number {font-size:24px;font-weight:750}
-#edu QLabel#sub {color:#4b6176; font-size:13px}
-#edu QLabel#over {color:#13716a; font-size:12px;font-weight:700;letter-spacing:1px}
-#edu QLabel#question {font-size:23px;font-weight:650}
-#edu QLabel#solution {font-size:19px;font-weight:650;color:#13564e}
-#edu QPushButton {border-radius:9px; background:#fff; border:1px solid #d4dfeb;color:#213b52; padding:9px 14px; font-weight:600; min-height:18px}
-#edu QPushButton:hover {background:#f0f7fa;border-color:#94b1c3}
-#edu QPushButton#primary {background:#087567;color:white;border:1px solid #087567}
-#edu QPushButton#primary:hover {background:#095a51}
-#edu QPushButton#light {background:#b4f1d8;color:#123e40;border-color:#b4f1d8}
-#edu QPushButton#light:hover {background:#d6ffed}
-#edu QPushButton#nav {border:1px solid transparent; background:transparent;color:#4c6479;padding:9px 11px;}
-#edu QPushButton#active,#edu QPushButton#nav:hover {background:#e4f5ef;color:#075c53;border-color:#e4f5ef;padding:9px 11px}
-#edu QPushButton#bad {color:#9e3a32}
-#edu QPushButton:disabled {background:#e9eef4;color:#758292;border-color:#dbe5ed}
-#edu QPushButton:focus,#edu QLineEdit:focus,#edu QPlainTextEdit:focus,#edu QComboBox:focus {border:2px solid #3972df}
-#edu QLineEdit,#edu QPlainTextEdit,#edu QSpinBox,#edu QDateEdit,#edu QComboBox,#edu QTableWidget {
-background:white; border:1px solid #cdd9e5; border-radius:8px; padding:7px; color:#152e43; selection-color:white; selection-background-color:#157669; min-height:20px }
-#edu QComboBox {padding-right:22px}
-#edu QComboBox QAbstractItemView {background:white;color:#1c394b;selection-background-color:#cfeee7;selection-color:#103d39}
-#edu QTableWidget {gridline-color:#eaf0f6; padding:0}
-#edu QHeaderView::section {background:#ebf1f7;color:#31465a;padding:7px;border:0}
-#edu QProgressBar {background:#dfe8f1;border-radius:4px;max-height:8px;border:0}
-#edu QProgressBar::chunk {background:#14a187;border-radius:4px}
-#edu QCheckBox {spacing:8px}
-"""
+
+def stylesheet(c):
+    from .design.theme import LIGHT, HIGH
+
+    light = c == LIGHT
+    control = c.accent if light else c.button
+    on_control = "#ffffff" if light else c.inverse
+    hero = "#0c2942" if c != HIGH else c.paper
+    hero_ink = "#ffffff"
+    return f"""
+    #edu {{ background:{c.base}; }}
+    #edu QWidget {{ color:{c.ink}; font-size:14px; font-family:"Segoe UI","DejaVu Sans"; }}
+    #edu QScrollArea,#edu QWidget#canvas,#edu QWidget#viewport {{background:{c.base};border:0}}
+    #edu QFrame#bar {{background:{c.paper}; border-bottom:1px solid {c.line}}}
+    #edu QFrame#panel {{background:{c.paper}; border:1px solid {c.line}; border-radius:15px}}
+    #edu QFrame#hero {{background:{hero}; border-radius:17px}}
+    #edu QFrame#mint {{background:{"#ddf6ed" if light else c.active}; border-radius:13px}}
+    #edu QFrame#rose {{background:{"#fcece3" if light else "#552c32" if c != HIGH else c.paper}; border-radius:13px}}
+    #edu QFrame#sky,#edu QFrame#violet {{background:{"#e9f1f7" if light else c.rail};border-radius:13px}}
+    #edu QLabel {{background:transparent; border:none; padding:0}}
+    #edu QLabel#brand {{color:{c.ink};font-size:21px;font-weight:800}}
+    #edu QLabel#title {{font-size:26px;font-weight:750}}
+    #edu QLabel#heroTitle {{font-size:26px;font-weight:750;color:{hero_ink}}}
+    #edu QLabel#heroOver {{font-size:12px;color:{c.button};font-weight:700;letter-spacing:1px}}
+    #edu QLabel#heroSub {{color:#dcf7ee; font-size:14px}}
+    #edu QLabel#subtitle {{font-size:17px;font-weight:680}}
+    #edu QLabel#number {{font-size:24px;font-weight:750}}
+    #edu QLabel#sub {{color:{c.muted}; font-size:13px}}
+    #edu QLabel#over {{color:{c.accent}; font-size:12px;font-weight:700;letter-spacing:1px}}
+    #edu QLabel#question {{font-size:23px;font-weight:650}}
+    #edu QLabel#solution {{font-size:19px;font-weight:650;color:{c.accent}}}
+    #edu QPushButton {{border-radius:9px; background:{c.paper}; border:1px solid {c.line};color:{c.ink}; padding:9px 13px; font-weight:600; min-height:18px}}
+    #edu QPushButton:hover,#edu QPushButton:checked {{background:{c.hover};border-color:{c.accent}}}
+    #edu QPushButton#primary {{background:{control};color:{on_control};border:1px solid {control}}}
+    #edu QPushButton#primary:hover,#edu QPushButton#light:hover {{background:{c.active};color:{c.ink};border-color:{c.accent}}}
+    #edu QPushButton#light {{background:{c.button};color:{c.inverse};border-color:{c.button}}}
+    #edu QPushButton#nav {{border:1px solid transparent; background:transparent;color:{c.muted};padding:9px 11px;}}
+    #edu QPushButton#active,#edu QPushButton#nav:hover {{background:{c.active};color:{c.ink};border-color:{c.active};padding:9px 11px}}
+    #edu QPushButton#bad {{color:{"#9e3a32" if light else "#ffbfac"}}}
+    #edu QPushButton:disabled {{background:{c.rail};color:{c.muted};border-color:{c.line}}}
+    #edu QPushButton:focus,#edu QLineEdit:focus,#edu QPlainTextEdit:focus,#edu QComboBox:focus {{border:2px solid {c.accent}}}
+    #edu QLineEdit,#edu QPlainTextEdit,#edu QSpinBox,#edu QDateEdit,#edu QComboBox,#edu QTableWidget {{
+    background:{c.paper};border:1px solid {c.line};border-radius:8px;padding:7px;color:{c.ink};selection-color:{on_control};selection-background-color:{control};min-height:20px }}
+    #edu QComboBox {{padding-right:22px}}
+    #edu QComboBox QAbstractItemView,#edu QMenu {{background:{c.paper};color:{c.ink};selection-background-color:{c.active};selection-color:{c.ink}}}
+    #edu QMenu::item {{padding:9px 18px}}
+    #edu QMenu::item:selected {{background:{c.hover}}}
+    #edu QTableWidget {{gridline-color:{c.line};padding:0}}
+    #edu QHeaderView::section {{background:{c.rail};color:{c.ink};padding:7px;border:0}}
+    #edu QProgressBar {{background:{c.line};border-radius:4px;max-height:8px;border:0}}
+    #edu QProgressBar::chunk {{background:{c.accent};border-radius:4px}}
+    """
 
 
 def text(value, kind="", wrap=True):
@@ -120,8 +128,8 @@ class Choice(QComboBox):
         super().paintEvent(event)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing)
-        painter.fillRect(self.width() - 22, 3, 18, self.height() - 6, QColor("#fff"))
-        painter.setPen(QPen(QColor("#3a5369"), 1.8))
+        painter.fillRect(self.width() - 22, 3, 18, self.height() - 6, self.palette().base())
+        painter.setPen(QPen(self.palette().text().color(), 1.8))
         x, y = self.width() - 14, self.height() / 2
         painter.drawPolyline(QPolygonF([QPointF(x - 4, y - 2), QPointF(x, y + 2), QPointF(x + 4, y - 2)]))
         painter.end()
@@ -211,7 +219,7 @@ class Chart(QWidget):
                 if h:
                     p.setBrush(QColor(color))
                     p.drawRoundedRect(QRectF(x - 13, 112 - h, 26, h), 4, 4)
-            p.setPen(QColor("#405665"))
+            p.setPen(self.palette().windowText().color())
             for y, v in ((90 - total * 85 / top, str(total)), (117, day)):
                 p.drawText(QRectF(x - span / 2, y, span, 22), Qt.AlignCenter, v)
         p.end()

@@ -2,8 +2,6 @@
 
 from datetime import date, timedelta
 from pathlib import Path
-import math
-import re
 from PySide6.QtCore import Qt, QDate, QTimer
 from PySide6.QtGui import QShortcut
 from PySide6.QtWidgets import (
@@ -14,17 +12,17 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QDateEdit,
     QSpinBox,
-    QFileDialog,
+    QMenu,
     QProgressBar,
     QTableWidget,
     QTableWidgetItem,
     QHeaderView,
     QLabel,
 )
-from .edu_style import CSS, Book, Chart, panel, line, text, button, field, combo, mind_map
+from .edu_style import stylesheet, Book, Chart, panel, line, text, button, field, combo, mind_map
 from .edu_session import Sessions
 from .dom_widgets import confirm, save, guarded
-from .design.theme import fit
+from .design.theme import fit, bind
 from ..office import education as ed
 from ..office.edu_store import Library, Deck
 from ..domain.language import fold
@@ -38,6 +36,10 @@ def open_edu(start, material="", source="", uid=None, prompt=""):
     elif material or prompt:
         window.new(material, source, prompt=prompt)
     return window
+
+
+def section_name(subject, chapter):
+    return subject + "   /   " + chapter if chapter and chapter != subject else subject
 
 
 def date_field(value):
@@ -68,7 +70,7 @@ class Edu(QWidget, Sessions):
         self.busy = False
         self.setWindowTitle("Wallfice Edu  ·  Nauka")
         self.setObjectName("edu")
-        self.setStyleSheet(CSS)
+        bind(self, stylesheet)
         self.setAttribute(Qt.WA_StyledBackground)
         self.setAcceptDrops(True)
         self.setMinimumSize(640, 420)
@@ -84,7 +86,8 @@ class Edu(QWidget, Sessions):
             bt = button(name, fn, "nav")
             self.nav[name] = bt
             bar.addWidget(bt)
-        bar.addWidget(button("+ Nowy", self.new, "primary"))
+        self.create_button = button("+ Nowy", self.new, "primary")
+        bar.addWidget(self.create_button)
         b.addLayout(bar)
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
@@ -100,6 +103,11 @@ class Edu(QWidget, Sessions):
         self.draft_timer.setSingleShot(True)
         self.draft_timer.setInterval(800)
         self.draft_timer.timeout.connect(self.save_draft)
+        QShortcut(
+            "Ctrl+K",
+            self,
+            activated=guarded(self, self.host.show_guide if hasattr(self.host, "show_guide") else self.new),
+        )
         QShortcut("Ctrl+N", self, activated=guarded(self, self.new))
         QShortcut("Ctrl+S", self, activated=guarded(self, self.save_shortcut))
         QShortcut(
@@ -127,6 +135,9 @@ class Edu(QWidget, Sessions):
         self.draft_timer.stop()
         self.timer.stop()
         self.footer.hide()
+        self.create_button.setVisible(tab != "Nowy" and not (tab == "Biblioteka" and not self.deck))
+        self.nav["Trening"].setVisible(bool(self.deck))
+        self.nav["Postępy"].setVisible(bool(self.deck and self.deck.uid))
         self.clock = None
         for key, w in self.nav.items():
             w.setObjectName("active" if key == tab else "nav")
@@ -189,6 +200,9 @@ class Edu(QWidget, Sessions):
     def job(self, title, job, done):
         from .comparison import run_job
 
+        if getattr(self.host, "ai_worker", None):
+            raise ValueError("Poczekaj na zakończenie poprzedniego zadania.")
+
         old = self.canvas
 
         def completed(data):
@@ -204,18 +218,20 @@ class Edu(QWidget, Sessions):
     def free(self):
         self.busy = False
 
-    def ai(self, title, task, done):
+    def ai(self, title, task, done, fallback=None):
         from . import comparison
+        from .edu_quick import bounded_ai
 
         home = self.host.store.home
         if not comparison.model_path(home).is_file():
             comparison.settings(self.host)
             if not comparison.model_path(home).is_file():
+                if fallback is not None:
+                    done(fallback("Brak lokalnego modelu."))
                 return
 
         def job(cancel, p):
-            with comparison.server(home, cancel, p) as engine:
-                return task(engine, cancel, p)
+            return bounded_ai(home, cancel, p, task, fallback)
 
         self.job(title, job, done)
 
@@ -228,15 +244,13 @@ class Edu(QWidget, Sessions):
         self.in_review = False
         self.page("Biblioteka")
         d = self.deck
-        self.body.addLayout(
-            line((text("Twoja nauka", "title"), 1), button("Z pliku lub zdjęcia", self.import_files))
-        )
+
         hero, box = panel("hero", 22)
         self.body.addWidget(hero)
         content = QVBoxLayout()
         content.setSpacing(10)
-        content.addWidget(text("DO POWTÓRKI" if d else "PIERWSZA LEKCJA", "heroOver"))
-        content.addWidget(text(d.title if d else "Czego chcesz się nauczyć?", "heroTitle"))
+        content.addWidget(text("OSTATNI ZESTAW" if d else "NAUKA", "heroOver"))
+        content.addWidget(text(d.title if d else "Zacznij od swoich notatek", "heroTitle"))
         if d:
             n = len(self.lib.queue(d, "Na dziś"))
             session = self.lib.session(d.uid)
@@ -244,7 +258,7 @@ class Edu(QWidget, Sessions):
                 n = len(session["ids"]) - session["step"]
             content.addWidget(
                 text(
-                    f"{d.subject}   /   {d.chapter or 'Ogólne'}    ·    Zadania na dziś · {n}"
+                    f"{section_name(d.subject, d.chapter)}    ·    {('Pozostało w rundzie' if session else 'Na dziś')} · {n}"
                     if n
                     else "Na dziś wszystko gotowe. Możesz przećwiczyć cały zestaw.",
                     "heroSub",
@@ -261,7 +275,7 @@ class Edu(QWidget, Sessions):
         else:
             content.addWidget(
                 text(
-                    "Wklej notatki, dodaj zdjęcie lub przeciągnij PDF. Przygotujesz pytania i rozłożysz naukę na kolejne dni.",
+                    "Dodaj plik albo wklej tekst. Wallfice przygotuje pytania i zaplanuje powtórki.",
                     "heroSub",
                 )
             )
@@ -284,31 +298,32 @@ class Edu(QWidget, Sessions):
                 )
             )
         if not d:
-            cards = line()
-            for title, desc, kind in [
-                ("01   Zbierz", "Zdjęcia, dokumenty i własne definicje w jednym zeszycie.", "sky"),
-                ("02   Ćwicz", "Fiszki, quizy i odpowiedzi głosowe. Wybierz swój sposób.", "mint"),
-                ("03   Sprawdź", "Próbny egzamin i powrót do pytań, które sprawiły trudność.", "violet"),
-            ]:
-                w, b = panel(kind, 16)
-                b.addWidget(text(title, "subtitle"))
-                b.addWidget(text(desc, "sub"))
-                b.addStretch()
-                cards.addWidget(w, 1)
-            self.body.addLayout(cards)
-            self.body.addWidget(
-                text(
-                    "Materiały zostają w bieżącym projekcie na komputerze. Do podstawowych ćwiczeń nie potrzeba modelu AI.",
-                    "sub",
+            card, b = panel()
+            b.addLayout(
+                line(
+                    (text("Szybkie fiszki", "subtitle"), 1),
+                    button("Wybierz plik", self.quick_file, "primary"),
                 )
             )
+            b.addWidget(
+                text("Możesz też nacisnąć Ctrl+K, wpisać „zrób mi fiszki” i dodać dokument.", "sub")
+            )
+            self.body.addWidget(card)
             self.body.addStretch()
             return
-        self.badges()
+        self.body.addLayout(
+            line((text("Moje zestawy", "subtitle"), 1), button("Fiszki z pliku", self.quick_file))
+        )
         subjects = combo(["Wszystkie"] + sorted({r[1] for r in rows}))
         subjects.setMaximumWidth(185)
         search = field("", "Szukaj w zestawach…")
-        self.body.addLayout(line(text("Zeszyty", "subtitle", False), (search, 1), subjects))
+        if len(rows) > 4:
+            self.body.addLayout(line((search, 1), subjects))
+        else:
+            search.setParent(self.canvas)
+            search.hide()
+            subjects.setParent(self.canvas)
+            subjects.hide()
         grid = QVBoxLayout()
         self.body.addLayout(grid)
 
@@ -328,7 +343,7 @@ class Edu(QWidget, Sessions):
             for uid, subject, chapter, name, exam in found:
                 w, b = panel(pad=14)
                 col = QVBoxLayout()
-                col.addWidget(text(subject + "   /   " + (chapter or "Ogólne"), "over"))
+                col.addWidget(text(section_name(subject, chapter), "over"))
                 col.addWidget(text(name, "subtitle"))
                 b.addLayout(
                     line(
@@ -343,6 +358,11 @@ class Edu(QWidget, Sessions):
         search.textChanged.connect(rebuild)
         rebuild()
         self.body.addStretch()
+
+    def quick_file(self):
+        from .edu_quick import run_flashcards
+
+        return run_flashcards(self.start, "Fiszki", paths=[])
 
     def select(self, uid):
         self.deck = self.lib.load(uid)
@@ -372,30 +392,36 @@ class Edu(QWidget, Sessions):
         if not d:
             return self.home()
         self.page("Trening")
-        self.body.addLayout(
-            line(
-                (text(d.subject + "  /  " + (d.chapter or "Ogólne"), "over"), 1),
-                button("Edytuj karty", self.edit_cards),
-                button("Usuń", self.remove, "bad"),
-            )
-        )
+        more = button("Więcej", lambda: None)
+        menu = QMenu(more)
+        for label, fn in [
+            ("Edytuj karty", self.edit_cards),
+            ("Zapisz test w Wordzie", lambda: self.export("Test")),
+            ("Zapisz notatki w Wordzie", lambda: self.export("Notatki")),
+            ("Usuń zestaw", self.remove),
+        ]:
+            if label == "Usuń zestaw":
+                menu.addSeparator()
+            menu.addAction(label).triggered.connect(guarded(more, fn))
+        more.setMenu(menu)
+        self.body.addLayout(line((text(section_name(d.subject, d.chapter), "over"), 1), more))
         self.body.addWidget(text(d.title, "title"))
-        due = self.lib.queue(d, "Termin")
         errors = self.lib.queue(d, "Błędy")
         daily = self.lib.queue(d, "Na dziś")
-        if self.lib.session(d.uid):
+        session = self.lib.session(d.uid)
+        if session:
+            left = len(session["ids"]) - session["step"]
             self.body.addLayout(
                 line(
-                    (text("Dokończ rozpoczętą rundę.", "sub"), 1),
+                    (text(f"{session['mode']}  ·  Pozostało w rundzie  ·  {left}", "sub"), 1),
                     button("Kontynuuj", self.resume, "primary"),
                 )
             )
         w, b = panel()
         self.body.addWidget(w)
-        b.addWidget(text("Wybierz ćwiczenie", "subtitle"))
         b.addWidget(
             text(
-                f"Karty w zestawie · {len(d.cards)}     Do powtórki · {len(due)}     Błędy · {len(errors)}",
+                f"Karty  ·  {len(d.cards)}      Na dziś  ·  {len(daily)}      Do poprawy  ·  {len(errors)}",
                 "sub",
             )
         )
@@ -404,29 +430,8 @@ class Edu(QWidget, Sessions):
         language = combo(ed.LANGS)
         minutes = count_field(45, 240)
         minutes.setSuffix(" min")
-        b.addLayout(line((mode, 1), scope, language, minutes))
-        info = text("", "sub")
-        b.addWidget(info)
-
-        def change(*_):
-            exam = mode.currentIndex() >= 8
-            language.setVisible(mode.currentIndex() == 7)
-            minutes.setVisible(exam)
-            if exam:
-                scope.setCurrentText("Całość")
-            scope.setEnabled(not exam)
-            info.setText(
-                (
-                    "Próbny arkusz z Twoich materiałów. Ćwiczenie autorskie, poza oficjalnym formatem CKE. Klucz po zakończeniu."
-                    if exam
-                    else "Włącz mikrofon lub wczytaj krótkie nagranie. Wybierz język odpowiedzi."
-                    if mode.currentIndex() == 7
-                    else "Tryb pełnoekranowy włączysz klawiszem F11. Esc przywraca okno."
-                )
-            )
-
-        mode.currentIndexChanged.connect(change)
-        change()
+        mode.setAccessibleName("Rodzaj ćwiczenia")
+        scope.setAccessibleName("Zakres powtórki")
 
         def start():
             self.begin(
@@ -435,29 +440,44 @@ class Edu(QWidget, Sessions):
 
         b.addLayout(
             line(
-                button("Rozpocznij", start, "primary"),
-                *([button("Tylko błędy", lambda: self.begin("Wpisywanie", "Błędy"))] if errors else []),
-                None,
-                button("Zapisz test", lambda: self.export("Test")),
+                (mode, 1),
+                scope,
+                language,
+                minutes,
+                button("Nowa runda", start) if session else button("Rozpocznij", start, "primary"),
             )
         )
-        w, b = panel("mint")
-        self.body.addWidget(w)
-        b.addLayout(line((text("Plan do sprawdzianu", "subtitle"), 1), button("Ustaw plan", self.plan)))
-        b.addWidget(
-            text(
-                f"Termin · {d.exam:%d.%m.%Y}     Dzisiejsza porcja · {len(daily)}     Cel dzienny · {d.goal}",
-                "sub",
+        info = text("", "sub")
+        b.addWidget(info)
+
+        def change(*_):
+            exam = mode.currentIndex() >= 8
+            speak = mode.currentIndex() == 7
+            language.setVisible(speak)
+            minutes.setVisible(exam)
+            scope.setVisible(not exam)
+            if exam:
+                scope.setCurrentText("Całość")
+            info.setVisible(exam or speak)
+            info.setText(
+                "Arkusz ćwiczeniowy z Twojego materiału. Klucz po zakończeniu. To autorski format poza CKE."
+                if exam
+                else "Wybierz język. Odpowiedz głosem lub wpisz odpowiedź."
             )
-        )
+
+        mode.currentIndexChanged.connect(change)
+        change()
+        if errors:
+            b.addLayout(line(button("Tylko błędy", lambda: self.begin("Wpisywanie", "Błędy")), None))
         self.body.addLayout(
             line(
                 button("Notatki i mapa", self.notebook),
                 button("Korepetytor", self.coach),
-                button("Wyniki", self.stats),
                 None,
+                button("Ustaw plan", self.plan),
             )
         )
+        self.body.addWidget(text(f"Sprawdzian  ·  {d.exam:%d.%m.%Y}     Cel dzienny  ·  {d.goal}", "sub"))
         self.body.addStretch()
 
     def remove(self):
@@ -531,51 +551,21 @@ class Edu(QWidget, Sessions):
         self.body.addStretch()
 
     def import_files(self, paths=None, prompt=""):
-        if not paths:
-            names = QFileDialog.getOpenFileNames(
-                self,
-                "Dodaj materiały",
-                "",
-                "Materiały (*.pdf *.png *.jpg *.jpeg *.webp *.bmp *.tiff *.txt *.md *.docx *.pptx *.epub)",
-            )[0]
-            paths = list(map(Path, names))
+        from .edu_quick import choose_files, read_material
+
+        paths = paths or choose_files(self)
         if not paths:
             return
-        if len(paths) > 25:
-            raise ValueError("Dodaj maksymalnie 25 plików za jednym razem.")
         old = self.raw.toPlainText() if self.editor_open else ""
 
         def read(cancel, progress):
-            from ..office import personal
-
-            parts = []
-            for i, path in enumerate(paths):
-                if cancel.is_set():
-                    raise InterruptedError("Anulowano odczyt.")
-                progress(f"Odczyt materiału   {i + 1} / {len(paths)}")
-                try:
-                    if path.suffix.lower() in (".epub", ".md"):
-                        from .library_view import pages
-
-                        part = "\n".join(body for _, body in pages(path))
-                    else:
-                        part = personal.text_from(path, cancel.is_set)
-                except ValueError as exc:
-                    raise ValueError(f"{path.name} · {exc}") from exc
-                if not part.strip():
-                    raise ValueError(
-                        f"Brak czytelnej treści w {path.name}. Spróbuj wyraźniejszego zdjęcia."
-                    )
-                parts.append(part.strip())
-                if sum(map(len, parts)) + len(old) > ed.MAX_TEXT:
-                    raise ValueError("Podziel materiał na rozdziały.")
-            return "\n\n".join(parts)
+            return read_material(paths, cancel, progress, old)
 
         def done(material):
             source = ", ".join(p.name for p in paths)
             if self.editor_open:
                 self.origins = ", ".join(filter(None, [self.origins, source]))
-                self.raw.setPlainText("\n\n".join(filter(None, [old, material])))
+                self.raw.setPlainText(material)
                 if not self.name.text().strip():
                     self.name.setText(paths[0].stem)
                 self.save_draft()
@@ -630,82 +620,67 @@ class Edu(QWidget, Sessions):
         self.editor_open = True
         self.origins = source
         self.body.addLayout(
-            line((text("Nowy zestaw", "title"), 1), button("Wczytaj / OCR", self.import_files))
+            line((text("Nowy zestaw", "title"), 1), button("Dodaj plik", self.import_files))
         )
         block, b = panel()
-        self.body.addWidget(block)
-        self.name = field(title, "Nazwa zestawu, np. Ruch jednostajny")
+        self.body.addWidget(block, 1)
+        self.name = field(title, "Nazwa zestawu (opcjonalnie)")
+        b.addWidget(self.name)
         self.subject = field(subject, "Przedmiot")
         self.chapter = field(chapter, "Dział lub zeszyt")
-        b.addLayout(line((self.subject, 1), (self.chapter, 1)))
-        b.addWidget(self.name)
         self.goal_text = field(prompt, "Cel, np. za 3 dni mam sprawdzian z biologii", 300)
-        b.addLayout(line((self.goal_text, 1), text("Termin", "sub", False)))
         self.deadline = date_field(
             date.fromisoformat(deadline) if deadline else date.today() + timedelta(days=7)
         )
-        b.itemAt(2).layout().addWidget(self.deadline)
 
         def auto_goal():
-            sentence = fold(self.goal_text.text())
-            days = re.search(r"\bza (\d{1,3}) (dni|dzien|tygodni\w*)", sentence)
-            offset = (
-                int(days[1]) * (7 if days[2].startswith("tyg") else 1)
-                if days
-                else 1
-                if "jutro" in sentence
-                else None
-            )
+            offset, subject = ed.goal_info(self.goal_text.text())
             if offset is not None:
                 self.deadline.setDate(QDate.currentDate().addDays(offset))
             if not self.subject.text().strip():
-                for stem, name in (
-                    ("biolog", "Biologia"),
-                    ("chemii", "Chemia"),
-                    ("historii", "Historia"),
-                    ("angiel", "Język angielski"),
-                    ("matemat", "Matematyka"),
-                    ("fizyk", "Fizyka"),
-                    ("geograf", "Geografia"),
-                    ("polsk", "Język polski"),
-                ):
-                    if stem in sentence:
-                        self.subject.setText(name)
+                self.subject.setText(subject)
 
         self.goal_text.textChanged.connect(auto_goal)
         if not deadline:
             auto_goal()
         self.raw = QPlainTextEdit()
         self.raw.setPlaceholderText(
-            "Wklej zdania, równania lub pary pojęcie – definicja. Dodaj zdjęcie zadania, aby odczytać je przez OCR."
+            "Wklej notatki lub przeciągnij tutaj dokument albo zdjęcie.\n\nPrzykład\nStolica Polski – Warszawa\nStolica Francji – Paryż"
         )
+        self.raw.setAcceptDrops(False)
+        self.name.setAcceptDrops(False)
         self.raw.setPlainText(material)
-        self.raw.setMinimumHeight(155)
+        self.raw.setMinimumHeight(130)
         b.addWidget(self.raw, 1)
-        self.draft_status = text("", "sub")
-        b.addLayout(line((self.draft_status, 1), button("Przykład", self.demo)))
-        b.addWidget(
-            text(
-                "Sprawdź odczytane liczby i znaki. Uzupełnij materiał przed utworzeniem pytań. AI pracuje lokalnie i może się mylić.",
-                "sub",
-            )
+        self.draft_status = text("Sprawdź tekst po odczytaniu zdjęcia." if source else "", "sub")
+        more = button("Przedmiot, termin i AI", lambda: None)
+        more.setCheckable(True)
+        more.setAccessibleName("Pokaż dodatkowe ustawienia")
+        b.addLayout(line(more, (self.draft_status, 1), button("Przykład", self.demo)))
+        extra, form = panel("sky", 12)
+        form.addLayout(line((self.subject, 1), (self.chapter, 1)))
+        form.addLayout(line((self.goal_text, 1), text("Termin", "sub", False), self.deadline))
+        self.count = count_field(count, 40)
+        self.count.setPrefix("Pytania · ")
+        self.count.setAccessibleName("Liczba pytań w zestawie z AI")
+        form.addLayout(
+            line((text("AI dopracuje do 6 pytań. Pozostałe powstaną z tekstu.", "sub"), 1), self.count)
         )
-        if not hasattr(self, "count"):
-            self.count = count_field(count, 40)
-            self.count.setPrefix("Pytania AI · ")
-            self.count.setAccessibleName("Liczba pytań od AI")
+        b.addWidget(extra)
+        more.toggled.connect(extra.setVisible)
+        extra.hide()
+        more.setChecked(bool(prompt))
+        self.count.valueChanged.connect(self.dirty)
+        if not hasattr(self, "create_deck"):
+            self.create_deck = button("Utwórz zestaw", self.build, "primary")
             self.actions.addLayout(
                 line(
-                    button("Utwórz zestaw", self.build, "primary"),
-                    None,
-                    self.count,
+                    (text("Szybkie tworzenie działa offline.", "sub"), 1),
                     button("Ułóż z AI", lambda: self.build(True)),
+                    self.create_deck,
                 )
             )
-            self.count.valueChanged.connect(self.dirty)
-        self.count.setValue(count)
         self.footer.show()
-        self.body.addStretch()
         for w in (self.name, self.subject, self.chapter, self.raw, self.goal_text):
             w.textChanged.connect(self.dirty)
         self.deadline.dateChanged.connect(self.dirty)
@@ -749,46 +724,29 @@ class Edu(QWidget, Sessions):
 
         if not ai:
             return create(ed.make_cards(raw))
-        count = self.count.value()
+        cards = ed.sample_cards(ed.make_cards(raw), self.count.value())
+        if not cards:
+            raise ValueError("Dodaj pełne zdania albo pary hasło – definicja.")
 
         def generate(engine, cancel, p):
-            if len(raw) > 40000:
-                raise ValueError(
-                    "Podziel materiał dla AI na części do 40 000 znaków. Tryb zwykły działa także dla większych zestawów."
-                )
-            from textwrap import wrap
+            p("AI dopracowuje pytania. Limit czasu to 45 sekund.")
+            improved, n = ed.improve_questions(engine, cards, prompt)
+            return improved, (
+                f"Pytania dopracowane przez AI · {n} z {len(cards)}."
+                if n
+                else "Zachowano pytania z materiału."
+            )
 
-            chunks = wrap(raw, 2600, replace_whitespace=False, drop_whitespace=False)
-            if not chunks:
-                raise ValueError("Brak materiału dla AI.")
-            result = []
-            seen = set()
-            for i, chunk in enumerate(chunks):
-                if len(result) >= count:
-                    break
-                if cancel.is_set():
-                    raise InterruptedError()
-                p(f"Pytania AI · fragment {i + 1} / {len(chunks)}")
-                limit = math.ceil((count - len(result)) / (len(chunks) - i))
-                for _ in range(math.ceil(limit / 8)):
-                    if cancel.is_set():
-                        raise InterruptedError()
-                    more = ed.generate(
-                        engine,
-                        chunk,
-                        min(8, limit, count - len(result)),
-                        prompt
-                        + (" Pomiń pytania: " + ", ".join(c.q[:40] for c in result[-3:]) if result else ""),
-                    )
-                    for card in more:
-                        if card.q not in seen and len(result) < count:
-                            result.append(
-                                ed.Card(card.q, card.a, card.source, len(result) + 1, card.explanation)
-                            )
-                            seen.add(card.q)
-            return result
+        def review(result):
+            values, self.ai_status = result
+            create(values)
 
-        self.ai("Przygotowanie pytań", generate, create)
+        def fallback(reason):
+            return cards, reason + " Gotowy zestaw pochodzi z materiału."
+
+        if all(c.explanation for c in cards):
+            return review((cards, "Zadania wyliczono bezpośrednio z równań."))
+        self.ai("Dopracowanie pytań", generate, review, fallback)
 
     def persist(self, d):
         self.lib.save(d)
@@ -802,7 +760,9 @@ class Edu(QWidget, Sessions):
         d = self.deck
         self.page("Trening")
         self.in_review = preview
-        self.body.addWidget(text("Sprawdź propozycje AI" if preview else "Edytuj zestaw", "title"))
+        self.body.addWidget(text("Sprawdź pytania" if preview else "Edytuj zestaw", "title"))
+        if preview:
+            self.body.addWidget(text(self.ai_status, "sub"))
         self.body.addWidget(
             text(
                 f"Liczba pytań · {len(d.cards)}. Popraw pytania i odpowiedzi. Alternatywy oddziel znakiem |. Zapis kończy przerwaną rundę i zachowuje postęp niezmienionych kart.",

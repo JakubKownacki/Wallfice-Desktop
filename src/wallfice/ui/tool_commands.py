@@ -40,6 +40,9 @@ def catalog_dialog(start, key=None):
     dlg=Guide(start,key)
     try:
         if not dlg.exec() or not dlg.key:return
+        if dlg.flash:
+            from .edu_quick import run_flashcards
+            return guarded(start,lambda:run_flashcards(start,dlg.search.text(),dlg.study_paths,dlg.detail()))()
         if dlg.insert:
             start.input.setText(dlg.command())
             start.input.setFocus()

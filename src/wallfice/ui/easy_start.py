@@ -291,7 +291,11 @@ class Guide(QDialog):
         self.search = QLineEdit()
         self.search.setAccessibleName('Szukaj zadania')
         self.search.setClearButtonEnabled(True)
-        self.search.setPlaceholderText('Wpisz np. prezentacja, CV, skan lub zdjęcie')
+        self.search.setPlaceholderText('Wpisz np. zrób mi fiszki lub przygotuj prezentację')
+        self.flash = False
+        self.study_paths = list(start.paths)
+        self.setAcceptDrops(True)
+        self.search.setAcceptDrops(False)
         self.category = QComboBox()
         self.category.setAccessibleName('Kategoria narzędzi')
         self.category.addItems([f'Wszystkie narzędzia ({len(ALL)})']+[n for n,_ in self.groups])
@@ -318,9 +322,19 @@ class Guide(QDialog):
         self.text = QPlainTextEdit()
         self.text.setTabChangesFocus(True)
         self.text.setFixedHeight(90)
+        self.text.setAcceptDrops(False)
+        self.add_study = btn("Dodaj dokument", self.pick_study, 'FolderOpen')
+        self.clear_study = btn("Wyczyść", lambda: self.set_study([]))
+        for w in (self.add_study,self.clear_study):
+            w.setAutoDefault(False)
+            w.hide()
+        self.study_row=QWidget()
+        self.study_row.setLayout(row(self.add_study,self.clear_study,None))
+        self.study_row.layout().setContentsMargins(0,0,0,0)
+        self.study_row.hide()
         self.example = btn('Wstaw przykład',self.fill,role='tag')
         self.info = label('', 'mini',True)
-        for widget in (self.group,self.title,self.step,self.needs,self.what,self.text,self.example,self.info):
+        for widget in (self.group,self.title,self.step,self.study_row,self.needs,self.what,self.text,self.example,self.info):
             body.addWidget(widget)
         body.addStretch()
         self.back = btn('Zamknij',self.reject)
@@ -331,7 +345,7 @@ class Guide(QDialog):
         root.addLayout(row(self.back,None,self.copy,self.open))
         self.search.textChanged.connect(self.refresh)
         self.category.currentIndexChanged.connect(self.refresh)
-        self.search.returnPressed.connect(self.list.setFocus)
+        self.search.returnPressed.connect(lambda: self.choose() if self.flash else self.list.setFocus())
         self.list.currentRowChanged.connect(self.select)
         self.list.itemActivated.connect(lambda *_: self.choose())
         self.text.textChanged.connect(self.describe)
@@ -339,6 +353,35 @@ class Guide(QDialog):
         if key in self.keys:
             self.list.setCurrentRow(self.keys.index(key))
         self.search.setFocus()
+
+    def set_study(self, paths):
+        from .edu_quick import check_paths
+        try:
+            check_paths(paths)
+        except ValueError as exc:
+            self.info.setText(str(exc))
+            return
+        self.study_paths = list(dict.fromkeys(paths))
+        self.describe()
+
+    def pick_study(self):
+        from .edu_quick import choose_files
+        paths=choose_files(self)
+        if paths:self.set_study(self.study_paths+paths)
+
+    def dragEnterEvent(self, event):
+        if event.mimeData().hasUrls() and all(u.isLocalFile() for u in event.mimeData().urls()):
+            event.acceptProposedAction()
+
+    def dropEvent(self, event):
+        from pathlib import Path
+        files = [Path(url.toLocalFile()) for url in event.mimeData().urls() if url.isLocalFile()]
+        if not files:return
+        if not self.search.text().strip():
+            self.search.setText("Zrób mi fiszki")
+        if not self.flash:return
+        self.set_study(self.study_paths+files)
+        event.acceptProposedAction()
 
     def refresh(self,*_):
         from .launchpad import ALL, tool_results
@@ -368,7 +411,19 @@ class Guide(QDialog):
             key = GUIDED[self.action][0]
             keys = [key] if key in pool else []
             self.corrected = False
+        from .edu_quick import flash_request
+        self.flash = flash_request(query)
+        if self.flash:
+            keys = ['quiz']
+            self.action = None
+            self.corrected = False
         self.keys = keys
+        self.list.setVisible(not self.flash)
+        self.copy.setVisible(not self.flash)
+        self.study_row.setVisible(self.flash)
+        self.add_study.setVisible(self.flash)
+        self.category.setVisible(not self.flash)
+        self.group.setVisible(not self.flash)
         from .design.theme import current
         ink=current().accent
         self.list.blockSignals(True)
@@ -415,6 +470,16 @@ class Guide(QDialog):
             self.open.setText("Dalej")
             self.info.setText("Otworzysz wskazaną czynność w bieżącym projekcie.")
             return
+        if self.flash:
+            self.example.hide()
+            self.title.setText("Fiszki z materiału")
+            self.step.setText("Przeciągnij plik lub wklej tekst. Zestaw zapisze się w Wallfice Edu i od razu zaczniesz naukę.")
+            self.what.setText("Tekst do nauki")
+            self.text.setPlaceholderText("Wklej notatki zamiast pliku lub uzupełnij materiał…")
+            self.text.setAccessibleName("Treść fiszek")
+            self.text.setPlainText(self.drafts.get(key,''))
+            self.describe()
+            return
         self.title.setText(ALL[key])
         self.step.setText(GUIDES[key])
         self.needs.setText(requirements(key)+'   ·   Załączniki '+str(len(self.start.paths)))
@@ -433,6 +498,15 @@ class Guide(QDialog):
 
     def describe(self):
         if not self.key:
+            return
+        if self.flash:
+            names=[p.name for p in self.study_paths]
+            self.needs.setText("  ·  ".join(n if len(n)<=48 else n[:37]+'…'+n[-8:] for n in names[:3])+ (f"  i {len(names)-3} więcej" if len(names)>3 else "")
+                              if names else "PDF, Word, prezentacja, EPUB, tekst lub zdjęcie")
+            self.needs.setToolTip("\n".join(names))
+            self.clear_study.setVisible(bool(names))
+            self.open.setText("Utwórz fiszki" if names or self.detail() or "|" in self.search.text() else "Wybierz plik i utwórz fiszki")
+            self.info.setText("W polu polecenia możesz też podać liczbę fiszek.")
             return
         draft = bool(self.detail())
         self.open.setText('Przygotuj z AI' if self.key in CREATIVE and draft else
@@ -464,6 +538,17 @@ class Guide(QDialog):
 
     def choose(self, insert=False):
         if not self.key:
+            return
+        if self.flash:
+            if not self.study_paths and not self.detail() and not self.search.text().partition("|")[2].strip():
+                self.pick_study()
+                if not self.study_paths:return
+            from .edu_quick import check_paths
+            try:check_paths(self.study_paths)
+            except ValueError as exc:
+                self.info.setText(str(exc))
+                return
+            self.accept()
             return
         if len(self.command()) > self.start.input.maxLength():
             self.info.setText('Skróć treść. Całe polecenie może mieć 2000 znaków.')

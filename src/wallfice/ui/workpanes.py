@@ -240,7 +240,8 @@ class Space(QWidget):
             if ev.type() == QEvent.KeyPress:
                 from .commands_local import search
 
-                search(self.focus_document)
+                home = getattr(self.root.w,"dom",None)
+                search(self.focus_document, getattr(home,"start",None))
             return True
         if (
             ev.type() == QEvent.KeyPress
