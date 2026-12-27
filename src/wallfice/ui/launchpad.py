@@ -75,6 +75,7 @@ ALIASES={'rescue':'Ratunek usunięte pliki pendrive dysk USB odzyskiwanie kosz u
  'mail':'email e-mail gmail korespondencja skrzynka wiadomości',
  'local_ai':'sztuczna inteligencja offline Qwen model konfiguracja GGUF'}
 ALIASES.update(ocr='skan skanowanie odczytaj tekst rozpoznawanie',scan='skan skanuj',mp4='zmniejsz film kompresuj wideo',project_compare='porównaj ceny porównywanie ofert',project_backup='zapisz kopię kopia zapasowa backup',cleanup='porządkuj pliki',appearance='ustawienia wygląd motyw tryb ciemny')
+ALIASES['quiz']='Wallfice Edu matura ósmoklasista plan nauki fiszki quiz korepetytor powtórki egzamin języki'
 from .design.guides import GUIDES
 _INDEX = {key:intent.clean(' '.join((ALL[key],TOOLS.get(key,PROJECT_TOOLS.get(key,('','','')))[2],ALIASES.get(key,''),GUIDES[key]))) for key in ALL}
 
@@ -364,6 +365,8 @@ class Start(QWidget):
         q=intent.clean(text)
         if re.match(r'^(?:nie|anuluj|zatrzymaj)\b',q):
             notice(self,'Nie uruchomiono narzędzia. Wpisz jednoznaczne polecenie lub wybierz funkcję z katalogu.');return
+        if re.search(r"\b(?:wallfice edu|korepetytor\w*|naucz mnie|przygotuj mnie do|matura probna|probna matura|egzamin osmoklasisty)\b",q):
+            return self.run("quiz",text)
         from ..office.director import plan
         from ..office import cv_request
         if cv_request.matches(text,self.paths):
@@ -493,8 +496,8 @@ def actions(paths):
     if kinds<=DISK_IMAGES:return ['rescue','check']
     if kinds<=AUDIO:return ['fala','captions','mp3','zip']
     if kinds<=AUDIO|AUDIO_PLAYLISTS:return ['fala','zip']
-    if kinds<=quick.PHOTOS:return ['pdf','portrait','memories','jpg','png','webp','scan','improve','cut','mask','ocr','picture_table','bill','agenda','names','zip']
-    if kinds=={'.pdf'}:return ['open','reader','pdf','compare','law','brief','pages','check','merge','ocr','mask','bill','agenda','zip']
+    if kinds<=quick.PHOTOS:return ['pdf','portrait','memories','jpg','png','webp','scan','improve','cut','mask','ocr','picture_table','bill','agenda','names','zip','quiz']
+    if kinds=={'.pdf'}:return ['open','reader','pdf','compare','law','brief','pages','check','merge','ocr','mask','bill','agenda','zip','quiz']
     if kinds<=quick.MEDIA:return ['timeline','captions','mp4','mp3','video','zip']
     if kinds=={'.epub'}:return ['reader']
     if kinds=={'.zip'}:return ['unzip','check']

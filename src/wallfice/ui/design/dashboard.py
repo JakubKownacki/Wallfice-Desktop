@@ -152,7 +152,7 @@ class Dashboard(QWidget):
         self.arrangement=read(s.store)
         self.adjust_desk=btn("Dostosuj pulpit",lambda:LayoutDialog(self).exec())
         self.guide=btn("Pomoc",lambda:help_menu(self))
-        v.addLayout(row((heading,1),self.guide))
+        v.addLayout(row((heading,1),btn("Wallfice Edu",lambda: s.run("quiz")),self.guide))
         from ..personalize import KEY, PROFILES
         name = hub.get(s.store, 0, KEY)
         sub = self.tagline = label(name + "   ·   Twój pulpit" if name in PROFILES else "Wszystko, czego potrzebujesz do pracy")

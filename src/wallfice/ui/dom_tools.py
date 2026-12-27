@@ -29,6 +29,9 @@ def text_page(home):
         paths,_=QFileDialog.getOpenFileNames(w,'Odczytaj pliki')
         if paths:home.read(list(map(Path,paths)))
     def study(action):output.setPlainText(personal.study(source.toPlainText(),action))
+    def practice():
+        from .edu import open_edu
+        open_edu(home.start,source.toPlainText().strip())
     def chosen():
         text=output.toPlainText() or source.toPlainText()
         if not text.strip():raise ValueError("Brak tekstu.")
@@ -61,7 +64,7 @@ def text_page(home):
             output.setPlainText(result)
         ai(home,'Lokalne AI',job,deliver)
     home.summarize=lambda:ask("summary")
-    f.addLayout(row(btn('Wczytaj / OCR',load,'Scan','go'),btn('Notatki',lambda:study("Notatki")),btn('Fiszki',lambda:study("Fiszki"),'BookOpen'),btn('Sprawdzian',lambda:study('Test')),None))
+    f.addLayout(row(btn('Wczytaj / OCR',load,'Scan','go'),btn('Notatki',lambda:study("Notatki")),btn('Fiszki',lambda:study("Fiszki"),'BookOpen'),btn('Sprawdzian',lambda:study('Test')),btn('Ćwicz w Edu',practice),None))
     f.addLayout(row((source,1),(output,1)),1)
     f.addLayout(row(btn('Kopiuj wynik',lambda:QApplication.clipboard().setText(chosen()),'Copy'),btn('Zapisz DOCX',lambda:save(w,'Notatki','.docx',personal.document('Notatki',chosen()))),btn('Do archiwum',lambda:home.toarchive(chosen())),None,btn('Wyczyść',lambda:(source.clear(),output.clear()))))
     from wallfice.office.lingua import LANGS, SOURCES, multi

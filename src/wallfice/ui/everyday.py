@@ -284,10 +284,18 @@ def run(s,k,text=''):
         h.select(3);h.archive_query.setText(intent.terms(text) if 'znajdz' in intent.clean(text) else '')
         return
     if k=='expense':return save(h,'Wydatki','.xlsx',personal.ledger(personal.search(h.db)))
-    if k in ('learn','translate','quiz','gift','text_pdf','meeting'):
+    if k=='quiz':
+        from .edu import open_edu
+        if paths:
+            edu=open_edu(s)
+            edu.import_files(paths,prompt=text)
+            return edu
+        if not text or intent.clean(text) in ("nauka","wallfice edu","quiz"):
+            return open_edu(s)
+        return open_edu(s,h.source.toPlainText().strip(),prompt=text)
+    if k in ('learn','translate','gift','text_pdf','meeting'):
         def receive(t):
-            from .school import study,deck
-            if k=='quiz':return study(s,t)
+            from .school import deck
             if k=='gift':return deck(s,t)
             if k=='text_pdf':
                 from .word_paper import pdf_bytes
