@@ -66,6 +66,7 @@ class Card:
 def normalize(value):
     v = fold(value.strip()).strip('„”«»"').rstrip(" .?!;,:")
     v = re.sub(r"(?<=\d),(?=\d)", ".", v)
+    v = re.sub(r"(?<=\d)\s*(?:stopni(?:e|a)?|stopien|°)\s*(?:celsjusza|c)\b", "°c", v)
     v = re.sub(r"(?<=\d)\s+(?=[a-z°%])", "", v)
     return " ".join(v.replace("−", "-").split())
 
@@ -282,8 +283,27 @@ def options(card, pool, rng=random, generate_numbers=True):
 
 def ordered(items):
     values = [c.main for c in items]
-    numeric = all(re.fullmatch(r"-?\d+(?:[.,]\d+)?", v) for v in values)
-    return sorted(values, key=_num if numeric else normalize), numeric
+    matches = [re.fullmatch(r"([−-]?\d{1,15}(?:[.,]\d{1,8})?)\s*([^\d\s]*)", v) for v in values]
+    if all(matches) and len({m[2] for m in matches}) == 1:
+        numbers = [_num(m[1].replace("−", "-")) for m in matches]
+        if len(set(numbers)) == len(values):
+            return [v for _, v in sorted(zip(numbers, values))], True
+    return sorted(values, key=normalize), False
+
+
+def sequence(items):
+    # A year on either side of a pair can place events on a timeline.
+    def year(value):
+        return re.fullmatch(r"(\d{3,4})(?:\s*(?:r\.?|rok))?", value.strip())
+
+    for swap in (False, True):
+        pairs = [(year(c.main), c.q) if swap else (year(c.q), c.main) for c in items]
+        if all(m and FILL not in v and not year(v) for m, v in pairs):
+            dates = [(int(m[1]), v) for m, v in pairs]
+            if len({d for d, _ in dates}) == len(items) and len({v for _, v in dates}) == len(items):
+                return [v for _, v in sorted(dates)], "Ułóż wydarzenia od najwcześniejszego"
+    values, numeric = ordered(items)
+    return values, "Ułóż wartości rosnąco" if numeric else "Ułóż odpowiedzi alfabetycznie"
 
 
 def daily_plan(count, today, deadline):
@@ -340,10 +360,23 @@ def generate(engine, text, count, goal=""):
             continue
         if normalize(a) == normalize(quote):
             extracted = make_cards(quote)
-            if len(extracted) == 1 and extracted[0].main not in q:
+            if len(extracted) == 1:
                 source_card = extracted[0]
-                if FILL in source_card.q or normalize(source_card.q) in normalize(q):
+                key, definition, question = map(normalize, (source_card.q, source_card.main, q))
+                if FILL in source_card.q:
+                    if definition in question:
+                        continue
                     a = source_card.main
+                elif key in question:
+                    a = source_card.main
+                elif (
+                    definition in question
+                    or len(set(re.findall(r"\w{3,}", definition)) & set(re.findall(r"\w{3,}", question)))
+                    >= 2
+                ):
+                    # An inverse definition calls for the term, not the whole source line.
+                    a = source_card.q
+                    q = "Podaj pojęcie pasujące do opisu. " + source_card.main
         if not any(c.q == q for c in out):
             out.append(Card(q, a, quote, len(out) + 1, why))
     if not out:

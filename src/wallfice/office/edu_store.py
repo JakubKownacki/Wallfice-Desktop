@@ -192,6 +192,16 @@ class Library:
             return ids[: max(max(total, deck.goal) - done, sum(s[2] for s in status))]
         return ids
 
+    def difficult(self, deck):
+        questions = {c.key: c.q for c in deck.cards}
+        rows = self.db.execute(
+            """SELECT card, count(*)-sum(correct) AS misses, count(*) AS tries
+            FROM edu_log WHERE deck=? AND mode!='Kolejność'
+            GROUP BY card HAVING misses>0 ORDER BY misses DESC, tries ASC, card""",
+            (deck.uid,),
+        )
+        return [(questions[key], misses, tries) for key, misses, tries in rows if key in questions][:5]
+
     def finished_today(self, deck, today):
         # Exclude repeated drills, retired cards and mistakes still due today.
         completed = {

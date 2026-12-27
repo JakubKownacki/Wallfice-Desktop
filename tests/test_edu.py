@@ -35,6 +35,12 @@ class Material(unittest.TestCase):
         self.assertEqual(len(cards), 3)
         self.assertNotIn("zapięcie", ed.options(cards[0], cards))
 
+    def test_timeline_and_quantities(self):
+        for raw in ("1410 – Grunwald\n966 – Chrzest Polski", "Grunwald: 1410\nChrzest Polski: 966"):
+            self.assertEqual(ed.sequence(ed.make_cards(raw))[0], ["Chrzest Polski", "Grunwald"])
+        self.assertEqual(ed.sequence(ed.make_cards("A: 120°C\nB: 20°C"))[0], ["20°C", "120°C"])
+        self.assertTrue(ed.grade("100 stopni Celsjusza", "100°C")[0])
+
     def test_assessment(self):
         for prompt, expected in [
             ("WARSZAWA.", "Warszawa"),
@@ -231,6 +237,40 @@ class StudyWindow(unittest.TestCase):
         self.click("Dalej")
         self.click("Powtórz błędy")
         self.assertEqual(e.state["ids"], [0])
+
+    def test_feedback_resume_and_weakness(self):
+        e = self.edu
+        e.begin("Wpisywanie", "Na dziś")
+        self.click("Nie wiem")
+        e.home()
+        self.click("Kontynuuj")
+        self.assertTrue(e.scored)
+        self.click("Dalej")
+        self.assertEqual(e.lib.difficult(e.deck), [(e.deck.cards[0].q, 1, 1)])
+        self.assertFalse(e.lib.session(e.deck.uid).get("feedback"))
+        e.stats()
+
+    def test_import_markdown_and_save(self):
+        from pathlib import Path
+        from threading import Event
+        from tempfile import TemporaryDirectory
+        from PySide6.QtWidgets import QTableWidget
+
+        e = self.edu
+
+        def sync_job(title, job, done):
+            done(job(Event(), lambda _: None))
+
+        with TemporaryDirectory() as temp, patch.object(e, "job", sync_job):
+            p = Path(temp) / "Stolice.md"
+            p.write_text("Francja: Paryż\nPolska: Warszawa", encoding="utf-8")
+            e.import_files([p])
+            e.build()
+            self.assertEqual([x.main for x in e.deck.cards], ["Paryż", "Warszawa"])
+            e.edit_cards()
+            e.canvas.findChild(QTableWidget).item(0, 1).setText("Paryż | Paris")
+            e.save_shortcut()
+            self.assertTrue(ed.grade("Paris", e.lib.load(e.deck.uid).cards[0].a)[0])
 
     def test_full_docx(self):
         e = self.edu

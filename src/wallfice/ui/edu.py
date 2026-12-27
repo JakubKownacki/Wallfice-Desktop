@@ -111,13 +111,16 @@ class Edu(QWidget, Sessions):
         self.home()
 
     def save_shortcut(self):
-        if self.editor_open:
+        if getattr(self, "save_current", None):
+            self.save_current()
+        elif self.editor_open:
             self.save_draft()
             self.draft_status.setText("Szkic zapisany na tym komputerze.")
         elif self.deck:
             self.export("Notatki")
 
     def page(self, tab):
+        self.save_current = None
         if self.editor_open:
             self.save_draft()
         self.editor_open = False
@@ -508,6 +511,13 @@ class Edu(QWidget, Sessions):
         bar.setRange(0, len(d.cards))
         bar.setValue(n)
         self.body.addWidget(bar)
+        difficult = self.lib.difficult(d)
+        if difficult:
+            card, content = panel("sky")
+            content.addWidget(text("Najczęstsze pomyłki w tym zestawie", "subtitle"))
+            for prompt, misses, attempts in difficult:
+                content.addWidget(text(f"{misses} z {attempts} prób z błędem   ·   {prompt}"))
+            self.body.addWidget(card)
         errors = self.lib.queue(d, "Błędy")
         if errors:
             self.body.addLayout(
@@ -543,12 +553,15 @@ class Edu(QWidget, Sessions):
                 if cancel.is_set():
                     raise InterruptedError("Anulowano odczyt.")
                 progress(f"Odczyt materiału   {i + 1} / {len(paths)}")
-                if path.suffix.lower() == ".epub":
-                    from .library_view import pages
+                try:
+                    if path.suffix.lower() in (".epub", ".md"):
+                        from .library_view import pages
 
-                    part = "\n".join(body for _, body in pages(path))
-                else:
-                    part = personal.text_from(path, cancel.is_set)
+                        part = "\n".join(body for _, body in pages(path))
+                    else:
+                        part = personal.text_from(path, cancel.is_set)
+                except ValueError as exc:
+                    raise ValueError(f"{path.name} · {exc}") from exc
                 if not part.strip():
                     raise ValueError(
                         f"Brak czytelnej treści w {path.name}. Spróbuj wyraźniejszego zdjęcia."
@@ -848,6 +861,7 @@ class Edu(QWidget, Sessions):
                 )
             )
 
+        self.save_current = store
         self.body.addLayout(
             line(
                 button("+ Karta", add),
@@ -908,6 +922,7 @@ class Edu(QWidget, Sessions):
                 )
             self.select(d.uid)
 
+        self.save_current = store
         b.addLayout(line(button("Zapisz plan", store, "primary"), button("Anuluj", self.overview), None))
         cal, k = panel("sky")
         self.body.addWidget(cal)

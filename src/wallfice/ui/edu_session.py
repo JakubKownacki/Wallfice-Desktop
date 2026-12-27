@@ -80,6 +80,13 @@ class Sessions:
         mode = st["mode"]
         self.exam = mode in ed.MODES[8:]
         self.mode = mode
+        if not self.exam and st.get("feedback"):
+            data = st["feedback"].copy()
+            if data["group"]:
+                data["group"] = [
+                    (self.deck.cards[index], ok, answer) for index, ok, answer in data["group"]
+                ]
+            return self.respond(**data)
         if self.exam:
             pattern = (1, 3, 2, 6, 6) if mode == ed.MODES[8] else (1, 3, 1, 2, 6)
             self.mode = ed.MODES[pattern[n % len(pattern)]]
@@ -111,8 +118,13 @@ class Sessions:
         self.work.addLayout(bar)
         self.work.addSpacing(6)
         c = self.card
-        choices = ed.options(c, self.deck.cards, self.rng, generate_numbers=self.mode not in ed.MODES[4:6])
-        if self.mode in ed.MODES[1:2] + ed.MODES[3:6] and len(choices) < 2:
+        needs_choices = self.mode in ed.MODES[1:2] + ed.MODES[3:6]
+        choices = (
+            ed.options(c, self.deck.cards, self.rng, generate_numbers=self.mode not in ed.MODES[4:6])
+            if needs_choices
+            else []
+        )
+        if needs_choices and len(choices) < 2:
             self.work.addWidget(text("Za mało różnych odpowiedzi. Uzupełnij pole samodzielnie.", "sub"))
             self.mode = ed.MODES[2]
         if self.mode == ed.MODES[3]:
@@ -170,8 +182,7 @@ class Sessions:
             wanted = [x.main for x in pool]
             title = "Połącz pytania z odpowiedziami"
         else:
-            wanted, numeric = ed.ordered(pool)
-            title = "Ułóż wartości rosnąco" if numeric else "Ułóż odpowiedzi alfabetycznie"
+            wanted, title = ed.sequence(pool)
         self.work.addWidget(text(title, "question"))
         values = list(wanted)
         self.rng.shuffle(values)
@@ -284,7 +295,32 @@ class Sessions:
                     None,
                 )
             )
-        self.work.addLayout(line(action, button("Nie wiem", lambda: self.respond(False, "")), None))
+
+        def assess():
+            value = get().strip()
+            if not value:
+                raise ValueError("Najpierw wpisz odpowiedź.")
+            card = self.card
+
+            def done(result):
+                feedback = (
+                    "Ocena AI · porównaj ją z kluczem.\n"
+                    + result["steps"]
+                    + "\n\nĆwiczenie · "
+                    + result["exercise"]
+                )
+                self.respond(result["correct"], value, feedback)
+
+            self.ai(
+                "Ocena odpowiedzi",
+                lambda engine, cancel, p: ed.tutor(engine, card, value, "Oceń sens wypowiedzi."),
+                done,
+            )
+
+        controls = line(action, button("Nie wiem", lambda: self.respond(False, "")), None)
+        if long and not self.exam:
+            controls.insertWidget(1, button("Oceń z AI", assess))
+        self.work.addLayout(controls)
 
     def respond(self, good, value, why="", solution="", group=None, order=False):
         if self.scored:
@@ -298,6 +334,16 @@ class Sessions:
         if self.exam:
             self.commit_answer(good)
             return self.exercise()
+        # Save the feedback screen until the learner has confirmed or overridden the result.
+        if "feedback" not in self.state:
+            rows = None
+            if group:
+                indices = {c.key: i for i, c in enumerate(self.deck.cards)}
+                rows = [(indices[c.key], ok, answer) for c, ok, answer in group]
+            self.state["feedback"] = dict(
+                good=good, value=value, why=why, solution=solution, group=rows, order=order
+            )
+            self.lib.save_session(self.deck.uid, self.state)
         self.page("Trening")
         status, box = panel("mint" if good else "rose", 19)
         self.body.addWidget(status)
@@ -337,9 +383,14 @@ class Sessions:
 
     def commit_answer(self, correct):
         st = self.state
+        st.pop("feedback", None)
         st["right"] += int(correct)
         rows = self.group_result or [(self.card, correct, self.answer_value)]
-        by_key = {c.key: i for i, c in enumerate(self.deck.cards)}
+        by_key = (
+            {c.key: i for i, c in enumerate(self.deck.cards)}
+            if self.group_result
+            else {self.card.key: self.card_id}
+        )
         for card, ok, answer in rows:
             if self.order_task:
                 self.lib.order_score(self.deck.uid, card, ok, st["mode"])
