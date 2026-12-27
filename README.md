@@ -5,22 +5,23 @@ Twórz dokumenty, arkusze i prezentacje, edytuj pliki PDF i dodawaj napisy do fi
 Pracuj na swoim komputerze, bez konta i bez Microsoft Office.</p>
 
 <p align="center">
-  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-452036e/Wallfice-3.0.0-Windows-x64.exe"><img src="docs/site/pobierz.svg" width="294" alt="Pobierz na Windows x64"></a>
+  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-a210c32/Wallfice-3.0.0-Windows-x64.exe"><img src="docs/site/pobierz.svg" width="294" alt="Pobierz na Windows x64"></a>
   <a href="https://jakubkownacki.github.io/Wallfice-Desktop/#usb"><img src="docs/site/offline.svg" width="294" alt="Przygotuj zestaw USB"></a>
 </p>
 
-<p align="center">Windows x64 · Kompilacja testowa bez podpisu · Pobieranie bez logowania<br>
-<a href="https://jakubkownacki.github.io/Wallfice-Desktop/">Strona programu</a> · <a href="#instalacja-wallfice">Instalacja</a> · <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-452036e.md">Znane ograniczenia</a> · <a href="docs/README.en.md">English</a></p>
+<p align="center">Windows x64 · Instalator bez podpisu cyfrowego · Pobieranie bez logowania<br>
+<a href="https://jakubkownacki.github.io/Wallfice-Desktop/">Strona programu</a> · <a href="#instalacja-wallfice">Instalacja</a> · <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-a210c32.md">Znane ograniczenia</a> · <a href="docs/README.en.md">English</a></p>
 
 https://github.com/user-attachments/assets/3e622f54-4259-40f7-b133-0f66aa2e9fc0
 
 ## Co nowego w Wallfice 1.0
 
+- Naciśnij **Ctrl+K**, wpisz **zrób mi 10 fiszek**, dodaj dokument lub wklej tekst i zatwierdź. Wallfice Edu zapisze zestaw i pokaże pierwszą kartę. W edytorze tekstu możesz też użyć zaznaczenia.
 - Wybierz profil przy pierwszym uruchomieniu. W menu **Utwórz nowy → Szablony** znajdziesz 107 projektów z podglądem.
 - W 11 edytorach używaj **Ctrl+S** do zapisu, **Ctrl+Shift+S** do zapisu pod nową nazwą oraz **Ctrl+Z** i **Ctrl+Y** do cofania i ponawiania zmian.
 - Przeszukuj szablony szybciej i poprawiaj długie listy napisów. Podczas pisania Wallfice sprawdza edytowany tekst, a przed eksportem całą tabelę.
 
-[Zapis i skróty w edytorach](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/docs/odbior/spojne-edytory.md) · [Pulpit, szablony i odzyskiwanie szkiców](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/docs/odbior/pulpit-szablony.md)
+[Zapis i skróty w edytorach](https://github.com/JakubKownacki/Wallfice-Desktop/blob/a210c328c3792563728f8fd8b0d170a9a0cb8cf5/docs/odbior/spojne-edytory.md) · [Pulpit, szablony i odzyskiwanie szkiców](https://github.com/JakubKownacki/Wallfice-Desktop/blob/a210c328c3792563728f8fd8b0d170a9a0cb8cf5/docs/odbior/pulpit-szablony.md)
 
 ## Napisy i lektor
 
@@ -38,7 +39,7 @@ Naciśnij **Ctrl+K** i wpisz **AI: narzędzia**. Wybierz dowolne ze [119 polece�
 
 > AI: Przygotuj prezentację o sadzeniu ziół na balkonie, 8 slajdów oraz DOCX
 
-Lokalny model Qwen układa plan i tekst. Wallfice dobiera edytowalne ilustracje i zapisuje dokumenty w nowym folderze w Dokumentach. Możesz wybrać własny temat, motyw i liczbę slajdów. Przed wykorzystaniem sprawdź treść. Jeśli masz własne notatki, dopisz **Materiał:** i oddziel je średnikami. Ten tryb działa bez modelu. Aby uzyskać zielone tło i jasne pole na cytat, wybierz **styl literacki**. [Przykłady i wymagania](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/docs/Instrukcja.md#jedno-polecenie)
+Lokalny model Qwen układa plan i tekst. Wallfice dobiera edytowalne ilustracje i zapisuje dokumenty w nowym folderze w Dokumentach. Możesz wybrać własny temat, motyw i liczbę slajdów. Przed wykorzystaniem sprawdź treść. Jeśli masz własne notatki, dopisz **Materiał:** i oddziel je średnikami. Ten tryb działa bez modelu. Aby uzyskać zielone tło i jasne pole na cytat, wybierz **styl literacki**. [Przykłady i wymagania](https://github.com/JakubKownacki/Wallfice-Desktop/blob/a210c328c3792563728f8fd8b0d170a9a0cb8cf5/docs/Instrukcja.md#jedno-polecenie)
 
 ### CV, prezentacje, PDF i zdjęcia
 
@@ -46,7 +47,7 @@ Wybierz **Utwórz CV** albo **Prezentacja** i zacznij samodzielnie, z lokalnym A
 
 W PDF kliknij **Zakreśl** i przeciągnij po stronie. Notatkę możesz przypiąć obok wybranej treści. Dwuklik w kartę otwiera dokument w osobnym oknie. W zdjęciach znajdziesz galerię, czytnik CBZ oraz eksport w kilku rozmiarach. W Ratunku możesz sprawdzić obraz nośnika pod kątem utraconych partycji i pominąć duplikaty przed zapisem.
 
-[Jak użyć nowych funkcji](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/docs/Instrukcja.md) · [Testy i ograniczenia](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-452036e.md)
+[Jak użyć nowych funkcji](https://github.com/JakubKownacki/Wallfice-Desktop/blob/a210c328c3792563728f8fd8b0d170a9a0cb8cf5/docs/Instrukcja.md) · [Testy i ograniczenia](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-a210c32.md)
 
 ## Praca z kilkoma plikami
 
@@ -56,7 +57,7 @@ Otwórz cennik PDF, a obok niego ofertę. W menu karty wybierz **Pokaż obok**. 
 
 Wybierz **Dostosuj pulpit**, żeby zmienić kolejność, widoczność i szerokość sekcji. W menu **Pomoc → Poznaj nowe funkcje** przećwiczysz pracę na przykładowych plikach.
 
-[Instrukcja](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/docs/Instrukcja.md) · [Galeria](https://jakubkownacki.github.io/Wallfice-Desktop/#galeria)
+[Instrukcja](https://github.com/JakubKownacki/Wallfice-Desktop/blob/a210c328c3792563728f8fd8b0d170a9a0cb8cf5/docs/Instrukcja.md) · [Galeria](https://jakubkownacki.github.io/Wallfice-Desktop/#galeria)
 
 ## Od pomysłu do gotowych plików
 
@@ -80,23 +81,23 @@ Naciśnij **Ctrl+K** i wpisz „Utwórz kosztorys, prezentację i stronę dla pr
 
 **Gdy dokument się nie otwiera**, opcja **Odbuduj kopię** może naprawić brakujący spis zawartości DOCX, XLSX, PPTX lub ZIP.
 
-Obraz i wyniki zapisuj na **innym dysku fizycznym**. Odzyskanie danych zależy od ich stanu. [Instrukcja krok po kroku](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/docs/Instrukcja.md#kiedy-plik-zniknął)
+Obraz i wyniki zapisuj na **innym dysku fizycznym**. Odzyskanie danych zależy od ich stanu. [Instrukcja krok po kroku](https://github.com/JakubKownacki/Wallfice-Desktop/blob/a210c328c3792563728f8fd8b0d170a9a0cb8cf5/docs/Instrukcja.md#kiedy-plik-zniknął)
 
 <br clear="all">
 
 ## Instalacja Wallfice
 
-**Wallfice 1.0** dla Windows · **3.0.0.11** · kompilacja **452036e**. Po pobraniu możesz sprawdzić instalator EXE lub jego archiwum ZIP w sekcji [Sprawdź instalator](https://jakubkownacki.github.io/Wallfice-Desktop/#zip-check).
+**Wallfice 1.0** dla Windows · **3.0.0.11** · kompilacja **a210c32**. Po pobraniu możesz sprawdzić instalator EXE lub jego archiwum ZIP w sekcji [Sprawdź instalator](https://jakubkownacki.github.io/Wallfice-Desktop/#zip-check).
 
-Wybierz sposób uruchomienia tej samej kompilacji. Pliki są dostępne w [GitHub Releases](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/wallfice-1.0-452036e) bez logowania i bez terminu wygaśnięcia. Po uruchomieniu Wallfice możesz pracować bez konta.
+Wybierz sposób uruchomienia tej samej kompilacji. Pliki są dostępne w [GitHub Releases](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/wallfice-1.0-a210c32) bez logowania i bez terminu wygaśnięcia. Po uruchomieniu Wallfice możesz pracować bez konta.
 
 | Sposób | Pierwsze kroki |
 | --- | --- |
-| [Pobierz instalator na Windows (EXE, 22,6 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-452036e/Wallfice-3.0.0-Windows-x64.exe) | Uruchom instalator i wybierz, czy pobrać model AI. |
-| [Zestaw na pendrive (ZIP, 510 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-452036e/Wallfice-30011-USB-preparation-test-unsigned.zip) | [Przygotuj zestaw](https://jakubkownacki.github.io/Wallfice-Desktop/#usb) na komputerze z internetem. Na pendrivie potrzebujesz 5 GB miejsca. |
-| [Uruchomienie z folderu (ZIP, 500,5 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-452036e/Wallfice-3.0.0-Windows-x64.zip) | Rozpakuj ZIP i uruchom **Wallfice.exe**. |
+| [Pobierz instalator na Windows (EXE, 22,6 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-a210c32/Wallfice-3.0.0-Windows-x64.exe) | Uruchom instalator i wybierz, czy pobrać model AI. |
+| [Zestaw na pendrive (ZIP, 510 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-a210c32/Wallfice-1.0-USB.zip) | [Przygotuj zestaw](https://jakubkownacki.github.io/Wallfice-Desktop/#usb) na komputerze z internetem. Na pendrivie potrzebujesz 5 GB miejsca. |
+| [Uruchomienie z folderu (ZIP, 500,5 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-a210c32/Wallfice-3.0.0-Windows-x64.zip) | Rozpakuj ZIP i uruchom **Wallfice.exe**. |
 
-Pliki są bez podpisu wydawcy. Pozostaw włączoną ochronę systemu i pracuj na kopiach dokumentów. [Testy, ograniczenia i sumy SHA-256](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-452036e.md)
+Instalator wyświetla „Wersja testowa”. Pliki nie mają podpisu wydawcy. Pozostaw włączoną ochronę systemu i pracuj na kopiach dokumentów. [Testy, ograniczenia i sumy SHA-256](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/odbior/desktop-a210c32.md)
 
 ## Co jeszcze potrafi Wallfice?
 
@@ -110,8 +111,8 @@ Pliki są bez podpisu wydawcy. Pozostaw włączoną ochronę systemu i pracuj na
 <details>
 <summary><strong>Informacje techniczne, licencje i zgłaszanie błędów</strong></summary>
 
-Kod opisywanej kompilacji znajduje się w [drzewie źródeł Wallfice](https://github.com/JakubKownacki/Wallfice-Desktop/tree/452036ea4a550dc9451bfe78c5a32082a0e87b92). Do uruchomienia aplikacji wybierz jedną z paczek powyżej.
+Kod opisywanej kompilacji znajduje się w [drzewie źródeł Wallfice](https://github.com/JakubKownacki/Wallfice-Desktop/tree/a210c328c3792563728f8fd8b0d170a9a0cb8cf5). Do uruchomienia aplikacji wybierz jedną z paczek powyżej.
 
-[Budowanie](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/docs/BUILD.md) · [Testy instalatorów](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/52003471540) · [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues/new/choose) · [Prywatność](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/docs/PRIVACY.md) · [Bezpieczeństwo](SECURITY.md) · [GPLv3](LICENSE) · [Składniki](https://github.com/JakubKownacki/Wallfice-Desktop/blob/452036ea4a550dc9451bfe78c5a32082a0e87b92/THIRD-PARTY-NOTICES.md)
+[Budowanie](https://github.com/JakubKownacki/Wallfice-Desktop/blob/a210c328c3792563728f8fd8b0d170a9a0cb8cf5/docs/BUILD.md) · [Testy instalatorów](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/52003471540) · [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues/new/choose) · [Prywatność](https://github.com/JakubKownacki/Wallfice-Desktop/blob/a210c328c3792563728f8fd8b0d170a9a0cb8cf5/docs/PRIVACY.md) · [Bezpieczeństwo](SECURITY.md) · [GPLv3](LICENSE) · [Składniki](https://github.com/JakubKownacki/Wallfice-Desktop/blob/a210c328c3792563728f8fd8b0d170a9a0cb8cf5/THIRD-PARTY-NOTICES.md)
 
 </details>
