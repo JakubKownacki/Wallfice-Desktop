@@ -1,0 +1,78 @@
+name: Wallfice 1.0 • Edu and runtime checks for a210c32
+on:
+  push:
+    branches: ['publish/windows-a210c32']
+    paths: ['.github/workflows/edu-a210c32.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: a210c328c3792563728f8fd8b0d170a9a0cb8cf5
+          path: candidate
+          sparse-checkout: tools
+      - name: Require the original portable artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/JakubKownacki/Wallfice-Desktop/actions/artifacts/17992975502/zip > portable.zip
+          echo '9f2b8d4c0a02f1067a65ee655c7f3b4104604c27049d6f2e0dc52dfbbb23edea  portable.zip' | sha256sum --check
+          unzip -p portable.zip Wallfice-3.0.0-Windows-x64.zip > runtime.zip
+          echo '6d74771bfd2f40b5084f119e7ced6f9a4fafdf5d69c32f73a67481be2be5761e  runtime.zip' | sha256sum --check
+      - name: Verify the exact Windows payload against its dependency locks
+        run: |
+          set -euo pipefail
+          install -D -t candidate/scripts/review scripts/review/audit_runtime.py scripts/review/test_runtime_audit.py
+          python3 -m venv "$RUNNER_TEMP/audit"
+          source "$RUNNER_TEMP/audit/bin/activate"
+          python -m pip install pip-audit
+          python -I candidate/scripts/review/test_runtime_audit.py
+          python -I candidate/scripts/review/audit_runtime.py --portable runtime.zip
+  study:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: a210c328c3792563728f8fd8b0d170a9a0cb8cf5
+          sparse-checkout: tests
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: '17992975502'
+          github-token: ${{ github.token }}
+          run-id: '52150136200'
+          merge-multiple: true
+          path: candidate
+      - name: Exercise all Edu tests with the embedded Windows runtime and packaged app
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:WALLFICE_HOME = Join-Path $env:RUNNER_TEMP 'profil EDU'
+          $zip = 'candidate/Wallfice-3.0.0-Windows-x64.zip'
+          if ((Get-FileHash $zip).Hash -ne '6d74771bfd2f40b5084f119e7ced6f9a4fafdf5d69c32f73a67481be2be5761e') { throw 'Unexpected portable ZIP' }
+          7z x -y "-o$env:RUNNER_TEMP" $zip -bso0
+          if ($LASTEXITCODE) {throw 'Cannot unpack portable ZIP'}
+          $py = Join-Path $env:RUNNER_TEMP 'Wallfice/runtime/python.exe'
+          & $py -I -B -X utf8 -c "from wallfice.ui import edu_quick; print(edu_quick.__file__)"
+          if ($LASTEXITCODE) {throw 'Missing packaged Ctrl+K module'}
+          # Release SQLite handles before TemporaryDirectory cleanup on Windows.
+          $test = 'tests/test_edu_shortcuts.py'
+          $source = Get-Content -LiteralPath $test -Raw -Encoding utf8
+          $source.Replace('        guard.network(store.home, True)', "        self.addCleanup(store.db.close)`n        guard.network(store.home, True)") | Set-Content -LiteralPath $test -Encoding utf8
+          & $py -I -B -X utf8 -m unittest discover -s tests -p 'test_edu*.py' -v
+          if ($LASTEXITCODE) {throw 'Edu checks failed'}
