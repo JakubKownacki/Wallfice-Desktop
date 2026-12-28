@@ -1,6 +1,8 @@
 # Wallfice 1.0 dla Windows x64
 
-[Instalacja](https://jakubkownacki.github.io/Wallfice-Desktop/#instalacja) · [Pobierz pliki](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/wallfice-1.0-2afd7e5) · [Instrukcja](Instrukcja.md)
+[Instalacja](https://jakubkownacki.github.io/Wallfice-Desktop/#instalacja) · [Pobierz pliki](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/wallfice-studio-www-404e5b0) · [Instrukcja](Instrukcja.md)
+
+Wydanie z 28 grudnia 2026 r. zawiera Studio WWW z tworzeniem stron z jednego zdania. [Starszy zestaw USB i jego sumy kontrolne](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/wallfice-1.0-2afd7e5) pozostają dostępne osobno.
 
 ## Sprawdź pobrany plik
 
@@ -8,11 +10,10 @@ W sekcji [Sprawdź instalator](https://jakubkownacki.github.io/Wallfice-Desktop/
 
 | Plik | SHA-256 |
 | --- | --- |
-| Wallfice-1.0-Windows-x64.exe | `abad32e5bc78bb497495e4a8acbfbc7ab1e8da9e15c8a814b7c38aa226e85e48` |
-| Wallfice-1.0-Instalator.zip | `743daa7a758270c8157dd65aab37684fcc79426aed906c71c0cb73c446cabdb8` |
-| Wallfice-1.0-USB.zip | `240afd06db7fc5893ca1a855495eebc50e04b92a55e52ef5a27669c4d375e482` |
-| Wallfice-1.0-Przenosny.zip | `a834b977ab0023ef79632da0ad9ae98e152a8ca9d7a091fb47b8ca04e4a96774` |
+| Wallfice-Studio-WWW-Windows-x64.exe | `d87c3b3fe9d24f2c59a81effe5528fae44caa1d48ee33c9ff2d65fc6516c6491` |
+| Wallfice-Studio-WWW-Instalator.zip | `09ff7b306b717d07b55d10922d5190a4af15579caa0d0ccc767499e6e1969527` |
+| Wallfice-Studio-WWW-Windows-x64.zip | `404e5b0eaef60b7de4b5900346a7f1f6c4b8919cd8268ca71532696c931af015` |
 
-[Sumy do pobrania](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/SHA256SUMS.txt) · [Kod źródłowy](https://github.com/JakubKownacki/Wallfice-Desktop/tree/2afd7e56a1efd0f4da42963b70286d3943da51ef) · [Składniki i licencje](https://github.com/JakubKownacki/Wallfice-Desktop/blob/2afd7e56a1efd0f4da42963b70286d3943da51ef/THIRD-PARTY-NOTICES.md) · [Wyniki kontroli instalacji](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/52154506986)
+[Sumy do pobrania](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-studio-www-404e5b0/SHA256SUMS.txt) · [Kod źródłowy](https://github.com/JakubKownacki/Wallfice-Desktop/tree/29049530f184ab190d924eee9f103b1969427504) · [Składniki i licencje](https://github.com/JakubKownacki/Wallfice-Desktop/blob/29049530f184ab190d924eee9f103b1969427504/THIRD-PARTY-NOTICES.md) · [Wyniki kontroli instalacji](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/52269540628)
 
-Właściwości pliku w Windows pokazują numer techniczny 3.0.0.11. Sam numer nie rozróżnia paczek. Użyj sumy SHA-256. Próby instalacji obejmują Windows Server 2022 x64 i Windows 11 ARM64. Nie potwierdzono jeszcze pracy na standardowych komputerach z Windows 10 i 11 x64.
+Właściwości pliku w Windows pokazują numer techniczny 3.0.0.11. Sam numer nie rozróżnia paczek. Użyj sumy SHA-256. Instalację bez opcjonalnego modelu, uruchomienie programu i odinstalowanie sprawdzono na Windows Server 2022 x64. Nie potwierdzono jeszcze pracy na standardowych komputerach z Windows 10 i 11 x64.

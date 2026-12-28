@@ -158,9 +158,22 @@ function initGallery() {
   views.addEventListener('change', () => displayScreen(views.selectedIndex));
   document.getElementById('prev').onclick = () => displayScreen(views.selectedIndex - 1);
   document.getElementById('next').onclick = () => displayScreen(views.selectedIndex + 1);
+  function selectAnchor() {
+    const index = gallery.findIndex(item => item.id && '#' + item.id === location.hash);
+    if (index < 0) return;
+    displayScreen(index);
+    gallery[index].scrollIntoView();
+  }
   displayScreen(0);
+  window.addEventListener('hashchange', selectAnchor);
+  document.querySelectorAll('a[href="#studio-www"]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (link.hash === location.hash) selectAnchor();
+    });
+  });
   bar.hidden = false;
   document.querySelector('.controls').hidden = false;
+  selectAnchor();
 }
 
 function initZoom() {
@@ -294,7 +307,7 @@ function initDownloads() {
       const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
       const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
       status.textContent = hex === expected
-        ? 'Plik jest zgodny z wydaniem Wallfice 1.0. Instalator nie ma podpisu wydawcy.'
+        ? 'Plik jest zgodny z wydaniem Wallfice 1.0 ze Studiem WWW z 28 grudnia. Instalator nie ma podpisu wydawcy.'
         : 'Suma SHA-256 jest inna. Nie uruchamiaj tego pliku.';
     } catch {
       status.textContent = 'Nie udało się odczytać pliku. Sprawdź sumę SHA-256 ręcznie.';

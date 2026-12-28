@@ -59,7 +59,11 @@ Opisz doświadczenie własnymi słowami lub wybierz wzór. W zakładce **Dane** 
 
 ### Studio WWW
 
-W zakładce **Start** wpisz nazwę i ofertę. Wybierz **Utwórz z szablonu** lub **Zrób z AI**. Propozycję AI możesz odrzucić przed wstawieniem. Uzupełnij tekst i kontakt. Zweryfikuj telefon i pełny widok w przeglądarce. **Zapisz ZIP** tworzy archiwum na dysku. Publikacja strony wymaga osobnego działania.
+Wpisz jedno zdanie, np. „Stwórz stronę sprzedażową pierników w ciasteczkowym stylu”, i wybierz **Zrób z AI**. Możesz też wpisać to polecenie po **Ctrl+K**. Pierwszą wersję zobaczysz od razu. Jeśli masz już lokalny model Qwen, dopracuje projekt w tle. Możesz przerwać jego pracę. Rozpoczęcie edycji chroni Twoje poprawki przed zastąpieniem.
+
+Układ, kolory i ilustracje powstają na komputerze. Studio dopasowuje zdjęcia z lokalnego zestawu ilustracji wygenerowanych przez AI. Gdy nie znajdzie pasującego zdjęcia, tworzy grafikę abstrakcyjną. W zakładce **Układ** możesz dodać własne zdjęcia. Przed publikacją zweryfikuj przykładową ofertę, zdjęcia, dane kontaktowe i ceny.
+
+**Telefon** pokazuje wąski szkic. W **Pełnym widoku** lub po **F5** sprawdzisz interakcje w przeglądarce. Koszyk przygotowuje listę zakupów. Przy podanych cenach oblicza wartość, a po dodaniu adresu e-mail umożliwia przejście do poczty. Nie pobiera pieniędzy ani nie przyjmuje zamówień na serwerze. Wybierz **Zapisz ZIP**, rozpakuj całość i otwórz **index.html**. Publikacja strony wymaga osobnego działania.
 
 ## Film, nagranie lub lekcja
 

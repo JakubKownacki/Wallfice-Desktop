@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Windows-x64.exe"><img src=".github/readme/download.svg" width="300" alt="Pobierz Wallfice na Windows x64 — instalator EXE, 22,6 MB"></a>
+  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-studio-www-404e5b0/Wallfice-Studio-WWW-Windows-x64.exe"><img src=".github/readme/download.svg" width="300" alt="Pobierz Wallfice na Windows x64 — instalator EXE, 23,5 MB"></a>
   <a href="https://jakubkownacki.github.io/Wallfice-Desktop/film/"><img src=".github/readme/play.svg" width="212" alt="Zobacz, jak działa Wallfice — film, 36 sekund"></a>
 </p>
 
@@ -91,7 +91,9 @@ Otwórz **Napisy i lektor**, wybierz nagranie i język. Kliknij **Dodaj napisy**
 <details>
 <summary><strong>Stworzyć własną stronę internetową</strong></summary>
 
-W **Studiu WWW** podaj nazwę i opisz, co oferujesz. Wybierz **Utwórz z szablonu** lub **Zrób z AI**. Sprawdź treść w przeglądarce i kliknij **Zapisz ZIP**. Strona pozostanie na Twoim komputerze, dopóki jej nie opublikujesz.
+W **Studiu WWW** wpisz „Stwórz sklep z piernikami” i wybierz **Zrób z AI**. Pierwszy projekt powstaje lokalnie. Jeśli masz model Qwen, dopracuje on treść. Sprawdź podgląd telefonu i kliknij **Zapisz ZIP**.
+
+[![Studio WWW z podglądem sklepu z piernikami](docs/site/studio.webp)](https://jakubkownacki.github.io/Wallfice-Desktop/#studio-www)
 
 Otwórz [portfolio](https://jakubkownacki.github.io/Wallfice-Desktop/site/projekty/portfolio/), [menu restauracji](https://jakubkownacki.github.io/Wallfice-Desktop/site/projekty/menu/) lub [katalog produktów](https://jakubkownacki.github.io/Wallfice-Desktop/site/projekty/catalog/) w przeglądarce.
 
@@ -120,7 +122,7 @@ Te pięć fiszek powstaje **bez internetu i bez modelu AI**. Zestaw zapisuje si�
 
 ## Instalacja
 
-**Na komputerze z internetem** pobierz [instalator Windows x64 (EXE, 22,6 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Windows-x64.exe). Do pobrania nie potrzebujesz konta GitHub. Przygotuj 5 GB miejsca na dysku. Podczas instalacji program pobierze dodatkowe składniki.
+**Na komputerze z internetem** pobierz [instalator Windows x64 (EXE, 23,5 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-studio-www-404e5b0/Wallfice-Studio-WWW-Windows-x64.exe). Do pobrania nie potrzebujesz konta GitHub. Przygotuj 5 GB miejsca na dysku. Podczas instalacji program pobierze dodatkowe składniki.
 
 - **Bez modelu AI** pobierzesz około 562 MB. Odznacz model przed kliknięciem **Instaluj**. Edycja plików i szybkie tworzenie fiszek nadal będą działać.
 - **Z lokalną AI** pobierzesz około 3,06 GB. Możesz wtedy zapytać o treść dokumentów bez wysyłania ich do chmury. [Jak korzystać z AI offline](https://jakubkownacki.github.io/Wallfice-Desktop/poradniki/lokalna-ai/)
@@ -130,8 +132,8 @@ Instalator nie ma podpisu cyfrowego. [Sprawdź pobrany plik](https://jakubkownac
 <details>
 <summary><strong>Chcę uruchomić Wallfice bez instalacji lub przygotować pendrive</strong></summary>
 
-- **Bez instalacji** — [pobierz wersję przenośną (ZIP, 500,5 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Przenosny.zip). Rozpakuj cały folder i uruchom **Wallfice.exe**. Model AI pobierzesz osobno.
-- **Na komputer bez internetu** — [pobierz zestaw USB (ZIP, 510,1 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-USB.zip). Najpierw na komputerze z internetem pobierz pozostałe części przez kreator. [Instrukcja przygotowania pendrive’a](docs/USB.md)
+- **Bez instalacji** — [pobierz wersję przenośną (ZIP, 501,4 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-studio-www-404e5b0/Wallfice-Studio-WWW-Windows-x64.zip). Rozpakuj cały folder i uruchom **Wallfice.exe**. Model AI pobierzesz osobno.
+- **Na komputer bez internetu** — [pobierz zestaw USB z poprzedniego wydania (ZIP, 510,1 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-USB.zip). Najpierw na komputerze z internetem pobierz pozostałe części przez kreator. [Instrukcja przygotowania pendrive’a](docs/USB.md)
 
 </details>
 
@@ -139,4 +141,4 @@ Instalator nie ma podpisu cyfrowego. [Sprawdź pobrany plik](https://jakubkownac
 
 **Potrzebujesz pomocy?** Naciśnij <kbd>F1</kbd> w programie, otwórz [poradniki](https://jakubkownacki.github.io/Wallfice-Desktop/#poradniki) lub [zgłoś problem](https://github.com/JakubKownacki/Wallfice-Desktop/issues/new/choose).
 
-[Strona Wallfice](https://jakubkownacki.github.io/Wallfice-Desktop/) · [Prywatność](docs/PRIVACY.md) · [Bezpieczeństwo](SECURITY.md) · [Pliki i sumy kontrolne](docs/RELEASE.md) · [Kod wydania](https://github.com/JakubKownacki/Wallfice-Desktop/tree/2afd7e56a1efd0f4da42963b70286d3943da51ef) · [Licencja](LICENSE) · [Składniki](https://github.com/JakubKownacki/Wallfice-Desktop/blob/2afd7e56a1efd0f4da42963b70286d3943da51ef/THIRD-PARTY-NOTICES.md)
+[Strona Wallfice](https://jakubkownacki.github.io/Wallfice-Desktop/) · [Prywatność](docs/PRIVACY.md) · [Bezpieczeństwo](SECURITY.md) · [Pliki i sumy kontrolne](docs/RELEASE.md) · [Kod wydania](https://github.com/JakubKownacki/Wallfice-Desktop/tree/29049530f184ab190d924eee9f103b1969427504) · [Licencja](LICENSE) · [Składniki](https://github.com/JakubKownacki/Wallfice-Desktop/blob/29049530f184ab190d924eee9f103b1969427504/THIRD-PARTY-NOTICES.md)
