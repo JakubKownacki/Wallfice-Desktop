@@ -1,0 +1,39 @@
+name: Refresh Wallfice 1.0 video end card
+on:
+  push:
+    branches: ['publish/windows-2afd7e5']
+    paths: ['.github/workflows/video-2afd7e5.yml']
+permissions:
+  contents: write
+jobs:
+  endcard:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.ref == 'refs/heads/publish/windows-2afd7e5' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Edit the final title in the existing website video
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install --no-install-recommends ffmpeg fonts-dejavu-core
+          fi
+          curl -fsSL --retry 2 -o Wallfice-3.0.0.mp4 'https://raw.githubusercontent.com/JakubKownacki/Wallfice-Desktop/a2c7c05c21299637dba071865b93c01d96901cb8/docs/spot/Wallfice-3.0.0.mp4'
+          test "$(git hash-object Wallfice-3.0.0.mp4)" = '767b46d6996588c6adebcec557e2a3ccd66fb845'
+          ffmpeg -v error -threads 4 -i Wallfice-3.0.0.mp4 -vf "delogo=x=872:y=377:w=176:h=57:enable='between(n,963,964)',delogo=x=872:y=357:w=176:h=56:enable='between(n,965,966)',delogo=x=872:y=336:w=176:h=59:enable='between(n,967,970)',delogo=x=872:y=323:w=176:h=53:enable='gte(n,971)',drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='1.0':fontcolor=0xc9edf2:fontsize=32:x=(w-text_w)/2:y=333:alpha='clip((t-32.32)*5,0,1)':enable='gte(t,32.32)'" -c:v libx264 -threads 5 -preset fast -crf 18 -pix_fmt yuv420p -c:a copy -map_metadata -1 -movflags +faststart -y Wallfice-1.0.mp4
+          test "$(ffprobe -v error -select_streams v -show_entries stream=width,height,nb_frames -of csv=p=0 Wallfice-1.0.mp4)" = '1920,1080,1080'
+          audio_hash() { ffmpeg -v error -i "$1" -map 0:a -c:a copy -f hash -hash sha256 -; }
+          test "$(audio_hash Wallfice-3.0.0.mp4)" = "$(audio_hash Wallfice-1.0.mp4)"
+          sha256sum Wallfice-1.0.mp4
+      - name: Store only the media blob for the site commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' > video.json
+          import base64, json
+          print(json.dumps({'content':base64.b64encode(open('Wallfice-1.0.mp4','rb').read()).decode('ascii'),'encoding':'base64'}))
+          PY
+          sha=$(gh api --method POST "repos/$GITHUB_REPOSITORY/git/blobs" --input video.json --jq .sha)
+          test "$sha" = "$(git hash-object Wallfice-1.0.mp4)"
+          echo "Verified video blob: $sha"
