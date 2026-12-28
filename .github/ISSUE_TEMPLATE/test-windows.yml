@@ -1,5 +1,5 @@
 name: Opinia o Wallfice na Windows
-description: Opisz test na swoim komputerze lub problem z aplikacją.
+description: Zgłoś problem z aplikacją lub podziel się opinią.
 title: "[Windows] "
 body:
   - type: markdown
@@ -10,13 +10,13 @@ body:
     id: version
     attributes:
       label: Wersja programu i systemu
-      placeholder: Wallfice 3.0.0 RC2, Windows 11 x64, instalator internetowy
+      placeholder: Wallfice 1.0, Windows 11 x64, instalator internetowy
     validations:
       required: true
   - type: dropdown
     id: function
     attributes:
-      label: Co sprawdzałeś lub sprawdzałaś?
+      label: Czego dotyczy zgłoszenie?
       options:
         - Instalator internetowy lub uruchomienie
         - Zestaw USB i instalacja offline

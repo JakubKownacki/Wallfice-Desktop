@@ -250,7 +250,7 @@ function initDownloads() {
       const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
       const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
       status.textContent = hex === expected
-        ? 'Plik jest zgodny z kompilacją Wallfice 1.0 (3.0.0.11 · a210c32). Instalator nie ma podpisu wydawcy.'
+        ? 'Plik jest zgodny z wydaniem Wallfice 1.0. Instalator nie ma podpisu wydawcy.'
         : 'Suma SHA-256 jest inna. Nie uruchamiaj tego pliku.';
     } catch {
       status.textContent = 'Nie udało się odczytać pliku. Sprawdź sumę SHA-256 ręcznie.';

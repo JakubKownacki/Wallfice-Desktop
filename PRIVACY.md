@@ -1,6 +1,8 @@
-# Prywatność w Wallfice 3.0.0
+# Prywatność w Wallfice 1.0
 
 [English privacy notice](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.en.md) · [Bezpieczeństwo](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/SECURITY.md)
+
+W kompilacji 3.0.0.11 import EML działa lokalnie. Brakuje konfiguracji Google wydawcy. Zaawansowane połączenie wymaga osobnej konfiguracji. Zapamiętanie hasła aplikacji jest domyślnie wyłączone. Odłączenie źródła nie usuwa zaimportowanych kopii z projektów i archiwów.
 
 ## Pobieranie przy instalacji
 
@@ -17,9 +19,10 @@ Domyślny katalog danych w Windows to `%LOCALAPPDATA%\Wallfice`. Zmienna WALLFIC
 ## Kiedy dane mogą trafić poza komputer
 
 - **Gmail.** Po podłączeniu skrzynki program komunikuje się z Google za pomocą interfejsu Gmail lub IMAP przez TLS. Pobiera wiadomości do analizy na komputerze. Połączenie OAuth korzysta z uprawnienia odczytu. Opcjonalne rozszerzenie przeglądarki łączy się z usługą Wallfice na tym samym komputerze. Wyłączenie synchronizacji nie kasuje zaimportowanych kopii. Uprawnieniami można zarządzać na [koncie Google](https://myaccount.google.com/connections).
+- **Naturalny lektor.** Po osobnej zgodzie, także w trybie offline, program pobiera pliki z PyPI i Hugging Face oraz ich serwerów dystrybucyjnych. Dostawcy widzą adres IP i nazwę pakietu. Tekst i nagrania pozostają na komputerze. Po pobraniu synteza działa bez sieci. Aby usunąć pakiety, zamknij aplikację i usuń podfolder `models/piper` z katalogu danych.
 - **Pobieranie AI.** Wybranie pobierania dodatkowego modelu tekstowego łączy program z Hugging Face i jego dostawcami plików. Dostawca może otrzymać adres IP i informacje o pobieranym pliku. Zamiast pobierania można wybrać lokalny model lub pominąć tę funkcję.
 - **Przeglądarka.** Wybranie wyszukiwania w Google przekazuje wpisaną frazę do Google. Otwarcie linku lub podglądu strony może połączyć przeglądarkę z serwerami wskazanymi w treści. Nie umieszczaj poufnych danych w wyszukiwanej frazie.
-- **Urządzenia w tej samej sieci.** Skaner, odbiór dostawy i przesyłanie plików mogą uruchomić tymczasową usługę sieciową. Skaner oraz formularz dostawy korzystają z HTTP bez szyfrowania transportu. Używaj ich w zaufanej sieci. Udostępniaj kody QR i odnośniki sesji wyłącznie właściwemu odbiorcy. Zamknij sesję po zakończeniu.
+- **Urządzenia w tej samej sieci.** Skaner, odbiór dostawy i przesyłanie plików mogą uruchomić tymczasową usługę sieciową. Skaner, formularz dostawy i przesyłanie plików korzystają z HTTPS z tymczasowym certyfikatem sesji. Porównaj odcisk SHA-256 na komputerze i telefonie. Jeśli nie możesz potwierdzić zgodności, przerwij połączenie. Używaj ich w zaufanej sieci. Udostępniaj kody QR i odnośniki sesji wyłącznie właściwemu odbiorcy. Zamknij sesję po zakończeniu.
 - **Usługi zewnętrzne.** Obowiązują zasady [Google](https://policies.google.com/privacy), [Hugging Face](https://huggingface.co/privacy) i operatorów odwiedzanych stron. Pobieranie kodu lub zgłoszenie problemu na GitHubie podlega [zasadom GitHuba](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## Zmiany w systemie
@@ -32,9 +35,9 @@ Aby przerwać import, wyłącz powiązane źródła i synchronizację w programi
 
 Nie umieszczaj dokumentów, wiadomości, profili, tokenów ani danych osobowych w publicznych zgłoszeniach. Do opisania problemu użyj sztucznych danych.
 
-## Instalacja z nośnika w 3.0.0
+## Instalacja z nośnika
 
-Wariant Offline ma własny weryfikator i kompletny lokalny zestaw zależności. Full wymaga ponadto pliku GGUF lub jego pięciu części obok instalatora. Weryfikator nie pobiera brakujących danych. Ochrona operacji Pythona nie zastępuje zapory systemowej i nie izoluje wszystkich bibliotek natywnych ani procesów potomnych.
+Kreator USB pobiera części zestawu z GitHub Releases. Instalacja z gotowego nośnika wymaga kompletu dziesięciu plików. Weryfikator nie pobiera brakujących danych. Ochrona operacji Pythona nie zastępuje zapory systemowej i nie izoluje wszystkich bibliotek natywnych ani procesów potomnych.
 
 ## Sejf i transkrypcja
 

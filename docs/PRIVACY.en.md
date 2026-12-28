@@ -2,9 +2,9 @@
 
 Commands and selected attachments are processed locally. Files are saved under Documents / Wallfice, which may be synced by your operating system.
 
-[Polski](PRIVACY.md) · [Release record](RELEASE.md) · [Report a concern](../SECURITY.md)
+[Polski](PRIVACY.md) · [Report a concern](../SECURITY.md)
 
-This summary describes Wallfice 3.0.0 RC7 for Windows x64. The installer links to the [Polish notice shipped in this release](../PRIVACY.md) before installation.
+This summary describes Wallfice 1.0 for Windows x64. The installer links to the [Polish notice shipped in this release](../PRIVACY.md) before installation.
 
 Studio project files (.wcv and .wslides) contain form data, the source text and any portrait added to the CV. Review exported PDF or PPTX files before sharing. The photo gallery can show embedded GPS coordinates locally.
 
@@ -35,13 +35,13 @@ Document editors, OCR, transcription, subtitle translation and local model infer
 
 ## Uninstalling and deleting data
 
-Close Wallfice. In Windows Settings, find Wallfice 3.0.0 under Apps and choose Uninstall. The uninstaller removes known application files and integration entries for this installation. It preserves the user profile. Before removing personal data, identify all active profile locations, exports, backups and cloud copies. Other Wallfice versions may share the same profile. Keep needed backups first and manage external account permissions separately.
+Close Wallfice. In Windows Settings, find Wallfice under Apps and choose Uninstall. The uninstaller removes known application files and integration entries for this installation. It preserves the user profile. Before removing personal data, identify all active profile locations, exports, backups and cloud copies. Other Wallfice versions may share the same profile. Keep needed backups first and manage external account permissions separately.
 
 GitHub issues are public. Use synthetic data for reports. Do not share mail, profiles, credentials, personal information or screenshots containing them.
 
 ### Offline installation
 
-The [USB wizard](USB.md) uses GitHub Releases to download the RC7 installer, four speech parts and five Qwen parts. GitHub and its delivery networks receive the IP address and file requests. The wizard checks the files in the selected folder and can reuse verified parts. Transfer the whole folder to the destination computer. Wallfice-Instaluj.exe checks files locally.
+The [USB wizard](USB.md) uses GitHub Releases to download four speech parts and five Qwen parts to accompany the installer you copied. GitHub and its delivery networks receive the IP address and file requests. The wizard checks the files in the selected folder and can reuse verified parts. Transfer the whole folder to the destination computer. Wallfice-Instaluj.exe checks files locally.
 
 The separate ZIP can still save settings and file history in the local profile. Removing its extracted folder does not clear that profile. The Python network guard does not sandbox native code or child processes.
 

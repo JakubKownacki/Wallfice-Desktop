@@ -1,6 +1,6 @@
 # Podpis wydania Windows
 
-**RC2 jest niepodpisane.** Poniżej opisano procedurę dla przyszłego podpisanego wydania. [Stan RC2](RELEASE.md) · [Budowanie RC2](BUILD.md)
+**Instalatory Wallfice 1.0 nie mają podpisu cyfrowego.** Poniższe kroki dotyczą przyszłego podpisania instalatora. [Sumy kontrolne](RELEASE.md) · [Budowanie](BUILD.md)
 
 Nie ma jeszcze podpisanego wydania ani potwierdzonego dostępu do SignPath. Repozytorium i podpis zmiany w Git są niezależne od weryfikacji wydawcy przez Windows. Plików z kompilacji lokalnej oraz artefaktów pośrednich nie należy przedstawiać jako podpisanego wydania.
 
@@ -8,7 +8,7 @@ Nie ma jeszcze podpisanego wydania ani potwierdzonego dostępu do SignPath. Repo
 
 [SignPath Foundation](https://signpath.org/) deklaruje możliwość weryfikacji projektu bez osobistej identyfikacji autora. [Warunki fundacji](https://signpath.org/terms) wymagają m.in. odpowiedniej licencji zatwierdzonej przez OSI, aktywnego utrzymania, istniejącego wydania, udokumentowanych funkcji i weryfikowalnej reputacji. Przyjęcie zależy od decyzji fundacji.
 
-Kod Wallfice jest dostępny na GPL-3.0-only. Wersja 3.0.0 korzysta z instalatora internetowego. Dołączamy środowisko CPython z jego licencją. Instalator pobiera 32 zewnętrzne pakiety bezpośrednio od dostawców, w tym Qt, kodeki i modele. Lista źródeł i sum jest zapisana w components.json. Szczegóły zawierają [wykaz zależności](Zaleznosci.md) i [opis prywatności](../PRIVACY.md). Zmiana składu instalatora wymaga ponownego sprawdzenia warunków dystrybucji. Każda osoba z dostępem do kodu i podpisu w zespole powinna używać uwierzytelniania wieloskładnikowego.
+Kod Wallfice jest dostępny na GPL-3.0-only. Wallfice 1.0 korzysta z instalatora internetowego. Dołączamy środowisko CPython z jego licencją. Instalator pobiera zewnętrzne pakiety bezpośrednio od dostawców, w tym Qt, kodeki i modele. Szczegóły zawierają [wykaz zależności](Zaleznosci.md) i [opis prywatności](../PRIVACY.md). Zmiana składu instalatora wymaga ponownego sprawdzenia warunków dystrybucji. Każda osoba z dostępem do kodu i podpisu w zespole powinna używać uwierzytelniania wieloskładnikowego.
 
 [Formularz zgłoszenia](https://signpath.org/apply) wymaga niezależnej decyzji dostawcy. Nie przypisujemy fundacji podpisów, których nie udzieliła.
 
