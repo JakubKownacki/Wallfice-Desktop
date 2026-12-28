@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="8WUkVrORyXGP745h5He-HGsAh6pOSnTQ4UpaqKxqw1w" />
 <title>Wallfice 1.0 – darmowy polski pakiet biurowy na Windows</title>
-<meta name="description" content="Pobierz Wallfice na Windows 10 i 11. Twórz dokumenty, arkusze i prezentacje, edytuj PDF-y i korzystaj z lokalnej AI. Pracuj bez konta, także offline.">
+<meta name="description" content="Bezpłatny polski pakiet biurowy na Windows x64. Twórz dokumenty, arkusze i prezentacje, edytuj PDF‑y i ucz się z fiszek. Pobierz bez logowania.">
 <link rel="canonical" href="https://jakubkownacki.github.io/Wallfice-Desktop/">
-<meta name="theme-color" content="#006e73">
+<meta name="theme-color" content="#fbfdfb">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:site_name" content="Wallfice">
 <meta property="og:title" content="Wallfice 1.0 – darmowy polski pakiet biurowy na Windows">
-<meta property="og:description" content="Pobierz Wallfice na Windows 10 i 11. Twórz dokumenty, arkusze i prezentacje, edytuj PDF-y i korzystaj z lokalnej AI. Pracuj bez konta, także offline.">
+<meta property="og:description" content="Bezpłatny polski pakiet biurowy na Windows x64. Twórz dokumenty, arkusze i prezentacje, edytuj PDF‑y i ucz się z fiszek. Pobierz bez logowania.">
 <meta property="og:url" content="https://jakubkownacki.github.io/Wallfice-Desktop/">
 <meta property="og:image" content="https://jakubkownacki.github.io/Wallfice-Desktop/spot/Wallfice-3.0.0.png">
 <meta property="og:image:width" content="1672">
@@ -22,9 +22,11 @@
 <meta name="twitter:image" content="https://jakubkownacki.github.io/Wallfice-Desktop/spot/Wallfice-3.0.0.png">
 <link rel="icon" href="site/wallfice.png">
 <link rel="apple-touch-icon" href="site/wallfice.png">
-<link rel="stylesheet" href="site/wallfice.css?public2">
+<link rel="preload" href="site/fonts/dm-sans-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="site/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/type.css?v=1">
 <link rel="stylesheet" href="site/poradniki.css?v=1">
-<link rel="preload" as="image" href="spot/Wallfice-3.0.0.webp" fetchpriority="high">
+<link rel="stylesheet" href="site/home.css?v=1">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -33,14 +35,14 @@
   "name": "Wallfice",
   "softwareVersion": "1.0",
   "url": "https://jakubkownacki.github.io/Wallfice-Desktop/",
-  "description": "Pobierz Wallfice na Windows 10 i 11. Twórz dokumenty, arkusze i prezentacje, edytuj PDF-y i korzystaj z lokalnej AI. Pracuj bez konta, także offline.",
+  "description": "Bezpłatny polski pakiet biurowy na Windows x64. Twórz dokumenty, arkusze i prezentacje, edytuj PDF‑y i ucz się z fiszek. Pobierz bez logowania.",
   "applicationCategory": "BusinessApplication",
   "applicationSubCategory": "Pakiet biurowy",
   "operatingSystem": "Windows 10 x64, Windows 11 x64",
   "inLanguage": "pl",
   "isAccessibleForFree": true,
   "image": "https://jakubkownacki.github.io/Wallfice-Desktop/site/wallfice.png",
-  "screenshot": "https://jakubkownacki.github.io/Wallfice-Desktop/site/desk.webp",
+  "screenshot": "https://jakubkownacki.github.io/Wallfice-Desktop/site/preview/pulpit.webp",
   "downloadUrl": "https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Windows-x64.exe",
   "installUrl": "https://jakubkownacki.github.io/Wallfice-Desktop/#instalacja",
   "license": "https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/LICENSE",
@@ -53,182 +55,159 @@
   }
 }
 </script>
-<script defer src="site/wallfice.js?build=2afd7e5-release"></script>
+<script defer src="site/wallfice.js?v=home1"></script>
 </head>
 <body>
-<a class="skip" href="#pobierz">Przejdź do pobierania</a>
-<header><nav class="wrap" aria-label="Nawigacja">
-<a class="brand" href="#pobierz" aria-label="Wallfice"><img width="40" height="40" alt="" src="site/wallfice.png"><span>Wallfice</span></a>
-<button id="menu" type="button" aria-expanded="false" aria-controls="sections" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Menu</button>
-<div id="sections">
-  <a href="#galeria">Galeria</a>
-  <a href="#nowosci">Obszar pracy</a>
-  <a href="#poradniki">Poradniki</a>
-  <a href="#katalog">Katalog narzędzi</a>
-  <a href="#pytania">Pytania</a>
-</div>
-<a class="top" href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Windows-x64.exe" referrerpolicy="no-referrer" aria-describedby="installer-info"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Pobierz</a>
+<a class="skip" href="#pobierz">Przejdź do treści</a>
+<header><nav class="wrap" aria-label="Nawigacja główna">
+  <a class="brand" href="#pobierz"><img width="40" height="40" alt="" src="site/wallfice.png"><span>Wallfice</span></a>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="sections" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>Menu</span></button>
+  <div id="sections">
+    <a href="#galeria">Funkcje</a>
+    <a href="#katalog">Narzędzia</a>
+    <a href="#poradniki">Poradniki</a>
+    <a href="#instalacja">Instalacja</a>
+    <a href="#pytania">Pytania</a>
+  </div>
+  <a class="top" href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Windows-x64.exe" aria-label="Pobierz instalator Wallfice na Windows x64" referrerpolicy="no-referrer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Pobierz</a>
 </nav></header>
 <main>
-<section id="pobierz" class="hero"><div class="wrap split">
-<div class="intro">
-<h1><span class="tag">Wallfice 1.0</span> Polskie biuro<br> <em>na Windows.</em></h1>
-<p>Bezpłatny pakiet biurowy z lokalną AI. Twórz dokumenty, arkusze i prezentacje. Edytuj pliki PDF. Dodawaj napisy i głos lektora do filmów. Pracuj bez konta, także offline.</p>
-<div class="downloads" id="download-options">
-  <a class="button" href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Windows-x64.exe" referrerpolicy="no-referrer" aria-describedby="installer-info"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Pobierz na Windows</a>
-  <small id="installer-info">Windows x64 · EXE 22,6 MB · bez logowania</small>
-  <a class="button alt" href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-USB.zip" referrerpolicy="no-referrer" aria-describedby="offline-info"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9V3h8v6M10.5 6v.4M13.5 6v.4M6 9h12v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2ZM10 17h4"/></svg>Pobierz zestaw USB</a>
-  <small id="offline-info">ZIP 510,1 MB · 5 GB na pendrivie · bez logowania</small>
-</div>
-<p class="notice"><a href="#instalacja">Jak zainstalować?</a> · <a href="#zip-check">Sprawdź pobrany plik</a></p>
-</div>
-<figure id="film">
-<p hidden id="film-summary">W rytm muzyki pojawiają się cztery edytory, wyszukiwanie narzędzi mimo literówki i kalendarz, który proponuje wolną godzinę. Kolejne sceny pokazują napisy w dwóch językach, odzyskiwanie plików z Kosza oraz pracę z lokalną AI.</p>
-<div class="cinema">
-<video controls controlslist="nodownload" playsinline preload="none" width="1920" height="1080" poster="spot/Wallfice-3.0.0.webp" aria-label="Wallfice w 36 sekund" aria-describedby="film-summary">
-<source src="spot/Wallfice-1.0.mp4" type="video/mp4">
-Twoja przeglądarka nie obsługuje tego formatu wideo.
-</video>
-<button type="button" class="play-spot" hidden><span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1 15 8 3 15Z"/></svg>Obejrzyj film · 0:36</span></button>
-</div>
-<div style="padding-top:17px;text-align:center;font-size:.9rem"><a href="film/">Zobacz rozdziały i opis filmu</a></div>
-<figcaption hidden><a href="spot/Wallfice-1.0.mp4">Otwórz film w pliku MP4</a></figcaption>
-</figure>
-</div></section>
+<section id="pobierz" class="hero">
+  <div class="wrap hero-layout">
+    <div class="intro">
+      <p class="eyebrow"><span class="release">Wallfice 1.0</span>Polski pakiet biurowy</p>
+      <h1>Twoje biuro.<br><em>Na Twoim dysku.</em></h1>
+      <p class="lead">Twórz dokumenty, arkusze i prezentacje. Edytuj PDF‑y, przygotuj CV i ucz się z fiszek. Jeden darmowy program bez konta i abonamentu.</p>
+      <div class="actions" id="download-options">
+        <a class="button" href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Windows-x64.exe" referrerpolicy="no-referrer" aria-describedby="installer-info"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Pobierz na Windows</a>
+        <a class="watch" id="film" href="film/"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M5 3.9Q5 2 6.8 3.05L17 9.05Q18.6 10 17 10.95L6.8 16.95Q5 18 5 16.1Z" fill="currentColor"/></svg>Zobacz film <span>0:36</span></a>
+      </div>
+      <div id="installer-info">Windows x64 <i></i> EXE 22,6 MB <i></i> <a href="#instalacja">Inne opcje pobierania <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></a></div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg class="orbit" viewBox="0 0 620 490" fill="none">
+        <ellipse cx="311" cy="254" rx="305" ry="161" transform="rotate(-27 311 254)" stroke="#57b6ac" stroke-width="1.3" stroke-dasharray="4 7"/>
+        <path d="M0 -1Q.1 -.1 1 0Q.1 .1 0 1Q-.1 .1 -1 0Q-.1 -.1 0 -1" transform="translate(78 110) scale(16)" fill="#14aa9d"/>
+        <path d="M0 -1Q.1 -.1 1 0Q.1 .1 0 1Q-.1 .1 -1 0Q-.1 -.1 0 -1" transform="translate(535 52) scale(12)" fill="#f3a43e"/>
+        <path d="M0 -1Q.1 -.1 1 0Q.1 .1 0 1Q-.1 .1 -1 0Q-.1 -.1 0 -1" transform="translate(560 365) scale(20)" fill="#03887d"/>
+        <circle cx="98" cy="398" r="5" fill="#20c5b0"/><circle cx="574" cy="145" r="4" fill="#5b9de9"/>
+      </svg>
+      <img src="site/preview/wallfice.webp" alt="" width="1402" height="1122" fetchpriority="high">
+    </div>
+  </div>
+</section>
 <section id="package" class="wrap" hidden><h2>Pliki na pendrive</h2>
 <p id="source" role="status"></p><button id="get" hidden>Pobierz zestaw do folderu</button><button id="stop" hidden>Przerwij</button>
 <details id="manual"><summary>Pobierz osobno</summary><ul id="pieces"></ul></details></section>
-<section class="wrap area" id="galeria">
-<span class="tag">Galeria</span><h2>Zobacz, jak działa Wallfice</h2>
-<div class="gallerybar" hidden>
-  <div class="shortcuts" role="group" aria-label="Popularne widoki">
-    <button data-screen="Pulpit" type="button" style="--accent:#00726b"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 9h18M9 9v11"/></svg>Pulpit</button>
-    <button data-screen="Dokumenty" type="button" style="--accent:#2465bc"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h6"/></svg>Dokumenty</button>
-    <button data-screen="Arkusze" type="button" style="--accent:#337037"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 9h18M3 14.5h18M9 9v11M15 9v11"/></svg>Arkusze</button>
-    <button data-screen="Prezentacje" type="button" style="--accent:#b34f13"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v13H3zM12 17v4M8 21h8M8 13v-2m4 2V7m4 6V9"/></svg>Prezentacje</button>
-    <button data-screen="PDF i OCR" type="button" style="--accent:#b93648"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M4 12h16M8 8h8M8 16h6"/></svg>PDF i OCR</button>
-    <button data-screen="Napisy" type="button" style="--accent:#664eaa"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h20v14H2zM6 11h4m4 0h4M6 15h2m4 0h6"/></svg>Napisy</button>
+<section id="galeria" class="wrap tour" aria-labelledby="gallery-title">
+  <h2 class="sr" id="gallery-title">Poznaj możliwości Wallfice</h2>
+  <div class="shortcuts" role="group" aria-label="Wybierz funkcję" hidden>
+    <button type="button" data-screen="Pulpit" style="--light:#12b6a4;--dark:#0a817a" aria-controls="screens"><span><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 10h18M10 10v10"/></svg></span>Pulpit</button>
+    <button type="button" data-screen="Dokumenty" style="--light:#4b9bfe;--dark:#2466d1" aria-controls="screens"><span><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h9l5 5v14H5zM14 3v5h5M9 12h6M9 16h4"/></svg></span>Dokumenty</button>
+    <button type="button" data-screen="Arkusze" style="--light:#58bd74;--dark:#1e8647" aria-controls="screens"><span><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 10h18M3 15h18M9 10v10M15 10v10"/></svg></span>Arkusze</button>
+    <button type="button" data-screen="Prezentacje" style="--light:#ff9e4b;--dark:#e85b22" aria-controls="screens"><span><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h20M4 4v13h16V4M12 17v4M8 21h8M8 12l3-3 3 2 2-3"/></svg></span>Prezentacje</button>
+    <button type="button" data-screen="PDF i OCR" style="--light:#ff757f;--dark:#e13846" aria-controls="screens"><span><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h9l5 5v14H5zM14 3v5h5M8 15c2-1 4-5 3-6s-1 4 3 6c3 2 3-1 0-1s-5 1-6 2"/></svg></span>PDF</button>
+    <button type="button" data-screen="Nauka" style="--light:#9c87ff;--dark:#7443cc" aria-controls="screens"><span><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 12v5q6 4 12 0v-5M21 10v6"/></svg></span>Nauka</button>
+    <button type="button" data-screen="Napisy" style="--light:#f57bae;--dark:#ce3e80" aria-controls="screens"><span><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2zM10 8l6 4-6 4z"/></svg></span>Wideo</button>
+    <button type="button" data-screen="Studio WWW" style="--light:#40b6ec;--dark:#107cb3" aria-controls="screens"><span><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20"/></svg></span>Strony WWW</button>
   </div>
-  <div class="controls">
-    <select id="views" aria-label="Wybierz jeden z 27 ekranów"></select>
+  <div class="showcase" id="screens">
+<article data-name="Pulpit" data-group="Pulpit"><div><span class="tag">Pulpit</span><h3>Zacznij od pliku lub pomysłu</h3><p>Przeciągnij plik na pulpit Wallfice, a program podpowie, co możesz z nim zrobić. Zaczynasz od zera? Wybierz pusty dokument lub jeden ze 107 szablonów.</p><a href="site/preview/pulpit.webp">Powiększ widok</a></div><a class="shot" href="site/preview/pulpit.webp"><img src="site/preview/pulpit.webp" alt="Pulpit Wallfice z ostatnimi plikami, skrótami i planem dnia" loading="lazy" width="1920" height="1118" decoding="async"></a></article>
+<article data-name="Ulubione" data-group="Pulpit"><div><span class="tag">Ulubione</span><h3>Twoje narzędzia pod ręką</h3><p>Kliknij gwiazdkę lub użyj Ctrl+D na karcie. Prawym przyciskiem przypiszesz narzędzie do szybkich działań.</p><a href="site/tools.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/tools.webp?v=1.0"><img src="site/tools.webp?v=1.0" alt="Wallfice · Ulubione" loading="lazy" width="1536" height="864" decoding="async"></a></article>
+<article data-name="Wyszukiwanie" data-group="Pulpit"><div><span class="tag">Wyszukiwanie</span><h3>Gdy przestawisz dwie litery</h3><p>Wpisz „kalenadrz”. Wallfice podpowie Kalendarz. Wybierz właściwe narzędzie i potwierdź.</p><a href="site/search.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/search.webp?v=1.0"><img src="site/search.webp?v=1.0" alt="Wallfice · Wyszukiwanie" loading="lazy" width="1536" height="864" decoding="async"></a></article>
+<article data-name="Tryb ciemny" data-group="Pulpit"><div><span class="tag">Tryb ciemny</span><h3>Pracuj po zmroku</h3><p>Wybierz tryb ciemny. Układ przycisków i Twoje skróty zostaną na miejscu.</p><a href="site/preview/noc.webp">Powiększ widok</a></div><a class="shot" href="site/preview/noc.webp"><img src="site/preview/noc.webp" alt="Ciemny motyw pulpitu" loading="lazy" width="1920" height="1118" decoding="async"></a></article>
+<article data-name="Kontrast" data-group="Pulpit"><div><span class="tag">Kontrast</span><h3>Wyraźniejsze krawędzie</h3><p>W trybie wysokiego kontrastu przyciski i nagłówki wyróżniają się na czarnym tle.</p><a href="site/contrast.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/contrast.webp?v=1.0"><img src="site/contrast.webp?v=1.0" alt="Wallfice · Kontrast" loading="lazy" width="1536" height="864" decoding="async"></a></article>
+<article data-name="Ustawienia" data-group="Pulpit"><div><span class="tag">Ustawienia</span><h3>Dopasuj pulpit</h3><p>Zmień wygląd aplikacji i rozmiar tekstu. Sprawdź ustawienia przypomnień i lokalnych danych.</p><a href="site/prefs.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/prefs.webp?v=1.0"><img src="site/prefs.webp?v=1.0" alt="Wallfice · Ustawienia" loading="lazy" width="1536" height="864" decoding="async"></a></article>
+<article data-name="Dwa okna" data-group="Pulpit"><div><span class="tag">Dwa okna</span><h3>Pracuj na dwóch plikach</h3><p>Wybierz „Pokaż obok”, żeby porównać ofertę z cennikiem. Dwukrotnie kliknij kartę, aby otworzyć ją w osobnym oknie.</p><a href="site/widok-obok.png">Powiększ widok</a></div><a class="shot" href="site/widok-obok.png"><img src="site/widok-obok.png" alt="Dokument i cennik PDF obok siebie" loading="lazy" width="1536" height="890" decoding="async"></a></article>
+<article data-name="Skupienie" data-group="Pulpit"><div><span class="tag">Skupienie</span><h3>Skup się na treści</h3><p>Skrót Ctrl+Alt+J ukrywa pozostałe panele. Ctrl+S zapisuje pracę, a Ctrl+Shift+S pozwala zapisać osobną kopię.</p><a href="site/widok-skupienie.png">Powiększ widok</a></div><a class="shot" href="site/widok-skupienie.png"><img src="site/widok-skupienie.png" alt="Widok dokumentu bez paneli bocznych" loading="lazy" width="1536" height="890" decoding="async"></a></article>
+<article data-name="Pliki" data-group="Pliki i terminy"><div><span class="tag">Pliki</span><h3>Co zmieniło się na dysku?</h3><p>Wyszukaj dokument po nazwie lub formacie. Filtry pokażą brakujące pliki i zmiany wprowadzone poza Wallfice.</p><a href="site/files.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/files.webp?v=1.0"><img src="site/files.webp?v=1.0" alt="Wallfice · Pliki" loading="lazy" width="1000" height="620" decoding="async"></a></article>
+<article data-name="Brakujące pliki" data-group="Pliki i terminy"><div><span class="tag">Brakujące pliki</span><h3>Dokument ma nowy adres</h3><p>W menu pliku wybierz „Wskaż nowe położenie…”. Jeżeli wpis jest już zbędny, usuń go z ostatnich. Plik pozostanie na dysku.</p><a href="site/missing.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/missing.webp?v=1.0"><img src="site/missing.webp?v=1.0" alt="Wallfice · Brakujące pliki" loading="lazy" width="1000" height="620" decoding="async"></a></article>
+<article data-name="Odzyskiwanie" data-group="Pliki i terminy"><div><span class="tag">Odzyskiwanie</span><h3>Gdzie był ten plik?</h3><p>Przeszukaj Kosz lub obraz nośnika. Zapisz odzyskane kopie na innym dysku fizycznym.</p><a href="site/rescue.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/rescue.webp?v=1.0"><img src="site/rescue.webp?v=1.0" alt="Wallfice · Odzyskiwanie" loading="lazy" width="776" height="575" decoding="async"></a></article>
+<article data-name="Kalendarz" data-group="Pliki i terminy"><div><span class="tag">Kalendarz</span><h3>Co masz dziś do zrobienia?</h3><p>Przełączaj widoki Dzisiaj i Zaległe. Przypomnienie odłożysz na 15 minut, godzinę, 3 godziny albo do jutra na 9:00.</p><a href="site/calendar.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/calendar.webp?v=1.0"><img src="site/calendar.webp?v=1.0" alt="Wallfice · Kalendarz" loading="lazy" width="1070" height="708" decoding="async"></a></article>
+<article data-name="Kolizje" data-group="Pliki i terminy"><div><span class="tag">Kolizje</span><h3>Dwa spotkania o 14:30</h3><p>Wallfice porównuje godziny rozpoczęcia. Gdy 15:00 jest zajęta, proponuje 15:30. Czas trwania spotkań nie jest uwzględniany.</p><a href="site/conflict.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/conflict.webp?v=1.0"><img src="site/conflict.webp?v=1.0" alt="Wallfice · Kolizje" loading="lazy" width="520" height="512" decoding="async"></a></article>
+<article data-name="Poczta" data-group="Pliki i terminy"><div><span class="tag">Poczta</span><h3>Przygotuj odpowiedź</h3><p>Przejrzyj treść wiadomości i sprawdź wersję roboczą przed wysyłką. Synchronizacja Gmaila wymaga Twojej zgody.</p><a href="site/mail.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/mail.webp?v=1.0"><img src="site/mail.webp?v=1.0" alt="Wallfice · Poczta" loading="lazy" width="1100" height="704" decoding="async"></a></article>
+<article data-name="Dokumenty" data-group="Dokumenty"><div><span class="tag">Dokumenty</span><h3>Od notatki do gotowego pisma</h3><p>Otwórz dokument DOCX lub zacznij od wzoru. Dodaj nagłówki i tabelę. Zapisz edytowalny dokument, a do wysłania wybierz kopię w PDF.</p><a href="site/docx.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/docx.webp?v=1.0"><img src="site/docx.webp?v=1.0" alt="Wallfice · Dokumenty" loading="lazy" width="1536" height="864" decoding="async"></a></article>
+<article data-name="Arkusze" data-group="Dokumenty"><div><span class="tag">Arkusze</span><h3>Ile kosztuje projekt?</h3><p>Wprowadź ilości i ceny. Po zmianie liczby sztuk formuły przeliczą kwoty.</p><a href="site/xlsx.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/xlsx.webp?v=1.0"><img src="site/xlsx.webp?v=1.0" alt="Wallfice · Arkusze" loading="lazy" width="1536" height="864" decoding="async"></a></article>
+<article data-name="Prezentacje" data-group="Dokumenty"><div><span class="tag">Prezentacje</span><h3>Z notatek do prezentacji</h3><p>Wklej tytuł i po jednej notatce na slajd. Wybierz układ, przestaw slajdy i zapisz prezentację w formacie PPTX.</p><a href="site/pptx.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/pptx.webp?v=1.0"><img src="site/pptx.webp?v=1.0" alt="Wallfice · Prezentacje" loading="lazy" width="1536" height="864" decoding="async"></a></article>
+<article data-name="PDF i OCR" data-group="Dokumenty"><div><span class="tag">PDF i OCR</span><h3>Połącz i opisz PDF</h3><p>Ułóż strony w odpowiedniej kolejności, zaznacz fragment i przypnij notatkę. Rozpoznawanie tekstu (OCR) pomoże odczytać skan.</p><a href="site/pdf.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/pdf.webp?v=1.0"><img src="site/pdf.webp?v=1.0" alt="Wallfice · PDF i OCR" loading="lazy" width="1536" height="864" decoding="async"></a></article>
+<article data-name="Kosztorys" data-group="Dokumenty"><div><span class="tag">Kosztorys</span><h3>Od stawek do sumy</h3><p>Podziel wydatki na kategorie i sprawdź ceny w zestawieniu projektu.</p><a href="site/estimate.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/estimate.webp?v=1.0"><img src="site/estimate.webp?v=1.0" alt="Wallfice · Kosztorys" loading="lazy" width="1536" height="864" decoding="async"></a></article>
+<article data-name="Oferty" data-group="Dokumenty"><div><span class="tag">Oferty</span><h3>Zestaw ceny ofert</h3><p>Porównuj oferty z uwzględnieniem okresu rozliczeniowego. Uzupełnij brakujące dane przed podjęciem decyzji.</p><a href="site/compare-work.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/compare-work.webp?v=1.0"><img src="site/compare-work.webp?v=1.0" alt="Wallfice · Oferty" loading="lazy" width="860" height="580" decoding="async"></a></article>
+<article data-name="Nauka" data-group="Nauka"><div><span class="tag">Nauka</span><h3>Powtarzaj materiał z fiszek</h3><p>Naciśnij Ctrl+K, wpisz „Zrób mi fiszki” i dodaj plik albo wklej notatki. Wallfice Edu zapisze zestaw i pokaże pierwszą kartę. Szybkie tworzenie działa bez modelu AI.</p><a href="site/preview/odpowiedz.webp">Powiększ widok</a></div><a class="shot" href="site/preview/odpowiedz.webp"><img src="site/preview/odpowiedz.webp" alt="Wallfice Edu z odsłoniętą odpowiedzią i oceną powtórki" loading="lazy" width="1013" height="658" decoding="async"></a></article>
+<article data-name="Wybór projektu" data-group="Projekty"><div><span class="tag">Wybór projektu</span><h3>Oddzielne miejsca pracy</h3><p>Odszukaj projekt po nazwie albo utwórz nowy. Każdy ma osobną historię pracy z plikami.</p><a href="site/project-list.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/project-list.webp?v=1.0"><img src="site/project-list.webp?v=1.0" alt="Wallfice · Wybór projektu" loading="lazy" width="510" height="445" decoding="async"></a></article>
+<article data-name="Projekty" data-group="Projekty"><div><span class="tag">Projekty</span><h3>Od materiałów do zadania</h3><p>Przejdź do narzędzi projektu i wybierz, co chcesz przygotować.</p><a href="site/projects.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/projects.webp?v=1.0"><img src="site/projects.webp?v=1.0" alt="Wallfice · Projekty" loading="lazy" width="1536" height="864" decoding="async"></a></article>
+<article data-name="Pracownia" data-group="Projekty"><div><span class="tag">Pracownia</span><h3>Jeden opis, kilka dokumentów</h3><p>Podaj zakres prac, ilości i ceny. Z tych samych danych zbudujesz biznesplan, ofertę i prezentację.</p><a href="site/project-form.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/project-form.webp?v=1.0"><img src="site/project-form.webp?v=1.0" alt="Wallfice · Pracownia" loading="lazy" width="870" height="864" decoding="async"></a></article>
+<article data-name="Studio WWW" data-group="Projekty"><div><span class="tag">Studio WWW</span><h3>Strona z Twoją ofertą</h3><p>Wybierz szablon portfolio, katalogu lub menu, dodaj swoją treść i sprawdź podgląd. Zapisz pliki w ZIP. Ty decydujesz, gdzie je opublikujesz.</p><a href="site/studio.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/studio.webp?v=1.0"><img src="site/studio.webp?v=1.0" alt="Wallfice · Studio WWW" loading="lazy" width="1240" height="805" decoding="async"></a></article>
+<article data-name="Montaż" data-group="Multimedia"><div><span class="tag">Montaż</span><h3>Przytnij nagranie</h3><p>Otwórz film i wybierz fragmenty na osi czasu. Obejrzyj materiał przed eksportem.</p><a href="site/film.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/film.webp?v=1.0"><img src="site/film.webp?v=1.0" alt="Wallfice · Montaż" loading="lazy" width="1300" height="810" decoding="async"></a></article>
+<article data-name="Transkrypcja" data-group="Multimedia"><div><span class="tag">Transkrypcja</span><h3>Z nagrania do tekstu</h3><p>Wybierz język nagrania i potrzebne tłumaczenia. Dodatkowe języki mogą wymagać pakietów mowy.</p><a href="site/media.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/media.webp?v=1.0"><img src="site/media.webp?v=1.0" alt="Wallfice · Transkrypcja" loading="lazy" width="980" height="710" decoding="async"></a></article>
+<article data-name="Napisy" data-group="Multimedia"><div><span class="tag">Napisy</span><h3>Dodaj napisy i głos lektora</h3><p>Otwórz film, wybierz język i popraw tekst przy podglądzie nagrania. Przesuń napisy na osi czasu i zapisz nowy film MP4.</p><a href="site/subs.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/subs.webp?v=1.0"><img src="site/subs.webp?v=1.0" alt="Wallfice · Napisy" loading="lazy" width="980" height="710" decoding="async"></a></article>
+<article data-name="Eksport" data-group="Multimedia"><div><span class="tag">Eksport</span><h3>Zapisz napisy lub film</h3><p>Przesuń napisy na osi czasu, wybierz głos i odsłuchaj nagranie. Zapisz film MP4 albo same napisy w SRT lub VTT.</p><a href="site/export.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/export.webp?v=1.0"><img src="site/export.webp?v=1.0" alt="Wallfice · Eksport" loading="lazy" width="980" height="710" decoding="async"></a></article>
+<article data-name="Muzyka" data-group="Multimedia"><div><span class="tag">Muzyka</span><h3>Twoja biblioteka w Fali</h3><p>Wyszukaj album na dysku, dodaj utwory do kolejki i zapisz playlistę M3U8.</p><a href="site/fala.webp?v=1.0">Powiększ widok</a></div><a class="shot" href="site/fala.webp?v=1.0"><img src="site/fala.webp?v=1.0" alt="Wallfice · Muzyka" loading="lazy" width="1090" height="710" decoding="async"></a></article>
+  </div>
+  <div class="controls" hidden>
+    <label for="views">Wszystkie widoki</label>
+    <select id="views" aria-label="Wybierz ekran programu"></select>
+    <div class="arrows">
     <button id="prev" aria-label="Poprzedni ekran"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
     <span id="position" role="status" aria-live="polite" aria-atomic="true"></span>
     <button id="next" aria-label="Następny ekran"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-  </div>
-</div>
-<div class="showcase">
-<article data-name="Pulpit" data-group="Pulpit"><div><span class="tag">Pulpit</span><h3>Wróć do ostatniego pliku</h3><p>Utwórz dokument, arkusz, prezentację lub PDF. Obok ostatnich plików znajdziesz cztery własne skróty.</p><a href="site/desk.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/desk.webp?v=1.0"><img src="site/desk.webp?v=1.0" alt="Wallfice · Pulpit" loading="lazy" width="1536" height="864" decoding="async"></a></article>
-<article data-name="Ulubione" data-group="Pulpit"><div><span class="tag">Pulpit</span><h3>Twoje narzędzia pod ręką</h3><p>Kliknij gwiazdkę lub użyj Ctrl+D na karcie. Prawym przyciskiem przypiszesz narzędzie do szybkich działań.</p><a href="site/tools.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/tools.webp?v=1.0"><img src="site/tools.webp?v=1.0" alt="Wallfice · Ulubione" loading="lazy" width="1536" height="864" decoding="async"></a></article>
-<article data-name="Wyszukiwanie" data-group="Pulpit"><div><span class="tag">Pulpit</span><h3>Gdy przestawisz dwie litery</h3><p>Wpisz „kalenadrz”. Wallfice podpowie Kalendarz. Wybierz właściwe narzędzie i potwierdź.</p><a href="site/search.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/search.webp?v=1.0"><img src="site/search.webp?v=1.0" alt="Wallfice · Wyszukiwanie" loading="lazy" width="1536" height="864" decoding="async"></a></article>
-<article data-name="Tryb ciemny" data-group="Pulpit"><div><span class="tag">Pulpit</span><h3>Pulpit po zmroku</h3><p>Wybierz motyw nocny. Rozkład przycisków i Twoje skróty pozostaną na miejscu.</p><a href="site/night.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/night.webp?v=1.0"><img src="site/night.webp?v=1.0" alt="Wallfice · Tryb ciemny" loading="lazy" width="1536" height="864" decoding="async"></a></article>
-<article data-name="Kontrast" data-group="Pulpit"><div><span class="tag">Pulpit</span><h3>Wyraźniejsze krawędzie</h3><p>W trybie wysokiego kontrastu przyciski i nagłówki wyróżniają się na czarnym tle.</p><a href="site/contrast.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/contrast.webp?v=1.0"><img src="site/contrast.webp?v=1.0" alt="Wallfice · Kontrast" loading="lazy" width="1536" height="864" decoding="async"></a></article>
-<article data-name="Ustawienia" data-group="Pulpit"><div><span class="tag">Pulpit</span><h3>Dopasuj pulpit</h3><p>Zmień wygląd aplikacji i rozmiar tekstu. Sprawdź ustawienia przypomnień i lokalnych danych.</p><a href="site/prefs.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/prefs.webp?v=1.0"><img src="site/prefs.webp?v=1.0" alt="Wallfice · Ustawienia" loading="lazy" width="1536" height="864" decoding="async"></a></article>
-<article data-name="Pliki" data-group="Pliki i terminy"><div><span class="tag">Pliki i terminy</span><h3>Co zmieniło się na dysku?</h3><p>Wyszukaj dokument po nazwie lub formacie. Filtry pokażą brakujące pliki i zmiany wprowadzone poza Wallfice.</p><a href="site/files.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/files.webp?v=1.0"><img src="site/files.webp?v=1.0" alt="Wallfice · Pliki" loading="lazy" width="1000" height="620" decoding="async"></a></article>
-<article data-name="Brakujące pliki" data-group="Pliki i terminy"><div><span class="tag">Pliki i terminy</span><h3>Dokument ma nowy adres</h3><p>W menu pliku wybierz „Wskaż nowe położenie…”. Jeżeli wpis jest już zbędny, usuń go z ostatnich. Plik pozostanie na dysku.</p><a href="site/missing.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/missing.webp?v=1.0"><img src="site/missing.webp?v=1.0" alt="Wallfice · Brakujące pliki" loading="lazy" width="1000" height="620" decoding="async"></a></article>
-<article data-name="Odzyskiwanie" data-group="Pliki i terminy"><div><span class="tag">Pliki i terminy</span><h3>Gdzie był ten plik?</h3><p>Przeszukaj Kosz lub obraz nośnika. Zapisz odzyskane kopie na innym dysku fizycznym.</p><a href="site/rescue.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/rescue.webp?v=1.0"><img src="site/rescue.webp?v=1.0" alt="Wallfice · Odzyskiwanie" loading="lazy" width="776" height="575" decoding="async"></a></article>
-<article data-name="Kalendarz" data-group="Pliki i terminy"><div><span class="tag">Pliki i terminy</span><h3>Co masz dziś do zrobienia?</h3><p>Przełączaj widoki Dzisiaj i Zaległe. Przypomnienie odłożysz na 15 minut, godzinę, 3 godziny albo do jutra na 9:00.</p><a href="site/calendar.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/calendar.webp?v=1.0"><img src="site/calendar.webp?v=1.0" alt="Wallfice · Kalendarz" loading="lazy" width="1070" height="708" decoding="async"></a></article>
-<article data-name="Kolizje" data-group="Pliki i terminy"><div><span class="tag">Pliki i terminy</span><h3>Dwa spotkania o 14:30</h3><p>Wallfice porównuje godziny rozpoczęcia. Gdy 15:00 jest zajęta, proponuje 15:30. Czas trwania spotkań nie jest uwzględniany.</p><a href="site/conflict.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/conflict.webp?v=1.0"><img src="site/conflict.webp?v=1.0" alt="Wallfice · Kolizje" loading="lazy" width="520" height="512" decoding="async"></a></article>
-<article data-name="Poczta" data-group="Pliki i terminy"><div><span class="tag">Pliki i terminy</span><h3>Przygotuj odpowiedź</h3><p>Przejrzyj treść wiadomości i sprawdź wersję roboczą przed wysyłką. Synchronizacja Gmaila wymaga Twojej zgody.</p><a href="site/mail.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/mail.webp?v=1.0"><img src="site/mail.webp?v=1.0" alt="Wallfice · Poczta" loading="lazy" width="1100" height="704" decoding="async"></a></article>
-<article data-name="Dokumenty" data-group="Dokumenty"><div><span class="tag">Dokumenty</span><h3>Od notatki do oferty</h3><p>Przygotuj pismo z tabelą, zapisz DOCX i wyeksportuj kopię do PDF.</p><a href="site/docx.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/docx.webp?v=1.0"><img src="site/docx.webp?v=1.0" alt="Wallfice · Dokumenty" loading="lazy" width="1536" height="864" decoding="async"></a></article>
-<article data-name="Arkusze" data-group="Dokumenty"><div><span class="tag">Dokumenty</span><h3>Ile kosztuje projekt?</h3><p>Wprowadź ilości i ceny. Po zmianie liczby sztuk formuły przeliczą kwoty.</p><a href="site/xlsx.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/xlsx.webp?v=1.0"><img src="site/xlsx.webp?v=1.0" alt="Wallfice · Arkusze" loading="lazy" width="1536" height="864" decoding="async"></a></article>
-<article data-name="Prezentacje" data-group="Dokumenty"><div><span class="tag">Dokumenty</span><h3>Slajdy z materiałów projektu</h3><p>Ułóż prezentację na podstawie oferty, popraw tekst i zapisz plik PPTX.</p><a href="site/pptx.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/pptx.webp?v=1.0"><img src="site/pptx.webp?v=1.0" alt="Wallfice · Prezentacje" loading="lazy" width="1536" height="864" decoding="async"></a></article>
-<article data-name="PDF i OCR" data-group="Dokumenty"><div><span class="tag">Dokumenty</span><h3>Tekst ze skanu</h3><p>Rozpoznaj tekst na zdjęciu dokumentu, połącz strony i przygotuj PDF do wysłania.</p><a href="site/pdf.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/pdf.webp?v=1.0"><img src="site/pdf.webp?v=1.0" alt="Wallfice · PDF i OCR" loading="lazy" width="1536" height="864" decoding="async"></a></article>
-<article data-name="Kosztorys" data-group="Dokumenty"><div><span class="tag">Dokumenty</span><h3>Od stawek do sumy</h3><p>Podziel wydatki na kategorie i sprawdź ceny w zestawieniu projektu.</p><a href="site/estimate.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/estimate.webp?v=1.0"><img src="site/estimate.webp?v=1.0" alt="Wallfice · Kosztorys" loading="lazy" width="1536" height="864" decoding="async"></a></article>
-<article data-name="Oferty" data-group="Dokumenty"><div><span class="tag">Dokumenty</span><h3>Zestaw ceny ofert</h3><p>Porównuj oferty z uwzględnieniem okresu rozliczeniowego. Uzupełnij brakujące dane przed podjęciem decyzji.</p><a href="site/compare-work.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/compare-work.webp?v=1.0"><img src="site/compare-work.webp?v=1.0" alt="Wallfice · Oferty" loading="lazy" width="860" height="580" decoding="async"></a></article>
-<article data-name="Wybór projektu" data-group="Projekty"><div><span class="tag">Projekty</span><h3>Oddzielne miejsca pracy</h3><p>Odszukaj projekt po nazwie albo utwórz nowy. Każdy ma osobną historię pracy z plikami.</p><a href="site/project-list.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/project-list.webp?v=1.0"><img src="site/project-list.webp?v=1.0" alt="Wallfice · Wybór projektu" loading="lazy" width="510" height="445" decoding="async"></a></article>
-<article data-name="Projekty" data-group="Projekty"><div><span class="tag">Projekty</span><h3>Od materiałów do zadania</h3><p>Przejdź do narzędzi projektu i wybierz, co chcesz przygotować.</p><a href="site/projects.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/projects.webp?v=1.0"><img src="site/projects.webp?v=1.0" alt="Wallfice · Projekty" loading="lazy" width="1536" height="864" decoding="async"></a></article>
-<article data-name="Pracownia" data-group="Projekty"><div><span class="tag">Projekty</span><h3>Jeden opis, kilka dokumentów</h3><p>Podaj zakres prac, ilości i ceny. Z tych samych danych zbudujesz biznesplan, ofertę i prezentację.</p><a href="site/project-form.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/project-form.webp?v=1.0"><img src="site/project-form.webp?v=1.0" alt="Wallfice · Pracownia" loading="lazy" width="870" height="864" decoding="async"></a></article>
-<article data-name="Studio WWW" data-group="Projekty"><div><span class="tag">Projekty</span><h3>Strona z Twoją ofertą</h3><p>Ułóż stronę z tekstem i grafikami. Przed eksportem sprawdź podgląd projektu.</p><a href="site/studio.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/studio.webp?v=1.0"><img src="site/studio.webp?v=1.0" alt="Wallfice · Studio WWW" loading="lazy" width="1240" height="805" decoding="async"></a></article>
-<article data-name="Montaż" data-group="Multimedia"><div><span class="tag">Multimedia</span><h3>Przytnij nagranie</h3><p>Otwórz film i wybierz fragmenty na osi czasu. Obejrzyj materiał przed eksportem.</p><a href="site/film.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/film.webp?v=1.0"><img src="site/film.webp?v=1.0" alt="Wallfice · Montaż" loading="lazy" width="1300" height="810" decoding="async"></a></article>
-<article data-name="Transkrypcja" data-group="Multimedia"><div><span class="tag">Multimedia</span><h3>Z nagrania do tekstu</h3><p>Wybierz język nagrania i potrzebne tłumaczenia. Dodatkowe języki mogą wymagać pakietów mowy.</p><a href="site/media.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/media.webp?v=1.0"><img src="site/media.webp?v=1.0" alt="Wallfice · Transkrypcja" loading="lazy" width="980" height="710" decoding="async"></a></article>
-<article data-name="Napisy" data-group="Multimedia"><div><span class="tag">Multimedia</span><h3>Popraw tekst i czas</h3><p>Popraw tekst i przesuń napis. Ctrl+Z cofa zmianę. Zapisz korektę w pliku JSON, żeby wrócić do niej z tym samym nagraniem.</p><a href="site/subs.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/subs.webp?v=1.0"><img src="site/subs.webp?v=1.0" alt="Wallfice · Napisy" loading="lazy" width="980" height="710" decoding="async"></a></article>
-<article data-name="Eksport" data-group="Multimedia"><div><span class="tag">Multimedia</span><h3>Zapisz napisy lub film</h3><p>Przesuń napisy na osi czasu, wybierz głos i odsłuchaj nagranie. Zapisz film MP4 albo same napisy w SRT lub VTT.</p><a href="site/export.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/export.webp?v=1.0"><img src="site/export.webp?v=1.0" alt="Wallfice · Eksport" loading="lazy" width="980" height="710" decoding="async"></a></article>
-<article data-name="Muzyka" data-group="Multimedia"><div><span class="tag">Multimedia</span><h3>Twoja biblioteka w Fali</h3><p>Wyszukaj album na dysku, dodaj utwory do kolejki i zapisz playlistę M3U8.</p><a href="site/fala.webp?v=1.0">Powiększ zrzut</a></div><a class="shot" href="site/fala.webp?v=1.0"><img src="site/fala.webp?v=1.0" alt="Wallfice · Muzyka" loading="lazy" width="1090" height="710" decoding="async"></a></article>
-</div>
-</section>
-<section id="nowosci" class="wrap area changes">
-<span class="tag">Obszar pracy</span><h2>Od szablonu do gotowego pliku</h2>
-<div class="three">
-<article><a class="shot" href="site/widok-pulpit.png"><img src="site/widok-pulpit.png" loading="lazy" alt="Pulpit z ostatnimi dokumentami na pełną szerokość" width="1536" height="890" decoding="async"></a><h3>Pulpit po swojemu</h3><p>Wybierz profil, a Wallfice dopasuje skróty. W bibliotece 107 szablonów wyszukaj np. CV i obejrzyj podgląd przed edycją.</p></article>
-<article><a class="shot" href="site/widok-obok.png"><img src="site/widok-obok.png" loading="lazy" alt="Cennik PDF obok otwartej oferty" width="1536" height="890" decoding="async"></a><h3>Dwa pliki obok siebie</h3><p>Wybierz „Pokaż obok”, żeby porównać ofertę z cennikiem. Ctrl+Z cofa zmianę w aktywnej karcie, a Ctrl+Y ją przywraca.</p></article>
-<article><a class="shot" href="site/widok-skupienie.png"><img src="site/widok-skupienie.png" loading="lazy" alt="Oferta w trybie skupienia" width="1536" height="890" decoding="async"></a><h3>Te same skróty w 11 edytorach</h3><p>Ctrl+S zapisuje pracę. Ctrl+Shift+S pozwala nadać kopii nową nazwę. W kreatorze CV możesz wrócić do projektu i osobno zapisać PDF.</p></article>
-</div></section>
-<section class="wrap area g-hub" id="poradniki">
-  <span class="tag">Poradniki i narzędzia</span>
-  <h2>Co chcesz zrobić?</h2>
-  <div class="g-list">
-  <a class="g-card g-doc" href="poradniki/otwieranie-docx-xlsx-pptx/">
-    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H5V2h1m8 0v6h5M9 12h6m-6 4h6"/></svg></span>
-    <span><strong>Jak otworzyć DOCX, XLSX i PPTX bez Office?</strong><span>Sprawdź, co warto porównać po zapisaniu pliku.</span></span>
-    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-  </a>
-  <a class="g-card g-pdf" href="poradniki/laczenie-pdf/">
-    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10v14H5zM9 21h10V7M8 7h4m-4 3h4"/></svg></span>
-    <span><strong>Jak połączyć kilka PDF-ów w jeden plik?</strong><span>Ułóż strony, dołącz skan i sprawdź gotowy dokument.</span></span>
-    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-  </a>
-  <a class="g-card g-calc" href="poradniki/kalkulator-malowania/">
-    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h14v20H5zM9 6h6v3H9zM9 13h.1m3 0h.1m3 0h.1M9 17h.1m3 0h.1m3 0h.1"/></svg></span>
-    <span><strong>Ile kosztuje malowanie pokoju?</strong><span>Policz koszt farby i robocizny. Zapisz wynik w CSV.</span></span>
-    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-  </a>
-  <a class="g-card g-film" href="poradniki/napisy-do-filmu/">
-    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h20v14H2zM5 12h2m3 0h5m-10 3h6m3 0h5"/></svg></span>
-    <span><strong>Jak dodać polskie napisy do filmu?</strong><span>Wybierz między plikiem SRT, ścieżką MKV a napisami w MP4.</span></span>
-    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-  </a>
-  <a class="g-card g-restore" href="poradniki/odzyskiwanie-plikow/">
-    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2"/></svg></span>
-    <span><strong>Jak odzyskać usunięty lub niezapisany plik?</strong><span>Rozróżnij awarię edytora, zmianę folderu i usunięcie pliku.</span></span>
-    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-  </a>
-  <a class="g-card g-ai" href="poradniki/lokalna-ai/">
-    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12v12H6zM9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4M10 10h4v4h-4z"/></svg></span>
-    <span><strong>Jak korzystać z AI po polsku bez internetu?</strong><span>Uruchom lokalny model i zadaj pytanie do swoich dokumentów.</span></span>
-    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-  </a>
+    </div>
   </div>
 </section>
-<section class="tint" id="projekty"><div class="wrap area pair">
-<div><span class="tag">Projekty i lokalna AI</span><h2>Jedna wycena, kilka gotowych plików</h2>
-<p>Naciśnij <kbd>Ctrl</kbd> + <kbd>K</kbd> i wpisz „Utwórz kosztorys, prezentację i stronę dla pracowni”. Wskaż materiały i sprawdź ceny. Wallfice zapisze wyniki w wybranym folderze.</p>
-<p>Opcjonalny model Qwen działa na komputerze. Zanim przekażesz ofertę klientowi, sprawdź kwoty i wybierz paczkę dla klienta. Pełne archiwum projektu zawiera też prywatne dane finansowe.</p>
-<a href="site/pracownia.html">Zobacz stronę przykładowej pracowni</a></div>
-<a class="shot" href="site/project-form.webp?v=1.0"><img src="site/project-form.webp?v=1.0" alt="Wybór materiałów, danych i cen projektu pracowni" loading="lazy" width="870" height="864" decoding="async"></a>
+<section id="nowosci" class="demo"><div class="wrap area two">
+  <div class="example-copy">
+    <span class="tag">Polecenia w Wallfice</span>
+    <h2>Wystarczy <kbd>Ctrl</kbd> + <kbd>K</kbd></h2>
+    <p>Napisz, co chcesz zrobić. Jeśli masz plik, dołącz go do polecenia. Wypróbuj przykładowy zestaw fiszek o stolicach Europy.</p>
+    <div class="command"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14M15 15l6 6"/></svg><strong>Zrób mi fiszki</strong><button type="button" id="copy-command" aria-live="polite" hidden>Kopiuj</button><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v8H4m5-5-5 5 5 5"/></svg></div>
+    <p class="hint">Szybkie fiszki działają offline, bez modelu AI.</p>
+  </div>
+  <div class="quiz">
+    <div class="quiz-meta"><strong>Wallfice Edu</strong><span>Przykład · Stolice Europy</span></div>
+    <div class="question" aria-live="polite" aria-atomic="true">
+      <small id="round">Fiszka 1 z 5</small>
+      <h3 id="country">Portugalia</h3>
+      <p id="capital">Jaka jest stolica tego kraju?</p>
+    </div>
+    <button id="review" type="button" hidden>Pokaż odpowiedź <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    <noscript><details><summary>Pokaż odpowiedź</summary>Lizbona</details></noscript>
+  </div>
 </div></section>
-<section class="wrap area pair" id="odzyskiwanie">
-<a class="shot" href="site/rescue.webp?v=1.0"><img src="site/rescue.webp?v=1.0" alt="Przykładowe pliki z Kosza z dawnymi folderami i datami usunięcia" loading="lazy" width="776" height="575" decoding="async"></a>
-<div><span class="tag">Odzyskiwanie plików</span><h2>Gdy zniknie ważny plik</h2>
-<p>Po awarii edytora zajrzyj do szkiców i wcześniejszych wersji. Jeśli plik został usunięty, wybierz <strong>Odzyskaj pliki</strong> i przeszukaj Kosz lub obraz nośnika.</p>
-<p>Przy zachowanych wpisach FAT16, FAT32 lub exFAT możesz znaleźć dawny folder. Opcja <strong>Odbuduj kopię</strong> pomaga przy niektórych uszkodzeniach DOCX, XLSX, PPTX i ZIP.</p>
-<p class="warning">Przestań używać nośnika źródłowego. Obraz i wyniki zapisz na innym dysku fizycznym. Odzyskanie danych nie zawsze jest możliwe.</p>
-<a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/Instrukcja.md#kiedy-plik-zniknął">Zobacz instrukcję odzyskiwania</a></div>
+
+<section id="projekty" class="wrap area">
+  <span class="tag">Przykłady z programu</span>
+  <h2>Co możesz stworzyć?</h2>
+  <div class="samples">
+    <article>
+      <a class="shot" href="site/preview/cv-morze.webp"><img src="site/preview/cv-morze.webp" alt="Powiększ CV projektantki w stylu Północ" loading="lazy" width="1000" height="1414"></a>
+      <h3>CV do wysłania</h3>
+      <p>Wybierz wzór, opisz doświadczenie i sprawdź podgląd każdej strony. Gotowe CV zapisz w PDF.</p>
+      <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/Instrukcja.md#cv">Jak przygotować CV <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+    </article>
+    <article>
+      <a class="shot" href="site/preview/slajd-las.webp"><img src="site/preview/slajd-las.webp" alt="Powiększ slajd o Adamie Mickiewiczu w stylu Romantyzm" loading="lazy" width="1280" height="720"></a>
+      <h3>Prezentację z notatek</h3>
+      <p>Wklej plan wystąpienia. Wybierz styl i dopracuj kolejność slajdów przed zapisem w PPTX.</p>
+      <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/Instrukcja.md#prezentacja">Jak ułożyć slajdy <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+    </article>
+    <article>
+      <a class="shot" href="site/project-form.webp"><img src="site/project-form.webp" alt="Powiększ formularz z kosztorysem pracowni Dąb i Len" loading="lazy" width="870" height="864"></a>
+      <h3>Ofertę dla klienta</h3>
+      <p>Wprowadź materiały, ilości i ceny. Z jednej wyceny przygotuj kosztorys i stronę internetową z ofertą.</p>
+      <a href="site/pracownia.html">Zobacz przykładową ofertę <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+    </article>
+  </div>
 </section>
-<section class="deep" id="instalacja"><div class="wrap area">
-<span class="tag">Windows x64</span><h2>Jak zainstalować Wallfice 1.0?</h2>
-<div id="packages">
-<p><strong>Wallfice 1.0 dla Windows x64.</strong> Wybierz instalator, jeśli masz internet. Do pracy bez instalowania pobierz <a href="#przenosna">wersję przenośną</a>. Pliki nie mają podpisu cyfrowego. Pozostaw włączoną ochronę systemu.</p>
-<div class="columns"><div><h3>Instalacja przez internet</h3><ol>
-<li><a referrerpolicy="no-referrer" href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Windows-x64.exe">Pobierz instalator (EXE, 22,6 MB)</a><br>Możesz też pobrać <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Instalator.zip" referrerpolicy="no-referrer">ten sam instalator w ZIP</a> i rozpakować archiwum.
-<details id="zip-check" hidden><summary>Sprawdź instalator</summary>
-<label>Wybierz instalator internetowy EXE lub jego archiwum ZIP. Plik pozostaje na komputerze.<br>
-<input type="file" accept=".zip,.exe" data-exe-size="22636430" data-exe-sha="abad32e5bc78bb497495e4a8acbfbc7ab1e8da9e15c8a814b7c38aa226e85e48" data-size="22637851" data-sha="743daa7a758270c8157dd65aab37684fcc79426aed906c71c0cb73c446cabdb8"></label>
-<div role="status"></div></details></li>
-<li>Uruchom <strong style="overflow-wrap:anywhere">Wallfice-1.0-Windows-x64.exe</strong>. Wybierz, czy chcesz pobrać lokalny model AI.</li>
-<li>Przygotuj 5 GB miejsca i kliknij <strong>Instaluj</strong>. Do zakończenia instalacji potrzebujesz internetu.</li>
-</ol></div><div id="usb"><h3>Na komputerze bez internetu</h3><ol>
-<li><a referrerpolicy="no-referrer" href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-USB.zip">Pobierz zestaw USB (ZIP, 510,1 MB)</a><br>Rozpakuj go na komputerze z internetem.</li>
-<li>Na pendrivie z 5 GB wolnego miejsca utwórz pusty folder. Skopiuj do niego tylko <strong>Wallfice-Instaluj.exe</strong> z tej paczki.</li>
-<li>Na komputerze uruchom rozpakowany kreator z końcówką <strong>USB.exe</strong>. Wskaż ten folder i pobierz pozostałe 9 części.</li>
-<li>Na komputerze docelowym przygotuj 7 GB miejsca. Uruchom <strong>Wallfice-Instaluj.exe</strong> z pendrive’a. Zostaw obok wszystkie części.</li>
-</ol></div></div>
-<p id="przenosna"><strong>Bez instalacji.</strong> <a referrerpolicy="no-referrer" href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Przenosny.zip">Pobierz paczkę przenośną (ZIP, 500,5 MB)</a><br>Rozpakuj pobrany ZIP. Otwórz <strong>Wallfice.exe</strong> w rozpakowanym folderze. Model AI pobierzesz osobno.</p>
-</div>
-<p><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/Instrukcja.md">Instrukcja Wallfice</a> · <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/SHA256SUMS.txt">Sumy SHA-256</a></p>
-</div></section>
-<section class="wrap area" id="katalog">
-<span class="tag">7 kategorii · Wallfice</span><h2>119 narzędzi w jednym miejscu</h2>
-<div class="filter" hidden><input type="search" aria-label="Szukaj w katalogu" placeholder="Szukaj, np. PDF lub kosztorys"><select aria-label="Kategoria"><option value="">Wszystkie kategorie</option></select><button id="reset" type="button">Wyczyść</button><div class="results"><output aria-live="polite"></output><button type="button" id="expand">Rozwiń wszystkie</button></div></div>
+<section id="katalog" class="tint"><div class="wrap area library">
+  <div class="library-head">
+    <div><span class="tag">Katalog narzędzi</span><h2>119 narzędzi w jednym miejscu</h2></div>
+    <p>Wyszukaj zadanie lub wybierz kategorię. W programie naciśnij <kbd>Ctrl</kbd> + <kbd>K</kbd> i wpisz nazwę narzędzia.</p>
+  </div>
+  <div class="filter" hidden>
+    <label class="find"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14M15 15l6 6"/></svg><input type="search" aria-label="Szukaj w katalogu" placeholder="Szukaj, np. PDF lub kosztorys"></label>
+    <select aria-label="Kategoria"><option value="">Wszystkie kategorie</option></select>
+    <button id="reset" type="button">Wyczyść</button>
+    <div class="results"><output aria-live="polite"></output><button type="button" id="expand">Rozwiń wszystkie</button></div>
+  </div>
 <div id="items"><!--catalog:start-->
 <section class="group"><h3>Dokumenty i biuro</h3><ul>
 <li data-key="docx" data-alias=""><b>Dokument</b><span>Zacznij od pustej strony lub otwórz DOCX</span><small>Na komputerze</small></li>
@@ -249,7 +228,7 @@ Twoja przeglądarka nie obsługuje tego formatu wideo.
 <section class="group"><h3>PDF, zdjęcia i OCR</h3><ul>
 <li data-key="pdf" data-alias=""><b>Połącz w PDF</b><span>Ustaw kolejność plików przed połączeniem</span><small>Dokumenty PDF lub obrazy zależnie od operacji</small></li>
 <li data-key="doc" data-alias=""><b>Dokumenty i zdjęcia do PDF</b><span>Zbierz różne formaty w jednym dokumencie</span><small>Na komputerze</small></li>
-<li data-key="compare" data-alias=""><b>Porównaj dwa PDF-y</b><span>Sprawdź różnice między wersjami PDF</span><small>Dokumenty PDF lub obrazy zależnie od operacji</small></li>
+<li data-key="compare" data-alias=""><b>Porównaj dwa PDF‑y</b><span>Sprawdź różnice między wersjami PDF</span><small>Dokumenty PDF lub obrazy zależnie od operacji</small></li>
 <li data-key="pages" data-alias=""><b>Strony PDF jako zdjęcia</b><span>Wybierz PDF do eksportu stron jako obrazów</span><small>Dokumenty PDF lub obrazy zależnie od operacji</small></li>
 <li data-key="ocr" data-alias="skan"><b>Skopiuj tekst ze skanu</b><span>Odczytaj tekst i sprawdź cyfry na oryginale</span><small>Dokumenty PDF lub obrazy zależnie od operacji</small></li>
 <li data-key="scan" data-alias="skan"><b>Skan dokumentu do PDF</b><span>Wskaż zdjęcie kartki i popraw czytelność</span><small>Dokumenty PDF lub obrazy zależnie od operacji</small></li>
@@ -364,30 +343,130 @@ Twoja przeglądarka nie obsługuje tego formatu wideo.
 <li data-key="history" data-alias=""><b>Ostatnie działania</b><span>Przejrzyj poprzednie operacje na plikach</span><small>Na komputerze</small></li>
 </ul></section>
 <!--catalog:end--></div>
+</div></section>
+<section class="wrap area g-hub" id="poradniki">
+  <span class="tag">Poradniki</span>
+  <h2>Krok po kroku</h2>
+  <div class="g-list">
+  <a class="g-card g-doc" href="poradniki/otwieranie-docx-xlsx-pptx/">
+    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H5V2h1m8 0v6h5M9 12h6m-6 4h6"/></svg></span>
+    <span><strong>Jak otworzyć DOCX, XLSX i PPTX?</strong><span>Sprawdź, co warto porównać po zapisaniu pliku.</span></span>
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+  </a>
+  <a class="g-card g-pdf" href="poradniki/laczenie-pdf/">
+    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10v14H5zM9 21h10V7M8 7h4m-4 3h4"/></svg></span>
+    <span><strong>Jak połączyć kilka PDF-ów w jeden plik?</strong><span>Ułóż strony, dołącz skan i sprawdź gotowy dokument.</span></span>
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+  </a>
+  <a class="g-card g-calc" href="poradniki/kalkulator-malowania/">
+    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h14v20H5zM9 6h6v3H9zM9 13h.1m3 0h.1m3 0h.1M9 17h.1m3 0h.1m3 0h.1"/></svg></span>
+    <span><strong>Ile kosztuje malowanie pokoju?</strong><span>Policz koszt farby i robocizny. Zapisz wynik w CSV.</span></span>
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+  </a>
+  <a class="g-card g-film" href="poradniki/napisy-do-filmu/">
+    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h20v14H2zM5 12h2m3 0h5m-10 3h6m3 0h5"/></svg></span>
+    <span><strong>Jak dodać polskie napisy do filmu?</strong><span>Wybierz między plikiem SRT, ścieżką MKV a napisami w MP4.</span></span>
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+  </a>
+  <a id="odzyskiwanie" class="g-card g-restore" href="poradniki/odzyskiwanie-plikow/">
+    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2"/></svg></span>
+    <span><strong>Jak odzyskać usunięty lub niezapisany plik?</strong><span>Sprawdź szkice i Kosz. Odzyskane pliki zapisz na innym dysku.</span></span>
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+  </a>
+  <a class="g-card g-ai" href="poradniki/lokalna-ai/">
+    <span class="g-symbol"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12v12H6zM9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4M10 10h4v4h-4z"/></svg></span>
+    <span><strong>Jak korzystać z AI po polsku bez internetu?</strong><span>Uruchom lokalny model i zadaj pytanie do swoich dokumentów.</span></span>
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+  </a>
+  </div>
 </section>
-<section id="pytania" class="tint">
+<section id="instalacja" class="install"><div class="wrap area two">
+  <div class="install-head">
+    <span class="tag">Pobieranie i instalacja</span>
+    <h2>Jak zainstalować Wallfice?</h2>
+    <p>Masz dostęp do internetu? Wybierz instalator na Windows x64. Możesz też uruchomić Wallfice z folderu lub przygotować pendrive dla komputera bez sieci.</p>
+    <p class="tip">Instalator nie ma podpisu cyfrowego. Pozostaw włączoną ochronę Windows. Przed aktualizacją zrób kopię profilu i dokumentów.</p>
+    <a class="hash-link" href="#zip-check"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 12l3 3 5-6"/></svg>Sprawdź pobrany plik</a>
+  </div>
+  <div id="packages">
+    <details id="windows" open>
+      <summary><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v13H3zM12 17v4M8 21h8"/></svg><span>Instalator na Windows <small>Windows x64 · 22,6 MB · wymaga internetu</small></span></summary>
+      <div class="inside">
+        <ol>
+          <li>Przygotuj 5 GB miejsca na dysku. Pobierz i uruchom plik EXE.</li>
+          <li>Wybierz, czy pobrać lokalny model AI. Możesz pominąć go i korzystać z edytorów.</li>
+          <li>Kliknij <strong>Instaluj</strong>. Instalator pobierze około 562 MB bez modelu lub 3,06 GB z modelem AI.</li>
+        </ol>
+        <div class="get-file"><a class="button" referrerpolicy="no-referrer" href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Windows-x64.exe"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Pobierz instalator</a>
+        <a referrerpolicy="no-referrer" href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Instalator.zip">Ten sam plik w ZIP</a></div>
+      </div>
+    </details>
+    <details id="przenosna">
+      <summary><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6q0-2 2-2h6l3 3h7q2 0 2 2v9q0 2-2 2H4q-2 0-2-2zM3 10h18"/></svg><span>Uruchom bez instalacji<small>Wersja przenośna · ZIP 500,5 MB</small></span></summary>
+      <div class="inside">
+        <p>Rozpakuj całe archiwum i otwórz <strong>Wallfice.exe</strong> z folderu. Lokalny model AI pobierzesz osobno. Historia i ustawienia pozostaną w profilu użytkownika.</p>
+        <a class="button" referrerpolicy="no-referrer" href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Przenosny.zip"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Pobierz wersję przenośną</a>
+      </div>
+    </details>
+    <details id="usb">
+      <summary><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9V2h8v7M6 9h12v10q0 3-3 3H9q-3 0-3-3zM11 5v1m2-1v1m-2 11h2"/></svg><span>Na komputer bez internetu<small id="offline-info">Kreator USB · ZIP 510,1 MB · 5 GB na pendrivie</small></span></summary>
+      <div class="inside">
+        <ol>
+          <li>Na komputerze z internetem rozpakuj ZIP. Na pendrivie przygotuj pusty folder z 5 GB wolnego miejsca.</li>
+          <li>Skopiuj tam tylko <strong>Wallfice-Instaluj.exe</strong>. Na komputerze uruchom kreator z końcówką <strong>USB.exe</strong>, wskaż ten folder i pobierz pozostałe 9 części.</li>
+          <li>Na komputerze docelowym przygotuj 7 GB miejsca. Uruchom <strong>Wallfice-Instaluj.exe</strong> z pendrive’a. Wszystkie części zostaw obok.</li>
+        </ol>
+        <a class="button" referrerpolicy="no-referrer" href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-USB.zip"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Pobierz zestaw USB</a>
+      </div>
+    </details>
+    <details id="zip-check">
+      <summary><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 12l3 3 5-6"/></svg><span>Sprawdź pobrany plik<small>Porównanie sumy SHA-256 na Twoim urządzeniu</small></span></summary>
+      <div class="inside">
+        <p>Możesz porównać instalator EXE lub jego archiwum ZIP z wydaniem Wallfice 1.0. Plik pozostaje na Twoim komputerze.</p>
+        <label id="file-choice" hidden>Wybierz instalator EXE lub ZIP (22,6 MB)
+          <input type="file" accept=".zip,.exe" data-exe-size="22636430" data-exe-sha="abad32e5bc78bb497495e4a8acbfbc7ab1e8da9e15c8a814b7c38aa226e85e48" data-size="22637851" data-sha="743daa7a758270c8157dd65aab37684fcc79426aed906c71c0cb73c446cabdb8">
+        </label>
+        <p role="status"></p>
+        <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/SHA256SUMS.txt">Sumy SHA-256 wszystkich plików</a>
+      </div>
+    </details>
+  </div>
+</div></section>
+<section id="pytania" class="help">
 <div class="wrap area faq">
-  <div><span class="tag">Pytania i odpowiedzi</span><h2>Zanim pobierzesz</h2>
-    <p>Potrzebujesz pomocy z programem?</p>
+  <div><span class="tag">Pytania i odpowiedzi</span><h2>Częste pytania</h2>
+    <p>W programie naciśnij F1, aby otworzyć pomoc także bez internetu.</p>
     <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/Instrukcja.md">Przeczytaj instrukcję Wallfice</a>
   </div>
   <div>
     <details><summary>Czy Wallfice jest darmowy?</summary>
       <p>Tak. Wallfice jest bezpłatny. Zarówno pobieranie, jak i praca z dokumentami są dostępne bez logowania. <a href="https://github.com/JakubKownacki/Wallfice-Desktop/tree/2afd7e56a1efd0f4da42963b70286d3943da51ef">Kod źródłowy</a> jest dostępny na GitHubie.</p></details>
     <details><summary>Czy mogę pracować bez internetu i bez AI?</summary>
-      <p>Tak. Po instalacji edytory działają lokalnie. Podczas instalacji możesz pominąć pobieranie modelu AI. Na komputer bez internetu przenieś <a href="#instalacja">gotowy zestaw offline</a>. Funkcje sieciowe, takie jak synchronizacja poczty, wymagają połączenia.</p></details>
+      <p>Tak. Po instalacji edytory działają lokalnie. Podczas instalacji możesz pominąć pobieranie modelu AI. Na komputer bez internetu przenieś <a href="#usb">gotowy zestaw offline</a>. Funkcje sieciowe, takie jak synchronizacja poczty, wymagają połączenia.</p></details>
     <details id="fiszki"><summary>Jak zrobić fiszki z dokumentu?</summary>
       <p>Naciśnij <strong>Ctrl+K</strong>, wpisz „zrób mi fiszki” i dodaj plik albo wklej notatki. Możesz też wpisać „zrób mi 10 fiszek”. Po zatwierdzeniu Wallfice Edu zapisze zestaw i pokaże pierwszą kartę. Szybkie tworzenie działa bez pobierania modelu AI.</p></details>
     <details><summary>Jakie pliki mogę otworzyć?</summary>
       <p>Wallfice obsługuje dokumenty DOCX, arkusze XLSX, prezentacje PPTX i pliki PDF. Złożone dokumenty zapisz najpierw jako kopię i sprawdź ich układ. Program nie uruchamia makr VBA.</p></details>
-    <details id="portable-help"><summary>Czy mogę wypróbować program bez instalacji?</summary>
-      <p>Tak. W sekcji <a href="#przenosna">Bez instalacji</a> znajdziesz instrukcję uruchomienia z folderu. Ustawienia i historia są zapisywane w profilu użytkownika.</p></details>
+    <details id="portable-help"><summary>Czy mogę korzystać z Wallfice bez instalacji?</summary>
+      <p>Tak. W sekcji <a href="#przenosna">Uruchom bez instalacji</a> znajdziesz instrukcję uruchomienia z folderu. Ustawienia i historia są zapisywane w profilu użytkownika.</p></details>
     <details><summary>Co warto wiedzieć przed instalacją?</summary>
-      <p>Przed aktualizacją zamknij Wallfice i zrób kopię profilu oraz dokumentów. Instalator nie ma podpisu cyfrowego. Możesz <a href="#zip-check">sprawdzić pobrany plik</a> bez wysyłania go na serwer.</p></details>
+      <p>Wallfice jest przeznaczony dla Windows 10 i 11 x64. Nie potwierdzono jeszcze działania na standardowych komputerach z tymi systemami. Przed aktualizacją zamknij Wallfice i zrób kopię profilu oraz dokumentów. Instalator nie ma podpisu cyfrowego. Możesz <a href="#zip-check">sprawdzić pobrany plik</a> bez wysyłania go na serwer.</p></details>
   </div>
 </div></section>
 </main>
-<dialog id="zoom" aria-label="Powiększony zrzut ekranu"><form method="dialog"><button autofocus>Zamknij</button></form><img alt="" tabindex="0" role="button" aria-label="Zmień powiększenie obrazu" aria-pressed="false"></dialog>
-<footer><div class="wrap"><b>Wallfice</b><a href="#pobierz">Wróć do pobierania ↑</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/Instrukcja.md">Instrukcja</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.md">Prywatność</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/issues">Zgłoś błąd</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop">GitHub</a></div></footer>
+<dialog id="zoom" aria-label="Powiększony widok programu"><form method="dialog"><button autofocus><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>Zamknij</button></form><img alt="" tabindex="0" role="button" aria-label="Zmień powiększenie obrazu" aria-pressed="false"></dialog>
+<dialog id="movie" aria-label="Wallfice w 36 sekund">
+  <form method="dialog"><a href="film/">Rozdziały i opis filmu</a><button autofocus><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>Zamknij</button></form>
+  <video controls playsinline preload="none" width="1920" height="1080" poster="spot/Wallfice-3.0.0.webp" aria-label="Pokaz możliwości Wallfice" aria-describedby="film-summary">
+    <source src="spot/Wallfice-1.0.mp4" type="video/mp4">
+  </video>
+  <p id="film-summary" hidden>Film bez lektora pokazuje edytory, wyszukiwanie narzędzi, kalendarz, napisy, odzyskiwanie plików i lokalną AI.</p>
+  <p id="playback" hidden>Nie udało się odtworzyć filmu. <a href="spot/Wallfice-1.0.mp4">Otwórz plik MP4</a></p>
+</dialog>
+<footer><div class="wrap"><a class="brand" href="#pobierz"><img width="40" height="40" alt="" src="site/wallfice.png"><span>Wallfice</span></a>
+  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/Instrukcja.md">Instrukcja</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.md">Prywatność</a>
+  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/issues">Zgłoś błąd</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop#readme">GitHub</a>
+  <a href="#pobierz">Wróć na górę ↑</a>
+</div></footer>
 <!--usb-manifest--><script src="site/usb.js"></script>
 </body></html>

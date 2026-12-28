@@ -13,6 +13,7 @@ function initNavigation() {
   function toggle() {
     setOpen(sections.hidden);
   }
+  menu.closest('nav').classList.add('ready');
   setOpen(false);
   compact.addEventListener('change', () => setOpen(false));
   menu.addEventListener('click', toggle);
@@ -39,9 +40,11 @@ function initCatalog() {
   const fold = value => value.toLocaleLowerCase('pl').normalize('NFD')
     .replace(/\p{M}/gu, '').replaceAll('ł', 'l');
   const aliases = {
-    rescue: 'odzyskiwanie usunięte pliki ratunek dysk pendrive FAT naprawa',
-    docx: 'edytor tekstu dokumenty', sheet: 'arkusze kalkulacyjne',
-    slides: 'prezentacje slajdy', captions: 'transkrypcja tłumaczenie napisów'
+    rescue: 'odzyskiwanie plików usunięte pliki ratunek dysk pendrive FAT naprawa',
+    docx: 'edytor tekstu dokumenty word', sheet: 'arkusze kalkulacyjne excel',
+    cv: 'życiorys resume', pdf: 'łącz scal połącz łączenie pdf',
+    quiz: 'fiszek nauka powtórki testy kartkówka',
+    slides: 'prezentacje slajdy powerpoint', captions: 'transkrypcja tłumaczenie napisów'
   };
 
   function updateExpand() {
@@ -80,9 +83,12 @@ function initCatalog() {
     return { name, section, list, entries, amount, show };
   });
 
+  const entriesTotal = groups.reduce((sum, group) => sum + group.entries.length, 0);
   function filter() {
     const query = fold(search.value.trim());
-    const terms = query.split(/\s+/);
+    const words = query.split(/\s+/);
+    const keywords = words.filter(word => !['zrob', 'mi', 'chce', 'jak', 'do', 'w', 'na', 'z'].includes(word));
+    const terms = keywords.length ? keywords : words;
     let total = 0;
     for (const group of groups) {
       let visible = 0;
@@ -96,7 +102,7 @@ function initCatalog() {
       group.show(Boolean(query || category.value));
       total += visible;
     }
-    count.textContent = total ? 'Liczba narzędzi: ' + total : 'Brak wyników. Zmień filtr lub kategorię.';
+    count.textContent = total ? total + ' z ' + entriesTotal + ' narzędzi' : 'Brak wyników. Zmień filtr lub kategorię.';
     updateExpand();
   }
 
@@ -119,7 +125,7 @@ function initCatalog() {
 }
 
 function initGallery() {
-  const bar = document.querySelector('.gallerybar');
+  const bar = document.querySelector('.shortcuts');
   const views = document.getElementById('views');
   const gallery = [...document.querySelectorAll('.showcase article')];
   const shortcuts = bar.querySelectorAll('[data-screen]');
@@ -154,6 +160,7 @@ function initGallery() {
   document.getElementById('next').onclick = () => displayScreen(views.selectedIndex + 1);
   displayScreen(0);
   bar.hidden = false;
+  document.querySelector('.controls').hidden = false;
 }
 
 function initZoom() {
@@ -189,34 +196,79 @@ function initZoom() {
   });
 }
 
-// Przy wyłączonym JavaScripcie przeglądarka wyświetla własne sterowanie.
 function initMovie() {
-  const movie = document.querySelector('#film video');
-  const playSpot = document.querySelector('.play-spot');
-  const fallback = document.querySelector('#film figcaption');
-  function showFile() {
-    playSpot.hidden = true;
-    movie.controls = true;
-    fallback.hidden = false;
-  }
-  if (!movie.canPlayType('video/mp4')) {
-    showFile();
-    return;
-  }
-  movie.addEventListener('error', showFile);
-  movie.querySelector('source').addEventListener('error', showFile);
-  movie.controls = false;
-  playSpot.hidden = false;
-  playSpot.addEventListener('click', async () => {
-    playSpot.hidden = true;
-    movie.controls = true;
-    movie.focus({ preventScroll: true });
-    try {
-      await movie.play();
-    } catch {
-      showFile();
-    }
+  const link = document.getElementById('film');
+  const dialog = document.getElementById('movie');
+  if (!dialog.showModal) return;
+  const video = dialog.querySelector('video');
+  const showFile = () => { document.getElementById('playback').hidden = false; };
+  video.addEventListener('error', showFile);
+  video.querySelector('source').addEventListener('error', showFile);
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    dialog.showModal();
+    video.play().catch(error => {
+      if (error.name === 'NotSupportedError') showFile();
+    });
   });
+  dialog.addEventListener('close', () => video.pause());
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+}
+
+function initDemo() {
+  const cards = [['Portugalia', 'Lizbona'], ['Norwegia', 'Oslo'], ['Włochy', 'Rzym'],
+    ['Austria', 'Wiedeń'], ['Grecja', 'Ateny']];
+  const copy = document.getElementById('copy-command');
+  const command = copy.previousElementSibling;
+  if (navigator.clipboard?.writeText) {
+    copy.hidden = false;
+    let timer;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(command.textContent);
+        copy.textContent = 'Skopiowano';
+      } catch {
+        const selection = window.getSelection();
+        selection.selectAllChildren(command);
+        copy.textContent = 'Zaznaczono';
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => { copy.textContent = 'Kopiuj'; }, 2500);
+    });
+  }
+  const review = document.getElementById('review');
+  const question = document.getElementById('capital');
+  const prompt = question.textContent;
+  let index = 0;
+  let answered = false;
+  review.addEventListener('click', () => {
+    if (answered) index = (index + 1) % cards.length;
+    answered = !answered;
+    document.getElementById('round').textContent = 'Fiszka ' + (index + 1) + ' z ' + cards.length;
+    document.getElementById('country').textContent = cards[index][0];
+    question.textContent = answered ? cards[index][1] : prompt;
+    question.classList.toggle('answer', answered);
+    review.firstChild.textContent = !answered ? 'Pokaż odpowiedź '
+      : index === cards.length - 1 ? 'Powtórz zestaw ' : 'Następna fiszka ';
+  });
+  review.hidden = false;
+}
+
+function initAnchors() {
+  function reveal() {
+    const target = document.getElementById(location.hash.slice(1));
+    const section = target?.closest('details');
+    if (!section) return;
+    section.open = true;
+    section.scrollIntoView();
+  }
+  window.addEventListener('hashchange', reveal);
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link && link.hash === location.hash) reveal();
+  });
+  reveal();
 }
 
 function initDownloads() {
@@ -224,15 +276,7 @@ function initDownloads() {
   if (!panel || !window.crypto?.subtle) return;
   const picker = panel.querySelector('input');
   const status = panel.querySelector('[role=status]');
-  panel.hidden = false;
-  function showVerifier() {
-    if (location.hash === '#zip-check') {
-      panel.open = true;
-      panel.scrollIntoView();
-    }
-  }
-  showVerifier();
-  window.addEventListener('hashchange', showVerifier);
+  document.getElementById('file-choice').hidden = false;
   picker.addEventListener('change', async () => {
     const file = picker.files[0];
     status.textContent = '';
@@ -266,3 +310,5 @@ initCatalog();
 initGallery();
 initZoom();
 initMovie();
+initDemo();
+initAnchors();
