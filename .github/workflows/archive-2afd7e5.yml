@@ -1,0 +1,95 @@
+name: Publish Wallfice 1.0 • unsigned Windows x64 build 2afd7e5
+on:
+  push:
+    branches: ['publish/windows-2afd7e5']
+    paths: ['.github/workflows/archive-2afd7e5.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency: archive-wallfice-2afd7e5
+jobs:
+  verify:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.ref == 'refs/heads/publish/windows-2afd7e5' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require Windows checks, packaged Edu tests and dependency audit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess
+          def api(path):
+              return json.loads(subprocess.check_output(['gh', 'api', 'repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/'+path]))
+          def require(condition):
+              if not condition: raise SystemExit('Missing or inconsistent test evidence')
+          run = 'runs/52154506986'
+          r = api(run)
+          require(r['head_sha']=='2afd7e56a1efd0f4da42963b70286d3943da51ef' and r['event']=='push')
+          require(r['head_branch']=='release/desktop-3-0' and r['path']=='.github/workflows/validate-3001.yml')
+          require(r['conclusion']=='success' and r['run_attempt']==1)
+          jobs = api(run+'/jobs?per_page=100')['jobs']
+          require(len(jobs)==16 and all(j['conclusion']=='success' for j in jobs))
+          qa = api('runs/52198069694')
+          require(qa['head_sha']=='829b1155cc37c71cc75aa41c3c70a3524e8c4be4' and qa['event']=='push')
+          require(qa['path']=='.github/workflows/edu-2afd7e5.yml' and qa['head_branch']=='publish/windows-2afd7e5')
+          require(qa['conclusion']=='success' and qa['run_attempt']==1)
+          results = api('runs/52198069694/jobs')['jobs']
+          require(len(results)==2 and {j['name'] for j in results}=={'study','audit'} and all(j['conclusion']=='success' for j in results))
+          for aid, digest in [
+              (17993782411, 'sha256:743daa7a758270c8157dd65aab37684fcc79426aed906c71c0cb73c446cabdb8'),
+              (17994151289, 'sha256:120fa9277be9a9f56128e3215acecf2522c2bf82cf155a3f6467a03f39f21448'),
+              (17993453211, 'sha256:240afd06db7fc5893ca1a855495eebc50e04b92a55e52ef5a27669c4d375e482'),
+          ]:
+              a=api('artifacts/'+str(aid))
+              require(not a['expired'] and a['workflow_run']['id']==r['id'] and a['workflow_run']['head_sha']==r['head_sha'])
+              require(a['digest']==digest)
+          PY
+  archive:
+    needs: verify
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.ref == 'refs/heads/publish/windows-2afd7e5' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publish the hash-checked Wallfice 1.0 packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: JakubKownacki/Wallfice-Desktop
+        run: |
+          set -euo pipefail
+          tag=wallfice-1.0-2afd7e5
+          web=Wallfice-1.0-Instalator.zip
+          usb=Wallfice-1.0-USB.zip
+          exe=Wallfice-1.0-Windows-x64.exe
+          portable=Wallfice-1.0-Przenosny.zip
+          fetch() {
+            gh api "repos/$GH_REPO/actions/artifacts/$1/zip" > "$2"
+            echo "$3  $2" | sha256sum --check
+          }
+          fetch 17993782411 "$web" 743daa7a758270c8157dd65aab37684fcc79426aed906c71c0cb73c446cabdb8
+          fetch 17994151289 portable.zip 120fa9277be9a9f56128e3215acecf2522c2bf82cf155a3f6467a03f39f21448
+          fetch 17993453211 "$usb" 240afd06db7fc5893ca1a855495eebc50e04b92a55e52ef5a27669c4d375e482
+          unzip -p "$web" Wallfice-3.0.0-Windows-x64.exe > "$exe"
+          unzip -p portable.zip Wallfice-3.0.0-Windows-x64.zip > "$portable"
+          echo "abad32e5bc78bb497495e4a8acbfbc7ab1e8da9e15c8a814b7c38aa226e85e48  $exe" | sha256sum --check
+          echo "a834b977ab0023ef79632da0ad9ae98e152a8ca9d7a091fb47b8ca04e4a96774  $portable" | sha256sum --check
+          sha256sum "$exe" "$web" "$usb" "$portable" > SHA256SUMS.txt
+          cat > notes.md <<'NOTES'
+          **[Pobierz instalator na Windows x64](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Windows-x64.exe)** · 22,6 MB · bez logowania
+
+          Otwórz plik EXE i wybierz, czy pobrać lokalny model AI. Szybkie tworzenie fiszek działa także bez niego. W programie naciśnij **Ctrl+K**, wpisz „zrób mi fiszki” i dodaj dokument. **F1** otwiera pomoc bez internetu.
+
+          - **Bez instalacji** — rozpakuj Wallfice-1.0-Przenosny.zip i uruchom Wallfice.exe.
+          - **Na komputer bez internetu** — pobierz Wallfice-1.0-USB.zip i [przygotuj pendrive](https://jakubkownacki.github.io/Wallfice-Desktop/#usb).
+
+          Instalatory nie mają podpisu cyfrowego. Zachowaj włączoną ochronę systemu. Przed aktualizacją zamknij program i zrób kopię profilu oraz dokumentów.
+
+          [Instrukcja Wallfice](https://github.com/JakubKownacki/Wallfice-Desktop/blob/2afd7e56a1efd0f4da42963b70286d3943da51ef/docs/Instrukcja.md) · [Sprawdź pobrany plik](https://jakubkownacki.github.io/Wallfice-Desktop/#zip-check)
+          NOTES
+          gh release create "$tag" --latest --target 2afd7e56a1efd0f4da42963b70286d3943da51ef \
+            --title "Wallfice 1.0" --notes-file notes.md \
+            "$exe" "$web" "$portable" "$usb" SHA256SUMS.txt
