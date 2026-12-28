@@ -1,0 +1,115 @@
+name: Wallfice 1.0 • Offline help, Edu and runtime checks for 2afd7e5
+on:
+  push:
+    branches: ['publish/windows-2afd7e5']
+    paths: ['.github/workflows/edu-2afd7e5.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: 2afd7e56a1efd0f4da42963b70286d3943da51ef
+          path: candidate
+          sparse-checkout: tools
+      - name: Require the original portable artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/JakubKownacki/Wallfice-Desktop/actions/artifacts/17994151289/zip > portable.zip
+          echo '120fa9277be9a9f56128e3215acecf2522c2bf82cf155a3f6467a03f39f21448  portable.zip' | sha256sum --check
+          unzip -p portable.zip Wallfice-3.0.0-Windows-x64.zip > runtime.zip
+          echo 'a834b977ab0023ef79632da0ad9ae98e152a8ca9d7a091fb47b8ca04e4a96774  runtime.zip' | sha256sum --check
+      - name: Verify the exact Windows payload against its dependency locks
+        run: |
+          set -euo pipefail
+          install -D -t candidate/scripts/review scripts/review/audit_runtime.py scripts/review/test_runtime_audit.py
+          python3 -m venv "$RUNNER_TEMP/audit"
+          source "$RUNNER_TEMP/audit/bin/activate"
+          python -m pip install pip-audit
+          python -I candidate/scripts/review/test_runtime_audit.py
+          python -I candidate/scripts/review/audit_runtime.py --portable runtime.zip
+  study:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: 2afd7e56a1efd0f4da42963b70286d3943da51ef
+          sparse-checkout: tests
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: '17994151289'
+          github-token: ${{ github.token }}
+          run-id: '52154506986'
+          merge-multiple: true
+          path: candidate
+      - name: Exercise all Edu tests with the embedded Windows runtime and packaged app
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:WALLFICE_HOME = Join-Path $env:RUNNER_TEMP 'profil EDU'
+          $zip = 'candidate/Wallfice-3.0.0-Windows-x64.zip'
+          if ((Get-FileHash $zip).Hash -ne 'a834b977ab0023ef79632da0ad9ae98e152a8ca9d7a091fb47b8ca04e4a96774') { throw 'Unexpected portable ZIP' }
+          7z x -y "-o$env:RUNNER_TEMP" $zip -bso0
+          if ($LASTEXITCODE) {throw 'Cannot unpack portable ZIP'}
+          $py = Join-Path $env:RUNNER_TEMP 'Wallfice/runtime/python.exe'
+          & $py -I -B -X utf8 -c "from wallfice.ui import edu_quick; print(edu_quick.__file__)"
+          if ($LASTEXITCODE) {throw 'Missing packaged Ctrl+K module'}
+          @'
+          from pathlib import Path
+          import re
+          from PySide6.QtCore import QTimer,QUrl
+          from PySide6.QtWidgets import QApplication,QTextBrowser
+          from wallfice.ui import offline_help
+          app=QApplication.instance() or QApplication([])
+          states=[]
+          fail=[]
+          def inspect_window():
+              win=app.activeModalWidget()
+              try:
+                  box=win.findChild(QTextBrowser)
+                  home=box.source()
+                  assert home.isLocalFile() and "Fiszki i powtórki" in box.toPlainText()
+                  for name in ['Instrukcja.md','Praca-z-plikami.md','USB.md','Poczta.md','Funkcje.md','Zaleznosci.md']:
+                      url=home.resolved(QUrl(name))
+                      box.anchorClicked.emit(url)
+                      body=box.toPlainText()
+                      assert box.source()==url and len(body)>300 and '3.0.0.11' in body[:110],(name,body[:105])
+                      assert not re.search(r'(?i)\bRC\d+\b|wersja testowa|test bez podpisu|do testów|wydanie testowe|paczki testowej',body)
+                      if name in ('Instrukcja.md','USB.md'):assert 'nie ma podpisu cyfrowego' in body
+                      states.append(name)
+                  box.home()
+                  assert box.source()==home
+              except Exception as e:
+                  fail.append(e)
+              finally:
+                  if win:win.accept()
+          QTimer.singleShot(180,inspect_window)
+          offline_help.show(None)
+          if fail:raise fail[0]
+          assert len(states)==6
+          print("Help pages OK",states)
+          '@ | Set-Content -LiteralPath 'help_check.py' -Encoding utf8
+          & $py -I -B -X utf8 help_check.py
+          if ($LASTEXITCODE) {throw 'Cannot navigate installed help'}
+          # Release SQLite handles before TemporaryDirectory cleanup on Windows.
+          $test = 'tests/test_edu_shortcuts.py'
+          $source = Get-Content -LiteralPath $test -Raw -Encoding utf8
+          $source.Replace('        guard.network(store.home, True)', "        self.addCleanup(store.db.close)`n        guard.network(store.home, True)") | Set-Content -LiteralPath $test -Encoding utf8
+          & $py -I -B -X utf8 -m unittest discover -s tests -p 'test_edu*.py' -v
+          if ($LASTEXITCODE) {throw 'Edu checks failed'}
