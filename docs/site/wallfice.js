@@ -40,6 +40,7 @@ function initCatalog() {
   const fold = value => value.toLocaleLowerCase('pl').normalize('NFD')
     .replace(/\p{M}/gu, '').replaceAll('ł', 'l');
   const aliases = {
+    code: 'strony www tworzenie witryn witryny kreator sklep internetowy zrób z ai html',
     rescue: 'odzyskiwanie plików usunięte pliki ratunek dysk pendrive FAT naprawa',
     docx: 'edytor tekstu dokumenty word', sheet: 'arkusze kalkulacyjne excel',
     cv: 'życiorys resume', pdf: 'łącz scal połącz łączenie pdf',
