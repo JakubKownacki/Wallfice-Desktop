@@ -1,0 +1,81 @@
+name: Publish verified Wallfice Studio WWW for Windows x64 • 404e5b0
+on:
+  push:
+    branches: ['publish/windows-studio-404e5b0']
+    paths: ['.github/workflows/archive-studio-404e5b0.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency: wallfice-studio-404e5b0
+jobs:
+  verify:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.ref == 'refs/heads/publish/windows-studio-404e5b0' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require this exact reviewed package and Windows installation run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,subprocess
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api','repos/JakubKownacki/Wallfice-Desktop/'+path]))
+          run = api('actions/runs/52269540628')
+          assert run['event']=='push' and run['head_branch']=='qa/studio-www-404e5b0'
+          assert run['head_sha']=='0c78ada53e8f6a9c31f03dd82db3093f8e8dcf39' and run['path']=='.github/workflows/studio-404e5b0.yml'
+          assert run['conclusion']=='success' and run['run_attempt']==1
+          jobs=api('actions/runs/52269540628/jobs')['jobs']
+          assert len(jobs)==2 and {j['name'] for j in jobs}=={'package','windows'} and all(j['conclusion']=='success' for j in jobs)
+          artifact=api('actions/artifacts/18038269492')
+          assert artifact['digest']=='sha256:5e8c81d2b88e4d04f4bcffcc3199f5fa1ffa0894792a1030f22f19f331d19ae5' and not artifact['expired']
+          assert artifact['workflow_run']['id']==run['id'] and artifact['name']=='studio-downloads'
+          assert api('commits/'+run['head_sha'])['parents'][0]['sha']=='29049530f184ab190d924eee9f103b1969427504'
+          PY
+  release:
+    needs: verify
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.ref == 'refs/heads/publish/windows-studio-404e5b0' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Publish only the hash-checked installer, portable and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: JakubKownacki/Wallfice-Desktop
+        run: |
+          set -euo pipefail
+          tag=wallfice-studio-www-404e5b0
+          exe=Wallfice-Studio-WWW-Windows-x64.exe
+          setup=Wallfice-Studio-WWW-Instalator.zip
+          portable=Wallfice-Studio-WWW-Windows-x64.zip
+          gh api "repos/$GH_REPO/actions/artifacts/18038269492/zip" > downloads.zip
+          echo "5e8c81d2b88e4d04f4bcffcc3199f5fa1ffa0894792a1030f22f19f331d19ae5  downloads.zip" | sha256sum --strict -c -
+          unzip -q downloads.zip "$exe" "$setup" "$portable" SHA256SUMS.txt
+          cat > expected <<'SUMS'
+          d87c3b3fe9d24f2c59a81effe5528fae44caa1d48ee33c9ff2d65fc6516c6491  Wallfice-Studio-WWW-Windows-x64.exe
+          09ff7b306b717d07b55d10922d5190a4af15579caa0d0ccc767499e6e1969527  Wallfice-Studio-WWW-Instalator.zip
+          404e5b0eaef60b7de4b5900346a7f1f6c4b8919cd8268ca71532696c931af015  Wallfice-Studio-WWW-Windows-x64.zip
+          SUMS
+          cmp expected SHA256SUMS.txt
+          sha256sum --strict -c expected
+          unzip -p "$setup" "$exe" | cmp "$exe" -
+          cat > notes.md <<'NOTES'
+          **[Pobierz instalator EXE na Windows x64](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-studio-www-404e5b0/Wallfice-Studio-WWW-Windows-x64.exe)** · 23,5 MB
+
+          Otwórz **Studio WWW**, wpisz „Stwórz sklep z piernikami” i kliknij **Zrób z AI**. Program dobierze układ, kolory oraz ilustracje. Możesz sprawdzić widok telefonu, edytować treść i zapisać projekt w ZIP. Pierwszy projekt powstaje offline. Opcjonalny model Qwen dopracowuje tekst lokalnie.
+
+          - **Instalator** wymaga internetu. Do pobrania jest około 562 MB składników lub 3,06 GB z modelem Qwen. Archiwum z dopiskiem Instalator zawiera ten sam EXE.
+          - **Wersja przenośna** jest w pliku Wallfice-Studio-WWW-Windows-x64.zip. Rozpakuj cały folder i uruchom Wallfice.exe. Model Qwen można pobrać osobno.
+
+          Instalator nie ma podpisu cyfrowego. Pozostaw ochronę Windows włączoną. Przed aktualizacją zamknij program i zrób kopię profilu oraz dokumentów.
+
+          [Test instalacji bez Qwena na Windows Server 2022 x64](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/52269540628) · [Instrukcja](https://github.com/JakubKownacki/Wallfice-Desktop/blob/29049530f184ab190d924eee9f103b1969427504/docs/Instrukcja.md) · [Sprawdź pobrany plik](https://jakubkownacki.github.io/Wallfice-Desktop/#zip-check)
+          NOTES
+          gh release create "$tag" --target 29049530f184ab190d924eee9f103b1969427504 --latest \
+            --title "Wallfice 1.0 • Studio WWW" --notes-file notes.md "$exe" "$setup" "$portable" SHA256SUMS.txt
+          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/$tag/$exe" -o public.exe
+          cmp "$exe" public.exe
