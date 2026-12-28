@@ -1,0 +1,92 @@
+name: Wallfice Studio WWW • verify Windows x64 package 404e5b0
+on:
+  push:
+    branches: ['qa/studio-www-404e5b0']
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Rebuild from the previously published portable and verify all files
+        env:
+          TZ: UTC
+          SOURCE_DATE_EPOCH: "1798429072"
+        run: |
+          set -eo pipefail
+          source tools/installer-tools.sh
+          curl -fsSL --retry 3 'https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-Przenosny.zip' -o previous.zip
+          echo 'a834b977ab0023ef79632da0ad9ae98e152a8ca9d7a091fb47b8ca04e4a96774  previous.zip' | sha256sum -c -
+          mkdir out
+          zip=out/Wallfice-Studio-WWW-Windows-x64.zip
+          exe=out/Wallfice-Studio-WWW-Windows-x64.exe
+          python3 tools/studio_portable.py previous.zip "$zip"
+          python3 tools/studio_stage.py "$zip"
+          python3 scripts/windows/build_installer.py web "$exe" --installed installed
+          "$SEVENZIP" x -y -ocheck "$exe" >/dev/null
+          python3 scripts/windows/verify_stage.py web check
+          python3 scripts/windows/inspect_install.py installed web/components.json
+          python3 scripts/windows/test_components.py -v
+          cd out
+          zip -0 -X Wallfice-Studio-WWW-Instalator.zip *.exe
+          sha256sum *.exe *.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: studio-setup
+          path: |
+            out/*.exe
+            manifest.json
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: studio-downloads
+          path: out/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+  windows:
+    needs: package
+    runs-on: windows-2022
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: studio-setup
+          path: check
+      - name: Install without optional model, verify every installed file, use Studio WWW and uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:WALLFICE_HOME = Join-Path $env:RUNNER_TEMP 'wf-studio-test'
+          $root = Join-Path $env:LOCALAPPDATA 'Programs/Wallfice/3.0.0'
+          if (Test-Path $root) { throw 'Expected clean profile' }
+          $exe = (Resolve-Path check/out/Wallfice-Studio-WWW-Windows-x64.exe).Path
+          Get-FileHash $exe -Algorithm SHA256 | Format-List
+          $p = Start-Process $exe -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Setup failed $($p.ExitCode)" }
+          $python = Join-Path $root 'runtime/python.exe'
+          & $python -I -B -X utf8 tools/installed_studio.py $root check/manifest.json
+          if ($LASTEXITCODE -ne 0) { throw 'Installed Studio WWW test failed' }
+          $p = Start-Process (Join-Path $root 'Wallfice.exe') -PassThru
+          if (!$p.WaitForExit(30000) -or $p.ExitCode -ne 0) { throw 'Launcher failed' }
+          for ($i=0; $i -lt 60; $i++) {
+            Start-Sleep 1
+            $window = Get-Process -Name pythonw -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$root\runtime\pythonw.exe" -and $_.MainWindowHandle -ne 0 -and $_.Responding } | Select-Object -First 1
+            if ($window -and $window.MainWindowTitle -eq 'Wallfice') { break }
+          }
+          if (!$window -or $window.MainWindowTitle -ne 'Wallfice') { throw 'Missing Wallfice window' }
+          $null = $window.CloseMainWindow()
+          if (!$window.WaitForExit(20000)) { throw 'Could not close Wallfice' }
+          $p = Start-Process (Join-Path $root 'Odinstaluj.exe') -ArgumentList '/S' -PassThru -Wait
+          if ($p.ExitCode -ne 0 -or (Test-Path "$root\Wallfice.exe")) { throw 'Uninstall failed' }
+          Write-Host 'Windows x64 OK: installer, application launch, Studio WWW and uninstaller'
