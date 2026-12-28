@@ -126,6 +126,9 @@ def audit(files):
 
 def build(data,palette,mail=''):
     src=defaults(data);validate(src,mail)
+    if src.get('_art'):
+        from .site_composer import compose_html
+        return compose_html(src,palette,mail)
     ink,paper,accent=colors=sites.PALETTES[palette];kind=src['_style']
     e=lambda x:html.escape(str(x),quote=True)
     t={k:e(v.strip()) for k,v in src.items() if not k.startswith('_') and isinstance(v,str)}

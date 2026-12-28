@@ -1,4 +1,4 @@
-"""Visual controls for the local template. No browser, script execution or network reads."""
+"""Visual controls for offline projects. No browser, script execution or network reads."""
 import base64,copy
 from pathlib import Path
 from PySide6.QtCore import Qt,QRect,QTimer
@@ -46,15 +46,19 @@ class Canvas(QWidget):
     def load(self,data,palette,mail):
         self.data=d=craft.defaults(data);self.palette=palette;self.mail=mail
         self.images=[]
-        for val,alt in d['_photos']:
+        from ..office.site_art import visuals
+        for val,alt in (visuals(d) if d.get('_art') else d['_photos']):
             p=QPixmap();p.loadFromData(base64.b64decode(val));self.images.append(p)
-        if not self.images:
+        if not self.images and not d.get('_art'):
             idx=list(craft.COPY).index(d['_style']);j=list(sites.PALETTES).index(palette)
             pm=QPixmap(str(Path(craft.__file__).parents[1]/'resources'/f'site{idx}-{j}.png'))
             self.images.append(cover(d['_style'],palette) if pm.isNull() else pm)
         self.update()
     def paintEvent(self,ev):
         if not self.data:return
+        if self.data.get('_art'):
+            from .site_canvas import paint
+            return paint(self)
         d=self.data;ink,paper,accent=sites.PALETTES[self.palette]
         p=QPainter(self);p.setRenderHint(QPainter.Antialiasing);p.setRenderHint(QPainter.SmoothPixmapTransform)
         w=self.width();pad=max(18,int(w*.06));mw=w-2*pad
@@ -147,24 +151,34 @@ class Designer(QWidget):
                 x=QPlainTextEdit();x.setFixedHeight(mult);x.setTabChangesFocus(True)
             else:x=edit();x.setMaxLength(185)
             x.setAccessibleName(name);x.textChanged.connect(self.dirty);self.inputs[k]=x;v.addWidget(x)
-        from .easy_start import ai_hint
         v=panel('Start')
-        v.addWidget(label('Jaka to strona?', 'title', True))
+        v.addWidget(label('Co mam stworzyć?', 'title', True))
         v.addWidget(studio.prompt)
+        studio.prompt.setPlaceholderText('Np. Stwórz sklep z piernikami w ciepłym, ciasteczkowym stylu.')
+        v.addWidget(btn('Zrób z AI',studio.ai,'MessagesSquare','go'))
+        self.stop=btn('Zatrzymaj dopracowywanie',studio.stop_design)
+        self.stop.hide()
+        v.addWidget(self.stop)
+        v.addWidget(label('Wystarczy jedno zdanie. Od razu zobaczysz stronę. Zdjęcia i kontakt możesz dodać później.', 'mini', True))
         v.addWidget(btn('Wstaw przykład', studio.prompt.example, role='tag'))
-        v.addWidget(label('Rodzaj strony', 'accent'))
-        v.addWidget(studio.kind)
-        v.addWidget(label('Układ nowej witryny','accent'))
+        v.addSpacing(15)
+        settings=QCheckBox('Chcę samodzielnie wybrać układ')
+        v.addWidget(settings)
+        controls=QWidget()
+        opts=QVBoxLayout(controls)
+        opts.setContentsMargins(0,0,0,0)
+        controls.hide()
+        settings.toggled.connect(controls.setVisible)
+        opts.addWidget(label('Rodzaj strony', 'accent'))
+        opts.addWidget(studio.kind)
+        opts.addWidget(label('Układ nowej witryny','accent'))
         self.initial=combo(['Automatyczny',*variants.LAYOUTS])
         self.initial.setAccessibleName('Układ nowej witryny')
-        v.addWidget(self.initial)
-        v.addWidget(label('Kolory', 'accent'))
-        v.addWidget(studio.palette)
-        v.addSpacing(6)
-        v.addWidget(btn('Zrób z AI',studio.ai,'MessagesSquare','go'))
-        v.addWidget(label(ai_hint(studio.s),'mini',True))
-        v.addWidget(btn('Utwórz z szablonu',studio.design,'Palette'))
-        v.addWidget(label('Szablon działa bez AI. Potem uzupełnij treść, układ i kontakt.','mini',True))
+        opts.addWidget(self.initial)
+        opts.addWidget(label('Kolory', 'accent'))
+        opts.addWidget(studio.palette)
+        opts.addWidget(btn('Utwórz ręcznie',studio.design,'Palette'))
+        v.addWidget(controls)
         v.addStretch()
         v=panel('Treść')
         field(v,'brand','Nazwa');field(v,'line','Główny nagłówek',77);field(v,'intro','Wprowadzenie',116)
@@ -196,7 +210,7 @@ class Designer(QWidget):
         side,holder=card('card',9)
         self.toggle=btn('Telefon',self.mobile,'Scan')
         from .easy_start import BarTitle
-        holder.addLayout(row((BarTitle('Szkic układu','accent'),1),btn('Inny układ',self.another),self.toggle,btn('Pełny widok',studio.browser,'Eye')))
+        holder.addLayout(row((BarTitle('Podgląd strony','accent'),1),btn('Inny układ',self.another),self.toggle,btn('Pełny widok',studio.browser,'Eye')))
         self.preview=QScrollArea();self.preview.setFrameShape(QScrollArea.NoFrame);self.preview.setWidgetResizable(True);self.preview.setAlignment(Qt.AlignHCenter|Qt.AlignTop)
         self.canvas=Canvas();self.preview.setWidget(self.canvas);holder.addWidget(self.preview,1)
         layout.addLayout(row((self.tabs,4),(side,9)),1)
@@ -204,6 +218,14 @@ class Designer(QWidget):
         self.pending=False
     def another(self):
         if not self.update_page():return
+        st=self.studio
+        if st.data.get('_art'):
+            self.variation=(st.data.get('_variation',0)+1)%6
+            self.kind.setCurrentIndex(0)
+            self.dirty()
+            if self.update_page():
+                self.preview.verticalScrollBar().setValue(0)
+            return
         layouts=list(variants.LAYOUTS.values())
         current=variants.resolve(self.studio.data)
         next_index=(layouts.index(current)+1)%len(layouts) if current in layouts else 0
@@ -221,11 +243,16 @@ class Designer(QWidget):
         if not self.pending:return True
         try:
             d=dict(self.studio.data)
+            if getattr(self,'variation',None) is not None:
+                d['_variation']=self.variation
+                self.variation=None
             for k,x in self.inputs.items():
                 if k!='mail':d[k]=(x.text() if isinstance(x,QLineEdit) else x.toPlainText()).strip()
             d['_layout']=self.kind.currentText();d['_photos']=self.photos[:]
             d['_order']=[self.order.item(i).data(Qt.UserRole) for i in range(self.order.count()) if self.order.item(i).checkState()==Qt.Checked]
             mail=self.inputs['mail'].text().strip();st=self.studio
+            if d.get('_art') and st.palette.currentText()!=d.get('_base_palette'):
+                d['_palette_override']=True
             files=sites.render(d,st.palette.currentText(),mail)
             from .site_actions import diff
             base=files

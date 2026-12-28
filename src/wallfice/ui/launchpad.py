@@ -365,6 +365,12 @@ class Start(QWidget):
         q=intent.clean(text)
         if re.match(r'^(?:nie|anuluj|zatrzymaj)\b',q):
             notice(self,'Nie uruchomiono narzędzia. Wpisz jednoznaczne polecenie lub wybierz funkcję z katalogu.');return
+        # A standalone website brief goes straight to the editor. Keep document
+        # conversion, file actions and multi-output requests on their own routes.
+        if (not self.paths and re.search(r'\b(strone|stronke|witryne|landing page|strona www)\b',q)
+                and re.search(r'\b(stworz|zrob|przygotuj|zaprojektuj|wygeneruj|wykonaj|ai)\b',q)
+                and not re.search(r'\b(pdf|docx|xlsx|pptx|prezentacje|arkusz|biznesplan|pliki|usun|opublikuj|wyslij|przetlumacz|konwertuj|nie)\b',q)):
+            return self.run('code',re.sub(r'(?i)^ai:\s*','',text))
         from .edu_quick import flash_request,run_flashcards
         if flash_request(text):
             return run_flashcards(self,text)

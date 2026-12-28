@@ -105,7 +105,7 @@ class Worker(QThread):
             self.error = str(e) or type(e).__name__
 
 
-def run_job(w, parent, title, job, done):
+def run_job(w, parent, title, job, done, *, background=False):
     if getattr(w, "ai_worker", None):
         w.notify("Trwa już operacja lokalnego AI.")
         return
@@ -116,20 +116,22 @@ def run_job(w, parent, title, job, done):
         return
     worker = Worker(w, job)
     w.ai_worker = worker
-    dialog = QProgressDialog("Przygotowanie…", "Anuluj", 0, 0, parent)
-    dialog.setWindowTitle(title)
-    dialog.setWindowModality(Qt.NonModal if parent is w else Qt.WindowModal)
-    dialog.setMinimumWidth(420)
-    dialog.setMinimumDuration(0)
-    dialog.canceled.connect(worker.cancel.set)
-    worker.progress.connect(dialog.setLabelText)
+    if not background:
+        dialog = QProgressDialog("Przygotowanie…", "Anuluj", 0, 0, parent)
+        dialog.setWindowTitle(title)
+        dialog.setWindowModality(Qt.NonModal if parent is w else Qt.WindowModal)
+        dialog.setMinimumWidth(420)
+        dialog.setMinimumDuration(0)
+        dialog.canceled.connect(worker.cancel.set)
+        worker.progress.connect(dialog.setLabelText)
 
     def finish():
         w.ai_worker = None
         lock.unlock()
-        dialog.blockSignals(True)
-        dialog.close()
-        dialog.deleteLater()
+        if not background:
+            dialog.blockSignals(True)
+            dialog.close()
+            dialog.deleteLater()
         if worker.error:
             w.notify(worker.error)
             if not worker.cancel.is_set():
@@ -139,7 +141,8 @@ def run_job(w, parent, title, job, done):
         worker.deleteLater()
 
     worker.finished.connect(finish)
-    dialog.show()
+    if not background:
+        dialog.show()
     worker.start()
 
 

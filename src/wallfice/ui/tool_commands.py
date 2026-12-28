@@ -70,6 +70,8 @@ def execute(start,key,arg='',suggested=False):
     if suggested and paths and key in {'zip','unzip','cut','improve','jpg','scan','ocr','merge','text_pdf','learn','quiz','meeting','recover','versions_doc','doc','png','webp','letters'}:
         return copies(start,key,'',paths)
     if not suggested:
+        if key=='code' and arg and not paths:
+            return start.run('code',arg)
         if key in {'slides','gift','docx','code','sheet','cv','project_estimate'} and arg:
             kind={'slides':'PPTX','gift':'PPTX','docx':'DOCX','code':'HTML','sheet':'XLSX','cv':'CV','project_estimate':'kosztorys XLSX'}[key]
             command='AI: '+kind+' '+arg

@@ -238,7 +238,7 @@ def run(s,k,text=''):
                     win.info.setText('Wczytano fragmenty źródeł. Sprawdź skróty, dane kontaktowe i nazwę przed eksportem.')
                 read_for(s,paths,use_source)
             elif paths:win.import_source(paths[0])
-            elif text:win.prompt.setText(text);win.design()
+            elif text:win.prompt.setText(text);win.ai()
         s.assign([]);s.input.clear()
         return win
     if k=='open':
