@@ -167,7 +167,7 @@ function initGallery() {
   }
   displayScreen(0);
   window.addEventListener('hashchange', selectAnchor);
-  document.querySelectorAll('a[href="#studio-www"]').forEach(link => {
+  document.querySelectorAll('a[href="#studio-www"],a[href^="#pracownia"]').forEach(link => {
     link.addEventListener('click', () => {
       if (link.hash === location.hash) selectAnchor();
     });
@@ -300,7 +300,7 @@ function initDownloads() {
     const size = Number(exe ? picker.dataset.exeSize : src ? picker.dataset.srcSize : picker.dataset.size);
     const expected = exe ? picker.dataset.exeSha : src ? picker.dataset.srcSha : picker.dataset.sha;
     if (file.size !== size || (!exe && !file.name.toLowerCase().endsWith('.zip'))) {
-      status.textContent = 'Plik nie pasuje do wydania Wallfice 1.2.2. Sprawdź, czy wybrano właściwy ZIP lub EXE.';
+      status.textContent = 'Plik nie pasuje do wydania Wallfice 1.3. Sprawdź, czy wybrano właściwy ZIP lub EXE.';
       return;
     }
     status.textContent = 'Sprawdzam plik…';
@@ -309,7 +309,7 @@ function initDownloads() {
       const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
       const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
       status.textContent = hex === expected
-        ? 'Plik jest zgodny z wydaniem Wallfice 1.2.2. Instalator nie ma podpisu wydawcy.'
+        ? 'Plik jest zgodny z wydaniem Wallfice 1.3. Instalator nie ma podpisu wydawcy.'
         : 'Suma SHA-256 jest inna. Nie uruchamiaj tego pliku.';
     } catch {
       status.textContent = 'Nie udało się odczytać pliku. Sprawdź sumę SHA-256 ręcznie.';
