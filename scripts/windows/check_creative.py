@@ -110,6 +110,31 @@ def editor(base,w,app,raw):
         snap(e,'signed-'+kind)
     print('OK graphic signatures in both editors, local recall, drawing and photo import')
 
+def background(base,source):
+    """Regression: a leveler must not boost stationary interference during a pause."""
+    import numpy as np
+    from wallfice.office import dom_media
+    with wave.open(str(source),'rb') as f:
+        rate=f.getframerate()
+        speech=np.frombuffer(f.readframes(f.getnframes()),'<i2').astype('f')/32768
+    noise=np.random.default_rng(42).normal(0,.01,len(speech)+rate*5)
+    noise+=.022*np.sin(2*np.pi*45*np.arange(len(noise))/rate)
+    noise[:len(speech)]+=speech*.75
+    with wave.open(str(base/'noisy.wav'),'wb') as f:
+        f.setparams((1,2,rate,0,'NONE',''))
+        f.writeframes((np.clip(noise,-1,.999)*32768).astype('<i2').tobytes())
+    dom_media.clean_audio(base/'noisy.wav',base/'after.wav','noise',lambda:False,lambda t:None)
+    with wave.open(str(base/'after.wav'),'rb') as f:
+        hz=f.getframerate()
+        data=np.frombuffer(f.readframes(f.getnframes()),'<i2').astype('f')/32768
+    assert abs(len(data)/hz-len(noise)/rate)<.02
+    def level(x):return float(10*np.log10(np.mean(x*x)+1e-14))
+    before=level(noise[-2*rate:-rate])
+    after=level(data[-2*hz:-hz])
+    assert before-after>5 and level(data[:6*hz])>after+5,(before,after)
+    print('OK voice in noise. Pause RMS, dBFS',round(before,1),round(after,1))
+
+
 def video(base,w,app):
     import av
     from PIL import Image
@@ -160,6 +185,7 @@ def video(base,w,app):
     QFileDialog.getExistingDirectory=lambda *a,**kw:str(base)
     t=time.monotonic();d.proceed()
     QFileDialog.getExistingDirectory=original
+    background(base,d.result/'Lektor_PL.wav')
     out=d.result/'Film_lektor_PL.mp4'
     assert media_tracks.resume(d.result/'Transkrypcja.json',src,secs)[1]==r,media_tracks.resume(d.result/'Transkrypcja.json',src,secs)[1]
     assert (d.result/'Napisy_PL.srt').read_text('utf-8').count('-->')==2

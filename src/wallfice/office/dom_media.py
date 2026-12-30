@@ -366,9 +366,13 @@ def join(sources,out,cancel,progress,dimensions=(1280,720),lengths=None):
             for packet in stream.encode():dst.mux(packet)
 
 def voice_filters(graph):
-    return [graph.add('highpass','f=70'),graph.add('afftdn','nr=14:nf=-38:tn=1'),
-            graph.add('acompressor','threshold=0.1:ratio=3:attack=10:release=180:makeup=1.6'),
-            graph.add('dynaudnorm','f=120:g=5:p=0.88:m=4:r=0.17:b=1')]
+    # Keep a fixed noise floor. Tracking it through the leveler previously
+    # raised background hiss in pauses. A soft gate preserves quiet endings.
+    return [graph.add('highpass','f=85'),graph.add('highpass','f=85'),
+            graph.add('afftdn','nr=17:nf=-38:tn=0'),
+            graph.add('agate','threshold=0.009:ratio=1.7:range=0.13:attack=4:release=190'),
+            graph.add('acompressor','threshold=0.1:ratio=3:attack=10:release=180:makeup=1.45'),
+            graph.add('dynaudnorm','f=180:g=7:p=0.86:m=6:r=0.15:b=1:t=0.003')]
 
 def clean_audio(source,out,mode,cancel,progress):
     import av,wave
