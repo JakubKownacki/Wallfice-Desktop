@@ -8,7 +8,13 @@ jobs:
   profile:
     if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner
     runs-on: windows-2022
-    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        choice: [keep, erase]
+    env:
+      PROFILE_CHOICE: ${{ matrix.choice }}
+    timeout-minutes: 8
     steps:
       - name: Test both profile choices on a disposable Windows VM
         shell: powershell
@@ -48,7 +54,7 @@ jobs:
                   if ($app.Name -notin 'Un','Odinstaluj' -or $app.MainWindowTitle -notlike '*Wallfice*') {continue}
                   $b=[DialogTest]::GetDlgItem($hwnd,1)
                   if ($b.ToInt64() -and [DialogTest]::IsWindowEnabled($b)) {
-                    Write-Host "Wallfice uninstaller:" $app.MainWindowTitle
+                    Write-Host "Wallfice uninstaller:" $app.MainWindowTitle $app.Id
                     if (![DialogTest]::PostMessage($b,245,0,0)) {throw 'Button not available'}
                     return
                   }
@@ -84,10 +90,12 @@ jobs:
           }
           $keep='Zachowaj dane'
           $erase='Usu'+[char]0x0144+' dane'
-          foreach ($choice in @($keep,$erase)) {
+          $expected=$keep
+          if ($env:PROFILE_CHOICE -eq 'erase') { $expected=$erase }
+          foreach ($choice in @($expected)) {
             $p=Start-Process $exe -Wait -PassThru -ArgumentList '/S'
             if ($p.ExitCode -ne 0) {throw 'Installation failed'}
-            if ($choice -eq $keep) {
+            if (!(Test-Path $data)) {
               & "$root\runtime\python.exe" -I -B -c "from wallfice.storage.workspace import Workspace,default_home; w=Workspace(default_home()); w.new_project('QA'); w.db.close()"
               if ($LASTEXITCODE -ne 0) {throw 'Cannot create disposable profile'}
               $initial = (Get-FileHash $db).Hash
