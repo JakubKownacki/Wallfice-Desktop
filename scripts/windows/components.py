@@ -30,7 +30,7 @@ def download(meta, dest):
         raise ValueError("Nieznany dostawca")
     for attempt in range(3):
         try:
-            headers = {'User-Agent':'Wallfice-Setup/3.0.0', 'Accept-Encoding':'identity'}
+            headers = {'User-Agent':'Wallfice-Setup/1.2.2', 'Accept-Encoding':'identity'}
             offset = dest.stat().st_size if attempt and dest.is_file() else 0
             if 0 < offset < meta['size']:
                 headers['Range'] = f'bytes={offset}-'
@@ -74,7 +74,41 @@ def target(root, rel):
         raise ValueError('Docelowy plik musi byc nowy: ' + rel)
     return path
 
-def assemble(root, cache=None):
+def verified_copy(previous, relative, dest, size, digest):
+    """Reuse only named components. Verify the actual new bytes, never trust the old manifest."""
+    if previous is None:
+        return False
+    try:
+        src=previous/relative
+        if not src.is_file() or src.stat().st_size != size or not src.resolve().is_relative_to(previous):
+            return False
+        with src.open('rb') as incoming, dest.open('xb') as outgoing:
+            shutil.copyfileobj(incoming,outgoing,1024*1024)
+        check(dest,size,digest)
+        return True
+    except FileExistsError:
+        raise
+    except (OSError,ValueError):
+        dest.unlink(missing_ok=True)
+        return False
+
+
+def reuse_package(previous,root,files):
+    if previous is None or not files:
+        return False
+    written=[]
+    for relative,_,size,digest in files:
+        out=target(root,relative)
+        out.parent.mkdir(parents=True,exist_ok=True)
+        if not verified_copy(previous,relative,out,size,digest):
+            for file in written:
+                file.unlink()
+            return False
+        written.append(out)
+    return True
+
+
+def assemble(root, cache=None, previous=None):
     """No executable is launched by this function. cache is for the offline build test."""
     sources=json.loads((root/'components.json').read_text('utf8'))
     need = sum(f[2] for item in sources.values() for f in item['files'])
@@ -83,6 +117,9 @@ def assemble(root, cache=None):
     with TemporaryDirectory(dir=root) as tmp:
         for i,(name,meta) in enumerate(sources.items(),1):
             print(f'[{i}/{len(sources)}] {meta["project"]}',flush=True)
+            if reuse_package(previous,root,meta['files']):
+                print("Uzyto sprawdzonej kopii lokalnej.",flush=True)
+                continue
             data = Path(tmp)/'source'
             if cache is None:
                 download(meta,data)
@@ -109,13 +146,16 @@ MODEL_META = {
 }
 
 
-def install_model(root):
+def install_model(root, previous=None):
     """Only invoked after the explicit online installation choice."""
     folder = root / "models"
     folder.mkdir()
     dest = folder / MODEL
     if shutil.disk_usage(root).free < MODEL_META["size"] + (64 << 20):
         raise OSError("Brak miejsca na lokalny model.")
+    if verified_copy(previous,Path('models')/MODEL,dest,MODEL_META["size"],MODEL_META["sha256"]):
+        print("Qwen3 — uzyto sprawdzonej kopii lokalnej.",flush=True)
+        return
     print("Qwen3 — pobieranie i sprawdzanie 2,50 GB", flush=True)
     with TemporaryDirectory(dir=folder) as temp:
         part = Path(temp) / "model.part"
@@ -125,14 +165,40 @@ def install_model(root):
     print("Model Qwen3 gotowy.", flush=True)
 
 
+def verify_bundled(root,previous):
+    """The compact standalone release never calls the downloader."""
+    packages=json.loads((root/'components.json').read_text('utf8'))
+    if not packages:raise ValueError("Brak listy pakietow")
+    for package in packages.values():
+        for name,_,size,digest in package['files']:
+            path=(root/name).resolve()
+            if not path.is_relative_to(root):raise ValueError("Niepoprawna sciezka pakietu")
+            check(path,size,digest)
+    if previous and (previous/'models'/MODEL).exists():
+        (root/'models').mkdir(exist_ok=True)
+        if not verified_copy(previous,Path('models')/MODEL,root/'models'/MODEL,MODEL_META["size"],MODEL_META["sha256"]):
+            raise ValueError("Nie mozna zachowac poprzedniego modelu. Sprawdz wolne miejsce i plik Qwen.")
+    print("Zestaw offline zweryfikowany.",flush=True)
+
+
 if __name__ == '__main__':
     try:
         root = Path(__file__).resolve().parent
-        if sys.argv[1:] not in ([], ["--with-model"]):
+        args = sys.argv[1:]
+        previous = None
+        if len(args)>=2 and args[0]=="--previous":
+            candidate=Path(args[1]).resolve()
+            if candidate.parent==root.parent and candidate!=root and (candidate/"Wallfice.exe").is_file():
+                previous=candidate
+            args=args[2:]
+        if args == ["--bundled"]:
+            verify_bundled(root,previous)
+            sys.exit(0)
+        if args not in ([], ["--with-model"]):
             raise ValueError("Nieznany wariant instalacji.")
-        assemble(root)
-        if sys.argv[1:]:
-            install_model(root)
+        assemble(root,previous=previous)
+        if args:
+            install_model(root,previous)
     except Exception as exc:
         # Keep network addresses, redirect tokens and user paths out of public test logs.
         print('Blad instalacji:',type(exc).__name__,flush=True)

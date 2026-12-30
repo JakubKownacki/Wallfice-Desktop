@@ -55,6 +55,18 @@ def guarded(parent,func):
 def btn(title,fn,art='',role=''):
     w=HoverButton(title);w.setCursor(Qt.PointingHandCursor)
     w.setProperty('role',role);w.clicked.connect(guarded(w,fn))
+    tips={'Zapisz ZIP':'Zapisz wszystkie pliki strony w jednym archiwum.',
+          'Zrób z AI':'Utwórz projekt na podstawie wpisanego opisu.',
+          'Zapisz':'Zapisz zmiany   ·   Ctrl+S','Otwórz':'Wybierz istniejący plik',
+          'Pełny widok':'Otwórz podgląd strony w przeglądarce   ·   F5',
+          'Telefon':'Sprawdź układ strony na wąskim ekranie',
+          'Inny układ':'Zmień kompozycję, zachowując tekst i zdjęcia',
+          'Edytuj kod':'Otwórz pliki HTML, CSS i JavaScript',
+          'Zmień':'Zastosuj polecenie do obecnej strony. Możesz cofnąć zmianę.',
+          'Galeria':'Dodaj galerię ze zdjęć dostępnych w projekcie',
+          'Na telefon':'Zwiększ przyciski i dopasuj układ do telefonu',
+          'Uprość':'Ukryj dodatkowe sekcje i ogranicz ozdobniki'}
+    if title in tips:w.setToolTip(tips[title])
     if art:
         from .design.theme import mark
         mark(w,art);w.setIconSize(QSize(18,18))
@@ -113,6 +125,8 @@ def save(parent,title,ext,raw):
         if p.suffix.lower()!=ext:p=Path(str(p)+ext)
         if p.exists():raise ValueError("Wybierz nową nazwę, żeby zachować istniejący plik.")
         quick.write_new(p,raw)
+        from .saved_notice import show
+        show(parent,p)
         return p
 
 def pixmap(im):

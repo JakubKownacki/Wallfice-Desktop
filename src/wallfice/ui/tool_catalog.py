@@ -4,7 +4,7 @@ The catalog presents applets and editor families. Individual editing commands
 stay in their editors; opening a tool never grants AI permission to run it.
 """
 import json
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt,QEvent
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,
     QComboBox,QLineEdit,QScrollArea,QSizePolicy)
 from .dom_widgets import label,btn,guarded
@@ -125,7 +125,7 @@ class ToolCard(motion.HoverButton):
         self.setAccessibleDescription(self.guide+" · "+requirements(key))
         self.setCursor(Qt.PointingHandCursor)
         self.setIconSize(QSize(23,23))
-        self.setMinimumHeight(64)
+        self.setMinimumHeight(68)
         self.tone = icons.GROUP_COLOURS[group % len(icons.GROUP_COLOURS)]
         self.art = art
         self.setIcon(glyph(art, icons.INK))
@@ -136,7 +136,7 @@ class ToolCard(motion.HoverButton):
         self.star.setCheckable(True)
         self.star.setFixedSize(30, 30)
         self.star.setCursor(Qt.PointingHandCursor)
-        self.star.setFocusPolicy(Qt.ClickFocus)
+        self.star.setFocusPolicy(Qt.StrongFocus)
         self.set_favorite(False)
 
     def set_favorite(self, active):
@@ -173,7 +173,7 @@ class ToolCard(motion.HoverButton):
         painter.translate(31, y - 2*self.lift())
         painter.rotate(-6*self.lift())
         painter.setBrush(QColor(c.rail if c == theme.HIGH else self.tone))
-        painter.drawRoundedRect(QRect(-19,-19,38,38),12,12)
+        painter.drawRoundedRect(QRect(-19,-19,38,38),9,9)
         icon = glyph(self.art,c.accent) if c == theme.HIGH else self.icon()
         icon.paint(painter,QRect(-11,-11,22,22))
         painter.restore()
@@ -181,12 +181,16 @@ class ToolCard(motion.HoverButton):
         font=self.font()
         for title,txt in ((True,self.text()),(False,self.guide)):
             font.setBold(title)
+            font.setPixelSize(max(font.pixelSize(),14 if title else 13))
             painter.setFont(font)
             m=painter.fontMetrics()
             painter.setPen(QColor(c.ink if title else c.muted))
             box=QRect(61,y-2-m.height() if title else y+2,width,m.height())
             painter.drawText(box,Qt.AlignLeft | Qt.AlignVCenter,m.elidedText(txt,Qt.ElideRight,width))
         painter.end()
+
+
+ESSENTIALS = frozenset(('open','docx','sheet','slides','cv','pdf','scan','captions'))
 
 
 class Catalog(QWidget):
@@ -213,10 +217,14 @@ class Catalog(QWidget):
         for title,_ in self.groups:self.category.addItem(title)
         if self.store is not None:
             self.category.addItems(['Ulubione','Ostatnio używane'])
+        self.simple_index = self.category.count()
+        self.category.addItem('Na początek')
+        self.switch = btn('Pokaż wszystkie', self.toggle_simple)
+        head.insertWidget(1, self.switch)
         filters.addWidget(self.search,1);filters.addWidget(self.category);root.addLayout(filters)
         self.scroll=QScrollArea();self.scroll.setWidgetResizable(True)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.scroll.setMinimumHeight(300);self.scroll.setMaximumHeight(16777215)
+        self.scroll.setMinimumHeight(48);self.scroll.setMaximumHeight(16777215)
         self.scroll.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding)
         content=QWidget();self.scroll.setWidget(content)
         content.setObjectName('surface');body=QVBoxLayout(content);body.setContentsMargins(6,5,6,6);body.setSpacing(9)
@@ -246,6 +254,7 @@ class Catalog(QWidget):
         root.addWidget(self.empty)
         self.info=label('Gwiazdka dodaje do ulubionych. Prawym przyciskiem myszy przypiszesz skrót na pulpicie.','mini',True)
         root.addWidget(self.info)
+        self.info.setAccessibleName('Opis wybranego narzędzia')
         from PySide6.QtGui import QShortcut
         QShortcut("Ctrl+F",self,activated=self.focus,context=Qt.WidgetWithChildrenShortcut)
         self.search.textChanged.connect(self.refresh)
@@ -253,12 +262,15 @@ class Catalog(QWidget):
         self.search.returnPressed.connect(self.activate_first)
         self.refresh()
     def eventFilter(self,obj,event):
-        from PySide6.QtCore import QEvent
-        if event.type() == QEvent.KeyPress and event.key() == Qt.Key_D and event.modifiers() == Qt.ControlModifier:
+        kind=event.type()
+        if kind == QEvent.KeyPress and event.key() == Qt.Key_D and event.modifiers() == Qt.ControlModifier:
             if not event.isAutoRepeat():
                 self.toggle_favorite(obj.objectName()[8:])
             return True
-        if event.type() in (QEvent.Enter,QEvent.FocusIn) and hasattr(self,'info'):
+        # A mouse press must not move its own target before the matching release.
+        if kind==QEvent.FocusIn and event.reason()!=Qt.MouseFocusReason:
+            self.scroll.ensureWidgetVisible(obj,2,2)
+        if kind in (QEvent.Enter,QEvent.FocusIn) and hasattr(self,'info'):
             k=obj.objectName()[8:]
             if k in self.buttons:self.info.setText(GUIDES[k]+'   ·   '+requirements(k))
         return False
@@ -305,18 +317,29 @@ class Catalog(QWidget):
         if columns!=self.columns:
             self.columns=columns
             self.refresh()
+    def toggle_simple(self):
+        self.search.clear()
+        self.category.setCurrentIndex(0 if self.category.currentIndex() == self.simple_index else self.simple_index)
+        self.focus()
+
     def refresh(self,*_):
         from .launchpad import ALL,tool_results
         query=self.search.text();category=self.category.currentIndex()
-        special=None
+        simple = category == self.simple_index
+        self.switch.setText('Pokaż wszystkie' if simple else 'Na początek')
+        self.search.setPlaceholderText('Szukaj we wszystkich narzędziach…' if simple else 'Szukaj: MP3, OCR, umowy, poczta…')
+        if simple:
+            category = 0
+        from .personalize import starter
+        special = starter(self.store, ESSENTIALS) if simple and not query.strip() else None
         if category>len(self.groups):
             special=read_list(self.store,0,'favorite3' if category==len(self.groups)+1 else 'local_actions')
-        state=(query,category,self.columns,tuple(special or ()))
+        pins = set(read_list(self.store, 0, "favorite3")) if self.store is not None else set()
+        state=(query,category,self.columns,frozenset(special or ()),frozenset(pins),simple)
         if getattr(self,'last_filter',None)==state:
             return
         self.last_filter=state
         self.visible_keys=[]
-        pins = set(read_list(self.store, 0, "favorite3")) if self.store is not None else set()
         candidates = [k for i, (_, keys) in enumerate(self.groups, 1)
                       if not category or special is not None or category == i
                       for k in keys if special is None or k in special]

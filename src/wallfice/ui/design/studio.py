@@ -23,7 +23,7 @@ def compact(e, layout, kind):
     area.setFrameShape(QFrame.NoFrame)
     area.setWidgetResizable(True)
     area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-    area.setFixedHeight(52)
+    area.setFixedHeight(43)
     inner = QWidget()
     inner.setObjectName("studioInner")
     area.setWidget(inner)
@@ -38,6 +38,10 @@ def compact(e, layout, kind):
     def action(name, icon, callback):
         button = HoverButton(name)
         button.setAutoDefault(False)
+        button.setToolTip({"Pogrubienie":"Pogrubienie  ·  Ctrl+B","Kursywa":"Kursywa  ·  Ctrl+I",
+                           "Podkreślenie":"Podkreślenie  ·  Ctrl+U","Suma":"Wstaw sumę zaznaczonych liczb",
+                           "Średnia":"Oblicz średnią zaznaczonych liczb","Obraz":"Wstaw obraz z pliku",
+                           "Tabela":"Wstaw tabelę","Wypełnienie":"Zmień tło komórek"}.get(name,name))
         mark(button,icon)
         button.setIconSize(QSize(18, 18))
         button.clicked.connect(lambda: callback())
@@ -63,6 +67,7 @@ def compact(e, layout, kind):
     more.setObjectName("moreTools")
     more.setAutoDefault(False)
     more.setCheckable(True)
+    more.setToolTip("Pokaż lub zwiń pełny pasek narzędzi")
     row.addWidget(more)
 
     categories = Categories(strip, more)
@@ -70,7 +75,7 @@ def compact(e, layout, kind):
     navigation.setFrameShape(QFrame.NoFrame)
     navigation.setWidgetResizable(True)
     navigation.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-    navigation.setFixedHeight(52)
+    navigation.setFixedHeight(45)
     navigation.setWidget(categories)
     navigation.hide()
     row.insertWidget(1, navigation, 1)

@@ -147,7 +147,12 @@ class Desk(QDialog):
         ]:
             w = QWidget()
             lay = QVBoxLayout(w)
-            self.tabs.addTab(w, title)
+            from PySide6.QtWidgets import QScrollArea
+            area = QScrollArea()
+            area.setWidgetResizable(True)
+            area.setWidget(w)
+            area.setAccessibleName(title)
+            self.tabs.addTab(area, title)
             fn(lay)
         self.tabs.setCurrentIndex(start)
         line(layout, btn("Zamknij", self.accept))
@@ -482,26 +487,6 @@ class Desk(QDialog):
             btn("Sprawdź przed wysłaniem", self.inspect),
         )
 
-        demo = self.store.db.execute(
-            "SELECT value FROM office_prefs WHERE name='demo09'"
-        ).fetchone()
-        if demo and str(self.p) == demo[0]:
-
-            def sample():
-                path = (
-                    Path(__file__).resolve().parents[3]
-                    / "examples"
-                    / "Kontrola-wysylki"
-                    / "LT-4-oferta-pierwotna.pdf"
-                )
-                self.text.setPlainText(
-                    "Potwierdzam cenę 110 zł netto miesięcznie. W załączeniu oferta LT-4."
-                )
-                self.attachments.clear()
-                item_in(self.attachments, path.name, str(path))
-                self.inspect()
-
-            layout.addWidget(btn("Sprawdź przykładową ofertę LT-4", sample))
 
     def add_files(self):
         paths, _ = QFileDialog.getOpenFileNames(self, "Załączniki do porównania")
@@ -512,7 +497,7 @@ class Desk(QDialog):
         c = self.case.currentData()
         if not c:
             self.findings.setPlainText(
-                "Najpierw utwórz sprawę lub otwórz przykład LT-4."
+                "Najpierw utwórz sprawę."
             )
             return
         paths = [

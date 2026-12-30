@@ -1,21 +1,18 @@
-# Wallfice 1.0 · Pomoc · Windows x64
+# Wallfice 1.2.2 · Pomoc · Windows x64
+
+Twoje biuro i Studio WWW
+
+Wybierz rodzaj pliku w sekcji **Utwórz nowy**. Do otwarcia istniejącego pliku użyj **Ctrl+O**. Odczyt można przerwać przyciskiem **Anuluj**.
 
 [Katalog narzędzi](Funkcje.md) · [Praca z plikami](Praca-z-plikami.md) · [Poczta](Poczta.md) · [Instalacja offline](USB.md)
 
 ## Pierwsze kroki
 
-Otwórz dokument przez **Ctrl+O** lub przeciągnij go na pulpit Wallfice. Aby zacząć od wzoru, wybierz **Utwórz nowy → Szablony**. Wyszukaj typ pliku, obejrzyj podgląd i uzupełnij dane. Przed udostępnieniem usuń przykładową treść.
-
-**Instalator nie ma podpisu cyfrowego.** Pozostaw włączoną ochronę systemu. Przed aktualizacją zrób kopię profilu i dokumentów. Nie potwierdzono jeszcze działania na standardowych komputerach z Windows 10 i 11 x64.
+Pliki z komputera otwierają się w projekcie. Wallfice zapisuje lokalny szkic. Wrócisz do niego przez **Ostatnie**. **Ctrl+S** zapisuje plik na dysku, a **F12** pozwala wybrać inne miejsce lub nazwę. Przy zmianie pliku w innym programie sprawdź wersję przed zapisem.
 
 ## Jedno polecenie
 
-Naciśnij **Ctrl+K**, wpisz zadanie i naciśnij **Enter**. Przy poleceniu dotyczącym pliku dołącz materiał. Niektóre narzędzia otworzą edytor, w którym wybierzesz zakres zmian lub miejsce zapisu.
-
-- **Zrób mi 10 fiszek** otwiera naukę z dokumentu lub notatek.
-- **Otwórz kosztorys w nowym oknie** przenosi otwartą kartę do osobnego okna.
-- **Zrób kopię zapasową projektów** pozwala wybrać miejsce zapisu.
-- **AI: narzędzia** pokazuje pełny katalog poleceń.
+Naciśnij **Ctrl+K**, wpisz zadanie i wybierz **Zrób z AI**. Generowanie tekstu na dowolny temat wymaga lokalnego modelu. Pliki, notatki i podstawowa edycja działają bez niego.
 
 ## Fiszki i powtórki
 
@@ -51,15 +48,17 @@ W **Plikach** sprawdź szkice i ostatnie dokumenty. Autozapis szkicu nie zastęp
 
 ### Prezentacja
 
-Podaj temat i odbiorców. Liczba slajdów z AI obejmuje okładkę. Po wybraniu **Zrób z AI** sprawdź fakty i zaznacz pola do wstawienia. Możesz też wkleić tytuł w pierwszym wierszu, poniżej podać po jednej notatce na slajd i wybrać **Ułóż slajdy z notatek**. Ta opcja nie potrzebuje modelu. W zakładce **Slajdy** dodasz i przestawisz slajdy, osobno wpisując nagłówek i treść. Zapisz plik PPTX lub projekt do dalszej pracy.
+Kliknij **Prezentacja** i od razu wpisz tytuł. Dwuklik w tekst przełącza na edycję w slajdzie. Kliknij obok lub naciśnij **Ctrl+Enter**, aby zakończyć. **Esc** anuluje wpis. **Ctrl+M** dodaje slajd, a **F5** uruchamia pokaz.
+
+Wybierz **Zrób z AI**, jeśli chcesz przygotować treść na zadany temat. Możesz też wkleić notatki i wybrać **Ułóż slajdy z notatek**. W pierwszym wierszu umieść tytuł. Każdy kolejny wiersz tworzy slajd.
 
 ### CV
 
-Opisz doświadczenie własnymi słowami lub wybierz wzór. W zakładce **Dane** uzupełnij imię, nazwisko i kontakt. W **Karierze** dodaj stanowiska i szkoły. Sprawdź daty, treść i podgląd każdej strony, a następnie użyj **Zapisz PDF**. Przycisk **Pomysł i AI** pozwala wrócić do opisu z zachowaniem zmian.
+Opisz doświadczenie własnymi słowami. W zakładce **Dane** uzupełnij imię, nazwisko i kontakt. W **Karierze** dodaj stanowiska i szkoły. Sprawdź daty, treść i podgląd każdej strony, a następnie użyj **Zapisz PDF**. Przycisk **Pomysł i AI** pozwala wrócić do opisu z zachowaniem zmian.
 
 ### Studio WWW
 
-Wpisz jedno zdanie, np. „Stwórz stronę sprzedażową pierników w ciasteczkowym stylu”, i wybierz **Zrób z AI**. Możesz też wpisać to polecenie po **Ctrl+K**. Pierwszą wersję zobaczysz od razu. Jeśli masz już lokalny model Qwen, dopracuje projekt w tle. Możesz przerwać jego pracę. Rozpoczęcie edycji chroni Twoje poprawki przed zastąpieniem.
+Wpisz opis strony i wybierz **Zrób z AI**.
 
 Układ, kolory i ilustracje powstają na komputerze. Studio dopasowuje zdjęcia z lokalnego zestawu ilustracji wygenerowanych przez AI. Gdy nie znajdzie pasującego zdjęcia, tworzy grafikę abstrakcyjną. W zakładce **Układ** możesz dodać własne zdjęcia. Przed publikacją zweryfikuj przykładową ofertę, zdjęcia, dane kontaktowe i ceny.
 
@@ -115,8 +114,18 @@ W **Odzyskaj pliki** wybierz problem z otwieraniem dokumentu i **Odbuduj kopię*
 
 ## Instalacja i aktualizacja
 
-Instalator internetowy pobiera składniki. Jeśli chcesz pominąć lokalny model Qwen, odznacz go przed wybraniem **Instaluj**. Wersję przenośną rozpakuj w całości do nowego folderu i uruchom **Wallfice.exe**.
+Instalacja działa bez internetu. Wersję przenośną rozpakuj w całości do nowego folderu i uruchom Wallfice.exe. Opcjonalny model Qwen (2,50 GB) trzeba pobrać oddzielnie albo wskazać jego plik na dysku.
 
 Na komputer bez internetu przenieś [kompletny zestaw USB](USB.md). Przed aktualizacją zamknij wszystkie okna Wallfice. Zachowaj kopię projektów oraz źródłowych dokumentów na innym dysku.
 
 [Składniki i licencje](Zaleznosci.md)
+
+
+
+## Usuwanie danych
+
+Wybierz **Ustawienia → Prywatność → Usuń dane**. Po potwierdzeniu program zamknie się i usunie lokalne projekty, szkice, historię, ustawienia, zapisane dane logowania, kopie wczytanych plików oraz modele pobrane do profilu. Obejmuje to także profile przywrócone z kopii. Operacji nie można cofnąć. Przed potwierdzeniem zapisz ważne pliki poza folderem danych.
+
+Przy zwykłym odinstalowaniu możesz wybrać **Zachowaj dane** lub **Usuń dane**. Aktualizacja i ciche odinstalowanie zachowują profil. Oba warianty programu korzystają z tego samego profilu użytkownika. Jeśli używasz innego folderu przez WALLFICE_HOME, sprawdź jego zawartość samodzielnie. Program nie usuwa automatycznie niestandardowego katalogu.
+
+Dokumenty, archiwa i kopie zapasowe poza folderem danych pozostają na dysku. Usuwanie dotyczy danych aplikacji na tym koncie Windows. Nie jest to bezpieczne nadpisywanie nośnika ani usuwanie danych z usług zewnętrznych.

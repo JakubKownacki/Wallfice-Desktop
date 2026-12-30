@@ -159,7 +159,10 @@ class Upgrade26(TestCase):
         server=studio.Scanner("127.0.0.1")
         try:
             def upload(key):
-                c=http.client.HTTPConnection(server.host,timeout=3)
+                import ssl
+                self.assertTrue(server.url.startswith("https://"))
+                context = ssl.create_default_context(cadata=server.server.public_certificate)
+                c=http.client.HTTPSConnection(server.host,timeout=3,context=context)
                 c.request("POST","/page",buf.getvalue(),{"Authorization":"Bearer "+key})
                 response=c.getresponse()
                 response.read()

@@ -103,8 +103,7 @@ class Everyday(unittest.TestCase):
         return s
 
     def post(self,s,data=b'abc',name='abc.txt',auth=True):
-        ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-        ctx.check_hostname=False;ctx.verify_mode=ssl.CERT_NONE
+        ctx=ssl.create_default_context(cadata=s.public_certificate)
         c=http.client.HTTPSConnection('127.0.0.1',s.server.server_port,context=ctx,timeout=3)
         try:
             c.connect()

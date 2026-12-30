@@ -6,9 +6,6 @@ import json
 import re
 from pathlib import Path
 
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
-from openpyxl.utils import get_column_letter
 from wallfice.domain.language import fold
 from wallfice.office.catalog import ACTIVE
 from wallfice.office.memory import tokens
@@ -250,6 +247,7 @@ def is_estimate(book):
 
 def summary_updates(book):
     """Add missing groups without replacing notes or user-authored summary formulas."""
+    from openpyxl.utils import get_column_letter
     from .book import BLANK
     from .formula import CalcError
 
@@ -318,6 +316,9 @@ def summary_updates(book):
 
 
 def make_estimate(rows, *, opening_category=None, title=None, instruction=None):
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
     book = Workbook()
     summary = book.active
     summary.title = 'Podsumowanie'

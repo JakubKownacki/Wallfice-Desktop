@@ -13,11 +13,6 @@ from tempfile import NamedTemporaryFile
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from lxml import etree as xml
-from openpyxl import Workbook
-from openpyxl.formula.translate import Translator
-from openpyxl.styles.numbers import BUILTIN_FORMATS, is_date_format
-from openpyxl.utils.cell import coordinate_to_tuple, get_column_letter, range_boundaries
-from openpyxl.utils.datetime import from_excel, to_excel, CALENDAR_MAC_1904, CALENDAR_WINDOWS_1900
 from .formula import Calculator, CalcError, Unsupported
 
 NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
@@ -41,9 +36,13 @@ def serialize(node):
 
 
 def valid_addr(addr):
-    if not re.fullmatch('[A-Z]{1,3}[1-9][0-9]{0,6}', addr):
+    if not isinstance(addr,str) or not re.fullmatch('[A-Z]{1,3}[1-9][0-9]{0,6}', addr):
         raise ValueError('Podaj adres komórki, np. C5.')
-    r, c = coordinate_to_tuple(addr)
+    if addr[1].isdigit():
+        r,c=int(addr[1:]),ord(addr[0])-64
+    else:
+        from openpyxl.utils.cell import coordinate_to_tuple
+        r,c=coordinate_to_tuple(addr)
     if r > 1048576 or c > 16384:
         raise ValueError('Adres poza zakresem XLSX.')
     return (r, c)
@@ -61,6 +60,8 @@ DATE_INPUT=re.compile(r'(?:(\d{1,2})\.(\d{1,2})\.(\d{4})|(\d{4})-(\d{2})-(\d{2})
 
 def entry(book,sheet,addr,text,styles):
     """Infer a native format only for direct entry into unformatted cells."""
+    from openpyxl.styles.numbers import is_date_format
+    from openpyxl.utils.datetime import to_excel
     text='' if text is None else str(text)
     fmt=book.formats.get(book.sheets[sheet].styles.get(addr,0),'General')
     if fmt=='@' and text and not text.startswith("'"):
@@ -114,6 +115,7 @@ def user_value(text):
 
 
 def blank_bytes():
+    from openpyxl import Workbook
     buf = BytesIO()
     book = Workbook()
     book.active.title = 'Arkusz 1'
@@ -153,6 +155,7 @@ class GridSheet:
 
 class Book:
     def __init__(self, data, *, pending_state=False):
+        from openpyxl.utils.datetime import CALENDAR_WINDOWS_1900
         if len(data) > LIMIT:
             raise ValueError('Limit edytora wynosi 64 MB na plik XLSX.')
         self.data = data
@@ -172,6 +175,10 @@ class Book:
             self.sync_estimate()
 
     def _load(self):
+        from openpyxl.formula.translate import Translator
+        from openpyxl.styles.numbers import BUILTIN_FORMATS
+        from openpyxl.utils.cell import range_boundaries
+        from openpyxl.utils.datetime import CALENDAR_MAC_1904
         with ZipFile(BytesIO(self.data)) as z:
             if sum((x.file_size for x in z.infolist())) > 200 * 1024 * 1024:
                 raise ValueError('Skoroszyt przekracza 200 MB po rozpakowaniu.')
@@ -338,6 +345,8 @@ class Book:
     def richtext(node):
         if node is None:
             return ''
+        if len(node)==1 and node[0].tag==tag('t'):
+            return node[0].text or ''
         return ''.join((x.text or '' for x in node.xpath('./s:t | ./s:r/s:t', namespaces={'s': NS})))
 
     def sheet_named(self, name):
@@ -355,6 +364,8 @@ class Book:
         return self.appearances[index] if 0 <= index < len(self.appearances) else {}
 
     def display(self, sheet, addr):
+        from openpyxl.styles.numbers import is_date_format
+        from openpyxl.utils.datetime import from_excel
         try:
             v = self.value(sheet, addr)
         except Unsupported:
@@ -409,6 +420,8 @@ class Book:
         return delta
 
     def set_cells(self, changes):
+        from openpyxl.styles.numbers import is_date_format
+        from openpyxl.utils.datetime import to_excel
         delta = []
         for (sheet, addr), v in changes.items():
             fmt=self.formats.get(self.sheets[sheet].styles.get(addr,0),"")
@@ -527,6 +540,7 @@ class Book:
 
     def _chart_cache(self,raw):
         """Refresh only complete local one-dimensional series. Preserve complex charts."""
+        from openpyxl.utils.cell import get_column_letter, range_boundaries
         ns="{http://schemas.openxmlformats.org/drawingml/2006/chart}"
         root=parse(raw)
         updates=False
@@ -557,6 +571,7 @@ class Book:
         return serialize(root) if updates else raw
 
     def _write(self, temp, view_state=None):
+        from openpyxl.utils.cell import get_column_letter, range_boundaries
         with ZipFile(BytesIO(self.data)) as src, ZipFile(temp, 'w', ZIP_DEFLATED) as out:
             wb = parse(src.read('xl/workbook.xml'))
             rels = parse(src.read('xl/_rels/workbook.xml.rels'))
@@ -651,7 +666,15 @@ class Book:
                             grid.insert(i, row)
                         dimension = root.find(tag('dimension'))
                         if dimension is not None:
-                            dimension.set('ref', f'A1:{get_column_letter(tab.last_col)}{tab.last_row}')
+                            # Keep styled/merged ranges outside the last populated cell.
+                            end_col, end_row = tab.last_col, tab.last_row
+                            try:
+                                _, _, right, bottom = range_boundaries(dimension.get('ref', ''))
+                                end_col = max(end_col, right or 1)
+                                end_row = max(end_row, bottom or 1)
+                            except ValueError:
+                                pass
+                            dimension.set('ref', f'A1:{get_column_letter(end_col)}{end_row}')
                     modified[target] = serialize(root)
             if self.new_sheets:
                 modified['xl/_rels/workbook.xml.rels'] = serialize(rels)
@@ -659,7 +682,12 @@ class Book:
             if changes:
                 calc = wb.find(tag('calcPr'))
                 if calc is None:
-                    calc = xml.SubElement(wb, tag('calcPr'))
+                    # ECMA-376 puts calcPr before pivot caches and workbook extensions.
+                    calc = xml.Element(tag('calcPr'))
+                    after = {tag(t) for t in ('oleSize','customWorkbookViews','pivotCaches',
+                             'smartTagPr','smartTagTypes','webPublishing','fileRecoveryPr',
+                             'webPublishObjects','extLst')}
+                    wb.insert(next((i for i, el in enumerate(wb) if el.tag in after),len(wb)),calc)
                 calc.set('fullCalcOnLoad', '1')
                 calc.set('forceFullCalc', '1')
                 # Excel rebuilds the calculation chain when formulas are inserted or removed.

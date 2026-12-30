@@ -33,7 +33,7 @@ GUIDE={'#DIV/0!':'Sprawdź, czy dzielnik jest pusty lub równy zero.','#CYCLE!':
 
 def preview(book,name,addr,expr):
     expr=expr.strip()
-    if not expr or expr=='=':raise ValueError('Wpisz działanie lub wybierz przykład.')
+    if not expr or expr=='=':raise ValueError('Wpisz działanie.')
     if not expr.startswith('='):expr='='+expr
     val=entry(book,name,addr,expr,{})
     if val[0]!='formula':raise ValueError('Komórka ma format tekstowy. Zmień go na Ogólny.')
@@ -60,11 +60,11 @@ def wizard(editor):
     dlg=QDialog(editor);dlg.setWindowTitle('Wallfice   /   Pomocnik formuł');dlg.resize(780,490)
     dlg.setStyleSheet(STYLE);box=QVBoxLayout(dlg)
     box.addWidget(label(f'Formuła dla {name}   ·   {addr}','title'))
-    query=edit('Znajdź działanie, np. rabat, średnia, suma')
+    query=edit('Znajdź działanie')
     box.addWidget(query)
     choices=QListWidget();choices.setMaximumWidth(260);detail=QPlainTextEdit();detail.setReadOnly(True)
     box.addLayout(row((choices,4),(detail,6)),1)
-    inp=edit('Np. E4*B2');box.addWidget(inp)
+    inp=edit('Wpisz formułę');box.addWidget(inp)
     val=entry_text(editor.book,name,addr)
     result=label('','accent',True);box.addWidget(result)
     info=label('Wpisz wzór z = lub bez. Poza pomocnikiem zacznij formułę od =.','mini',True);box.addWidget(info)

@@ -6,9 +6,12 @@ def digest(f):
     with open(f,'rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
 
 def verify(payload,folder):
+    if __package__:from .offline_help import verify as check_help
+    else:from offline_help import verify as check_help
     targets=[f.parent for f in folder.rglob("start.py") if (f.parent/"runtime/pythonw.exe").is_file()]
     assert len(targets)==1,targets
     extracted=targets[0]
+    if (payload/"docs/Poczta.md").exists():check_help(extracted)
     required={f.relative_to(payload) for f in payload.rglob("*") if f.is_file()}
     actual={f.relative_to(extracted) for f in extracted.rglob("*") if f.is_file()}
     missing=required-actual

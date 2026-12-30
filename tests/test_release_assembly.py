@@ -31,6 +31,14 @@ class Assembly(unittest.TestCase):
             self.addCleanup(change.stop)
         for name in (pkg.PKG, pkg.BASIC, "components.json", pkg.usb.MANIFEST):
             (self.files / name).write_bytes(name.encode())
+        for variant, files in pkg.EXTRA_PROOFS.items():
+            path = self.root / ("proof-" + variant)
+            path.mkdir()
+            rows = []
+            for name in files:
+                (self.files / name).write_bytes(name.encode())
+                rows.append(pkg.usb.digest(self.files / name))
+            (path / "digest.txt").write_text("\n".join(rows))
         pkg.sums(self.files)
         self.parts = [self.model.read_bytes()[i:i+3] for i in range(0, 13, 3)]
         for variant in ("Windows", "Offline", "Full-Offline"):
@@ -47,12 +55,20 @@ class Assembly(unittest.TestCase):
     def test_exact_delivery(self):
         self.assemble()
         lines = (self.files / "SHA256SUMS.txt").read_text().splitlines()
-        self.assertEqual(len(lines), 15)
+        self.assertEqual(len(lines), 19)
         for line in lines:
             checksum, name = line.split("  ")
             self.assertEqual(checksum, self.pkg.usb.digest(self.files / name))
         self.assertEqual([ (self.files / part).read_bytes() for part in self.pkg.usb.PARTS], self.parts)
         self.assertEqual((self.files / self.pkg.FULL).read_bytes(), (self.files / self.pkg.BASIC).read_bytes())
+
+    def test_substituted_wizard_installer_manifest_or_zip(self):
+        for variant, names in self.pkg.EXTRA_PROOFS.items():
+            for name in names:
+                with self.subTest(asset=name), self.assertRaisesRegex(ValueError, variant):
+                    (self.files / name).write_bytes(b"changed")
+                    self.assemble()
+                (self.files / name).write_bytes(name.encode())
 
     def test_swapped_installer(self):
         (self.files / self.pkg.PKG).write_bytes(b"changed")

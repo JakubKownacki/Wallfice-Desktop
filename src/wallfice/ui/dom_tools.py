@@ -29,6 +29,9 @@ def text_page(home):
         paths,_=QFileDialog.getOpenFileNames(w,'Odczytaj pliki')
         if paths:home.read(list(map(Path,paths)))
     def study(action):output.setPlainText(personal.study(source.toPlainText(),action))
+    def practice():
+        from .edu import open_edu
+        open_edu(home.start,source.toPlainText().strip())
     def chosen():
         text=output.toPlainText() or source.toPlainText()
         if not text.strip():raise ValueError("Brak tekstu.")
@@ -36,7 +39,8 @@ def text_page(home):
     def ask(action):
         text=source.toPlainText().strip()
         if not text:raise ValueError("Wprowadź tekst po lewej stronie.")
-        instruction={'translate':'Translate every sentence into '+language.currentText()+'. Return only the translation. Preserve dates, amounts and paragraph structure.',
+        instruction={'summary':'Streść dokument w punktach po polsku. Zachowaj terminy, kwoty i warunki. Podaj tylko fakty z materiału.',
+                     'translate':'Translate every sentence into '+language.currentText()+'. Return only the translation. Preserve dates, amounts and paragraph structure.',
                      'study':'Utwórz pytania i klucz odpowiedzi na podstawie materiału.','notes':'Napisz jasną notatkę z materiału, z najważniejszymi pojęciami.',
                      'ask':prompt.text().strip()}[action]
         if not instruction:raise ValueError("Wpisz polecenie.")
@@ -51,8 +55,16 @@ def text_page(home):
                 if not result.get("text"):raise ValueError("Brak odpowiedzi modelu.")
                 out.append(result['text'])
             return '\n\n'.join(out)
-        ai(home,'Lokalne AI',job,output.setPlainText)
-    f.addLayout(row(btn('Wczytaj / OCR',load,'Scan','go'),btn('Notatki',lambda:study("Notatki")),btn('Fiszki',lambda:study("Fiszki"),'BookOpen'),btn('Sprawdzian',lambda:study('Test')),None))
+        project=home.w.project
+        previous=output.toPlainText()
+        def deliver(result):
+            if home.w.project!=project or source.toPlainText().strip()!=text or output.toPlainText()!=previous:
+                home.status.setText("Materiał lub wynik się zmienił. Spróbuj ponownie.")
+                return
+            output.setPlainText(result)
+        ai(home,'Lokalne AI',job,deliver)
+    home.summarize=lambda:ask("summary")
+    f.addLayout(row(btn('Wczytaj / OCR',load,'Scan','go'),btn('Notatki',lambda:study("Notatki")),btn('Fiszki',lambda:study("Fiszki"),'BookOpen'),btn('Sprawdzian',lambda:study('Test')),btn('Ćwicz w Edu',practice),None))
     f.addLayout(row((source,1),(output,1)),1)
     f.addLayout(row(btn('Kopiuj wynik',lambda:QApplication.clipboard().setText(chosen()),'Copy'),btn('Zapisz DOCX',lambda:save(w,'Notatki','.docx',personal.document('Notatki',chosen()))),btn('Do archiwum',lambda:home.toarchive(chosen())),None,btn('Wyczyść',lambda:(source.clear(),output.clear()))))
     from wallfice.office.lingua import LANGS, SOURCES, multi
@@ -86,7 +98,7 @@ def text_page(home):
     home.translate_text=translate_text
     language.setEditable(True)
     f.addLayout(row((language,1),btn("Przetłumacz",lambda:ask('translate')),btn('Notatka AI',lambda:ask('notes')),btn('Test AI',lambda:ask('study'))))
-    prompt=edit("Np. wyjaśnij ten temat prostym językiem")
+    prompt=edit("Opisz zadanie")
     f.addLayout(row((prompt,1),btn("Zapytaj",lambda:ask('ask'),'MessageSquarePlus')))
     f.addWidget(label("Podstawowe fiszki i test powstają z definicji lub zdań z lukami. Tłumaczenie i przyciski AI wymagają osobnego modelu. Zweryfikuj odpowiedzi.","mini",True))
     return w
@@ -105,6 +117,7 @@ def forms_page(home):
     author=edit("Nadawca • opcjonalnie");recipient=edit("Adresat • opcjonalnie")
     body=home.form=QPlainTextEdit();body.setMinimumHeight(235)
     home.form_title=title
+    home.form_author=author;home.form_recipient=recipient
     def reload():
         if body.document().isModified() and not confirm(w,"Zastąpić treść bieżącego pisma szablonem?"):return
         t,b=FORMS[template.currentText()];title.setText(t);body.setPlainText(b)
@@ -123,12 +136,12 @@ def forms_page(home):
         reload()
     home.choose_form=choose_form
     home.form_template=template
-    reload()
+    template.setCurrentText("Notatka")
     return w
 
 def archive_page(home):
     w,lay=page();left,a=card();right,b=card();lay.addLayout(row((left,6),(right,5)))
-    title=home.atitle=edit("Tytuł, np. Słuchawki")
+    title=home.atitle=edit("Tytuł")
     kind=combo(['Paragon','Gwarancja','Umowa','Rachunek','Subskrypcja','Termin','Notatka'])
     when=QDateEdit(QDate.currentDate());when.setCalendarPopup(True);when.setDisplayFormat("dd.MM.yyyy")
     flag=QCheckBox("Przypomnij");when.setEnabled(False);flag.toggled.connect(when.setEnabled)
@@ -225,7 +238,7 @@ def cleanup_page(home):
     deep=QCheckBox("Z podfolderami")
     view=QListWidget();view.setSelectionMode(QAbstractItemView.ExtendedSelection);view.setMinimumHeight(190)
     status=label("Analiza nastąpi tylko w wybranym folderze.","mini",True)
-    term=edit('Np. znajdź dokument od szkoły z września')
+    term=edit('Szukaj w dokumentach')
     def root():
         if not selected.text():raise ValueError("Wybierz folder.")
         return organizer.check_root(home.w.store,Path(selected.text()))

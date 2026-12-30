@@ -35,7 +35,7 @@ class Workshop(QWidget):
         self.kind=combo(core.KINDS);self.kind.setMinimumWidth(316);self.kind.setCurrentIndex(kind)
         self.step=label('','accent')
         lay.addLayout(row(label('Praca z dokumentami','heading'),None,self.step,self.kind))
-        self.request=edit('Opisz cel, np. porównaj terminy płatności i zakres prac');self.request.setText(text)
+        self.request=edit('Opisz cel');self.request.setText(text)
         self.request.setMaxLength(800);lay.addWidget(self.request)
         self.stack=QStackedWidget();lay.addWidget(self.stack,1)
         self.pick_page();self.review_page()
@@ -67,7 +67,7 @@ class Workshop(QWidget):
         t.addWidget(label('Możesz przeciągnąć pliki i foldery. Zaznacz do 50 plików, razem do 150 MB. Odczyt zaczyna się po kliknięciu przycisku na dole.','mini',True))
         t.addWidget(label('Odczyt lokalny','accent'))
         t.addWidget(label('Lista nie udziela stałego dostępu do folderu. Po otwarciu wyniku w edytorze jego treść trafi do szkiców projektu.','mini',True))
-        t.addStretch();self.example=btn('Dodaj dwie wersje przykładowe',self.add_example,'Files');t.addWidget(self.example)
+        t.addStretch()
         self.blank=btn('Zacznij bez wzoru',self.empty);t.addWidget(self.blank)
     def review_page(self):
         split=QSplitter();self.stack.addWidget(split)
@@ -104,7 +104,7 @@ class Workshop(QWidget):
         k=self.kind.currentIndex()
         if self.last_kind!=k and self.dirty and not confirm(self,'Zmiana rodzaju usunie poprawki w formularzu. Kontynuować?'):
             self.kind.blockSignals(True);self.kind.setCurrentIndex(self.last_kind);self.kind.blockSignals(False);return
-        self.last_kind=k;self.blank.setVisible(k in (1,2));self.example.setVisible(k==3)
+        self.last_kind=k;self.blank.setVisible(k in (1,2))
         self.how.setText(('Po odczycie wybierz cytaty do slajdów. Zobaczysz nazwy źródeł i różne wartości tych samych pól.' if not k else
             'Projekt do weryfikacji między przedsiębiorcami. Wybierasz źródła i potwierdzasz ustalenia. Wartości z jasno opisanych pól są propozycją. Inne rodzaje umów mogą wymagać odrębnych postanowień.'))
         if k==3:self.how.setText('Wczytaj umowę lub kilka wersji. Program automatycznie wskaże wybrane ryzyka, rozbieżności i pominięcia. Przy dwóch plikach porówna też kwoty, daty, procenty i okresy. Możesz zmienić rodzaj stron i zapisać osobny raport. To wstępna kontrola, bez wysyłania treści i bez gwarancji zgodności.')
@@ -132,9 +132,6 @@ class Workshop(QWidget):
     def folder(self):
         name=QFileDialog.getExistingDirectory(self,'Wskaż folder tylko do odczytu')
         if name:self.add([Path(name)])
-    def add_example(self):
-        base=Path(__file__).parents[1]/'resources'
-        self.add([base/'Album-oferta.txt',base/'Album-projekt.txt'])
     def pick_files(self):
         names,_=QFileDialog.getOpenFileNames(self,'Wybierz materiały')
         if names:self.add(list(map(Path,names)))

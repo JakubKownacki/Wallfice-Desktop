@@ -9,7 +9,7 @@ from wallfice.sheets.book import user_value
 from .dom_widgets import row,label,btn,confirm
 from .formula_lab import RECIPES
 POSSIBLE=re.compile(r'^\s*\$?[a-zA-Z]{1,3}\$?[1-9]\d{0,6}\s*[-+*/^]\s*\$?[a-zA-Z]{1,3}\$?[1-9]\d{0,6}\s*$')
-HELP={'JEŻELI':'JEŻELI(warunek; jeśli_prawda; jeśli_fałsz)   np. =JEŻELI(B2>0;"Tak";"Nie")','SUMA':'SUMA(liczba1; liczba2; …)   np. =SUMA(B2:B20)','ŚREDNIA':'ŚREDNIA(zakres)   np. =ŚREDNIA(B2:B20)'}
+HELP={'JEŻELI':'JEŻELI(warunek; jeśli_prawda; jeśli_fałsz)','SUMA':'SUMA(liczba1; liczba2; …)','ŚREDNIA':'ŚREDNIA(zakres)'}
 def suggest(t):
     if not t.startswith('='):return None
     token=re.search(r'([A-ZĄĘŁŚĆŃÓŹŻ_.]+)$',t.upper())

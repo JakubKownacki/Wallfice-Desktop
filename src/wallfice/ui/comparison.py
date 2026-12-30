@@ -80,7 +80,8 @@ def cpu_profile(home):
             return profile
     except (OSError, UnicodeError):
         pass
-    return PROFILES[1]
+    from ..ai.cpu import automatic
+    return automatic()
 
 
 class Worker(QThread):
@@ -105,7 +106,7 @@ class Worker(QThread):
             self.error = str(e) or type(e).__name__
 
 
-def run_job(w, parent, title, job, done):
+def run_job(w, parent, title, job, done, *, background=False):
     if getattr(w, "ai_worker", None):
         w.notify("Trwa już operacja lokalnego AI.")
         return
@@ -116,20 +117,22 @@ def run_job(w, parent, title, job, done):
         return
     worker = Worker(w, job)
     w.ai_worker = worker
-    dialog = QProgressDialog("Przygotowanie…", "Anuluj", 0, 0, parent)
-    dialog.setWindowTitle(title)
-    dialog.setWindowModality(Qt.NonModal if parent is w else Qt.WindowModal)
-    dialog.setMinimumWidth(420)
-    dialog.setMinimumDuration(0)
-    dialog.canceled.connect(worker.cancel.set)
-    worker.progress.connect(dialog.setLabelText)
+    if not background:
+        dialog = QProgressDialog("Przygotowanie…", "Anuluj", 0, 0, parent)
+        dialog.setWindowTitle(title)
+        dialog.setWindowModality(Qt.NonModal if parent is w else Qt.WindowModal)
+        dialog.setMinimumWidth(420)
+        dialog.setMinimumDuration(0)
+        dialog.canceled.connect(worker.cancel.set)
+        worker.progress.connect(dialog.setLabelText)
 
     def finish():
         w.ai_worker = None
         lock.unlock()
-        dialog.blockSignals(True)
-        dialog.close()
-        dialog.deleteLater()
+        if not background:
+            dialog.blockSignals(True)
+            dialog.close()
+            dialog.deleteLater()
         if worker.error:
             w.notify(worker.error)
             if not worker.cancel.is_set():
@@ -139,7 +142,8 @@ def run_job(w, parent, title, job, done):
         worker.deleteLater()
 
     worker.finished.connect(finish)
-    dialog.show()
+    if not background:
+        dialog.show()
     worker.start()
 
 
@@ -148,17 +152,25 @@ def settings(w):
     dlg.setWindowTitle("Lokalne AI")
     lay = QVBoxLayout(dlg)
     home = w.store.home
-    info = QLabel(
-        f"Qwen3-4B-Instruct-2507 · Q4_K_M\nPobranie 2,50 GB · llama.cpp {BUILD}, CPU x64"
-    )
+    info = QLabel('Podstawowe narzędzia działają bez pobierania.\nModel przyda się do rozmowy i redagowania tekstu.')
+    info.setWordWrap(True)
     lay.addWidget(info)
+    ready=QLabel('Model jest na dysku. Sprawdź go przed pierwszą rozmową.' if model_path(home).is_file() else 'Model opcjonalny · do pobrania 2,50 GB')
+    ready.setWordWrap(True);lay.addWidget(ready)
+    technical=QCheckBox('Więcej ustawień')
+    lay.addWidget(technical)
     from PySide6.QtWidgets import QComboBox
     from ..ai.cpu import PROFILES, threads
     profiles = QComboBox()
     profiles.setAccessibleName("Obciążenie procesora przez AI")
     for value in PROFILES:
         profiles.addItem(f"{value}   ·   wątki CPU: {threads(value)}", value)
-    profiles.setCurrentIndex(PROFILES.index(cpu_profile(home)))
+    profiles.insertItem(0,'Automatycznie   ·   na podstawie pamięci i liczby rdzeni','auto')
+    def current_index():
+        try:raw=(home/'ai-cpu.txt').read_text('utf-8').strip()
+        except (OSError,UnicodeError):raw=''
+        return PROFILES.index(raw)+1 if raw in PROFILES else 0
+    profiles.setCurrentIndex(current_index())
 
     def save_profile(index):
         from ..office.backup import atomic_text
@@ -166,11 +178,12 @@ def settings(w):
             atomic_text(home/"ai-cpu.txt", profiles.itemData(index))
         except OSError:
             profiles.blockSignals(True)
-            profiles.setCurrentIndex(PROFILES.index(cpu_profile(home)))
+            profiles.setCurrentIndex(current_index())
             profiles.blockSignals(False)
             QMessageBox.warning(dlg,"Lokalne AI","Nie udało się zapisać ustawienia. Sprawdź miejsce na dysku.")
     profiles.currentIndexChanged.connect(save_profile)
-    lay.addWidget(QLabel("Obciążenie procesora od następnego zadania"))
+    cpu_title=QLabel("Obciążenie procesora od następnego zadania")
+    lay.addWidget(cpu_title)
     lay.addWidget(profiles)
     path = QLabel(str(model_path(home)))
     path.setTextFormat(Qt.PlainText)
@@ -199,11 +212,16 @@ def settings(w):
         return test(home,model_path(home),c,p)
 
     def success(msg):
-        path.setText(str(model_path(home)) + "\n" + msg)
+        ready.setText(msg)
+        path.setText(str(model_path(home)))
         if getattr(w,'dom',None):w.dom.start.side.refresh()
 
     row = QHBoxLayout()
-    row.addWidget(btn("Wybierz GGUF…", choose))
+    local=btn("Wybierz GGUF…",choose);row.addWidget(local)
+    detail=QLabel(f'Qwen3-4B-Instruct-2507 · Q4_K_M · llama.cpp {BUILD}')
+    lay.addWidget(detail)
+    for advanced in (detail,path,cpu_title,profiles,local):
+        advanced.hide();technical.toggled.connect(advanced.setVisible)
     row.addWidget(btn("Pobierz model (2,50 GB)", get))
     row.addWidget(
         btn("Sprawdź model", lambda: run_job(w, dlg, "Sprawdź model", probe, success))

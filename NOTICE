@@ -4,4 +4,4 @@ https://github.com/JakubKownacki/Wallfice-Desktop
 Kod aplikacji znajduje się w katalogu src. Uwagi o składnikach zawierają
 LICENSE, PRIVACY.md, THIRD-PARTY-NOTICES.md, docs/Zaleznosci.md i runtime/LICENSE.txt.
 Pakiet nie ma podpisu Authenticode. Nie zakończono niezależnej kontroli składników
-i testów na czystych Windows 10 i 11. Wydanie przekazano do weryfikacji prywatnej.
+i testów na czystych Windows 10 i 11.

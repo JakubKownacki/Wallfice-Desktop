@@ -23,16 +23,34 @@ def free_path(folder,stem,ext):
     raise FileExistsError("Zmień nazwę kopii.")
 
 def write_new(path,data):
-    with open(path,'xb') as f:
-        try:
+    """Expose the final name only after a complete, verified write. Never replace a racing writer."""
+    import hashlib
+    target=Path(path)
+    if os.path.lexists(target):raise FileExistsError(target)
+    temporary=None
+    digest=hashlib.sha256()
+    try:
+        with tempfile.NamedTemporaryFile(dir=target.parent,delete=False) as f:
+            temporary=Path(f.name)
+            def put(chunk):
+                if f.write(chunk)!=len(chunk):raise OSError("Niepełny zapis kopii.")
+                digest.update(chunk)
             if isinstance(data,Path):
-                with data.open('rb') as src:shutil.copyfileobj(src,f)
-            else:f.write(data)
+                with data.open('rb') as src:
+                    before=os.fstat(src.fileno())
+                    while chunk:=src.read(1024*1024):put(chunk)
+                    if before.st_size!=f.tell() or before.st_mtime_ns!=os.fstat(src.fileno()).st_mtime_ns:
+                        raise ValueError("Plik zmienił się podczas kopiowania. Spróbuj ponownie.")
+            else:put(data)
             f.flush()
-        except BaseException:
-            f.close()
-            Path(path).unlink(missing_ok=True)
-            raise
+            os.fsync(f.fileno())
+        with temporary.open("rb") as staged:
+            if hashlib.file_digest(staged,"sha256").digest()!=digest.digest():
+                raise OSError("Błąd kontroli zapisanej kopii.")
+        if os.name=="nt":os.rename(temporary,target)
+        else:os.link(temporary,target)
+    finally:
+        if temporary is not None:temporary.unlink(missing_ok=True)
     return path
 
 def requirements(text):

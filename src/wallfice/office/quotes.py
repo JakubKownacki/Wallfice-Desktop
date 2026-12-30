@@ -8,7 +8,6 @@ from pathlib import Path
 import re
 from docx import Document
 from docx.shared import Cm
-from openpyxl import load_workbook
 from wallfice.domain.language import fold
 from wallfice.editors import word
 from wallfice.editors.files import LIMIT
@@ -70,6 +69,8 @@ def calculate(row, transport, margin):
     return Calculation(cost,delivery,percent,net)
 
 def workbook(rows, selected, values):
+    from openpyxl import load_workbook
+    from openpyxl.styles import Font, PatternFill
     items = [dict(r,include="Tak" if i==selected else "Nie") for i,r in enumerate(rows)]
     book = load_workbook(BytesIO(estimate.make_estimate(items)))
     ws = book.create_sheet("Wycena",0)
@@ -93,8 +94,8 @@ def workbook(rows, selected, values):
     ws.append(["Źródło",f"='Materiały'!J{line}"])
     ws.append(["Wycena dotyczy wskazanego wiersza w Materiałach."])
     for cell in ws[1]:
-        cell.font=estimate.Font(bold=True,color="FFFFFF")
-        cell.fill=estimate.PatternFill("solid",fgColor="165F59")
+        cell.font=Font(bold=True,color="FFFFFF")
+        cell.fill=PatternFill("solid",fgColor="165F59")
     for i in range(2,7):
         ws[f"B{i}"].number_format="#,##0.00"
     out=BytesIO()

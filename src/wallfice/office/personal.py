@@ -67,26 +67,9 @@ def text_from(path,cancel=lambda:False,ocr=True):
     return "\n\n".join(x['text'] for x in got['parts'] if x['text'].strip())
 
 def study(text,action='Fiszki'):
-    lines=[x.strip(' \t•–-') for x in re.split(r'\n+|(?<=[.!?])\s+',text) if len(x.strip())>=8]
-    if not lines:raise ValueError("Dodaj kilka zdań lub definicji.")
-    if action=='Notatki':
-        freq=collections.Counter(w for w in re.findall(r'\w{5,}',fold(text)))
-        keys=sorted(range(len(lines)),key=lambda i:-sum(freq[w] for w in set(re.findall(r'\w{5,}',fold(lines[i]))))/max(len(lines[i]),30)**.6)
-        return '\n\n'.join('• '+lines[n] for n in sorted(keys[:12]))
-    cards=[]
-    for line in lines:
-        halves=re.split(r'\s*(?:[:=]|\s[–—-]\s|\s+to\s+|\s+jest\s+)\s*',line,1)
-        if len(halves)==2 and 2<len(halves[0])<90 and halves[1].strip():
-            cards.append((halves[0].strip(),halves[1].strip()))
-        else:
-            words=re.findall(r'\b\w{4,}\b',line)
-            if words:
-                word=max(words,key=len)
-                cards.append((line.replace(word,'_____'),word))
-        if len(cards)>=30:break
-    if not cards:raise ValueError("Użyj pełnych zdań lub zapisu „hasło – definicja”.")
-    if action=='Fiszki':return "\n\n".join(f"{n}. {a}\n    → {b}" for n,(a,b) in enumerate(cards,1))
-    return 'SPRAWDZIAN\n\n'+'\n\n'.join(f"{n}. {a}\n________________________" for n,(a,b) in enumerate(cards,1))+'\n\nKLUCZ ODPOWIEDZI\n'+'\n'.join(f"{n}. {b}" for n,(_,b) in enumerate(cards,1))
+    from .education import study_text
+    return study_text(text,action)
+
 
 def document(title,body,author='',recipient=''):
     from docx import Document

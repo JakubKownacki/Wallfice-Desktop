@@ -103,10 +103,15 @@ def set_field(data,name,value):
     return saved(w)
 
 
+def page_text_objects(page):
+    with closing(page.get_textpage()) as tp:
+        return [(i,value,o.get_bounds()) for i,o in enumerate(page.get_objects(max_depth=1,textpage=tp))
+                if o.type==raw.FPDF_PAGEOBJ_TEXT and (value:=o.extract()).strip()]
+
+
 def text_objects(data,idx):
-    with pdfium.PdfDocument(data) as doc, closing(doc[idx]) as page, closing(page.get_textpage()) as tp:
-        return [(i,o.extract(),o.get_bounds()) for i,o in enumerate(page.get_objects(max_depth=1,textpage=tp))
-                if o.type==raw.FPDF_PAGEOBJ_TEXT and o.extract().strip()]
+    with pdfium.PdfDocument(data) as doc, closing(doc[idx]) as page:
+        return page_text_objects(page)
 
 
 def embedded_font(doc):

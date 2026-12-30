@@ -13,12 +13,12 @@ NAMES = {"pptx":"Prezentacja.pptx","docx":"Biznesplan.docx","pdf":"Katalog.pdf",
          "audit":"Kontrola.json","zip":"Projekt.zip"}
 
 
-def identity(title):
+def identity(title,accent=None):
     """Layered local vector mark. No trademark search or third-party graphics."""
     from PIL import Image, ImageDraw
     from xml.etree import ElementTree
     digest = hashlib.sha256(title.casefold().encode()).digest()
-    color = ("#00747B","#1463AF","#644097","#9B4723","#0A6653")[digest[0]%5]
+    color = accent or ("#00747B","#1463AF","#644097","#9B4723","#0A6653")[digest[0]%5]
     img = Image.new("RGBA",(512,512))
     draw = ImageDraw.Draw(img)
     elements = []

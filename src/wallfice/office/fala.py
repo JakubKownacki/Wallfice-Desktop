@@ -95,7 +95,7 @@ def pcm(path,offset=0,speed=1.,gains=(0,0,0),volume=lambda:60,stop=lambda:False,
     from fractions import Fraction
     if not .5<=speed<=2:raise ValueError('Nieprawidłowe tempo.')
     source=Path(path) if movie else check_file(path)
-    if movie and (source.suffix.lower() not in quick.MEDIA or str(path).startswith(('\\\\','//'))):raise ValueError('Wybierz lokalny film.')
+    if movie and (source.suffix.lower() not in quick.MEDIA|{'.opus','.m4v'} or str(path).startswith(('\\\\','//'))):raise ValueError('Wybierz lokalny film.')
     with source.open('rb') as f,(av.open(f,options={'protocol_whitelist':'none'}) if movie else open_local(f)) as c:
         stream=c.streams.audio[0]
         origin=(c.start_time or 0)/av.time_base if movie else float((stream.start_time or 0)*stream.time_base)
@@ -187,7 +187,7 @@ class Stream:
         self.token=threading.Event();self.worker=None;self.running=False
     def halt(self):
         self.token.set();self.running=False
-    def start(self,path,offset,speed,gains,movie=False):
+    def start(self,path,offset,speed,gains,movie=False,*,preview=None):
         self.halt();prev=self.worker;self.token=token=threading.Event()
         self.running=True;self.position=offset
         def run():
@@ -196,7 +196,9 @@ class Stream:
                 if prev:prev.join(2)
                 if token.is_set():return
                 sink=self.output()
-                for raw in pcm(path,offset,speed,gains,lambda:self.volume,token.is_set,movie=movie):
+                samples=(preview(offset, token.is_set) if preview is not None else
+                         pcm(path,offset,speed,gains,lambda:self.volume,token.is_set,movie=movie))
+                for raw in samples:
                     if token.is_set():return
                     sink.write(raw,token.is_set)
                     length+=len(raw)

@@ -175,11 +175,11 @@ class Studio(unittest.TestCase):
         from PySide6.QtWidgets import QPlainTextEdit
         e=self.deck();i=next(i for i,s in enumerate(e.slide.shapes) if s.name=='Tytuł')
         e.select(i)
-        def edit():
-            dlg=self.app.activeModalWidget()
-            dlg.findChild(QPlainTextEdit).setPlainText('Wpis w miejscu')
-            dlg.accept()
-        QTimer.singleShot(30,edit);e.edit()
+        e.edit()
+        self.assertIsNone(self.app.activeModalWidget())
+        self.assertIs(e.typing.parentWidget(),e.canvas)
+        e.typing.setPlainText('Wpis w miejscu')
+        e.typing.finish()
         self.assertEqual(e.shape.text,'Wpis w miejscu')
         slide.copy_selection(e);e.step(1);slide.paste_selection(e)
         self.assertEqual(e.shape.text,'Wpis w miejscu')

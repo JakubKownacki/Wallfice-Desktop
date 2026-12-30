@@ -107,9 +107,14 @@ def multi(texts, src, selected, stop=lambda: False, progress=lambda s: None):
 def transcribe(path, seconds, src, selected, stop, progress):
     if Path(path).suffix.lower() not in MEDIA:
         raise ValueError("Wybierz film albo plik audio.")
-    language, cues = speech.recognize(path, 0, seconds, src, stop, progress, languages=LANGS)
+    flags = {"english_for_de": True} if src in ("de","auto") and set(selected)-{"de"} else {}
+    language, cues = speech.recognize(path, 0, seconds, src, stop, progress, languages=LANGS, **flags)
     keys = list(dict.fromkeys([language, *selected]))
-    translations = multi([r[language] for r in cues], language, keys, stop, progress)
+    if language=="de" and len(keys)>1:
+        translations=multi([r["en"] for r in cues], "en", keys[1:], stop, progress)
+        translations["de"]=[r["de"] for r in cues]
+    else:
+        translations = multi([r[language] for r in cues], language, keys, stop, progress)
     combined = [dict(a=r['a'], b=r['b'], **{k:v[i] for k,v in translations.items()})
                 for i,r in enumerate(cues)]
     return language, speech.short_cues(combined, keys)

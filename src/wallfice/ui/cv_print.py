@@ -33,6 +33,7 @@ class Book:
         self.data,self.photo=data,photo
         self.ink,self.paper,self.accent,self.face,self.layout=THEMES[theme]
         self.pages=[[]]
+        self.hits=[]
         self.top=(292,340,271,309)[self.layout]
         swapped=self.layout==2
         a,b=((696,241),(64,571)) if swapped else ((58,247),(365,566))
@@ -44,7 +45,10 @@ class Book:
     def column(self,x,width,keys,side):
         page,y=0,self.top
         fg='FFFFFF' if side and self.layout==3 else self.ink
-        def emit(*args):self.pages[page].append(args)
+        def emit(*args):
+            self.pages[page].append(args)
+            if args[0]=='text':
+                self.hits.append((page,QRectF(x,args[2]-4,width,36),key))
         def space(h):
             nonlocal page,y
             if y+h<=1340:return
@@ -128,6 +132,7 @@ class Book:
                               (703,28,220,63,29,559),(52,40,230,364,55,563)][layout]
             fg=paper if layout==0 else ink
             avatar=QRectF(px,py,d,d)
+            self.avatar=avatar;self.role_y=ty+124
             p.save()
             clip=QPainterPath()
             if layout in (0,1):clip.addEllipse(avatar)

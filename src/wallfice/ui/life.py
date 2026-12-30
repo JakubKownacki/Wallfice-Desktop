@@ -96,7 +96,7 @@ class Files(Tool):
             else:
                 self.note.setText('Dodaj dokumenty i zaznacz tylko te przeznaczone dla odbiorcy.')
             v.addWidget(self.to);v.addWidget(self.notes,1)
-            self.todo=edit('Potrzebne pliki, np. umowa, paragon');v.addWidget(self.todo);self.todo.textChanged.connect(self.count)
+            self.todo=edit('Potrzebne pliki');v.addWidget(self.todo);self.todo.textChanged.connect(self.count)
             v.addWidget(self.note)
             v.addWidget(label('Karta zapamięta ścieżki i notatki w bieżącym projekcie. Do ZIP trafią wyłącznie zaznaczone pliki i spis.','mini',True))
             tab=QWidget();v=QVBoxLayout(tab);self.tab.addTab(tab,'Terminy')

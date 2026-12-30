@@ -51,9 +51,9 @@ def photo(p,alt):
         from .decks import _clean_image
         im=_clean_image(raw);im.thumbnail((1300,1300));im.info.clear()
         f=io.BytesIO();im.save(f,'PNG' if im.mode=='RGBA' else 'JPEG',quality=84,optimize=True)
-        while im.mode=='RGBA' and f.tell()>620000 and max(im.size)>300:
+        while f.tell()>120000 and max(im.size)>300:
             im.thumbnail((int(im.width*.8) or 1,int(im.height*.8) or 1))
-            f=io.BytesIO();im.save(f,'PNG',optimize=True)
+            f=io.BytesIO();im.save(f,'PNG' if im.mode=='RGBA' else 'JPEG',quality=78,optimize=True)
         if f.tell()>620000:raise ValueError('Wybierz mniej szczegółowe zdjęcie lub zmniejsz wymiary.')
         return [base64.b64encode(f.getvalue()).decode(),alt.strip()[:145]]
 def art(kind,colors):
@@ -90,7 +90,7 @@ def validate(d,mail):
     if mail and not re.fullmatch(r'[\w.+-]+@[\w.-]+\.[\w-]{2,}',mail):raise ValueError('Sprawdź adres e-mail.')
     if d['phone'] and not re.fullmatch(r'\+?[\d ()-]{6,23}',d['phone']):raise ValueError('Sprawdź numer telefonu.')
     if not all(str(d[k]).strip() for k in ('brand','line','intro')):raise ValueError('Wypełnij nazwę, nagłówek i opis.')
-    if len(d['_photos'])>4 or sum(len(s) for s,t in d['_photos'])>2050000:raise ValueError('Maksymalnie cztery zdjęcia, łącznie około 1,5 MB po kompresji.')
+    if len(d['_photos'])>12 or sum(len(s) for s,t in d['_photos'])>2050000:raise ValueError('Maksymalnie 12 zdjęć, łącznie około 1,5 MB po kompresji.')
     for raw,alt in d['_photos']:
         if not re.fullmatch('[a-zA-Z0-9+/]+=*',raw) or not alt:raise ValueError('Sprawdź pliki zdjęć.')
 def audit(files):
@@ -114,6 +114,7 @@ def audit(files):
     if 'user-scalable=no' in viewport:problems.append('Umożliw powiększanie strony na telefonie.')
     for form in doc.xpath('//form'):
         mailform=form.get('id')=='compose' and form.get('data-mail') and 'form.onsubmit' in files.get('app.js','') and 'form.dataset.mail' in files.get('app.js','') and doc.xpath('//script[@src="app.js"]')
+        if form.get('id')=='request' and 'form.onsubmit' in files.get('app.js','') and doc.xpath('//script[@src="app.js"]'):mailform=True
         if not mailform and not form.get('action') and not form.get('onsubmit'):problems.append('Sprawdź dokąd trafiają dane formularza i jak obsługiwany jest błąd wysyłki.')
         if form.xpath('.//input[@type="password"]') and form.get('method','get').lower()!='post':problems.append('Hasło może pojawić się w adresie strony.')
         for field in form.xpath('.//textarea | .//select | .//input[not(@type="hidden" or @type="submit" or @type="button")]'):
@@ -126,6 +127,9 @@ def audit(files):
 
 def build(data,palette,mail=''):
     src=defaults(data);validate(src,mail)
+    if src.get('_art'):
+        from .site_composer import compose_html
+        return compose_html(src,palette,mail)
     ink,paper,accent=colors=sites.PALETTES[palette];kind=src['_style']
     e=lambda x:html.escape(str(x),quote=True)
     t={k:e(v.strip()) for k,v in src.items() if not k.startswith('_') and isinstance(v,str)}
@@ -173,11 +177,11 @@ def build(data,palette,mail=''):
 <small>Wiadomość wyślesz w swoim programie pocztowym.</small></form>'''
     if src.get('_noform'):form=''
     button=f'<a class="cta" href="#{order[0]}">{blocks[order[0]][0]} &nbsp; ↓</a>' if order else '<a class="cta" href="#kontakt">Kontakt ↓</a>'
-    if layout=='app':
-        links=''.join(f'<a class="cta {style_class}" href="{t[k]}">{title} ↓</a>'
+    if layout=='app' or kind=='Aplikacja' or layout=='product':
+        downloads=''.join(f'<a class="cta {style_class}" href="{t[k]}">{title} ↓</a>'
                       for k,title,style_class in [('weburl','Pobierz',''),('usburl','Wersja USB','alt-download')] if t.get(k))
-        if links:button=links
-        if not photos and items and 'offer' in order:
+        if downloads:button=downloads
+        if layout=='app' and not photos and items and 'offer' in order:
             preview=''.join(f'<details {"open" if i==1 else ""}><summary>{name}</summary><p>{desc}</p></details>' for i,name,desc in items)
             hero=f'<div class="screen"><b>{t["brand"]}</b>{preview}</div>'
     logo='<svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="14" fill="currentColor"/><path d="M8 21Q21 -2 34 21Q21 44 8 21Z" fill="'+accent+'"/><circle cx="21" cy="21" r="5" fill="currentColor"/></svg>'

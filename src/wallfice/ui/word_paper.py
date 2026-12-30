@@ -17,6 +17,8 @@ from wallfice.editors.files import write_file
 def document(html, width, height=None):
     text = QTextDocument()
     font = QFont("Calibri", 11)
+    from .design.icons import family
+    font.setFamilies(["Calibri","Segoe UI",family()])
     # Qt 6.8 can omit the Unicode mapping for a ligature (e.g. tt in
     # "netto"). Keep the same metrics for print, preview and PDF. Disable
     # only optional ligatures, leaving required script shaping enabled.

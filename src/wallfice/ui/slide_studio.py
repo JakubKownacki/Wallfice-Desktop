@@ -18,8 +18,21 @@ def frame_text(p,shape,r):
     frame=shape.text_frame
     area=r.adjusted(frame.margin_left.pt,frame.margin_top.pt,-frame.margin_right.pt,-frame.margin_bottom.pt)
     if area.width()<=0 or area.height()<=0:return
+    doc=QTextDocument()
+    text_document(doc,shape,area.width(),1)
+    shift=max(0,area.height()-doc.size().height())
+    anchor=frame.vertical_anchor
+    y=shift if anchor==MSO_ANCHOR.BOTTOM else 0 if anchor==MSO_ANCHOR.TOP else shift*.5
+    p.save()
+    try:
+        p.setClipRect(area,Qt.IntersectClip);p.translate(area.x(),area.y()+y);doc.drawContents(p)
+    finally:p.restore()
+
+def text_document(doc,shape,width,scale):
+    from .slides import font_data,rgb
+    frame=shape.text_frame
     family,pt,bold,color=font_data(shape)
-    doc=QTextDocument();doc.setDocumentMargin(0);doc.setTextWidth(area.width())
+    doc.setDocumentMargin(0);doc.setTextWidth(width)
     options=doc.defaultTextOption()
     options.setWrapMode(QTextOption.WordWrap if frame.word_wrap is not False else QTextOption.NoWrap)
     doc.setDefaultTextOption(options)
@@ -27,8 +40,8 @@ def frame_text(p,shape,r):
     for i,par in enumerate(frame.paragraphs):
         block=QTextBlockFormat()
         block.setAlignment({PP_ALIGN.CENTER:Qt.AlignHCenter,PP_ALIGN.RIGHT:Qt.AlignRight,PP_ALIGN.JUSTIFY:Qt.AlignJustify}.get(par.alignment,Qt.AlignLeft))
-        if par.space_before:block.setTopMargin(par.space_before.pt)
-        if par.space_after:block.setBottomMargin(par.space_after.pt)
+        if par.space_before:block.setTopMargin(par.space_before.pt*scale)
+        if par.space_after:block.setBottomMargin(par.space_after.pt*scale)
         if i:cursor.insertBlock(block)
         else:cursor.setBlockFormat(block)
         runs=iter(par.runs)
@@ -38,20 +51,13 @@ def frame_text(p,shape,r):
             if not node.tag.endswith('}r'):continue
             run=next(runs)
             f=run.font;fmt=QTextCharFormat();font=QFont(f.name or par.font.name or family)
-            font.setPixelSize(max(1,round((f.size or par.font.size).pt if f.size or par.font.size else pt)))
+            font.setPixelSize(max(1,round(scale*((f.size or par.font.size).pt if f.size or par.font.size else pt))))
             font.setBold(bool(f.bold if f.bold is not None else par.font.bold if par.font.bold is not None else bold))
             font.setItalic(bool(f.italic if f.italic is not None else par.font.italic))
             font.setUnderline(bool(f.underline if f.underline is not None else par.font.underline))
             fmt.setFont(font);fmt.setForeground(rgb(f.color,color.name()))
             cursor.insertText(run.text.replace('\v','\u2028'),fmt)
         if not par.runs and par.text:cursor.insertText(par.text)
-    shift=max(0,area.height()-doc.size().height())
-    anchor=frame.vertical_anchor
-    y=shift if anchor==MSO_ANCHOR.BOTTOM else 0 if anchor==MSO_ANCHOR.TOP else shift*.5
-    p.save()
-    try:
-        p.setClipRect(area,Qt.IntersectClip);p.translate(area.x(),area.y()+y);doc.drawContents(p)
-    finally:p.restore()
 
 def thumb(e,i):
     from .slides import draw
@@ -122,15 +128,25 @@ def notes(e):
 
 def table(e,insert=False):
     w,h=e.size_pts()
-    if insert:
-        n,ok=QInputDialog.getInt(e,'Tabela','Wiersze',4,1,30)
-        if not ok:return
-        m,ok=QInputDialog.getInt(e,'Tabela','Kolumny',3,1,15)
-        if not ok:return
+    if insert:n,m=4,3
     else:
         tab=e.shape.table;n,m=len(tab.rows),len(tab.columns)
     dlg=QDialog(e);dlg.setWindowTitle("Treść tabeli");dlg.resize(620,380)
     lay=QVBoxLayout(dlg);grid=QTableWidget(n,m);lay.addWidget(grid)
+    if insert:
+        options=QHBoxLayout()
+        lay.insertLayout(0,options)
+        for name,initial,limit,set_count in (("Wiersze",n,30,grid.setRowCount),("Kolumny",m,15,grid.setColumnCount)):
+            options.addWidget(label(name))
+            box=QSpinBox()
+            box.setAccessibleName(name)
+            box.setRange(1,limit)
+            box.setValue(initial)
+            box.valueChanged.connect(set_count)
+            options.addWidget(box)
+        options.addStretch()
+        grid.setCurrentCell(0,0)
+        grid.setFocus()
     if not insert:
         for i in range(n):
             for j in range(m):grid.setItem(i,j,QTableWidgetItem(tab.cell(i,j).text))
@@ -138,6 +154,7 @@ def table(e,insert=False):
     bar.accepted.connect(dlg.accept);bar.rejected.connect(dlg.reject);lay.addWidget(bar)
     if not dlg.exec():return
     if insert:
+        n,m=grid.rowCount(),grid.columnCount()
         tab=e.slide.shapes.add_table(n,m,Pt(w*.09),Pt(h*.25),Pt(w*.82),Pt(h*.56)).table
         e.select(len(e.slide.shapes)-1)
     for i in range(n):
@@ -151,16 +168,15 @@ def chart(e,kind=None,imported=None):
     from pptx.chart.data import CategoryChartData
     from pptx.enum.chart import XL_CHART_TYPE
     s=e.shape
-    old='Kategoria | Plan | Wykonanie\nStyczeń | 45 | 53\nLuty | 48 | 59'
+    old=''
     update=kind is None and s is not None and s.has_chart
     if update:
         from .slides import series_data
         _,rows,names=series_data(s.chart)
         old=' | '.join(['Kategoria']+[key for key,v in rows])+'\n'+'\n'.join(' | '.join([name]+[str(v[i]) if v[i] is not None else '' for key,v in rows]) for i,name in enumerate(names))
-    if kind in (XL_CHART_TYPE.PIE,XL_CHART_TYPE.DOUGHNUT):old='Wydatek | Koszt\nPrzejazd | 150\nNocleg | 420\nPosiłki | 250'
     before=old
     if imported is not None:old=imported
-    val,ok=QInputDialog.getMultiLineText(e,'Dane wykresu','Nagłówki i wartości. Rozdziel kolumny znakiem | lub tabulatorem.',old)
+    val,ok=QInputDialog.getMultiLineText(e,'Dane wykresu','Wklej tabelę z nagłówkami. Oddziel kolumny tabulatorem lub znakiem |.',old)
     if not ok:return
     if val==before and update:return
     lines=[[x.strip() for x in line.replace('\t','|').split('|')] for line in val.splitlines() if line.strip()]
@@ -203,10 +219,8 @@ def build(e):
     mark=QLabel()
     badge(mark,'pptx')
     r.top.addWidget(mark)
-    b('Zapisz','Save',e.save_file,'Ctrl+S',primary=True)
-    b('Zapisz jako…','SaveAs',e.export,'F12',tiny=True)
-    b('Cofnij','Undo2',e.undo,'Ctrl+Z',tiny=True)
-    b('Ponów','Redo2',lambda:e.undo(True),'Ctrl+Y',tiny=True)
+    from .edit_actions import strip_commands
+    strip_commands(e,r,e.undo,lambda:e.undo(True))
     from . import file_search
     b('Szukaj w pliku','FileSearch',lambda:file_search.open_search(e,'pptx'),'Ctrl+Shift+F',tiny=True)
     def print_slides():
@@ -222,7 +236,11 @@ def build(e):
     r.title()
     b('Pokaz','Expand',lambda:e.showtime(False),'F5')
     r.page("Narzędzia główne")
-    b("Nowy slajd","FilePlus2",e.insert,"Ctrl+M")
+    b("Nowy slajd","FilePlus2",e.quick_slide,"Ctrl+M")
+    def ai_presentation():
+        from .atelier import launch
+        launch(e.office.w.dom.start,False)
+    b("Zrób z AI","MessagesSquare",ai_presentation)
     b("Duplikuj","Copy",lambda:duplicate(e),"Ctrl+D")
     b("Kopiuj","CopyCheck",lambda:copy_selection(e),"Ctrl+C",tiny=True)
     b("Wklej","ClipboardPaste",lambda:paste_selection(e),"Ctrl+V",tiny=True)
@@ -268,7 +286,7 @@ def build(e):
     from wallfice.office import hub
     e.style_box.setCurrentText(hub.get(e.store,e.project,"slide_style","Bałtyk"))
     r.bar.addWidget(e.mode);r.bar.addWidget(e.style_box)
-    b('Dodaj','FilePlus2',e.insert);b('Pusty','Square',lambda:add_blank(e))
+    b('Dodaj z układem','FilePlus2',e.insert);b('Pusty','Square',lambda:add_blank(e))
     b('Kopiuj slajd','Copy',lambda:duplicate(e,True),'Ctrl+Shift+D')
     b('Wyżej','ChevronLeft',lambda:e.move(-1),tiny=True);b('Niżej','ChevronRight',lambda:e.move(1),tiny=True)
     b('Kolor tła','Palette',lambda:color(e,'bg'));b('Usuń slajd','Trash2',e.remove)
@@ -348,6 +366,7 @@ def handles(canvas,p,w,h,scale):
 
 def press(canvas,event):
     from .slides import rect
+    if canvas.e.typing:canvas.e.typing.finish()
     canvas.setFocus()
     e=canvas.e;org,z=canvas.transform();pt=(event.position()-org)/z
     grip=next((k for k,g in enumerate(grips(rect(e.shape))) if (g-pt).manhattanLength()<11/z),None) if e.shape is not None else None
@@ -417,39 +436,10 @@ def slideshow(e,current):
 
 
 def inline_text(e):
-    """Edit over the slide and commit only after explicit acceptance."""
-    from .slides import rect,font_data
-    from PySide6.QtWidgets import QPushButton,QLabel
-    from PySide6.QtCore import QPoint
-    obj=e.shape
-    if obj is None or not obj.has_text_frame:return
-    r=rect(obj);origin,z=e.canvas.transform()
-    face,point,bold,_=font_data(obj)
-    dialog=QDialog(e,Qt.Dialog|Qt.FramelessWindowHint)
-    dialog.setObjectName("textOverlay")
-    dialog.setStyleSheet("""#textOverlay{border:2px solid #1978bb;background:#f3f6fa}
-        QPlainTextEdit{border:none;background:white;color:#162f46;padding:3px}
-        QPushButton{padding:5px 10px}""")
-    box=QVBoxLayout(dialog);box.setContentsMargins(2,2,2,2);box.setSpacing(2)
-    field=QPlainTextEdit();field.setPlainText(obj.text.replace('\v','\n'))
-    field.setObjectName('tekstSlajdu')
-    font=QFont(face);font.setPixelSize(max(12,min(110,round(point*z))));font.setBold(bold)
-    field.setFont(font);box.addWidget(field)
-    row=QHBoxLayout();row.setContentsMargins(6,1,6,3)
-    row.addWidget(QLabel("Ctrl + Enter"));row.addStretch()
-    for title,fn in [("Anuluj",dialog.reject),("Zastosuj",dialog.accept)]:
-        button=QPushButton(title);button.setAutoDefault(False);button.clicked.connect(fn);row.addWidget(button)
-    box.addLayout(row)
-    for k in ('Ctrl+Return','Ctrl+Enter'):QShortcut(QKeySequence(k),dialog,activated=dialog.accept)
-    pos=e.canvas.mapToGlobal((origin+r.topLeft()*z).toPoint())
-    screen=e.canvas.screen().availableGeometry()
-    width=min(screen.width(),max(310,round(r.width()*z)))
-    height=min(screen.height(),max(124,round(r.height()*z)+54))
-    dialog.resize(width,height)
-    dialog.move(max(screen.x(),min(pos.x(),screen.right()-width)),max(screen.y(),min(pos.y(),screen.bottom()-height)))
-    field.selectAll();field.setFocus()
-    accepted=dialog.exec();new=field.toPlainText();dialog.deleteLater()
-    if accepted and new!=obj.text.replace('\v','\n'):e.replace(new)
+    from .slide_text import Inline
+    if not e.typing and e.shape is not None and e.shape.has_text_frame:
+        e.typing=Inline(e)
+        e.typing.begin()
 
 def size_position(e):
     from .slides import rect

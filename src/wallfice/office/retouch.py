@@ -55,6 +55,10 @@ def render(src,ops):
     im=src.convert('RGBA');im.info.clear();alpha=im.getchannel('A');mask=Image.new('L',im.size,255)
     for op,arg in ops:
         w,h=im.size
+        if op=='caption':continue
+        if op=='shadow':
+            if not isinstance(arg,bool):raise ValueError('Sprawdź efekt cienia.')
+            continue
         if op=='turn':
             im=im.transpose(Image.Transpose.ROTATE_270);mask=mask.transpose(Image.Transpose.ROTATE_270);alpha=alpha.transpose(Image.Transpose.ROTATE_270)
         elif op=='flip':
@@ -92,7 +96,13 @@ def render(src,ops):
             im=cls(im).enhance(max(0,min(3,arg)))
         else:raise ValueError('Nieobsługiwana operacja projektu.')
     im.putalpha(ImageChops.multiply(alpha,mask))
-    return im
+    if next((v for k,v in reversed(ops) if k=='shadow'),False):
+        radius=max(1,min(46,min(im.size)//55))
+        shade=Image.new('RGBA',im.size,(5,25,40,0))
+        alpha=im.getchannel('A').filter(ImageFilter.GaussianBlur(radius)).point(lambda n:n*0.42)
+        matte=Image.new('L',im.size,0);matte.paste(alpha,(radius,2*radius));shade.putalpha(matte)
+        shade.alpha_composite(im);im=shade
+    return caption(im,last_title(ops))
 
 def backdrop(im,kind):
     if kind=='transparent':return im
@@ -107,7 +117,7 @@ def backdrop(im,kind):
 
 def output(im,kind='PNG',background='transparent',preset=0):
     if preset:
-        bounds=[None,(1600,1600),(1200,1500),(1920,1080),(700,900)][preset]
+        bounds=[None,(1600,1600),(1200,1500),(1920,1080),(700,900),(1080,1920),(1280,720),(1080,1080)][preset]
         box=im.getchannel('A').getbbox()
         if not box:raise ValueError('Obraz jest pusty. Sprawdź maskę.')
         obj=im.crop(box);obj.thumbnail(tuple(round(k*.94) for k in bounds),Image.Resampling.LANCZOS)
@@ -120,6 +130,7 @@ def output(im,kind='PNG',background='transparent',preset=0):
         im=im.copy()
         im.paste((0,0,0,0),mask=im.getchannel('A').point(lambda x:0 if x else 255))
     im.info.clear()
+    if kind=='PDF':return quick.encode(quick.white(im),'PDF',resolution=144,quality=95)
     return quick.encode(im,kind,quality=95)
 def project(path,ops):
     from .rescue import digest
@@ -132,3 +143,66 @@ def load(path,raw):
     if not isinstance(obj['steps'],list) or len(obj['steps'])>1000:raise ValueError('Nieprawidłowa historia zmian.')
     return obj['steps']
 
+
+def last_title(steps):
+    for key,value in reversed(steps):
+        if key=='caption':return value
+    return ''
+
+def title_size(im,text):
+    from PIL import ImageFont
+    from pathlib import Path
+    if not isinstance(text,str) or len(text)>90 or any(ord(x)<32 for x in text):
+        raise ValueError('Wpisz do 90 znaków w jednym wierszu.')
+    fontfile=Path(__file__).parents[1]/'resources'/'DMSans_700Bold.ttf'
+    font=ImageFont.truetype(str(fontfile),100)
+    scale=min(im.height*.10,im.width*.90*100/max(1,font.getlength(text)))
+    if scale<8:raise ValueError('Skróć podpis lub wybierz większy obraz.')
+    return ImageFont.truetype(str(fontfile),int(scale))
+
+def caption(im,text):
+    if not text:return im
+    font=title_size(im,text)
+    w,h=im.size
+    pen=ImageDraw.Draw(im)
+    pen.rectangle((0,int(.80*h),w,h),fill='#102f47')
+    pen.rectangle((0,int(.80*h),w,int(.80*h)+max(1,h//160)),fill='#35debc')
+    pen.text((w*.05,h*.90+max(1,h//330)),text,font=font,fill='#031c2b',anchor='lm')
+    pen.text((w*.05,h*.90),text,font=font,fill='white',anchor='lm')
+    return im
+
+def advertisement(src,steps):
+    """Editable SVG text over stripped raster content. No original metadata, unmasked pixels or scripts."""
+    from html import escape
+    from base64 import b64encode
+    im=render(src,[pair for pair in steps if pair[0]!='caption'])
+    w,h=im.size;label=last_title(steps)
+    encoded=b64encode(output(im)).decode('ascii')
+    overlay=''
+    if label:
+        font=title_size(im,label)
+        overlay=f'<rect y="{h*.8}" width="{w}" height="{h*.2}" fill="#102f47"/><rect y="{h*.8}" width="{w}" height="{max(1,h//160)}" fill="#35debc"/><text x="{w*.05}" y="{h*.90}" dominant-baseline="central" font-family="DM Sans, Arial, sans-serif" font-weight="700" font-size="{font.size}" fill="#fff">{escape(label)}</text>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><image width="{w}" height="{h}" href="data:image/png;base64,{encoded}"/>{overlay}</svg>'.encode()
+
+def portable(path,ops):
+    from io import BytesIO
+    from zipfile import ZipFile,ZIP_DEFLATED
+    from pathlib import Path
+    path=Path(path)
+    if path.stat().st_size>64_000_000:raise ValueError('Dla plików ponad 64 MB skopiuj osobno oryginał i projekt.')
+    with Image.open(path) as src:
+        ext=Image.registered_extensions().get(path.suffix.lower())
+        if not ext or src.format!=ext:raise ValueError('Sprawdź rozszerzenie zdjęcia.')
+        src.verify()
+    raw=path.read_bytes()
+    if not raw or len(raw)>64_000_000:raise ValueError('Otwórz ponownie zdjęcie.')
+    history=project(path,ops)
+    if hashlib.sha256(raw).hexdigest()!=json.loads(history)['sha256']:raise ValueError('Zdjęcie zostało zmienione.')
+    load(path,history)
+    buf=BytesIO()
+    original='Oryginal'+path.suffix.lower()
+    with ZipFile(buf,'w') as z:
+        z.writestr(original,raw)
+        z.writestr('Edycja.wfoto',history,compress_type=ZIP_DEFLATED)
+        z.writestr('Czytaj.txt',('Rozpakuj ZIP. Otwórz w edytorze zdjęć plik '+original+' i wczytaj historię z Edycja.wfoto. Archiwum zawiera oryginał wraz z jego metadanymi.').encode('utf-8-sig'))
+    return buf.getvalue()

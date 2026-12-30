@@ -2,7 +2,7 @@
 from io import BytesIO
 from pathlib import Path
 import ipaddress, secrets, threading, time, queue
-from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from .local_https import MobileHandler, MobileServer
 from PIL import Image,ImageOps
 from wallfice.editors.files import DocumentDraft, LIMIT
 from wallfice.editors.word import saved
@@ -22,7 +22,9 @@ def minutes(store,p,title,body):
         else:doc.add_paragraph(line)
     return DocumentDraft(store,p,"docx",title,saved(doc)).id
 
-from .decks import slides
+def slides(title,body,style="Bałtyk"):
+    from .decks import slides as create_slides
+    return create_slides(title,body,style)
 
 MAX=12*1024*1024
 def photo(raw,turn=0):
@@ -66,7 +68,7 @@ class Scanner:
         self.pages=queue.Queue(4)
         self.until=time.monotonic()+300
         owner=self
-        class Handler(BaseHTTPRequestHandler):
+        class Handler(MobileHandler):
             def log_message(self,*a):pass
             def setup(self):
                 self.request.settimeout(12)
@@ -91,14 +93,15 @@ class Scanner:
                 if owner.pages.full():return self.send_error(429)
                 try:
                     data=self.rfile.read(n)
+                    self.received=True
                     if len(data)!=n:raise ValueError()
                     owner.pages.put_nowait(photo(data))
                 except Exception:return self.send_error(400)
                 self.send_response(204)
                 self.end_headers()
-        self.server=ThreadingHTTPServer((address,0),Handler)
+        self.server=MobileServer(address,Handler)
         self.host="%s:%d"%self.server.server_address
-        self.url="http://"+self.host+"/#"+self.token
+        self.url="https://"+self.host+"/#"+self.token
         threading.Thread(target=self.server.serve_forever,args=(.1,),daemon=True).start()
 
     def close(self):

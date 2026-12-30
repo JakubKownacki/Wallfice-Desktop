@@ -148,7 +148,7 @@ def draw_items(p,shapes,strict=False,hidden=()):
                     p.setPen(QPen(fill_color(s.line.fill,"#557985"),max(0.5,s.line.width.pt if s.line.width else 1)))
                     p.setBrush(Qt.NoBrush)
                     p.drawEllipse(r.adjusted(.5,.5,-.5,-.5))
-                if s.text:slide_studio.frame_text(p,s,r)
+                if s.text and getattr(p.device(),"editing_id",None)!=s.shape_id:slide_studio.frame_text(p,s,r)
             else:raise ValueError("Obiekt")
         except Exception as exc:
             if strict:raise ValueError(f"{s.name} · {exc}") from exc
@@ -156,7 +156,7 @@ def draw_items(p,shapes,strict=False,hidden=()):
             p.drawText(r,Qt.AlignCenter|Qt.TextWordWrap,"Obiekt niedostępny w podglądzie")
         finally:p.restore()
 
-def pdf_copy(prs):
+def pdf_copy(prs,stop=lambda:None):
     for i,slide in enumerate(prs.slides,1):
         for shape in slide.shapes:
             if shape.has_chart:
@@ -172,6 +172,7 @@ def pdf_copy(prs):
     p=QPainter(writer)
     try:
         for i,s in enumerate(prs.slides):
+            stop()
             if i and not writer.newPage():raise ValueError("Błąd zapisu strony.")
             try:draw(p,s,w,h,strict=True)
             except Exception as ex:raise ValueError(f"Slajd {i+1}. Wstrzymano niepełny eksport. {ex}") from ex
@@ -185,6 +186,9 @@ class Canvas(QWidget):
         self.drag=None
         self.setMinimumSize(250,160)
         self.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding)
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        if not self.showing and self.e.typing:self.e.typing.place()
     def transform(self):
         w,h=self.e.size_pts()
         scale=min((self.width()-18)/w,(self.height()-18)/h)
@@ -198,7 +202,7 @@ class Canvas(QWidget):
             p.scale(scale,scale)
             if getattr(self,"black",False):return
             draw(p,self.e.slide,*self.e.size_pts(),hidden=getattr(self,'hide_ids',()))
-            if not self.showing:slide_studio.handles(self,p,*self.e.size_pts(),scale)
+            if not self.showing and not self.e.typing:slide_studio.handles(self,p,*self.e.size_pts(),scale)
         finally:p.end()
     def mousePressEvent(self,event):
         if self.showing:
@@ -215,12 +219,19 @@ class Canvas(QWidget):
 
 class Editor(QDialog):
     kind="pptx"
-    def __init__(self,office,draft):
+    def __init__(self,office,draft,prepared=None):
         super().__init__(office.w)
+        self.typing=None
+        self._prepared=prepared
         self.file=None
         self.file_hash=None
         self.store=office.w.store
         self.office,self.draft,self.project=office,draft,draft.project
+        from .word_save import target
+        link=target(self)
+        if link:
+            self.file=Path(link["path"])
+            self.file_hash=bytes.fromhex(link["digest"])
         self.selected=-1
         self.index=0
         self.setWindowTitle(draft.title+" · Prezentacja")
@@ -237,19 +248,27 @@ class Editor(QDialog):
         except Exception as exc:
             self.refresh()
             QMessageBox.warning(self,"Prezentacja",str(exc))
-    def refresh(self):
-        self.prs=decks.load(self.draft.data)
+    def refresh(self,reload=True):
+        if reload:
+            self.prs=self._prepared if self._prepared is not None else decks.load(self.draft.data)
+            self._prepared=None
+            self._titles={}
         self.index=min(self.index,len(self.prs.slides)-1)
         self.pages.blockSignals(True)
         captions=[]
-        for i,s in enumerate(self.prs.slides,1):
-            title=next((x.text for x in s.shapes if x.has_text_frame and x.text.strip()),s.name)
-            captions.append(f"{i:02}   "+title[:56])
+        count=len(self.prs.slides)
+        for i,s in enumerate(self.prs.slides):
+            if i==self.index or (count<=24 and s._element not in self._titles):
+                self._titles[s._element]=next((x.text[:56] for x in s.shapes if x.has_text_frame and x.text.strip()),'')
+            title=self._titles.get(s._element) or s.name
+            captions.append(f"{i+1:02}   "+title[:56])
         self.pages.configure(captions,QSize(114,74),lambda i:slide_studio.thumb(self,i))
         self.pages.setCurrentRow(self.index)
         self.pages.blockSignals(False)
         self.select(-1)
     def choose(self,i):
+        if self.typing:self.typing.finish()
+
         if 0<=i<len(self.prs.slides):
             self.index=i
             self.select(-1)
@@ -266,47 +285,58 @@ class Editor(QDialog):
     def persist(self):
         keep=self.multi.copy();active=self.selected
         data=decks.dump(self.prs)
-        decks.load(data)
         self.draft.change(data)
-        self.refresh()
+        self.refresh(False)
         if 0<=active<len(self.slide.shapes):
             self.select(active);self.multi=keep;self.canvas.update()
         self.note.setText(f"Zapisano w projekcie · wersja {self.draft.revision+1} · {self.draft.title}")
     def commit(self):
+        if self.typing:self.typing.finish()
         if self.canvas.drag and self.canvas.moved:
             self.canvas.drag=None
             self.persist()
-        self.note.setText("Zapisano w projekcie. F12 zapisuje kopię na dysku.")
+        self.note.setText("Zapisano w projekcie. Ctrl+S zapisuje plik na dysku.")
     def undo(self,redo=False):
+        self.commit()
+        if not (self.draft.redo_stack if redo else self.draft.undo_stack):
+            self.note.setText("Brak zmian do ponowienia." if redo else "Brak zmian do cofnięcia.")
+            return
         self.draft.history(redo)
         self.refresh()
     def save_file(self):
-        from hashlib import sha256
-        if not self.file:return self.export()
-        if not self.file.is_file() or sha256(read_file(self.file)).digest()!=self.file_hash:
-            QMessageBox.information(self,"Zmieniony plik","Wykryto inną wersję poza Wallfice. Wybierz osobną kopię.")
-            return self.export()
-        from wallfice.office.preservation import checked_write
-        checked_write(self,self.file,self.draft.data,self.file_hash.hex())
-        self.file_hash=sha256(self.draft.data).digest()
-        self.note.setText("Zapisano · "+str(self.file))
+        from .word_save import save
+        return save(self)
+
     def export(self,pdf=False):
-        ext="pdf" if pdf else "pptx"
-        file,_=QFileDialog.getSaveFileName(self,"Zapisz kopię",self.draft.title+"."+ext,ext.upper()+" (*."+ext+")")
-        if file:
-            from hashlib import sha256
-            file=Path(file if file.casefold().endswith("."+ext) else file+"."+ext)
-            if self.file and file.resolve()==self.file.resolve() and self.file.is_file() and sha256(read_file(self.file)).digest()!=self.file_hash:
-                raise ValueError("Zachowano zewnętrzne zmiany. Wybierz inną nazwę pliku.")
-            from wallfice.office.preservation import checked_write
-            checked_write(self,file,pdf_copy(self.prs) if pdf else self.draft.data,self.file_hash.hex() if self.file and file.resolve()==self.file.resolve() else None)
-            if not pdf:
-                self.file=file
-                self.file_hash=sha256(self.draft.data).digest()
-            self.note.setText("Zapisano kopię · "+str(file))
+        if not pdf:
+            from .word_save import save
+            return save(self,choose=True)
+        self.commit()
+        file,_=QFileDialog.getSaveFileName(self,"Zapisz PDF",self.draft.title+".pdf","PDF (*.pdf)")
+        if not file:
+            from .edit_actions import cancelled
+            cancelled(self)
+            return False
+        from .edit_actions import chosen_path
+        file=chosen_path(file,".pdf")
+        from wallfice.office.preservation import checked_write
+        checked_write(self,file,pdf_copy(self.prs))
+        self.note.setText("Zapisano PDF · "+str(file))
+        return True
+
     def versions(self):
         from .daily import history
         history(self,self.kind)
+    def quick_slide(self):
+        self.commit()
+        empty_title(self.prs,False)
+        ids=self.prs.slides._sldIdLst
+        self.index+=1
+        ids.insert(self.index,ids[-1])
+        self.selected=-1
+        self.persist()
+        self.select(0)
+        self.edit()
     def insert(self):
         mode=self.mode.currentIndex()
         title,ok=QInputDialog.getText(self,"Nowy slajd","Tytuł")
@@ -352,11 +382,12 @@ class Editor(QDialog):
         self.selected=-1
         self.persist()
     def text(self):
-        t,ok=QInputDialog.getMultiLineText(self,"Pole tekstowe","Wpisz tekst")
-        if ok and t.strip():
-            w,h=self.size_pts()
-            decks.label(self.slide,w*.08,h*.37,w*.78,h*.24,t,25,"167464",role="Tekst")
-            self.select(len(self.slide.shapes)-1);self.persist()
+        self.commit()
+        w,h=self.size_pts()
+        decks.label(self.slide,w*.08,h*.37,w*.78,h*.24,"",25,"143346",role="Tekst")
+        self.select(len(self.slide.shapes)-1)
+        self.persist()
+        self.edit()
     def picture(self):
         from PySide6.QtGui import QPixmap
         dlg=QDialog(self)
@@ -427,7 +458,7 @@ class Editor(QDialog):
         if s.has_chart:return slide_studio.chart(self)
         elif s.has_text_frame:return slide_studio.inline_text(self)
         else:return slide_studio.size_position(self)
-    def replace(self,value,size=None):
+    def replace(self,value,size=None,quiet=False):
         s=self.shape
         if s is None or not s.has_text_frame:return
         name,old,bold,color=font_data(s)
@@ -456,7 +487,8 @@ class Editor(QDialog):
             if point!=old or not runs:
                 for run in para.runs:run.font.size=Pt(point)
         for para in original[len(value.split("\n")):]:frame._txBody.remove(para._p)
-        self.persist()
+        if quiet:self.draft.change(decks.dump(self.prs))
+        else:self.persist()
     def shorten(self):
         from . import comparison,editor_ai
         s=self.shape
@@ -487,30 +519,45 @@ def points_of(lines):
     if not 1<=len(pairs)<=8:raise ValueError("Wybierz od 1 do 8 kategorii.")
     return pairs
 
-def open_deck(office,path=None,ident=None):
+def empty_title(prs,cover=True):
+    slide=prs.slides.add_slide(prs.slide_layouts[6])
+    w,h=prs.slide_width.pt,prs.slide_height.pt
+    decks.label(slide,w*.08,h*(.35 if cover else .05),w*.84,h*(.3 if cover else .2),
+                "",42 if cover else 34,"143346",True,"Tytuł")
+    return slide
+
+def open_deck(office,path=None,ident=None,prepared=None,data=None):
     from .desktop import present
     w=office.w
     if ident:
         draft=DocumentDraft.open(w.store,w.project,"pptx",ident)
     else:
         if path:
-            data=read_file(path)
-            decks.load(data)
+            if data is None:data=read_file(path)
+            if prepared is None:prepared=decks.load(data)
             title=Path(path).stem
         else:
-            title,ok=QInputDialog.getText(w,"Prezentacja","Tytuł",text="Nowa prezentacja")
-            if not ok or not title.strip():return
-            style,ok=QInputDialog.getItem(w,"Motyw","Wybierz paletę barw",list(decks.STYLES),0,False)
-            if not ok:return
-            prs=decks.new()
-            decks.add(prs,0,title,["Podtytuł"],style)
-            data=decks.dump(prs)
-            hub.put(w.store,w.project,"slide_style",style)
+            title=base="Nowa prezentacja"
+            used={r[0] for r in w.store.db.execute(
+                "SELECT title FROM editor_files WHERE project=? AND kind='pptx' AND title LIKE ?",(w.project,base+"%"))}
+            n=1
+            while title in used:
+                n+=1
+                title=f"{base} {n}"
+            prepared=decks.new()
+            empty_title(prepared)
+            data=decks.dump(prepared)
         draft=DocumentDraft(w.store,w.project,"pptx",title,data)
-    e=Editor(office,draft)
-    if path:
+    e=Editor(office,draft,prepared)
+    if path and not ident:
         from hashlib import sha256
+        from .word_save import remember
+        remember(e,Path(path).absolute(),draft.data)
         e.file=Path(path)
         e.file_hash=sha256(draft.data).digest()
     present(office,e)
+    if not path and not ident and e.isVisible():
+        e.select(0)
+        e.edit()
+    return e
 

@@ -4,7 +4,8 @@ from datetime import datetime
 import json
 from pathlib import Path
 from PySide6.QtCore import Qt, QSize, QUrl
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QDesktopServices, QIcon, QPixmap
+from PySide6.QtCore import QThreadPool
 from PySide6.QtWidgets import (
     QTreeWidget,
     QTreeWidgetItem,
@@ -22,6 +23,7 @@ from wallfice.office import hub, guard
 from wallfice.domain.language import fold
 from ..dom_widgets import label, btn, row, guarded, confirm
 from .icons import paper, TONES
+from . import thumbnails as thumbs
 
 
 MISSING = "Brak pliku"
@@ -224,7 +226,11 @@ class Recent(QTreeWidget):
         self.setAccessibleName("Ostatnie dokumenty")
         self.setRootIsDecorated(False)
         self.setAlternatingRowColors(False)
-        self.setIconSize(QSize(30, 30))
+        self.setIconSize(QSize(30,30) if full else QSize(49,31))
+        if not full:
+            self.previews=thumbs.Result(self)
+            self.previews.ready.connect(self.apply_preview,Qt.QueuedConnection)
+            self.revision=0
         self.setMinimumWidth(0)
         self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Expanding)
         self.setHeaderLabels(["Nazwa", "Zmieniono", "Rozmiar", ""])
@@ -245,7 +251,37 @@ class Recent(QTreeWidget):
         self.setColumnHidden(2, self.width() < 495)
         self.setColumnHidden(1, self.width() < 405)
 
+    def apply_preview(self,revision,index,payload):
+        if revision!=self.revision:
+            return
+        it=self.topLevelItem(index)
+        if it is None:
+            return
+        if isinstance(payload,str):
+            if not payload.strip():
+                return
+            pm=thumbs.page(payload,it.data(0,Qt.UserRole)[2])
+        else:
+            pm=QPixmap.fromImage(payload)
+        if not pm.isNull():
+            it.setIcon(0,QIcon(pm))
+
+    def preview(self,key,kind,size,index):
+        if kind not in thumbs.KINDS or not size or size>thumbs.MAX_FILE:
+            return
+        if local(key):
+            source=Path(key)
+        else:
+            if size>thumbs.MAX_PART or kind=='xlsx':return
+            result=self.s.store.db.execute("SELECT data FROM editor_files WHERE project=? AND id=? AND kind=? AND length(data)<=?",
+                (self.project,key.split(':',1)[1],kind,thumbs.MAX_PART)).fetchone()
+            if not result:return
+            source=result[0]
+        QThreadPool.globalInstance().start(thumbs.Read(self.previews,self.revision,index,kind,source),-1)
+
     def refresh(self, query="", mode=0):
+        if not self.full:
+            self.revision+=1
         self.clear()
         w = self.s.h.w
         self.project = w.project
@@ -288,6 +324,8 @@ class Recent(QTreeWidget):
                 paper("xlsx" if kind == "xlsm" else kind if kind in TONES else "docx"),
             )
             self.addTopLevelItem(it)
+            if not self.full and not status:
+                self.preview(key,kind,size,self.topLevelItemCount()-1)
             more = btn("•••", lambda it=it: self.menu(it), role="link")
             more.setAccessibleName("Działania · " + title)
             self.setItemWidget(it, 3, more)

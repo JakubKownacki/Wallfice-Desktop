@@ -84,6 +84,9 @@ def ask(e,kind):
     if kind=="xlsx":e.finish_cell()
     else:e.commit()
     text,replace=selection(e,kind)
+    original_project=getattr(e,"project",None)
+    original_draft=getattr(getattr(e,"draft",None),"id",None)
+    original_revision=e.edit.document().revision() if kind=='docx' else None
     if not text.strip():raise ValueError("Zaznacz tekst albo rozpoznaj stronę przez OCR.")
     if len(text)>6000:raise ValueError("Zaznacz krótszy fragment, do 6000 znaków.")
     dlg=Review(e)
@@ -175,5 +178,10 @@ def ask(e,kind):
         controls.addWidget(btn("Do CV",lambda:transfer(True)))
         controls.addWidget(btn("Do prezentacji",lambda:transfer(False)))
     controls.addWidget(btn("Anuluj / zamknij",dlg.reject))
-    if dlg.exec() and replace:replace(output.toPlainText().strip())
+    if dlg.exec() and replace:
+        if (e.project!=original_project or e.draft.id!=original_draft or
+            (kind=='docx' and e.edit.document().revision()!=original_revision) or selection(e,kind)[0]!=text):
+            QMessageBox.information(e,'Zmieniony dokument','Dokument lub zaznaczenie się zmieniło. Zachowano Twoje poprawki. Ponów polecenie.')
+            return
+        replace(output.toPlainText().strip())
 

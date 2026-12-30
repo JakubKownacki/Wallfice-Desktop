@@ -52,7 +52,26 @@ def select(view, rect):
     view.selectionModel().select(QItemSelection(first,last),QItemSelectionModel.ClearAndSelect)
 
 
+def selection_addresses(book,name,area):
+    """Bound analysis by populated cells for a sparse selection of any size."""
+    tab=book.sheets[name]
+    top,bottom=area.top()+1,area.bottom()+1
+    left,right=area.left()+1,area.right()+1
+    count=area.width()*area.height()
+    if len(tab.base)+len(tab.changes)<=min(count,10000):
+        def stored():
+            for addr in tab.base.keys() | tab.changes.keys():
+                row,col=valid_addr(addr)
+                if top<=row<=bottom and left<=col<=right:
+                    yield addr
+        return stored()
+    if count<=10000:
+        return (grid_actions.coord(i,j) for i in range(top,bottom+1) for j in range(left,right+1))
+    return None
+
+
 def summary(editor):
+    editor.stats.setToolTip('')
     view,name,_ = editor.current()
     if not view:
         return
@@ -65,28 +84,29 @@ def summary(editor):
     if count<2:
         editor.stats.clear()
         return
-    if count>10000:
+    addresses=selection_addresses(editor.book,name,area)
+    if addresses is None:
         editor.stats.setText(f'Zaznaczono {count:,} komórek'.replace(',',' '))
+        editor.stats.setToolTip('Zaznacz krótszy zakres, aby policzyć statystyki.')
         return
     numbers = []
     filled = 0
-    for i in range(area.top()+1,area.bottom()+2):
-        for j in range(area.left()+1,area.right()+2):
-            addr = grid_actions.coord(i,j)
-            if editor.book.raw(name,addr)[0]=='blank':
-                continue
-            filled += 1
-            try:
-                value = editor.book.value(name,addr)
-            except ValueError:
-                continue
-            if isinstance(value,(Decimal,int,float)) and not isinstance(value,bool):
-                numbers.append(Decimal(str(value)))
+    for addr in addresses:
+        if editor.book.raw(name,addr)[0]=='blank':
+            continue
+        filled += 1
+        try:
+            value = editor.book.value(name,addr)
+        except ValueError:
+            continue
+        if isinstance(value,(Decimal,int,float)) and not isinstance(value,bool):
+            numbers.append(Decimal(str(value)))
     def show(value):
         return format(value,'.6f').rstrip('0').rstrip('.').replace('.',',') or '0'
     caption = f'Licznik: {filled}'
     if numbers:
         total = sum(numbers)
+        editor.stats.setToolTip(f'Liczb: {len(numbers)}     Minimum: {show(min(numbers))}     Maksimum: {show(max(numbers))}')
         caption += '     Suma: '+show(total)+'     Średnia: '+show(total/len(numbers))
     editor.stats.setText(caption)
 
@@ -114,7 +134,7 @@ class Ribbon(QTabWidget):
         self.group('Zapisywanie')
         self.button('Zapisz',editor.save_file,'Ctrl+S',icon='Save')
         self.second()
-        self.button('Zapisz jako…',editor.download,'F12',icon='SaveAs')
+        self.button('Zapisz jako…',editor.download,'Ctrl+Shift+S / F12',icon='SaveAs')
         self.group('Drukowanie')
         self.button('Drukuj…',lambda:sheet_print.print_dialog(editor),icon='Printer')
         self.button('Podgląd wydruku',lambda:sheet_print.print_dialog(editor,True),icon='FileSearch')
@@ -242,7 +262,7 @@ class Ribbon(QTabWidget):
         self.shortcut('Ctrl+1',lambda:extra.formats(editor))
         self.shortcut('Ctrl+Shift+V',lambda:extra.paste(editor,'values'))
         self.last_query='' 
-        for key,act in [('Ctrl+P',lambda:sheet_print.print_dialog(editor)),('Ctrl+S',editor.save_file),('F12',editor.download),('Ctrl+Shift+S',editor.download),('Ctrl+O',editor.open_file),('Ctrl+N',editor.new),('Ctrl+G',self.go_to),('Ctrl+F',self.find),('Ctrl+H',lambda:cmd.replace_text(editor)),('F3',lambda:self.find(True)),('Alt+=',self.sum),('Ctrl+D',lambda:self.fill(True)),('Ctrl+R',lambda:self.fill(False))]:
+        for key,act in [('Ctrl+P',lambda:sheet_print.print_dialog(editor)),('Ctrl+O',editor.open_file),('Ctrl+N',editor.new),('Ctrl+G',self.go_to),('Ctrl+F',self.find),('Ctrl+H',lambda:cmd.replace_text(editor)),('F3',lambda:self.find(True)),('Alt+=',self.sum),('Ctrl+D',lambda:self.fill(True)),('Ctrl+R',lambda:self.fill(False))]:
             self.shortcut(key,act)
         self.setCurrentIndex(1)
 
@@ -260,7 +280,7 @@ class Ribbon(QTabWidget):
     def validation(self,kind):
         from wallfice.sheets.rules import set_validation
         from PySide6.QtWidgets import QMessageBox
-        label='Możliwe wartości rozdziel średnikiem, np. Nowe;W toku;Gotowe' if kind=='list' else 'Minimum i maksimum, np. 0;100'
+        label='Możliwe wartości rozdziel średnikiem' if kind=='list' else 'Minimum i maksimum oddziel średnikiem'
         val=''
         if kind:
             val,ok=QInputDialog.getText(self.e,'Poprawność danych',label)

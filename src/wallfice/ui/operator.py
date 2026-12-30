@@ -17,10 +17,7 @@ def rules(office,initial=""):
     box=QVBoxLayout(dlg)
     field=QComboBox()
     field.setEditable(True)
-    field.addItems(["Każdą nową fakturę zapisuj w folderze miesiąca","Dla każdego klienta utwórz folder",
-        "Jeśli zmieni się cena, powiadom mnie","Przy braku odpowiedzi przez 5 dni przygotuj ponaglenie",
-        "Powiadom mnie o wzroście kosztów o 15%","W poniedziałek rano zrób raport tygodniowy",
-        "Przypomnij 7 dni przed końcem ważności"])
+    field.lineEdit().setPlaceholderText("Opisz, co ma się dziać automatycznie")
     if initial:field.setEditText(initial)
     box.addWidget(field)
     desc=label("","sub")
@@ -33,7 +30,7 @@ def rules(office,initial=""):
                 desc.setText(op.automation.TITLES[kind]+" · czas komputera · "+", ".join(d.strftime("%d.%m.%Y %H:%M") for d in days))
             except ValueError as exc:desc.setText(str(exc))
             return
-        desc.setText(("Reguła · "+op.RULES[parsed[0]]+(f" · {parsed[1]}" if parsed[1] else "")) if parsed else "Wybierz przykład i doprecyzuj regułę.")
+        desc.setText(("Reguła · "+op.RULES[parsed[0]]+(f" · {parsed[1]}" if parsed[1] else "")) if parsed else "Opisz warunek i czynność do wykonania.")
     field.currentTextChanged.connect(explain)
     explain()
     box.addWidget(label("Reguły działają przy otwartym programie i obejmują też odczytane już źródła. Kopie dotyczą osobnych plików faktur. Ponaglenia pozostają szkicami."))

@@ -61,7 +61,7 @@ def create(start, text, target):
             if not re.search(r'\b(?:netto|brutto)\b',text,re.I):message+='\nPrzyjąłem ceny brutto. Aby użyć netto, dodaj „netto” do polecenia.'
             message+='\nUtworzyć edytowalny arkusz?'
         else:
-            message='Utworzyć kosztorys z dostępnych ofert bieżącego projektu? Brakujące dane uzupełnisz w arkuszu. Możesz też wpisać np. „20 m² paneli po 40 zł i 5 l farby po 30 zł”.'
+            message='Utworzyć kosztorys z dostępnych ofert bieżącego projektu? Brakujące dane uzupełnisz w arkuszu.'
         if confirm(start,message):
             start.h.change(False, False)
             show(w.office, text)

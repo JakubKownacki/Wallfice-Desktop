@@ -15,8 +15,8 @@ class Draft:
         self.saved_data = book.data
 
     @classmethod
-    def create(cls, store, p, title, data):
-        book = Book(data)
+    def create(cls, store, p, title, data, *, book=None):
+        if book is None:book = Book(data)
         with store.db:
             ident=store.db.execute("INSERT INTO sheet_drafts(project,title,original) VALUES(?,?,?)",
                                    (p,title,data)).lastrowid

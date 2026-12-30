@@ -1,12 +1,12 @@
-# Prywatność w Wallfice 1.0
+# Prywatność w Wallfice 1.2.2
 
 [English privacy notice](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.en.md) · [Bezpieczeństwo](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/SECURITY.md)
 
-W kompilacji 3.0.0.11 import EML działa lokalnie. Brakuje konfiguracji Google wydawcy. Zaawansowane połączenie wymaga osobnej konfiguracji. Zapamiętanie hasła aplikacji jest domyślnie wyłączone. Odłączenie źródła nie usuwa zaimportowanych kopii z projektów i archiwów.
+W Wallfice 1.2.2 import EML działa lokalnie. Brakuje konfiguracji Google wydawcy. Zaawansowane połączenie wymaga osobnej konfiguracji. Zapamiętanie hasła aplikacji jest domyślnie wyłączone. Odłączenie źródła nie usuwa zaimportowanych kopii z projektów i archiwów.
 
 ## Pobieranie przy instalacji
 
-Domyślnie zaznaczone pobieranie modelu Qwen3 z Hugging Face zajmuje 2,50 GB. Możesz je wyłączyć przed kliknięciem „Instaluj”. Wraz z modelem instalator pobierze około 3,06 GB. Bez modelu instalator internetowy pobiera około 562 MB z serwerów PyPI (files.pythonhosted.org), GitHub, Hugging Face i Argos Translate oraz ich sieci dostarczania plików. Operatorzy otrzymują m.in. adres IP, nazwę żądanego pakietu i identyfikator instalatora. Instalator nie wysyła dokumentów ani profilu użytkownika. Pobieranie jest konieczne do instalacji. Aby z niego zrezygnować, zamknij kreator przed kliknięciem „Instaluj”. Po instalacji edytory i tworzenie napisów działają lokalnie.
+W tym wydaniu instalator działa bez internetu i nie pobiera modelu Qwen. Model jest opcjonalny. Można go wskazać z dysku albo pobrać oddzielnie.
 
 Zasady dostawców można sprawdzić w serwisach [PyPI](https://policies.python.org/pypi.org/Privacy-Notice/), [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement), [Hugging Face](https://huggingface.co/privacy) i [Argos Translate](https://argosopentech.com/).
 
@@ -31,7 +31,13 @@ Instalator zapisuje program w katalogu użytkownika, dodaje skróty w menu Start
 
 ## Kontrola nad danymi
 
-Aby przerwać import, wyłącz powiązane źródła i synchronizację w programie. Unieważnij zbędne uprawnienia lub hasła aplikacji u dostawcy. Usunięcie programu nie usuwa automatycznie profilu i wszystkich kopii. Przed usunięciem danych zamknij program, ustal lokalizację właściwego profilu i zachowaj potrzebne pliki. Na współdzielonym komputerze używaj tylko własnego konta i danych, do których masz uprawnienia.
+Aby przerwać import, wyłącz powiązane źródła i synchronizację w programie. Unieważnij zbędne uprawnienia lub hasła aplikacji u dostawcy. 
+
+Wybierz **Ustawienia → Prywatność → Usuń dane**. Po potwierdzeniu program zamknie się i usunie lokalne projekty, szkice, historię, ustawienia, zapisane dane logowania, kopie wczytanych plików oraz modele pobrane do profilu. Obejmuje to także profile przywrócone z kopii. Operacji nie można cofnąć. Przed potwierdzeniem zapisz ważne pliki poza folderem danych.
+
+Przy zwykłym odinstalowaniu możesz wybrać **Zachowaj dane** lub **Usuń dane**. Aktualizacja i ciche odinstalowanie zachowują profil. Oba warianty programu korzystają z tego samego profilu użytkownika. Jeśli używasz innego folderu przez WALLFICE_HOME, sprawdź jego zawartość samodzielnie. Program nie usuwa automatycznie niestandardowego katalogu.
+
+Dokumenty, archiwa i kopie zapasowe poza folderem danych pozostają na dysku. Usuwanie dotyczy danych aplikacji na tym koncie Windows. Nie jest to bezpieczne nadpisywanie nośnika ani usuwanie danych z usług zewnętrznych. Na współdzielonym komputerze używaj tylko własnego konta i danych, do których masz uprawnienia.
 
 Nie umieszczaj dokumentów, wiadomości, profili, tokenów ani danych osobowych w publicznych zgłoszeniach. Do opisania problemu użyj sztucznych danych.
 

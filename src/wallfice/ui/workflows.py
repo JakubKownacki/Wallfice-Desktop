@@ -233,7 +233,7 @@ class CaseView(QDialog):
         title, ok = QInputDialog.getText(self, "Nowa sprawa", "Nazwa")
         if not ok:
             return
-        code, ok = QInputDialog.getText(self, "Numer sprawy", "Numer, np. ZL-72")
+        code, ok = QInputDialog.getText(self, "Numer sprawy", "Numer sprawy")
         if not ok:
             return
 
@@ -536,7 +536,7 @@ class Reports(QDialog):
         topic, ok = QInputDialog.getText(
             self,
             "Temat",
-            "Słowa tematu, np. transport. Puste pole obejmuje wszystkie faktury.",
+            "Słowa tematu. Puste pole obejmuje wszystkie faktury.",
         )
         if not ok:
             return

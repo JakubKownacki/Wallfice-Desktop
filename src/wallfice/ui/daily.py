@@ -207,15 +207,26 @@ def history(editor,kind):
     draft=editor.draft
     store,p=editor.store,editor.project
     dlg=QDialog(editor)
-    dlg.resize(765,540)
+    dlg.resize(860,570)
     dlg.setWindowTitle("Wersje i porównanie")
     box=QVBoxLayout(dlg)
     box.addWidget(label("Historia · "+draft.title,"paneTitle"))
     rows=versions.history(store,p,kind,draft.id)
     choice=QComboBox()
     choice.addItems([f'Wersja {r["revision"]+1} · {r["stamp"]}' for r in rows])
-    box.addWidget(choice)
-    result=QPlainTextEdit()
+    target=QComboBox()
+    target.addItem("Bieżąca wersja")
+    target.addItems([choice.itemText(i) for i in range(choice.count())])
+    pair=QHBoxLayout()
+    for caption,widget in [("Od",choice),("Do",target)]:
+        widget.setAccessibleName(caption+" · wersja")
+        pair.addWidget(label(caption))
+        pair.addWidget(widget,1)
+    box.addLayout(pair)
+    from PySide6.QtWidgets import QTextBrowser
+    from html import escape
+    result=QTextBrowser()
+    result.setOpenLinks(False)
     result.setReadOnly(True)
     box.addWidget(result,1)
     result.setPlainText("Zachowujemy do 12 poprzednich zapisów. Odzyskany plik otworzy się jako osobna kopia.")
@@ -242,9 +253,25 @@ def history(editor,kind):
                 old=versions.snapshot(store,p,kind,draft.id,selected)
                 before=(old["data"],old["state"])
             current=(draft.book.data,draft.book.snapshot()) if kind=="xlsx" else (draft.data,None)
-            result.setPlainText(versions.compare(kind,before,current))
+            if method!="file" and target.currentIndex():
+                newer=versions.snapshot(store,p,kind,draft.id,rows[target.currentIndex()-1]["id"])
+                current=(newer["data"],newer["state"])
+            diff=versions.compare(kind,before,current)
+            lines=diff.splitlines()
+            if lines and lines[0].startswith("--- "):
+                lines=lines[2:]
+            output=[]
+            for line in lines:
+                color={"+":"#dcfce7","-":"#fee2e2","@":"#e0e7ff"}.get(line[:1],"#f8fafc")
+                output.append(f'<tr><td bgcolor="{color}" style="color:#142237;white-space:pre-wrap">{escape(line)}</td></tr>')
+            result.setHtml('<table cellspacing="1" cellpadding="5" width="100%">'+''.join(output)+'</table>')
         except Exception as exc:
             result.setPlainText(str(exc))
+    box.addWidget(label("− Usunięto    + Dodano    ·    Porównujemy tekst i wartości. Odzyskasz wersję „Od” jako kopię."))
+    if rows:
+        choice.currentIndexChanged.connect(lambda *_:action("compare"))
+        target.currentIndexChanged.connect(lambda *_:action("compare"))
+        action("compare")
     row=QHBoxLayout()
     box.addLayout(row)
     for title,method in [("Porównaj wersje","compare"),("Porównaj z plikiem…","file"),("Odzyskaj jako kopię","restore")]:

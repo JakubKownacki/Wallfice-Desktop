@@ -19,7 +19,7 @@ KEY = "desk_layout_1"
 NAMES = [
     "Utwórz nowy",
     "Twój dzień",
-    "Ostatnie dokumenty",
+    "Ostatnie pliki i projekty",
     "Szybkie działania",
     "Przypięte pliki",
     "Ulubione narzędzia",

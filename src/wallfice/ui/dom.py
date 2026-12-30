@@ -26,9 +26,15 @@ class PageStack(QStackedWidget):
         for i in range(self.count()):
             node=self.widget(i)
             if not hasattr(node,"active_policy"):node.active_policy=node.sizePolicy()
-            if i==self.currentIndex():node.setSizePolicy(node.active_policy)
-            else:node.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Ignored)
+            policy=node.active_policy if i==self.currentIndex() else QSizePolicy(QSizePolicy.Ignored,QSizePolicy.Ignored)
+            if node.sizePolicy()!=policy:node.setSizePolicy(policy)
         self.updateGeometry()
+
+    def heightForWidth(self,width):
+        if self.currentWidget() and self.currentWidget().objectName()=="completeCatalog":return self.minimumSizeHint().height()
+        page=self.currentWidget()
+        if page and (page.hasHeightForWidth() or hasattr(page,"_catalog")):return page.heightForWidth(width)
+        return self.minimumSizeHint().height()
 
     def minimumSizeHint(self):
         page=self.currentWidget()
@@ -39,13 +45,44 @@ class PageStack(QStackedWidget):
         return page.sizeHint() if page else super().sizeHint()
 
 
+class _PageField:
+    """Expose the existing cross-page API and initialise its page on first use."""
+    def __init__(self,index):
+        self.index=index
+    def __set_name__(self,owner,name):
+        self.name=name
+    def __get__(self,obj,owner):
+        if obj is None:return self
+        obj.ensure_page(self.index)
+        return vars(obj)[self.name]
+
 class Home(QWidget):
+    source,output,summarize,translate_text=(_PageField(1) for _ in range(4))
+    form,form_title,choose_form,form_template=(_PageField(2) for _ in range(4))
+    atitle,apath,atext,archive_fields,archive_query,reload_archive=(_PageField(3) for _ in range(6))
+    stop_history=_PageField(5)
+
+    def ensure_page(self,index):
+        if index not in self.pending_pages:return
+        builder,empty=self.pending_pages.pop(index)
+        try:
+            page=builder(self)
+        except Exception:
+            self.pending_pages[index]=(builder,empty)
+            raise
+        from .text_drafts import restore
+        restore(self,index)
+        self.tabs.removeWidget(empty)
+        self.tabs.insertWidget(index,page)
+        empty.deleteLater()
+        self.tabs.remeasure()
+
     def __init__(self,w):
         super().__init__();self.w=w;self.db=w.store.db;personal.init(self.db)
         from wallfice.office import planner
         planner.init(self.db)
         self.tmp=tempfile.TemporaryDirectory(prefix='wallfice-dom-');self.temp=Path(self.tmp.name)
-        self.setObjectName("dom");self.setStyleSheet(STYLE);self.setAttribute(Qt.WA_StyledBackground)
+        self.setObjectName("dom");self.setAttribute(Qt.WA_StyledBackground)
         self.setAcceptDrops(True)
         root=QHBoxLayout(self);root.setSpacing(0);root.setContentsMargins(0,0,0,0)
         dashboard.navigation(self,root)
@@ -61,8 +98,12 @@ class Home(QWidget):
         self.tabs=PageStack();self.tabs.setObjectName('domPage');self.scroll.setWidget(self.tabs)
         self.files=Files(self)
         self.tabs.addWidget(self.files)
+        self.text_project=w.project
+        self.text_state={}
+        self.pending_pages={}
         for fn in (tools.text_page,tools.forms_page,tools.archive_page,tools.cleanup_page,tools.clipboard_page):
-            self.tabs.addWidget(fn(self))
+            slot=QWidget()
+            self.pending_pages[self.tabs.addWidget(slot)]=(fn,slot)
         from .launchpad import Start
         self.start=Start(self);self.tabs.addWidget(self.start)
         self.open_shortcut=dashboard.QShortcut(QKeySequence('Ctrl+O'),self)
@@ -82,15 +123,21 @@ class Home(QWidget):
         self.resize_rail()
 
     def resize_rail(self):
-        compact=self.w.width()<1150 or self.w.mode_stack.currentIndex()==0
+        compact=self.w.width()<1000 or self.w.mode_stack.currentIndex()==0
+        screen_compact=self.w.height()<610
+        self.rail.widget().layout().setSpacing(1 if screen_compact else 5)
         self.logo.setVisible(self.w.mode_stack.currentIndex()!=0)
+        if getattr(self,"_low",None)!=screen_compact:
+            self._low=screen_compact
+            for b,_,_ in self.routes.values():
+                b.setStyleSheet("QPushButton[role=nav] {padding-top:4px;padding-bottom:4px}" if screen_compact else "")
         if self.compact==compact:return
         self.compact=compact
         logo = icons.brand(dark=True, compact=compact)
-        self.logo.setPixmap(logo.scaledToWidth(84, Qt.SmoothTransformation) if compact else logo)
+        self.logo.setPixmap(logo.scaledToWidth(80 if compact else 382, Qt.SmoothTransformation))
         for b,name,_ in self.routes.values():
             b.setText('' if compact else '  '+name)
-        self.rail.setFixedWidth(82 if compact else max(230,max(b.sizeHint().width() for b,_,_ in self.routes.values())+37))
+        self.rail.setFixedWidth(74 if compact else max(219,max(b.sizeHint().width() for b,_,_ in self.routes.values())+37))
         self.view.setContentsMargins(*((8,5,4,4) if compact else (16,8,7,7)))
 
     def refresh_theme(self):
@@ -99,10 +146,16 @@ class Home(QWidget):
         self.show_lake=c!=theme.HIGH and hub.get(self.w.store,0,'lake3','0')=='1'
         motion.set_enabled(self.motion)
         self.start.dashboard.hero.update()
+        if hasattr(self.start,"settings_options"):
+            options=self.start.settings_options
+            for i in range(options.count()):
+                item=options.item(i)
+                item.setIcon(dashboard.glyph(item.data(Qt.UserRole),c.accent))
         self.rail.setStyleSheet(theme.dashboard(c))
         self.start.dashboard.shortcuts()
         self.start.dashboard.refresh()
         self.compact=None
+        for b,_,_ in self.routes.values():b.ink_colour=None
         self.sync();self.resize_rail();self.update()
 
     def system_theme(self,*_):
@@ -122,25 +175,30 @@ class Home(QWidget):
         for i,(b,name,art) in self.routes.items():
             b.setChecked(i==self.active if i!=10 else self.colours!=theme.LIGHT)
             ink = icons.INK if b.isChecked() and self.colours != theme.HIGH else "#ffffff"
-            b.setIcon(dashboard.glyph(art, ink))
+            if getattr(b,'ink_colour',None)!=ink:
+                b.ink_colour=ink
+                b.setIcon(dashboard.glyph(art, ink))
         if getattr(self,'_offline',None)==guard.offline:return
         self._offline=guard.offline
-        self.connection.setText('  Praca lokalna  ' if guard.offline else '  Sieć dozwolona  ')
+        self.connection.setText('  Offline  ' if guard.offline else '  Sieć włączona  ')
+        self.connection.setToolTip('Pliki zostają na komputerze. Otwórz ustawienia prywatności.' if guard.offline else 'Zmień dostęp do sieci w ustawieniach prywatności.')
         self.connection.setIcon(dashboard.glyph('CircleDot','#0fa66a' if guard.offline else '#dd932c'))
 
     def eventFilter(self,obj,e):
-        if e.type()==QEvent.KeyPress and obj in (self.search,self.matches):
+        if e.type()!=QEvent.KeyPress:return False
+        if obj in (self.search,self.matches):
             if e.key()==Qt.Key_Escape:
                 self.search.clear();self.matches.hide();self.search.setFocus();return True
             if e.key() in (Qt.Key_Down,Qt.Key_Up) and self.matches.isVisible():
                 pos=self.matches.currentRow()+(1 if e.key()==Qt.Key_Down else -1)
                 self.matches.setCurrentRow(max(0,min(self.matches.count()-1,pos)));return True
-        if e.type()==QEvent.KeyPress and self.isVisible() and self.w.isActiveWindow() and e.matches(QKeySequence.Paste):
+        if self.isVisible() and self.w.isActiveWindow() and e.matches(QKeySequence.Paste):
             if not isinstance(QApplication.focusWidget(),(QLineEdit,QAbstractSpinBox,QPlainTextEdit,QTextEdit)):
                 guarded(self,self.start.paste if self.tabs.currentIndex()==6 else self.paste)();return True
         return False
 
     def select(self,i):
+        self.ensure_page(i)
         self.tabs.setCurrentIndex(i);self.tabs.remeasure();self.start.pages.remeasure();self.tabs.updateGeometry()
         self.title.setText(TABS[i][2]);self.title.setVisible(i!=6)
         self.status.setVisible(i!=6);self.shortcuts.setVisible(i==0)
@@ -153,16 +211,21 @@ class Home(QWidget):
         self.sync();self.update()
 
     def change(self,home,remember=True):
+        # No global key filter is needed while the user is in the editors.
+        app=QApplication.instance()
+        if home:app.installEventFilter(self)
+        else:app.removeEventFilter(self)
         self.w.mode_stack.setCurrentIndex(1 if home else 0)
         for shortcut in self.w.shell_keys:shortcut.setEnabled(not home and self.w.views.currentIndex()<2)
         self.open_shortcut.setEnabled(home)
-        self.w.setWindowTitle("Wallfice")
+        self.w.setWindowTitle("Wallfice 1.2.2")
         self.resize_rail()
         if home:
             self.deadlines()
             if remember:self.select(6)
         else:
-            self.stop_history();self.active=2
+            if 5 not in self.pending_pages:self.stop_history()
+            self.active=2
         self.sync()
 
     def deadlines(self):
@@ -192,25 +255,22 @@ class Home(QWidget):
         comparison.run_job(self.w,self,'Tekst i OCR',job,self.put_text)
 
     def ready_to_open(self):
-        name=next((r['name'] for r in self.w.store.projects() if r['id']==self.w.project),'')
-        if name in ('Moje dokumenty',''):return True
-        return confirm(self,'Kopia robocza trafi do projektu „'+name+'”. Czy to właściwe miejsce dla tego pliku?')
+        return True
 
     def new_doc(self,kind):
-        self.status.setText('Nowa wersja robocza. Użyj Zapisz jako, aby wybrać folder.')
+        self.status.setText('Zmiany zapisują się w Wallfice. Ctrl+S zapisuje plik na dysku.')
         self.change(False,False)
-        self.w.office.simple.launch(kind)
+        if kind=="pdf":
+            from .document_editor import show
+            from wallfice.editors import pdf
+            return show(self.w.office,"pdf",pdf.blank(),"Nowy PDF")
+        return self.w.office.simple.launch(kind)
 
-    def editor(self,path):
+    def editor(self,path,*,pdf_mode=None):
         path=Path(path)
         if not path.is_file():raise ValueError('Nie znaleziono pliku.')
         if not self.ready_to_open():return
-        self.change(False,False)
-        self.w.office.simple.open_path(path)
-        self.start.side.remember(path)
-        from .design.library import remember
-        remember(self.w.store,self.w.project,path)
-        if self.start.paths==[path]:self.start.assign([])
+        return self.w.office.simple.open_path(path,pdf_mode=pdf_mode)
 
     def openfile(self):
         p,_=QFileDialog.getOpenFileName(self,"Otwórz plik")
@@ -227,6 +287,11 @@ class Home(QWidget):
         if not paths and action not in ("--code","--read","--write","--fala","--portrait","--ask"):return self.change(True,False)
         if any(str(p).startswith(('\\\\','//')) for p in paths):
             raise ValueError("Skopiuj pliki na dysk lokalny.")
+        from .file_choices import FLAGS,dispatch
+        if action in FLAGS:
+            self.change(True,False)
+            self.select(6)
+            return dispatch(self.start,paths,FLAGS[action])
         if action in ('--actions','--read','--code','--write','--fala','--portrait','--ask'):
             self.change(True,False);self.select(6);self.start.assign(paths)
             if action in ('--fala','--portrait'):self.start.run(action[2:])
@@ -264,7 +329,8 @@ class Home(QWidget):
         if event.mimeData().hasUrls():event.acceptProposedAction()
     def dropEvent(self,event):
         paths=[Path(u.toLocalFile()) for u in event.mimeData().urls() if u.isLocalFile()]
-        if self.tabs.currentIndex()==6:
+        if not paths:return
+        if self.tabs.currentIndex()!=0:
             def dropped():
                 if len(paths)==1 and paths[0].is_dir():
                     return self.start.use_folder(paths[0])
@@ -275,7 +341,7 @@ class Home(QWidget):
                     from .design.dashboard import suggest
                     suggest(self)
                 else:
-                    self.start.run("actions")
+                    if any(p.suffix.lower()==".pdf" for p in paths) or not any(not b.isHidden() for b in self.choices):self.start.run("actions")
             guarded(self,dropped)()
         else:guarded(self,lambda:self.receive(paths))()
         event.acceptProposedAction()
@@ -323,6 +389,22 @@ def install(w,initial):
     for control in nav.findChildren(QPushButton,options=Qt.FindDirectChildrenOnly):
         if control is not w.report_btn:control.hide()
     header.insertWidget(1,btn('Zmień projekt',w.projects_dialog,'Files'))
+    header.setContentsMargins(10,4,10,4)
+    header.setSpacing(6)
+    from PySide6.QtCore import QObject
+    class AdaptiveProjectBar(QObject):
+        narrow=None
+        def eventFilter(self,obj,e):
+            if e.type()==QEvent.Resize:
+                small=e.size().width()<1010
+                if small!=self.narrow:
+                    self.narrow=small
+                    meta=obj.findChild(QLabel,"brandMeta")
+                    if meta:meta.setVisible(not small)
+                    w.brand_label.setFixedSize(114 if small else 151,29 if small else 36)
+            return False
+    w.project_bar_fit=AdaptiveProjectBar(w)
+    header.parentWidget().installEventFilter(w.project_bar_fit)
     home.change(initial,False)
     QApplication.styleHints().colorSchemeChanged.connect(home.system_theme)
     return home
@@ -383,7 +465,8 @@ def listen(home,root):
             batches=json.loads(data)
             if not isinstance(batches,list) or len(batches)>16:return
             for action,paths in batches:
-                if action not in ("--quick","--pdf2","--jpg500","--actions","--read","--code","--write","--fala","--portrait","--ask",""):continue
+                from .file_choices import FLAGS
+                if action not in (*FLAGS,"--quick","--pdf2","--jpg500","--actions","--read","--code","--write","--fala","--portrait","--ask",""):continue
                 if not isinstance(paths,list) or len(paths)>500 or not all(isinstance(s,str) and Path(s).is_absolute() for s in paths):continue
                 pending.append((action,list(dict.fromkeys(map(Path,paths)))))
         except (ValueError,TypeError):return

@@ -272,21 +272,28 @@ class SheetEditor(QDialog):
         header = QFrame()
         header.setObjectName('sheetTitle')
         bar = QHBoxLayout(header)
+        bar.setContentsMargins(10,4,10,4)
+        bar.setSpacing(6)
         outer.addWidget(header)
         self.title = QLabel()
         badge=QLabel("XLSX")
         from .design import studio
         studio.badge(badge,"xlsx")
         bar.addWidget(badge)
+        from PySide6.QtWidgets import QSizePolicy
+        self.title.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
         bar.addWidget(self.title,1)
         self.save_button=self.button(bar,'Zapisz',self.save_file)
         self.save_button.setObjectName('saveLocal')
+        self.download_button = self.button(bar,'Zapisz jako…',self.download)
         self.back = self.button(bar, 'Cofnij', lambda: self.history(False))
         self.forward = self.button(bar, 'Ponów', lambda: self.history(True))
-        self.download_button = self.button(bar,'Zapisz jako…',self.download)
+        from .edit_actions import bind
+        bind(self,dict(save=self.save_button,save_as=self.download_button,undo=self.back,redo=self.forward))
         from .word_icons import glyph
         for button,icon in [(self.save_button,'Save'),(self.back,'Undo2'),(self.forward,'Redo2'),(self.download_button,'SaveAs')]:
-            button.setIcon(glyph(icon,'#18593f'))
+            from .design.theme import mark
+            mark(button,icon,True)
         from . import commands_local
         search=self.button(bar,'Polecenia',lambda:commands_local.search(self))
         search.setIcon(glyph("Search","#18593f"))
@@ -302,18 +309,18 @@ class SheetEditor(QDialog):
         self.addr = QLineEdit()
         self.addr.setMaximumWidth(95)
         self.addr.setPlaceholderText('A1 lub A1:C5')
-        self.addr.setToolTip('Adres lub zakres, np. B2:D8 (Ctrl+G)')
+        self.addr.setToolTip('Adres lub zakres (Ctrl+G)')
         self.addr.returnPressed.connect(lambda: self.perform(self.jump))
         line.addWidget(self.addr)
         from .formula_lab import wizard
-        fx=QPushButton('ƒx');fx.setToolTip('Pomocnik formuł · przykłady, odwołania i wynik przed wpisaniem')
+        fx=QPushButton('ƒx');fx.setToolTip('Pomocnik formuł · odwołania i wynik przed wpisaniem')
         fx.setAccessibleName('Pomocnik formuł');fx.setMaximumWidth(45);fx.setAutoDefault(False)
         fx.clicked.connect(lambda _:self.perform(lambda:wizard(self)));line.addWidget(fx)
         self.formula = QLineEdit()
         sheet_plus.bind(self)
         from .sheet_point import Picker
         self.picker=Picker(self)
-        self.formula.setPlaceholderText('Wartość lub formuła, np. =B5*D5')
+        self.formula.setPlaceholderText('Wartość lub formuła')
         self.pending_bar = None
         self.formula.textEdited.connect(self.bar_edited)
         self.formula.editingFinished.connect(lambda: self.perform(self.commit_bar))
@@ -349,7 +356,7 @@ class SheetEditor(QDialog):
         command = QHBoxLayout(self.command_panel)
         outer.addWidget(self.command_panel)
         self.prompt = QLineEdit()
-        self.prompt.setPlaceholderText('Polecenie do arkusza, np. zmień ilość malowania na 50')
+        self.prompt.setPlaceholderText('Polecenie do arkusza')
         self.prompt.returnPressed.connect(lambda: self.perform(self.command))
         command.addWidget(self.prompt, 1)
         self.button(command, 'Wykonaj', self.command)
@@ -522,6 +529,7 @@ class SheetEditor(QDialog):
         return True
 
     def history(self, redo):
+        self.finish_cell()
         self.commit_bar()
         active = self.current()[1]
         previous = set(self.book.sheets)
@@ -567,21 +575,29 @@ class SheetEditor(QDialog):
         self.rebuild(draft)
 
     def new(self):
-        title, ok = QInputDialog.getText(self, 'Nowy skoroszyt', 'Nazwa pliku', text='Nowy arkusz')
-        if ok and title.strip():
-            self.switch(Draft.create(self.store, self.project, title.strip(), blank_bytes()))
+        if getattr(self,"tabhost",None) is not None:
+            self.finish_cell()
+            self.flush()
+            return show(self.office,fresh=True)
+        self.switch(Draft.create(self.store,self.project,'Nowy arkusz',blank_bytes()))
 
     def choose_draft(self):
         rows = self.store.db.execute('SELECT id,title FROM sheet_drafts WHERE project=? ORDER BY id DESC', (self.project,)).fetchall()
         choices={f"{r['title']}  ·  #{r['id']}":r["id"] for r in rows}
-        name, ok = QInputDialog.getItem(self, 'Moje arkusze', 'Kopie robocze tego projektu', list(choices), 0, False)
+        name, ok = QInputDialog.getItem(self, 'Moje arkusze', 'Arkusze w projekcie', list(choices), 0, False)
         if ok:
             self.flush()
+            if getattr(self,'tabhost',None) is not None:
+                return self.office.simple.open_saved("xlsx",choices[name])
             self.rebuild(Draft.open(self.store, self.project, choices[name]))
 
     def open_file(self):
         path, _ = QFileDialog.getOpenFileName(self, 'Otwórz skoroszyt', '', 'Arkusz (*.xlsx *.xlsm)')
         if path:
+            if getattr(self,'tabhost',None) is not None and getattr(self.office.w,'dom',None):
+                self.finish_cell()
+                self.flush()
+                return self.office.w.dom.editor(path)
             p = Path(path)
             if p.stat().st_size > LIMIT:
                 raise ValueError('Limit wynosi 64 MB.')

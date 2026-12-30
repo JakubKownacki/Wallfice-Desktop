@@ -53,21 +53,25 @@ class Rescue(QWidget):
         self.session=btn('Karty ostatniej sesji…',self.open_tabs,'Files')
         v.addLayout(row(self.recent,self.session,None))
         self.controls=QWidget();area=QVBoxLayout(self.controls);area.setContentsMargins(0,0,0,0)
+        self.search_here=btn('Wskaż folder…',self.pick_folder,'FolderOpen','go')
         self.open=btn('Otwórz obraz…',self.choose,'FolderOpen')
         self.trash=btn('Kosz Windows…',self.bin_dialog,'History')
         self.usb=btn('Odzyskaj z pendrive’a…', self.make,'Search','go')
         self.deep=btn('Szukaj też po zawartości',self.deep_scan,'Search')
         self.deep.hide()
-        area.addLayout(row(self.usb,self.trash,self.open,None,self.deep))
+        area.addLayout(row(self.search_here,self.usb,self.trash,self.open,None,self.deep))
         self.location=label('1  Wybierz źródło      2  Sprawdź pliki      3  Zapisz odzyskane kopie','mini',True)
         area.addWidget(self.location)
         self.intro=QFrame()
         self.intro.setObjectName('rescueIntro')
         intro=QVBoxLayout(self.intro);intro.setContentsMargins(21,17,21,17);intro.setSpacing(12)
         intro.addWidget(label('Gdzie chcesz szukać?', 'title'))
+        self.quick=btn('Wybierz folder i szukaj',self.pick_folder,'Search','go')
+        intro.addLayout(row(self.quick,(label('Wskaż dawny folder lub jego folder nadrzędny. Sprawdzę Kosz, usunięte katalogi i zapisy awaryjne. Możesz też przeciągnąć tutaj folder lub obraz dysku.','mini',True),1)))
+        self.setAcceptDrops(True)
         steps=QHBoxLayout();steps.setSpacing(12)
         for i,(title,help_text,action) in enumerate((
-                ('Pendrive lub karta','Utwórz kopię całego nośnika na komputerze. Najpierw sprawdzę usunięte wpisy.',self.make),
+                ('Pendrive lub karta','Utwórz kopię całego nośnika na komputerze. Wyszukam usunięte wpisy i ślady po zawartości.',self.make),
                 ('Kosz Windows','Sprawdź poprzedni folder i datę usunięcia. Zapisz kopię bez opróżniania Kosza.',self.bin_dialog),
                 ('Obraz dysku','Masz już plik IMG, DD, RAW lub BIN? Poszukaj w nim zdjęć, dokumentów i nagrań.',self.choose)),1):
             tile=QFrame();tile.setObjectName('rescueStep');col=QVBoxLayout(tile)
@@ -83,7 +87,7 @@ class Rescue(QWidget):
             col.addWidget(detail,1)
             col.addWidget(label(('Odczyt bez zapisu','Bez opróżniania Kosza','Praca na kopii')[i-1],'accent',True))
             btn_text=['Wybierz nośnik…','Sprawdź Kosz…','Wybierz obraz…'][i-1]
-            action_btn=btn(btn_text,action,('Search','History','FolderOpen')[i-1],'go' if i==1 else '')
+            action_btn=btn(btn_text,action,('Search','History','FolderOpen')[i-1],'')
             if i==1:self.select_media=action_btn
             action_btn.setFixedHeight(42)
             col.addWidget(action_btn)
@@ -129,7 +133,7 @@ class Rescue(QWidget):
         self.intro.setVisible(not show)
         self.browser.setVisible(show)
         self.location.setVisible(show)
-        for b in (self.usb,self.trash,self.open):b.setVisible(show)
+        for b in (self.search_here,self.usb,self.trash,self.open):b.setVisible(show)
     def explain(self,i):
         self.hint.setText(['Do kopii pendrive’a przygotuj na komputerze tyle wolnego miejsca, ile wynosi jego cała pojemność. Oryginał odczytujemy bez zapisu.',
         'Gdy brakuje końcowego katalogu ZIP, można odtworzyć go w nowej kopii. Inne uszkodzenia · sprawdź wersje lub wybierz „Odzyskaj tekst z dokumentu”.',
@@ -181,9 +185,40 @@ class Rescue(QWidget):
     def closeEvent(self,event):
         if self.job:self.job.stop.set();event.ignore()
         else:super().closeEvent(event)
+    def dragEnterEvent(self,event):
+        urls=event.mimeData().urls()
+        if not self.job and self.why.currentIndex()==0 and len(urls)==1 and urls[0].isLocalFile():
+            event.acceptProposedAction()
+
+    def dropEvent(self,event):
+        urls=event.mimeData().urls()
+        if self.job or self.why.currentIndex()!=0 or len(urls)!=1 or not urls[0].isLocalFile():return
+        path=Path(urls[0].toLocalFile())
+        if str(path).startswith((chr(92)*2,'//')) or path.is_symlink() or path.is_junction():
+            notice(self,'Wskaż lokalny folder lub obraz bez dowiązań.')
+            return
+        guarded(self,lambda:self.search_folder(path) if path.is_dir() else self.scan(path,lost=True))()
+        event.acceptProposedAction()
+
+    def pick_folder(self):
+        path=QFileDialog.getExistingDirectory(self,'Gdzie były pliki? Wskaż folder lub jego folder nadrzędny.')
+        if path:self.search_folder(Path(path))
+
+    def search_folder(self,path):
+        if self.job:return
+        self.reset_scan(True)
+        self.location.setText(str(path))
+        self.table.horizontalHeaderItem(3).setText('Usunięcie lub zmiana')
+        def ready(result):
+            hits,skipped=result
+            self.populate(hits)
+            self.state.setText(f'Znaleziono {len(hits)}. Pominięto {skipped} niedostępnych pozycji. '
+                'Folder obejmuje Kosz i kopie zapasowe. Po opróżnieniu Kosza wybierz nośnik lub obraz do skanu sektorowego.')
+        self.task(lambda stop,msg:salvage.scan_folder(path,stop,msg),ready)
+
     def choose(self):
         p=QFileDialog.getOpenFileName(self,'Obraz sektorowy','','Obraz (*.img *.dd *.bin *.raw *.ima)')[0]
-        if p:self.scan(Path(p))
+        if p:self.scan(Path(p),lost=True)
     def bin_dialog(self):
         from PySide6.QtWidgets import QInputDialog
         drives=salvage.local_bins()
@@ -232,7 +267,7 @@ class Rescue(QWidget):
         self.table.blockSignals(True)
         self.table.setRowCount(len(hits))
         for i,h in enumerate(hits):
-            cells=('Kosz',h.date,str(h.original.parent)) if self.in_bin else (h.source,h.status,h.folder or 'Brak danych')
+            cells=(salvage.origin(h),h.date,str(h.original.parent)) if self.in_bin else (h.source,h.status,h.folder or 'Brak danych')
             for j,txt in enumerate((h.title(),str(h.length),*cells)):
                 it=QTableWidgetItem(txt)
                 it.setToolTip(h.details())
@@ -276,6 +311,10 @@ class Rescue(QWidget):
             self.path=p;self.stamp=stamp
             self.populate(hits)
             self.deep.setVisible(deleted)
+            self.find_lost.setVisible(not lost)
+            if lost:
+                named=sum(bool(h.name) for h in hits)
+                self.state.setText(f'Usunięte wpisy · {named}    Zawartość · {len(hits)-named}. Ślady po zawartości mogą obejmować istniejące pliki. Sprawdź podgląd przed zapisem.')
             if deleted:
                 self.origin.setCurrentIndex(1)
                 self.state.setText(f'Usunięte wpisy · {len(hits)}. Sprawdź podgląd. Brakuje pliku? Wybierz „Szukaj też po zawartości”.')
@@ -321,7 +360,7 @@ class Rescue(QWidget):
             if source!=core.drives(letter+'\\') or QStorageInfo(letter+'/').bytesTotal()!=size:
                 raise ValueError('Nośnik zmienił się. Wybierz ponownie.')
             return core.image_volume(letter,path,stop,msg)
-        self.task(copy,lambda result:self.scan(result,True,selected))
+        self.task(copy,lambda result:self.scan(result,False,selected,lost=True))
     def filter(self,*_):
         for i,h in enumerate(self.hits):
             hide=self.query.text().casefold() not in (h.title()+' '+h.details()).casefold()
@@ -349,7 +388,7 @@ class Rescue(QWidget):
         hits=self.selected()
         if not hits:raise ValueError('Zaznacz pliki do zapisania.')
         folder=QFileDialog.getExistingDirectory(self,'Miejsce na odzyskane kopie poza źródłowym dyskiem',str(Path.home()))
-        warning='Skopiować wybrane pliki? Źródło pozostanie w Koszu. Sprawdź kopie przed otwarciem.' if self.in_bin else 'Czy odłączono oryginalny nośnik? Kopie zapisuj wyłącznie na innym dysku. Pliki z obcego źródła sprawdź przed otwarciem.'
+        warning='Skopiować wybrane pliki? Pliki źródłowe pozostaną na miejscu. Sprawdź kopie przed otwarciem.' if self.in_bin else 'Czy odłączono oryginalny nośnik? Kopie zapisuj wyłącznie na innym dysku. Pliki z obcego źródła sprawdź przed otwarciem.'
         if not folder or not confirm(self,warning):return
         def ready(p):
             self.result_dir=p
@@ -367,16 +406,20 @@ class Rescue(QWidget):
         if row<0 or self.table.isRowHidden(row):raise ValueError('Kliknij plik na liście.')
         h=self.hits[row]
         if self.in_bin:
-            if salvage.pair(h.meta)!=h:raise ValueError("Wpis zmienił się. Sprawdź Kosz ponownie.")
-            self.state.setText("Przed usunięciem  ·  "+h.details())
-            return
-        if core.fingerprint(self.path)!=self.stamp:raise ValueError('Ponownie przeskanuj obraz.')
+            if not salvage.current_copy(h):raise ValueError("Wpis zmienił się. Wyszukaj pliki ponownie.")
+            path,at,ext=h.file,0,salvage.backup_suffix(h) or h.original.suffix.lower().lstrip('.')
+            if ext not in core.FORMATS:
+                self.state.setText(h.details())
+                return
+        else:
+            path,at,ext=self.path,h.at,h.ext
+        if not self.in_bin and core.fingerprint(self.path)!=self.stamp:raise ValueError('Ponownie przeskanuj obraz.')
         if h.length>32<<20:raise ValueError('Podgląd dostępny dla plików do 32 MB. Większe pliki można zapisać.')
         def job(stop,msg):
             msg('Przygotowuję podgląd…')
             worker=Path(core.__file__).with_name('safe_view.py')
             try:
-                raw=subprocess.run([sys.executable,'-B','-P',str(worker),str(self.path),str(h.at),str(h.length),h.ext],capture_output=True,timeout=8,check=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+                raw=subprocess.run([sys.executable,'-B','-P',str(worker),str(path),str(at),str(h.length),ext],capture_output=True,timeout=8,check=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
                 return json.loads(raw.stdout)
             except Exception:raise ValueError('Nie można przygotować podglądu. Możliwe uszkodzenie lub nieobsługiwany format.')
         def done(data):

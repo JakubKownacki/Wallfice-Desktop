@@ -228,7 +228,12 @@ class Reader(QWidget):
         self.refresh()
     def flashcards(self):
         from .school import study
-        if not self.uid or self.pdf:raise ValueError('Otwórz tekst, DOCX lub EPUB i zaznacz fragment.')
+        if not self.uid:raise ValueError('Otwórz książkę lub dokument.')
+        if self.pdf:
+            from .edu import open_edu
+            body=self.content(self.index)
+            if not body.strip():return open_edu(self.s).import_files([self.path])
+            return study(self.s,body,source=self.path.name+'  ·  '+str(self.index+1))
         text=self.text.textCursor().selectedText().replace(chr(8233),chr(10))
         if not text.strip():raise ValueError('Zaznacz fragment książki do powtórki.')
         study(self.s,text,source=self.path.name+'  ·  '+self.parts[self.index][0])

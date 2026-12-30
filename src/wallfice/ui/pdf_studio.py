@@ -1,6 +1,5 @@
 """Local page navigator, PDF annotation tools and raster print pipeline."""
 from contextlib import closing
-from io import BytesIO
 from PySide6.QtCore import Qt,QSize,QRect,QTimer
 from PySide6.QtGui import QPixmap,QPainter,QImage,QColor,QIcon
 from PySide6.QtWidgets import QApplication,QComboBox,QSpinBox,QScrollArea,QLabel,QLineEdit,QCheckBox,QMenu,QDialog
@@ -10,9 +9,8 @@ from . import pdf_tools as tools, pdf_extra as extra
 from .work_ribbon import Strip,Thumbnails
 
 def bitmap(page,scale):
-    buf=BytesIO()
-    with closing(page.render(scale=scale,draw_annots=True)) as image:image.to_pil().save(buf,'PNG')
-    return QImage.fromData(buf.getvalue())
+    with closing(page.render(scale=scale,draw_annots=True)) as image:
+        return tools.qt_image(image)
 
 def thumb(e,i):
     with pdfium.PdfDocument(e.draft.data) as doc:
@@ -141,10 +139,8 @@ def build(e):
     mark=QLabel()
     badge(mark,'pdf')
     r.top.addWidget(mark)
-    b('Zapisz','Save',e.save_file,'Ctrl+S',primary=True)
-    b('Zapisz jako…','SaveAs',e.export,'F12',tiny=True)
-    b('Cofnij','Undo2',lambda:e.history(False),'Ctrl+Z',tiny=True)
-    b('Ponów','Redo2',lambda:e.history(True),'Ctrl+Y',tiny=True)
+    from .edit_actions import strip_commands
+    strip_commands(e,r,lambda:e.history(False),lambda:e.history(True))
     from . import file_search
     b('Szukaj w pliku','FileSearch',lambda:file_search.open_search(e,'pdf'),'Ctrl+Shift+F',tiny=True)
     r.title()

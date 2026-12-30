@@ -194,7 +194,7 @@ Podpisali w poniedziałek.""",
 """Przygotuj trzy pliki. Zachowaj oryginał. W drugim zapisz swoje zmiany. Trzeci niech będzie egzemplarzem odczytanym po eksporcie. Porównaj ich treść w tej kolejności. Skontroluj kwoty, jednostki, terminy, słowo „nie”, odesłania oraz numery załączników. Otwórz też widok wydruku.
 Spróbuj w Wallfice. Do pliku TXT wpisz w osobnych wierszach „Wynagrodzenie: 8400 zł brutto” oraz „Wystawa na pływalni pozostaje dozwolona.” Otwórz go w kreatorze licencji. Zmień cenę na 4800 zł. Wybierz Kontrola PL. Sprawdź różnicę w cenie oraz wiersz poza formularzem.
 Po przywróceniu kwoty ostrzeżenie o cenie powinno zniknąć. Wystawa nadal wymaga decyzji. Żaden test zgodności pól nie dowiedzie, że przepisano wszystkie obietnice z negocjacji.""",
-'Próba własna • Wallfice 1.1 • kontrola źródła i pól DOCX'),
+'Próba własna • Wallfice 1.2.2 • kontrola źródła i pól DOCX'),
 ('Egzemplarz pierwszy',
 """W maju na pływalni zapach chloru wszedł w papier tak głęboko, że po wystawie jeszcze w sierpniu było go czuć w bagażniku.
 Pierwszą książkę Nina zaniosła ciotce do szatni. Łucja położyła ją na kolanach, obejrzała okładkę i od razu przeszła do strony z drobnym drukiem.
