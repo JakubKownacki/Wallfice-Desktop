@@ -277,6 +277,9 @@ class Retouch(QWidget):
                     quick.write_new(dst,data);results.append((p,dst,''))
                 except Exception as exc:results.append((p,None,str(exc) or 'Brak pamięci'))
             return results
+        from .continue_work import source
+        start=source(self)
+        pid=start.h.w.project if start else None
         worker=self.job=Task(self,job);self.stop.show();worker.message.connect(self.note.setText)
         def done():
             self.job=None;self.stop.hide();ok=0;bad=[]
@@ -286,6 +289,9 @@ class Retouch(QWidget):
                 if dst:ok+=1
                 else:bad.append(p.name+' · '+error)
             self.note.setText(worker.error or f'Zapisane kopie · {ok}   ·   '+('  /  '.join(bad[:2]) or str(work[0][1])))
+            from .saved_notice import show
+            files=[f for _,f,err in getattr(worker,'result',[]) if f and not err]
+            if files:show(self,files[0],paths=files,start=start,project=pid)
             worker.deleteLater()
         worker.finished.connect(done);worker.start()
     def closeEvent(self,event):

@@ -41,6 +41,10 @@ def catalog_dialog(start, key=None):
     try:
         if not dlg.exec() or not dlg.key:return
         if dlg.flash:
+            from .continue_work import current_text_editor,voice_editor
+            if not dlg.study_paths and not dlg.detail() and not dlg.search.text().partition('|')[2].strip():
+                active=current_text_editor(start)
+                if active is not None:return guarded(start,lambda:voice_editor(start,active,True,dlg.search.text()))()
             from .edu_quick import run_flashcards
             return guarded(start,lambda:run_flashcards(start,dlg.search.text(),dlg.study_paths,dlg.detail()))()
         if dlg.insert:

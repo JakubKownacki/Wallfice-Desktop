@@ -75,6 +75,8 @@ class TabBar(FilmTabs):
         space=t.space
         space.activate(t)
         m=QMenu(self)
+        from .continue_work import editor_menu
+        if getattr(t.w,'dom',None):editor_menu(m,e,t.w.dom.start)
         beside=m.addMenu("Pokaż obok")
         for label,axis in [('Lewo – prawo',Qt.Horizontal),('Góra – dół',Qt.Vertical)]:
             group=beside.addMenu(label)

@@ -517,7 +517,14 @@ class Guide(QDialog):
         if not self.key:
             return
         if self.flash:
+            from .continue_work import current_text_editor
             names=[p.name for p in self.study_paths]
+            current=None if names or self.detail() or "|" in self.search.text() else current_text_editor(self.start)
+            if current is not None:
+                self.needs.setText("Otwarty plik · "+current.draft.title[:50])
+                self.open.setText("Utwórz fiszki z otwartej karty")
+                self.info.setText("W dokumencie pierwszeństwo ma zaznaczony tekst. Możesz też wybrać inny plik.")
+                return
             self.needs.setText("  ·  ".join(n if len(n)<=48 else n[:37]+'…'+n[-8:] for n in names[:3])+ (f"  i {len(names)-3} więcej" if len(names)>3 else "")
                               if names else "PDF, Word, prezentacja, EPUB, tekst lub zdjęcie")
             self.needs.setToolTip("\n".join(names))
@@ -551,6 +558,10 @@ class Guide(QDialog):
             return
         if self.flash:
             if not self.study_paths and not self.detail() and not self.search.text().partition("|")[2].strip():
+                from .continue_work import current_text_editor
+                if current_text_editor(self.start) is not None:
+                    self.accept()
+                    return
                 self.pick_study()
                 if not self.study_paths:return
             from .edu_quick import check_paths

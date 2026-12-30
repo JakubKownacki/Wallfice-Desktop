@@ -1112,6 +1112,10 @@ class Media(QDialog):
                 output=next(result.glob("*.mp4"),None)
                 self.status.setText("Zapisano "+(output.name if output else "wyniki")+" w folderze „"+result.name+"”.")
                 self.open_final.show()
+                from ...office.project_links import export_files
+                from ..saved_notice import show
+                files=export_files(result)
+                if files:show(self,output or files[0],paths=([output]+[x for x in files if x!=output] if output else files))
 
     def show_folder(self):
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.result)))

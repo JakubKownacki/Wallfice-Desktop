@@ -139,6 +139,9 @@ def moments(path,t,ts,size,stop,fit):
     if Path(path).suffix.lower() in IMAGES:
         im=canvas(picture(path).convert('RGB'))
         for j in range(len(ts)):
+            if fit:
+                yield im
+                continue
             zoom=round(j/len(ts)*min(size)*.035);y=round(zoom*size[1]/size[0])
             yield im.crop((zoom,y,im.width-zoom,im.height-y)).resize(size,Image.Resampling.BILINEAR)
         return
@@ -195,9 +198,9 @@ def movie(root,d,profile,stop,progress):
                 prev=frame;frame=frame.copy()
                 caption=next((x for b,e,x in cues if b<=index*step<e),'') if cues else lines[min(len(lines)-1,index*len(lines)//count)] if lines else ''
                 pen=ImageDraw.Draw(frame)
-                if mark:
+                if mark and not d.get('artwork'):
                     pen.rounded_rectangle((24,24,112,112),10,'white');blend(frame,mark,29,29,78,78)
-                if caption:
+                if caption and not d.get('artwork'):
                     pen.rounded_rectangle((w*.06,h*.71,w*.94,h*.9),14,'#102437')
                     write(frame,caption,(w*.095,h*.75,w*.81,h*.135),min(w,h)*.062,'white',strict=True)
                 f=av.VideoFrame.from_image(frame);f.pts=index;f.time_base=Fraction(1,fps)

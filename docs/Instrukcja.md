@@ -1,4 +1,4 @@
-# Wallfice 1.3 · Pomoc · Windows x64
+# Wallfice 1.3.1 · Pomoc · Windows x64
 
 Instalator nie ma podpisu cyfrowego. Pobieraj go z oficjalnej strony Wallfice i porównaj sumę SHA-256 przed uruchomieniem.
 
@@ -130,7 +130,7 @@ Przy zwykłym odinstalowaniu możesz wybrać **Zachowaj dane** lub **Usuń dane*
 
 Dokumenty, archiwa i kopie zapasowe poza folderem danych pozostają na dysku. Usuwanie dotyczy danych aplikacji na tym koncie Windows. Nie jest to bezpieczne nadpisywanie nośnika ani usuwanie danych z usług zewnętrznych.
 
-## Pracownia w Wallfice 1.3
+## Pracownia w Wallfice 1.3.1
 
 Wybierz **Dla firmy** przy pasku poleceń lub naciśnij **Ctrl+K** i wpisz nazwę narzędzia. Dotychczasowy generator znajdziesz pod pozycją **Materiały dla firmy**. Pracownia przechowuje szkice w bieżącym projekcie na komputerze. Skrót **Ctrl+S** zapisuje wynik w nowym folderze. Po zakończeniu wybierz **Otwórz folder**.
 
@@ -144,3 +144,12 @@ Wybierz **Dla firmy** przy pasku poleceń lub naciśnij **Ctrl+K** i wpisz nazw�
 - **Montaż reklamy** łączy zdjęcia i filmy w krótki MP4. Analiza ruchu i jasności pomaga wybrać ujęcia. Wpisz napisy w osobnych wierszach. Przy włączonym lektorze dopasowanie czasu wynika z długości wypowiedzi. Odsłuchaj wynik, szczególnie po skracaniu ciszy.
 - **Lektor polski** zapisuje WAV i SRT. Podaj własną wymowę po znaku równości. Wbudowany głos działa od razu. Po wybraniu głosu Piper kliknij Pobierz głos. Jednorazowe pobranie wymaga połączenia z internetem. Ustawienia głosu i wymowy w Pracowni mają też zastosowanie w montażu reklamy.
 - **Naprawa strony** analizuje statyczne pliki HTML w UTF-8 bez uruchamiania skryptów. Wskaż osobny katalog zawierający tylko gotową witrynę. Zapisz poprawioną kopię poza oryginałem. Sprawdź raport, zasoby i porównaj obie wersje w przeglądarce. Nie otwieraj stron z niezaufanych źródeł. Przed publikacją sprawdź także zawartość folderu.
+
+
+## Użyj dalej
+
+W otwartym dokumencie, prezentacji, arkuszu lub PDF kliknij **Użyj dalej** na pasku karty lub naciśnij **Ctrl+Alt+K**. Dokument możesz przerobić na prezentację, stronę, fiszki albo tekst dla lektora. Jeśli zaznaczysz tekst w dokumencie, Wallfice użyje zaznaczenia. W arkuszu z nagłówkami Kategoria i Kwota możesz przygotować raport lub slajdy z wykresem.
+
+Po zapisaniu wyniku kliknij **Użyj dalej**. Jeśli powstało kilka plików, wybierz **Inny plik z zestawu**. Później te same czynności znajdziesz na pulpicie przy nazwie pliku w menu **•••**. Historia jest osobna w każdym projekcie. Załącznik do e-maila wybierasz samodzielnie. Program tworzy lokalny szkic EML, który możesz otworzyć w programie pocztowym. Niczego nie wysyła.
+
+W Pracowni przejdź ze zdjęcia produktu do reklamy, a z gotowej grafiki do montażu. Tekst i ustawienia wymowy możesz przekazać z lektora do filmu. Aby przyjąć istniejącą ofertę, otwórz zlecenie i wybierz **Wróć do wyceny**, a potem **Przyjmij zlecenie**. Wpłaty pozostaną przypisane do tego samego zlecenia. Do innego klienta użyj przycisku **Nowa wycena**. Żeby przenieść termin do wspólnego kalendarza albo zmienić tam datę, użyj przycisku pod terminem. Wpis zawiera nazwę klienta i zlecenia. Kalendarz jest wspólny dla projektów.

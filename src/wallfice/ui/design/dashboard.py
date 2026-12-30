@@ -610,7 +610,7 @@ def settings(s):
                 "Wyczyść lokalne projekty, szkice, historię i ustawienia na tym komputerze")
             v.addWidget(label("Usuwanie wymaga potwierdzenia. Pliki poza folderem danych pozostaną na dysku.", "mini", True))
         if name=="Informacje o programie":
-            info=label("Wallfice 1.3   ·   Windows x64\nLicencja GPL-3.0-only", "mini", True)
+            info=label("Wallfice 1.3.1   ·   Windows x64\nLicencja GPL-3.0-only", "mini", True)
             v.addWidget(info)
             s.preference_targets[name]=info
         for key in keys:
@@ -679,7 +679,7 @@ def navigation(h, root):
     h.rail.setWidget(rail)
     h.logo = QLabel()
     h.logo.setAccessibleName("Wallfice")
-    h.logo.setToolTip("Wallfice 1.3")
+    h.logo.setToolTip("Wallfice 1.3.1")
     h.logo.setAlignment(Qt.AlignCenter)
     v.addWidget(h.logo)
     v.addSpacing(15)
@@ -831,7 +831,10 @@ def navigation(h, root):
     h.attached=label("","mini",True)
     h.choices=[btn('',lambda:None) for i in range(2)]
     for b in h.choices:b.hide()
-    bar.addLayout(row((h.attached,1),*h.choices,btn("Odłącz pliki" ,lambda:h.start.assign([]),role="link")))
+    from ..continue_work import file_menu
+    h.use_file=btn("Użyj dalej",lambda:file_menu(h.use_file,h.start,h.w.project,h.start.paths),role="link")
+    h.use_file.setToolTip("Kontynuuj w innym narzędziu bez ponownego szukania pliku")
+    bar.addLayout(row((h.attached,1),*h.choices,h.use_file,btn("Odłącz pliki" ,lambda:h.start.assign([]),role="link")))
     view.addWidget(h.attachments)
     h.attachments.hide()
     h.title = label("", "heading", True)

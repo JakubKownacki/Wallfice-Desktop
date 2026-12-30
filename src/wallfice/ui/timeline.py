@@ -540,7 +540,10 @@ class Movie(QDialog):
         if name.exists():raise ValueError("Podaj nową nazwę pliku.")
         fast=self.fast.isChecked()
         result=work(self,"Eksport filmu",lambda c,p:render(data,name,c.is_set,p,fast))
-        if result:self.info.setText("Zapisano film   ·   "+str(result))
+        if result:
+            self.info.setText("Zapisano film   ·   "+str(result))
+            from .saved_notice import show
+            show(self,result,start=self.s)
         return result
 
     def reject(self):

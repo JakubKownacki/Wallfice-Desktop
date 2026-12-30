@@ -1,7 +1,7 @@
-name: Wallfice 1.3 • Windows x64
+name: Wallfice 1.3.1 • Windows x64
 on:
   push:
-    branches: ['qa/wallfice-1.3']
+    branches: ['qa/wallfice-1.3.1']
 permissions:
   contents: read
 jobs:
@@ -29,9 +29,9 @@ jobs:
           python stage/components.py --bundled
           python scripts/windows/offline_help.py stage
           mkdir out
-          exe=out/Wallfice-1.3-Windows-x64.exe
-          python scripts/review13/source.py stage out/Wallfice-1.3-Zrodla.zip
-          python scripts/review13/portable.py stage out/Wallfice-1.3-Portable-x64.zip &
+          exe=out/Wallfice-1.3.1-Windows-x64.exe
+          python scripts/review13/source.py stage out/Wallfice-1.3.1-Zrodla.zip
+          python scripts/review13/portable.py stage out/Wallfice-1.3.1-Portable-x64.zip &
           portable=$!
           python scripts/windows/build_installer.py stage "$exe" --installed stage
           "$SEVENZIP" x -y -ocheck "$exe" >/dev/null
@@ -43,7 +43,7 @@ jobs:
           wc -c *
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: wallfice-1.3
+          name: wallfice-1.3.1
           path: out/
           compression-level: 0
           if-no-files-found: error
@@ -58,15 +58,17 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
-          name: wallfice-1.3
+          name: wallfice-1.3.1
           path: check
       - name: Verify installers, portable application, editing, privacy and updates
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive check/Wallfice-1.3-Portable-x64.zip portable
+          Expand-Archive check/Wallfice-1.3.1-Portable-x64.zip portable
           & ./portable/Wallfice/runtime/python.exe -I -B -X utf8 -u scripts/windows/check_reset.py
           if ($LASTEXITCODE -ne 0) { throw 'Portable check failed' }
           & ./portable/Wallfice/runtime/python.exe -I -B -X utf8 -u scripts/windows/check_atelier.py
           if ($LASTEXITCODE -ne 0) { throw 'Workshop check failed' }
+          & ./portable/Wallfice/runtime/python.exe -I -B -X utf8 -u scripts/windows/check_links.py
+          if ($LASTEXITCODE -ne 0) { throw 'Integration check failed' }
           ./scripts/review13/test.ps1

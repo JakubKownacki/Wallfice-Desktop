@@ -1,8 +1,8 @@
-# Prywatność w Wallfice 1.3
+# Prywatność w Wallfice 1.3.1
 
 [English privacy notice](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.en.md) · [Bezpieczeństwo](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/SECURITY.md)
 
-W Wallfice 1.3 import EML działa lokalnie. Brakuje konfiguracji Google wydawcy. Zaawansowane połączenie wymaga osobnej konfiguracji. Zapamiętanie hasła aplikacji jest domyślnie wyłączone. Odłączenie źródła nie usuwa zaimportowanych kopii z projektów i archiwów.
+W Wallfice 1.3.1 import EML działa lokalnie. Brakuje konfiguracji Google wydawcy. Zaawansowane połączenie wymaga osobnej konfiguracji. Zapamiętanie hasła aplikacji jest domyślnie wyłączone. Odłączenie źródła nie usuwa zaimportowanych kopii z projektów i archiwów.
 
 ## Pobieranie przy instalacji
 
@@ -50,3 +50,5 @@ Kreator USB pobiera części zestawu z GitHub Releases. Instalacja z gotowego no
 Sejf jest narzędziem do szyfrowania osobnych kopii. Nie dodaje ścieżek do historii Wallfice. Do indeksu nie trafia odszyfrowana treść z sejfu. Jawne kopie umieszczone przez użytkownika w monitorowanym folderze mogą być indeksowane. Oryginał pozostaje na miejscu. Program nie kontroluje historii okien systemowych, kopii systemowych, pamięci wirtualnej ani cudzych aplikacji. Hasło jest usuwane z pól po operacji, zamknięciu lub po 90 sekundach od ostatniej edycji. Nie zapewniamy fizycznego wymazania pamięci.
 
 Pliki transkrypcji zawierają jawny tekst. JSON obejmuje nazwę i SHA-256 źródła, czasy, języki i teksty. Pracuj tylko na nagraniach, do których masz uprawnienia. Aplikacja nie uruchamia mikrofonu przy przepisywaniu pliku. Zestaw firmowy ZIP zawiera również poufne kwoty, nawet jeśli pominięto je na stronie.
+
+Historia ostatnich plików projektu zapisuje w profilu do 60 ścieżek z rozmiarem i znacznikiem czasu. Wyczyścisz ją w zarządzaniu danymi. Dodanie terminu zlecenia do wspólnego kalendarza wymaga użycia przycisku. Eksport EML jest lokalny i nie wysyła poczty. Zapisane poza profilem dokumenty i wiadomości pozostają na dysku po usunięciu danych programu.

@@ -30,7 +30,7 @@ def choose(start):
     title,ok=QInputDialog.getItem(start,'Przekształć plik','Co chcesz przygotować?',titles,0,False)
     if ok:run(start,actions[titles.index(title)])
 
-def run(start,action,query='',editor=None):
+def run(start,action,query='',editor=None,source_path=None):
     from ..office import quick
     from ..readers import files
     from tempfile import TemporaryDirectory
@@ -45,7 +45,7 @@ def run(start,action,query='',editor=None):
         from ..office import director as core
         from .director import run as produce
         return produce(start,query,core.plan(query))
-    if editor is None and not start.paths:editor=active(start)
+    if source_path is None and editor is None and not start.paths:editor=active(start)
     if action=='formula':
         if not editor or not hasattr(editor,'book'):raise ValueError('W arkuszu zaznacz liczby i wywołaj Ctrl+K.')
         if not query:
@@ -77,7 +77,10 @@ def run(start,action,query='',editor=None):
             else:
                 editor.commit();raw=editor.draft.data
     else:
-        if start.paths:
+        if source_path is not None:
+            path=Path(source_path)
+            if path.suffix.lower() not in allowed.split():raise ValueError('Niewłaściwy typ pliku.')
+        elif start.paths:
             if len(start.paths)!=1 or Path(start.paths[0]).suffix.lower() not in allowed.split():
                 raise ValueError('Wybierz jeden plik w formacie '+allowed+' lub odłącz załączniki.')
             path=Path(start.paths[0])
@@ -138,11 +141,15 @@ def run(start,action,query='',editor=None):
             except Exception:
                 if previous:start.assign(previous)
                 raise
+            if previous and (source_path is not None or editor is not None):start.assign(previous)
             studio=start.windows['code']
             studio.prompt.setText('Projekt z pliku '+name)
             studio.apply(result,'')
             studio.info.setText('Kopia · '+name+'   /   Sprawdź treść przed eksportem. Układ dokumentu i ilustracje nie są kopiowane.' if action=='doc_site' else 'Zdjęcie dodano. Zmień nagłówek i opis na karcie Treść.')
             return
+        from .continue_work import remember
+        from ..office.continuity import export_files
+        remember(start,pid,export_files(result) if action=='lesson' else [result])
         if action=='lesson':
             box=QMessageBox(w);box.setTextFormat(Qt.PlainText);box.setWindowTitle('Materiały gotowe')
             box.setText((result/'Zacznij tutaj.txt').read_text('utf8')+'\n\n'+str(result))
@@ -157,12 +164,20 @@ def run(start,action,query='',editor=None):
                 from .edu_quick import run_flashcards
                 run_flashcards(start,'Utwórz fiszki',paths=[result/'Fiszki.txt'])
             return
+        if not checks:
+            from .saved_notice import show
+            show(w,result)
+            return
         box=QMessageBox(w);box.setWindowTitle('Zapisano kopię');box.setText(str(result))
         box.setTextFormat(Qt.PlainText)
         if checks:box.setInformativeText('\n'.join(checks))
         opening=box.addButton('Otwórz w Wallfice',QMessageBox.AcceptRole)
+        more=box.addButton('Użyj dalej',QMessageBox.ActionRole)
         reveal=box.addButton('Pokaż folder',QMessageBox.ActionRole)
         box.addButton('Zamknij',QMessageBox.RejectRole);box.exec()
         if box.clickedButton()==opening and pid==w.project:start.h.editor(result)
+        if box.clickedButton()==more:
+            from .continue_work import file_menu
+            file_menu(w,start,pid,[result],point=w.mapToGlobal(w.rect().center()))
         if box.clickedButton()==reveal:QDesktopServices.openUrl(QUrl.fromLocalFile(str(result.parent)))
     comparison.run_job(w,w,'Praca lokalna · '+title,job,lambda result:guarded(w,lambda:done(result))())

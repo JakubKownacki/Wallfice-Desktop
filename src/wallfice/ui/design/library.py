@@ -53,25 +53,27 @@ def stamp(path):
 
 
 def remember(store, project, path):
-    path = Path(path).absolute()
-    if not local(path) or not path.is_file():
-        return
-    paths = [str(path)] + [
-        p for p in read_list(store, project, "files3") if p != str(path)
-    ]
-    hub.put(store, project, "files3", json.dumps(paths[:60]))
-    prev = metadata(store, project)
-    hub.put(
-        store,
-        project,
-        "filemeta3",
-        json.dumps(
-            {
-                p: stamp(Path(p)) if p == str(path) else prev.get(p, [])
-                for p in paths[:60]
-            }
-        ),
-    )
+    remember_many(store,project,[path])
+
+
+def remember_many(store,project,paths):
+    """One transaction per completed task, even for an entire set of graphics."""
+    prev=metadata(store,project)
+    fresh=[]
+    for p in paths:
+        path=Path(p).absolute()
+        if not local(path) or not local(path.resolve()):continue
+        info=stamp(path)
+        if not info:continue
+        prev[str(path)]=info
+        fresh.append(str(path))
+        if len(fresh)>=60:break
+    if not fresh:return
+    ordered=list(dict.fromkeys(fresh+read_list(store,project,'files3')))[:60]
+    values={'files3':ordered,'filemeta3':{p:prev.get(p,[]) for p in ordered}}
+    with store.db:
+        store.db.executemany("INSERT OR REPLACE INTO hub_setting(project,key,value) VALUES(?,?,?)",
+                            [(project,k,json.dumps(v)) for k,v in values.items()])
 
 
 def metadata(store, project):
@@ -194,6 +196,10 @@ def open_entry(s, p, entry):
         if path is None:
             return
         key = str(path)
+    from ...office import project_links
+    if path.suffix.lower() in project_links.ACCEPT-project_links.OFFICE:
+        from ..continue_work import file_menu
+        return file_menu(s,s,p,[path],point=s.mapToGlobal(s.rect().center()))
     if stamp(path) != metadata(w.store, p).get(key) and not confirm(
         s, "Plik zmienił się poza Wallfice. Otworzyć aktualną wersję z dysku?"
     ):
@@ -375,6 +381,17 @@ class Recent(QTreeWidget):
 
         m = QMenu(self)
         m.addAction("Otwórz", guarded(self, lambda: self.open(it)))
+        if local(key) and stamp(Path(key)):
+            from ...office import project_links
+            from ..continue_work import dispatch
+            def use(k):
+                if self.full and self is not self.s.dashboard.pins:self.window().accept()
+                dispatch(self.s,p,Path(key),k)
+            options=project_links.choices(key)
+            if options:
+                more=m.addMenu("Użyj dalej")
+                for k,caption in options.items():
+                    more.addAction(caption,guarded(self,lambda k=k:use(k)))
         m.addAction("Odepnij" if key in pins else "Przypnij", guarded(self, pin))
         if local(key) and Path(key).parent.is_dir():
             m.addAction(

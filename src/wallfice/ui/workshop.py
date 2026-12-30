@@ -56,13 +56,13 @@ def preview(i,d,p,stop,tell):
     return 'Przeciągnij pliki do tego okna lub użyj przycisku po lewej.'
 
 class Studio(QDialog):
-    def __init__(self,start,page=0,text=''):
+    def __init__(self,start,page=0,text='',*,files=None,values=None,order_id=None):
         super().__init__(start.h.w)
         self.start=start;self.pid=start.h.w.project;self.p=launch_kit.load(start.store,self.pid)
         self.state=json.loads(hub.get(start.store,self.pid,'atelier13','{}'))
         self.state.setdefault('orders',[]);self.i=-1;self.inputs={};self.jobs=set();self.rev=0
-        self.busy=None;self.last=None;self.loading=False;self.setAcceptDrops(True)
-        self.setWindowTitle('Wallfice 1.3   /   Pracownia')
+        self.pending=None;self.outputs=[];self.busy=None;self.last=None;self.loading=False;self.setAcceptDrops(True)
+        self.setWindowTitle('Wallfice 1.3.1   /   Pracownia')
         self.setObjectName('dom')
         self.setStyleSheet(STYLE+'''QLabel[role="heading"]{font-size:20px}QScrollArea{border:0;background:white}
         QWidget#form{background:white}QListWidget#studioNav{background:#122d43;color:#ecf4fa;border:0;border-radius:6px;padding:5px}
@@ -111,13 +111,20 @@ class Studio(QDialog):
         self.folder=btn('Otwórz folder',self.reveal,'FolderOpen');self.folder.hide()
         self.run=btn('Zapisz',self.export,'Save','go')
         self.cancel=btn('Anuluj',self.abort);self.cancel.hide()
-        layout.addLayout(row((self.status,1),self.folder,self.cancel,self.run))
+        self.further=btn('Użyj dalej',self.use_result)
+        self.further.hide()
+        layout.addLayout(row((self.status,1),self.further,self.folder,self.cancel,self.run))
         self.timer=QTimer(self);self.timer.setSingleShot(True);self.timer.timeout.connect(guarded(self,self.refresh))
         self.nav.currentRowChanged.connect(self.open)
+        if order_id is not None:
+            self.state['3']=dict(next(x for x in self.state['orders'] if x['id']==order_id))
         initial=self.state.setdefault(str(page),{})
         initial.update(a.from_prompt(page,text))
-        if start.paths and page in (1,3,5,6,7,9):
-            files=list(map(str,start.paths))
+        initial.update(values or {})
+        files=start.paths if files is None else files
+        if files and page in (1,3,5,6,7,9):
+            files=list(map(str,files))
+            if page==7 and files!=initial.get('paths'):initial['artwork']=False
             initial['paths']=list(dict.fromkeys(initial.get('paths',[])+files)) if page==3 else files[:1] if page in (1,9) else files
         self.nav.setCurrentRow(page)
         QShortcut(QKeySequence('Ctrl+S'),self,activated=guarded(self,self.export))
@@ -127,11 +134,22 @@ class Studio(QDialog):
         self.persist()
         from .launch_kit import open_kit
         open_kit(self.start)
-        self.p=launch_kit.load(self.start.store,self.pid);self.changed()
+        previous=self.p
+        self.p=launch_kit.load(self.start.store,self.pid)
+        if previous!=self.p:
+            # Merge only fields that the other view actually changed.
+            draft=self.state.setdefault('0',{})
+            for src,dst in [('brand','brand'),('intro','line'),('phone','phone'),('_mail','_mail'),('location','location')]:
+                if self.p.get(src)!=previous.get(src):draft[dst]=self.p.get(src,'')
+            if self.i==0:
+                self.i=-1
+                self.open(0)
+        self.changed()
     def open(self,i):
         if i<0:return
         if self.i>=0:self.persist()
         self.i=i;self.loading=True;self.rev+=1;self.inputs={};self.last=None;self.folder.hide()
+        self.further.hide();self.outputs=[];self.status.setToolTip('')
         self.title.setText(a.NAMES[i]);self.info.setText(HINTS[i]);self.run.setText(a.ACTIONS[i])
         self.status.setText('');self.summary.clear();self.image.clear();self.pixmap=QPixmap()
         self.subtitle.setText({0:'Wybierz znak',2:'Podsumowanie wyceny',3:'Twoje zlecenia',4:'Pola aplikacji',7:'Pierwsze ujęcie',8:'Wymowa',9:'Wyniki analizy'}.get(i,'Podgląd'))
@@ -196,9 +214,14 @@ class Studio(QDialog):
             f('title','Nazwa usługi');f('area','Ilość','1');f('unit','Jednostka','m²');f('rate','Cena netto')
             f('option','Nazwa dodatku','Dodatek');f('extra','Za jednostkę','0');f('include','Uwzględnij dodatek',True)
             f('fee','Opłata stała','0');f('discount','Rabat (%)','0');f('vat','VAT (%)','0');f('client','Klient')
+            self.v.addWidget(btn('Nowa wycena',self.new_quote))
         if i==3:
             f('client','Klient');f('contact','Kontakt');f('title','Zlecenie');f('status','Stan',0,a.STATUSES)
             f('deadline','Termin').setPlaceholderText('RRRR-MM-DD')
+            v=btn('Dodaj lub uaktualnij termin w kalendarzu',self.schedule)
+            v.setToolTip('Kalendarz jest wspólny dla projektów. Zapisze nazwę klienta, tytuł i datę, bez rozliczeń.')
+            self.v.addWidget(v)
+            if self.s.get('quotation'):self.v.addWidget(btn('Wróć do wyceny',self.revisit))
             for k,l in [('value','Wartość (zł)'),('deposit','Zaliczka'),('paid','Dalsze wpłaty'),('cost','Koszty')]:f(k,l,'0')
             f('history','Historia kontaktów','',92);self.v.addWidget(btn('Dodaj datę kontaktu',lambda:self.inputs['history'].appendPlainText(datetime.now().strftime('%Y-%m-%d %H:%M  '))))
         if i==4:
@@ -217,9 +240,12 @@ class Studio(QDialog):
         if i==7:
             f('aspect','Format',0,['Pionowy 9:16','Poziomy 16:9','Kwadrat 1:1']);f('seconds','Długość',30,(2,60,' s'))
             f('title','Napisy • jeden wiersz na podpis','',110)
-            f('read','Przeczytaj napisy po polsku',False);f('trim','Pomiń dłuższe przerwy w dźwięku',True);f('fit','Zmieść cały obraz bez kadrowania',False)
+            f('read','Przeczytaj napisy po polsku',False);f('trim','Pomiń dłuższe przerwy w dźwięku',True);f('fit','Zmieść cały obraz bez kadrowania',True)
+            f('artwork','Grafika ma już napisy i logo',False)
+            self.v.addWidget(btn('Popraw wymowę w lektorze',lambda:self.words(8)))
         if i==8:
             f('text','Tekst do przeczytania','',144)
+            self.v.addWidget(btn('Użyj tekstu i głosu w filmie',lambda:self.words(7)))
             f('engine','Głos',0,['Wbudowany','Gosia • Piper','Darkman • Piper'])
             f('speed','Tempo',160,(95,250,' sł./min'));f('pause','Pauza',260,(0,1800,' ms'))
             f('dictionary','Słownik • słowo = wymowa','',84)
@@ -258,9 +284,21 @@ class Studio(QDialog):
         return d
     def persist(self):
         if self.start.h.w.project!=self.pid:raise ValueError('Aktywny projekt się zmienił. Otwórz ponownie Pracownię.')
-        self.s.update(self.data());hub.put(self.start.store,self.pid,'atelier13',json.dumps(self.state,ensure_ascii=False))
+        self.s.update(self.data())
+        if self.i==3 and self.s.get('id'):
+            try:
+                current=a.order(self.s)
+            except ValueError:
+                pass  # keep unfinished edits in the draft, keep the last valid order intact
+            else:
+                self.state['orders']=[current if x['id']==current['id'] else x for x in self.state['orders']]
+        hub.put(self.start.store,self.pid,'atelier13',json.dumps(self.state,ensure_ascii=False))
     def changed(self,*_):
         if not self.loading:
+            if self.outputs:
+                self.outputs=[]
+                self.further.hide()
+                self.status.setText('Wprowadzono zmiany. Zapisz ponownie, aby przekazać aktualną wersję.')
             self.rev+=1;self.timer.start(175 if self.i!=9 else 400)
     def refresh(self):
         self.persist()
@@ -295,7 +333,12 @@ class Studio(QDialog):
                     else:self.status.setText('Odsłuch jest dostępny na Windows.')
                     return
                 if w.answer is None:self.status.setText('Odsłuch zakończony.');return
+                from ..office.project_links import export_files
+                from .continue_work import remember
                 self.last=w.answer;self.folder.show()
+                self.outputs=export_files(self.last,self.i)
+                remember(self.start,self.pid,self.outputs)
+                self.further.setVisible(bool(self.outputs))
                 self.status.setText('Zapisano • '+self.last.name);self.status.setToolTip(str(self.last))
                 if self.i==9:
                     self.second.setEnabled(True);self.render((self.last/'Raport.txt').read_text('utf8'))
@@ -344,6 +387,7 @@ class Studio(QDialog):
         self.files.setToolTip('\n'.join(self.paths))
     def attach(self,paths):
         if self.i in (1,9):paths=paths[:1]
+        if self.i==7 and self.paths!=paths:self.inputs['artwork'].setChecked(False)
         if self.i==3 and paths:paths=list(dict.fromkeys(self.paths+paths))
         if self.i==6 and len(paths)>60:raise ValueError('Podziel nakład na serie po 60 zdjęć.')
         self.paths=paths;self.filenames();self.changed()
@@ -368,31 +412,126 @@ class Studio(QDialog):
         self.i=-1;self.state['3']=dict(d)
         if self.nav.currentRow()!=3:self.nav.setCurrentRow(3)
         else:self.open(3)
+    def leave_order(self):
+        if self.i!=3:return True
+        d=self.data()
+        if d.get('client') and d.get('title'):
+            try:self.save_order()
+            except ValueError as e:self.status.setText(str(e));return False
+            return True
+        self.persist()
+        return self.protect_order()
     def load_order(self,item):
         key=item.data(Qt.UserRole)
-        if self.i==3 and self.data().get('client') and self.data().get('title'):
-            try:self.save_order()
-            except ValueError as e:self.status.setText(str(e));return
-        self.fill_order(next(d for d in self.state['orders'] if d['id']==key))
+        if self.i==3 and self.s.get('id')==key:return
+        if self.leave_order():self.fill_order(next(d for d in self.state['orders'] if d['id']==key))
     def new_order(self):
-        if self.i==3 and self.data().get('client') and self.data().get('title'):self.save_order()
-        self.fill_order({})
+        if self.leave_order():self.fill_order({})
     def save_order(self):
         d=a.order(self.data());self.s.update(d)
         self.state['orders']=[d]+[x for x in self.state['orders'] if x['id']!=d['id']]
+        if d.get('quote_source') and d.get('quote_source')==self.state.get('2',{}).get('source_id'):
+            self.state['2']['order_id']=d['id']
+        if self.s.get('quote_source') and self.s.get('quotation') and not self.s['quotation'].get('client') and self.s.get('client'):
+            self.s['quotation']['client']=self.s['client']
+            if self.state.get('2',{}).get('order_id')==d['id']:self.state['2']['client']=d['client']
         self.persist();self.orders();self.status.setText('Zapisano w projekcie • '+d['client'])
     def fingerprint(self):
         import hashlib
         d=self.data()
-        return hashlib.sha256(json.dumps({k:v for k,v in d.items() if k not in ('pdf','quote_hash')},sort_keys=True).encode()).hexdigest()
+        return hashlib.sha256(json.dumps({k:v for k,v in d.items() if k not in ('pdf','quote_hash','order_id','source_id')},sort_keys=True).encode()).hexdigest()
     def to_order(self,accepted):
+        import uuid
+        from ..office.project_links import order_from_quote
+        from .dom_widgets import confirm
+        self.s.setdefault('source_id',uuid.uuid4().hex)
         d=self.data();amount=a.quote(d)[-1][1];self.persist()
-        order=dict(title=d.get('title') or 'Wycena',client=d.get('client',''),value=str(amount),status=int(accepted),
-                   quotation=d,history=datetime.now().strftime('%Y-%m-%d')+' • '+('Przyjęto wycenę' if accepted else 'Oferta')+'\n'+a.status(d,2))
-        if d.get('pdf') and d.get('quote_hash')==self.fingerprint():order['paths']=[d['pdf']]
+        order=order_from_quote(self.state,d,amount,accepted,self.fingerprint(),a.status(d,2))
+        order['quote_source']=d['source_id']
+        old=next((x for x in self.state['orders'] if x.get('id')==order.get('id')),None)
+        if old and (old['value']!=order['value'] or old['title']!=order['title']):
+            if not confirm(self,'Zaktualizować to zlecenie? Nowa wartość to '+a.cash(amount)+'. Zachowam wpłaty, dokumenty i historię.'):return
+        if not self.protect_order():return
         self.fill_order(order)
         if order['client']:self.save_order()
         else:self.inputs['client'].setFocus();self.status.setText('Podaj nazwę klienta i zapisz zlecenie.')
+    def protect_order(self):
+        from .dom_widgets import confirm
+        from ..office.project_links import pending_order
+        return not pending_order(self.state.get('3',{})) or confirm(self,'W Centrum firmy jest niedokończony wpis. Zastąpić go innym zleceniem?')
+    def new_quote(self):
+        from .dom_widgets import confirm
+        from ..office.project_links import unsaved_quote
+        if unsaved_quote(self.data(),self.state['orders']) and not confirm(self,'Rozpocząć nową wycenę i wyczyścić bieżący formularz? Pliki pozostaną na dysku.'):return
+        self.i=-1;self.state['2']={};self.open(2)
+        self.inputs['title'].setFocus()
+    def revisit(self):
+        from .dom_widgets import confirm
+        self.save_order()
+        last=self.state.get('2',{})
+        from ..office.project_links import unsaved_quote
+        if last.get('order_id')==self.s['id']:
+            self.nav.setCurrentRow(2)
+            return
+        if unsaved_quote(last,self.state['orders']) and not confirm(self,'Zastąpić bieżący formularz wyceną tego zlecenia?'):return
+        self.state['2']=dict(self.s['quotation'],order_id=self.s['id'])
+        self.nav.setCurrentRow(2)
+    def schedule(self):
+        from ..office.project_links import schedule
+        self.save_order()
+        schedule(self.start.store,self.pid,self.s)
+        agenda=self.start.windows.get('agenda')
+        if agenda is not None:agenda.refresh()
+        self.start.dashboard.refresh()
+        self.status.setText('Termin jest w kalendarzu • '+self.s['deadline'])
+    def words(self,target):
+        from .dom_widgets import confirm
+        self.persist()
+        text=self.s['title' if self.i==7 else 'text']
+        if not text:raise ValueError('Wpisz tekst do przeczytania.')
+        d=self.state.setdefault(str(target),{})
+        key='title' if target==7 else 'text'
+        if d.get(key) and d[key]!=text and not confirm(self,'Zastąpić poprzedni tekst w narzędziu „'+a.NAMES[target]+'”?'):return
+        d[key]=text
+        if target==7:d['read']=True
+        self.nav.setCurrentRow(target)
+    def use_result(self):
+        from .continue_work import file_menu
+        file_menu(self.further,self.start,self.pid,self.outputs,studio=self)
+    def forward(self,key,path):
+        from .continue_work import PAGES,checked,check_project
+        from .dom_widgets import confirm
+        check_project(self.start,self.pid);path=checked(path)
+        if self.busy:return
+        from ..office.project_links import choices
+        if key not in choices(path):raise ValueError('Wybierz inną czynność dla tego pliku.')
+        if key in PAGES:
+            self.persist()
+            target=PAGES[key]
+            if target==self.i:
+                self.attach([str(path)]);return
+            d=self.state.setdefault(str(target),{})
+            paths=d.get('paths',[])
+            if target==7:
+                if not paths and self.i==1:
+                    d['fit']=True
+                    d['artwork']=True
+                paths=list(dict.fromkeys([*paths,str(path)]))
+            else:
+                if paths and paths!=[str(path)] and not confirm(self,'Użyć tego pliku zamiast poprzednich w „'+a.NAMES[target]+'”?'):return
+                paths=[str(path)]
+            d['paths']=paths
+            if target in (1,5,6,7):
+                for k in ('title','detail','price'):
+                    if self.s.get(k) and not d.get(k):d[k]=self.s[k]
+            self.nav.setCurrentRow(target)
+            self.status.setText('Przekazano • '+path.name)
+            return
+        if key=='mail':
+            from .continue_work import mail
+            return mail(self.start,self.pid,path,self.data() if self.i in (2,3) else None)
+        self.pending=(key,path)
+        self.accept()
     def remember(self):
         from ..office.atelier_art import profile
         self.p=profile(self.data(),self.p);hub.put(self.start.store,self.pid,'brand_local',json.dumps(self.p,ensure_ascii=False))
@@ -433,8 +572,10 @@ class Studio(QDialog):
             if sort:self.attach([ls.item(j).text() for j in range(ls.count())])
             else:
                 file=Path(ls.currentItem().text())
-                if file.suffix.lower() not in ('.pdf','.pptx','.xlsx','.docx','.png','.jpg','.txt'):raise ValueError('Otwórz dokument w jego folderze.')
-                self.reveal(file)
+                from ..office.project_links import ACCEPT
+                if file.suffix.lower() not in ACCEPT:raise ValueError('Otwórz dokument w jego folderze.')
+                from .continue_work import file_menu
+                file_menu(self.second,self.start,self.pid,[file],studio=self)
     def secondary(self):
         if self.i==0:
             c=QColorDialog.getColor(QColor(self.inputs['color'].text() or '#086956'),self,'Kolor marki')
@@ -463,7 +604,7 @@ class Studio(QDialog):
         if not folder:return
         self.state['folder']=str(folder)
         if i==0:self.remember()
-        self.timer.stop();self.rev+=1;self.folder.hide();self.status.setText('Przygotowuję pliki…')
+        self.timer.stop();self.rev+=1;self.folder.hide();self.further.hide();self.status.setText('Przygotowuję pliki…')
         p=dict(self.p)
         self.launch(lambda c,t:a.export(folder,i,d,p,c,t),True)
     def abort(self):
@@ -480,8 +621,32 @@ class Studio(QDialog):
         if any(w.isRunning() for w in self.jobs):
             QTimer.singleShot(60,lambda:self.done(result));return
         self.persist();super().done(result)
-def open_studio(start,page=0,text=''):
-    dlg=Studio(start,page,text)
-    start.input.clear()
-    try:dlg.exec()
+def open_studio(start,page=0,text='',*,files=None,values=None,order_id=None):
+    from .continue_work import dispatch
+    from .dom_widgets import confirm
+    from ..office.project_links import SPEAK
+    pid=start.h.w.project
+    if page==8 and files is None and not start.paths and text and not a.from_prompt(8,text).get('text','').strip():
+        from .continue_work import current_text_editor,voice_editor
+        active=current_text_editor(start)
+        if active is not None:return voice_editor(start,active)
+    if page==8 and files is None and len(start.paths)==1 and start.paths[0].suffix.lower() in SPEAK:
+        if not text or a.from_prompt(8,text).get('text','').strip().casefold() in ('','plik','dokument','ten dokument','tekst'):
+            return dispatch(start,pid,start.paths[0],'voice')
+    if values or files or (start.paths and files is None):
+        state=json.loads(hub.get(start.store,pid,'atelier13') or '{}')
+        old=state.get(str(page),{})
+        if order_id is not None:
+            from ..office.project_links import pending_order
+            if pending_order(old) and not confirm(start.h.w,'Zastąpić niedokończony wpis wybranym zleceniem?'):return
+        if values and any(old.get(k) and old[k]!=v for k,v in values.items()):
+            if not confirm(start.h.w,'Zastąpić poprzedni tekst w narzędziu „'+a.NAMES[page]+'”?'):return
+        if page in (1,5,6,7,9) and old.get('paths') and old['paths']!=list(map(str,files if files is not None else start.paths)):
+            if not confirm(start.h.w,'Zastąpić wcześniej wybrane pliki w „'+a.NAMES[page]+'”?'):return
+    dlg=Studio(start,page,text,files=files,values=values,order_id=order_id)
+    if files is None:start.input.clear()
+    try:
+        if dlg.exec() and dlg.pending:
+            key,path=dlg.pending
+            return dispatch(start,pid,path,key)
     finally:dlg.deleteLater()

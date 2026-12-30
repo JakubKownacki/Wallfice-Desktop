@@ -330,6 +330,9 @@ class Start(QWidget):
             refresh(self)
         if hasattr(self.h,'attachments'):
             self.h.attachments.setVisible(bool(self.paths))
+            if hasattr(self.h,'use_file'):
+                from ..office.project_links import ACCEPT
+                self.h.use_file.setVisible(any(p.suffix.lower() in ACCEPT for p in self.paths))
             self.h.attached.setText('Dodano ' + str(len(self.paths)) + '  ·  ' + ', '.join(p.name for p in self.paths[:3])[:92])
         self.h.options.setText("Pliki · "+str(len(paths)) if paths else "•••")
         if self.paths:

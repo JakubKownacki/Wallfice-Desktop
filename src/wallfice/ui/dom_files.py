@@ -92,7 +92,9 @@ class Files(QWidget):
         r.addLayout(row((self.recipes,1),btn("Zapisz skrót",self.recipe)))
         self.result,z=card("resultDom",12);self.message=label('','accent',True);z.addWidget(self.message)
         self.peek=btn("Sprawdź wynik",self.inspect_result,"Eye")
-        z.addWidget(self.peek)
+        from .continue_work import file_menu
+        self.further=btn("Użyj dalej",lambda:file_menu(self.further,self.home.start,self.result_project,self.outputs))
+        z.addLayout(row(self.peek,self.further))
         z.addLayout(row(btn("Folder",lambda:reveal(self.outputs[0]),"FolderOpen"),btn("Kopiuj",lambda:copyfiles(self.outputs),"Copy")))
         r.addWidget(self.result);self.result.hide()
         r.addStretch()
@@ -406,7 +408,14 @@ class Files(QWidget):
             size=max(f.stat().st_size for f in outs)
             intro=outs[0].name if len(outs)==1 else f"Kopii · {len(outs)}   ·   największa"
             return outs,f"{intro}   ·   {size/1000:.1f} KB"+note
+        project=self.home.w.project
         def done(result):
+            from .continue_work import remember
+            from ..office.project_links import ACCEPT
+            if project!=self.home.w.project:return
+            self.result_project=project
+            remember(self.home.start,project,result[0])
+            self.further.setVisible(any(p.suffix.lower() in ACCEPT for p in result[0]))
             self.outputs,msg=result;self.message.setText(msg)
             self.peek.setVisible(self.outputs[0].suffix.lower() in q.PHOTOS|{'.pdf'})
             self.result.show()

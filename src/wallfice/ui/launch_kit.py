@@ -13,12 +13,15 @@ def profile_for(st):
     return kit.load(st.s.store,st.workspace_id)
 
 def start_export(start,parent,payload,estimate=False,remember=None):
-    owner=start.h.w
+    owner=start.h.w;pid=owner.project
     if getattr(owner,'ai_worker',None):raise ValueError('Poczekaj na zakończenie trwającej operacji.')
     folder=QFileDialog.getExistingDirectory(parent,'Gdzie zapisać nowy folder?')
     if not folder:return
     def job(c,p):return kit.export(folder,payload,c,p,estimate)
     def done(target):
+        from .continue_work import remember
+        from ..office.project_links import export_files
+        remember(start,pid,export_files(target))
         if remember is not None and owner.project==parent.pid:
             try:parent.persist(remember)
             except Exception:notice(parent,'Zapisano pliki. Profilu firmy nie udało się zapamiętać.')
@@ -218,6 +221,14 @@ class KitDialog(QDialog):
         webcraft.validate(webcraft.defaults(d),d['_mail'])
         return d,profile
     def persist(self,profile):
+        prior=kit.load(self.start.store,self.pid)
+        profile=dict(prior,**profile)
+        profile['line']=profile.get('intro','')
+        state=json.loads(hub.get(self.start.store,self.pid,'atelier13') or '{}')
+        brand=state.get('0',{})
+        for k in ('brand','line','phone','location','_mail'):
+            if k in profile and brand.get(k)==prior.get(k):brand[k]=profile[k]
+        hub.put(self.start.store,self.pid,'atelier13',json.dumps(state,ensure_ascii=False))
         hub.put(self.start.store,self.pid,'brand_local',json.dumps(profile,ensure_ascii=False))
         self.saved=profile;self.remember.setChecked(True)
         self.status.setText('Zapisano w bieżącym projekcie. Studio WWW użyje danych przy tworzeniu nowej strony.')
