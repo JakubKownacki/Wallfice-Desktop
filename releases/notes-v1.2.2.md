@@ -23,8 +23,8 @@ Instalację, uruchomienie, aktualizację, odinstalowanie i czyszczenie profilu s
 
 W testach lokalnych na Linuksie przeszły 994 testy i 195 podtestów w 82 modułach. Dwa testy ponowiono po odtworzeniu pliku testowego starszego profilu i doprecyzowaniu instrukcji instalacji. Kontrola pakietu objęła 2830 plików. 
 
-Na Windows Server 2022 x64 sprawdzono instalator, wersję przenośną, otwieranie okna, ponowną instalację i ciche odinstalowanie z zachowaniem bazy. Próbę anulowania i potwierdzania usunięcia danych wykonano w oknie ustawień na profilu tymczasowym w obu wersjach. Dialog usuwania danych przy interaktywnym odinstalowaniu sprawdzono w testach logiki. Nie wykonano pełnego przejścia tego okna w interaktywnym deinstalatorze Windows.
+Na Windows Server 2022 x64 sprawdzono instalator, wersję przenośną, otwieranie okna, ponowną instalację i ciche odinstalowanie z zachowaniem bazy. Próbę anulowania i potwierdzania usunięcia danych wykonano w oknie ustawień na profilu tymczasowym w obu wersjach. W [teście interaktywnego deinstalatora](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/52812001501) na dwóch osobnych maszynach wybrano przyciski **Zachowaj dane** oraz **Usuń dane** w oknach programu. Po pierwszym wyborze suma kontrolna bazy pozostała identyczna. Po drugim baza zniknęła. W obu próbach usunięto plik programu i zachowano plik kontrolny poza profilem. Test sprawdzał wynik operacji na dysku. Końcowe okno deinstalatora zamknęło środowisko testowe.
 
 Sprawdzono także działanie edytorów, kopii, odtwarzania i przekazywania poleceń ze 119 przycisków katalogu. Zewnętrzny model Qwen nie jest składnikiem testowanego pakietu.
 
-[Próba pobierania z GitHub Releases](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/52771296511) · [Sumy kontrolne](v1.2.2.sha256)
+[Kontrola opublikowanej strony i zasobów](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/52771910224) · [Próba pobierania z GitHub Releases](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/52771296511) · [Sumy kontrolne](v1.2.2.sha256)
