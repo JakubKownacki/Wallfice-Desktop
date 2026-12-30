@@ -30,7 +30,7 @@ def download(meta, dest):
         raise ValueError("Nieznany dostawca")
     for attempt in range(3):
         try:
-            headers = {'User-Agent':'Wallfice-Setup/1.2.2', 'Accept-Encoding':'identity'}
+            headers = {'User-Agent':'Wallfice-Setup/1.3', 'Accept-Encoding':'identity'}
             offset = dest.stat().st_size if attempt and dest.is_file() else 0
             if 0 < offset < meta['size']:
                 headers['Range'] = f'bytes={offset}-'

@@ -1,4 +1,4 @@
-Wallfice 1.2.2 • Windows 10 i 11 x64 • wydanie bez podpisu cyfrowego
+Wallfice 1.3 • Windows 10 i 11 x64 • wydanie bez podpisu cyfrowego
 
 Wersję przenośną rozpakuj w całości do nowego folderu i uruchom Wallfice.exe.
 Przed aktualizacją zamknij wszystkie okna Wallfice. Zachowaj swoje wcześniejsze pliki i projekty.

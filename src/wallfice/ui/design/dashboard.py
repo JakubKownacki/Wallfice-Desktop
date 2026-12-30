@@ -610,7 +610,7 @@ def settings(s):
                 "Wyczyść lokalne projekty, szkice, historię i ustawienia na tym komputerze")
             v.addWidget(label("Usuwanie wymaga potwierdzenia. Pliki poza folderem danych pozostaną na dysku.", "mini", True))
         if name=="Informacje o programie":
-            info=label("Wallfice 1.2.2   ·   Windows x64\nLicencja GPL-3.0-only", "mini", True)
+            info=label("Wallfice 1.3   ·   Windows x64\nLicencja GPL-3.0-only", "mini", True)
             v.addWidget(info)
             s.preference_targets[name]=info
         for key in keys:
@@ -679,7 +679,7 @@ def navigation(h, root):
     h.rail.setWidget(rail)
     h.logo = QLabel()
     h.logo.setAccessibleName("Wallfice")
-    h.logo.setToolTip("Wallfice 1.2.2")
+    h.logo.setToolTip("Wallfice 1.3")
     h.logo.setAlignment(Qt.AlignCenter)
     v.addWidget(h.logo)
     v.addSpacing(15)
@@ -815,7 +815,16 @@ def navigation(h, root):
     plus=btn("",lambda:h.start.attach(),"FilePlus2")
     plus.setToolTip("Dołącz pliki do polecenia")
     plus.setAccessibleName(plus.toolTip())
-    h.kit=btn("Dla firmy",lambda:h.start.run("kit",h.search.text()),"BriefcaseBusiness")
+    from ..workshop import open_studio
+    from ...office.workshop import NAMES
+    h.kit=btn("Dla firmy",lambda:None,"BriefcaseBusiness")
+    from PySide6.QtWidgets import QMenu as StudioMenu
+    studios=StudioMenu(h.kit)
+    studios.addAction("Materiały dla firmy",guarded(h,lambda:h.start.run("kit",h.search.text())))
+    studios.addSeparator()
+    for pos,name in enumerate(NAMES):
+        studios.addAction(name,guarded(h,lambda pos=pos:open_studio(h.start,pos,h.search.text())))
+    h.kit.setMenu(studios)
     h.kit.setToolTip("Utwórz stronę, ofertę, cennik i grafikę z jednego opisu")
     view.addLayout(row((h.search,6),plus,h.execute,h.kit,h.connection,h.options))
     h.attachments,bar=frame("surface",4)
@@ -879,6 +888,13 @@ def suggest(h):
         h.matches.addItem(group + "    ·    " + name)
         h.selection.append(fn)
 
+    from ...office.workshop import route as studio_route,NAMES
+    from ..workshop import open_studio
+    action=studio_route(q,s.paths)
+    if action is not None:
+        add("Pracownia",NAMES[action],lambda:open_studio(s,action,q))
+        h.suggested_tools=set();h.matches.setFixedHeight(56);h.matches.setCurrentRow(0);h.matches.show()
+        return
     from ...office.launch_kit import route as kit_route
     route=kit_route(q,s.paths)
     if route:

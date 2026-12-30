@@ -1,4 +1,4 @@
-# Wallfice 1.2.2 · Pomoc · Windows x64
+# Wallfice 1.3 · Pomoc · Windows x64
 
 Instalator nie ma podpisu cyfrowego. Pobieraj go z oficjalnej strony Wallfice i porównaj sumę SHA-256 przed uruchomieniem.
 
@@ -129,3 +129,18 @@ Wybierz **Ustawienia → Prywatność → Usuń dane**. Po potwierdzeniu program
 Przy zwykłym odinstalowaniu możesz wybrać **Zachowaj dane** lub **Usuń dane**. Aktualizacja i ciche odinstalowanie zachowują profil. Oba warianty programu korzystają z tego samego profilu użytkownika. Jeśli używasz innego folderu przez WALLFICE_HOME, sprawdź jego zawartość samodzielnie. Program nie usuwa automatycznie niestandardowego katalogu.
 
 Dokumenty, archiwa i kopie zapasowe poza folderem danych pozostają na dysku. Usuwanie dotyczy danych aplikacji na tym koncie Windows. Nie jest to bezpieczne nadpisywanie nośnika ani usuwanie danych z usług zewnętrznych.
+
+## Pracownia w Wallfice 1.3
+
+Wybierz **Dla firmy** przy pasku poleceń lub naciśnij **Ctrl+K** i wpisz nazwę narzędzia. Dotychczasowy generator znajdziesz pod pozycją **Materiały dla firmy**. Pracownia przechowuje szkice w bieżącym projekcie na komputerze. Skrót **Ctrl+S** zapisuje wynik w nowym folderze. Po zakończeniu wybierz **Otwórz folder**.
+
+- **Studio marki** dobiera kolory i pokazuje 12 wariantów. Kliknij znak i wybierz **Używaj tej marki**. Nowe materiały w projekcie skorzystają z wybranego logo. Przed publikacją zweryfikuj nazwę, znak, treść, ceny i dane firmy.
+- **Studio reklamy** przelicza układ warstw na siedem formatów. Zmiany położenia zdjęcia i tytułu sprawdź w wybranym formacie przed eksportem całej serii.
+- **Kalkulator wyceny** używa cen netto. Do ceny jednostkowej dolicza zaznaczony dodatek, potem osobno opłatę stałą, uwzględnia rabat i VAT. Zweryfikuj wartości. PDF jest zapisem wyceny, a kalkulator HTML pozwala ją przeliczać.
+- **Centrum firmy** przyjmuje wyceny jako oferty lub zlecenia. Wpisz nazwę klienta i zapisz zlecenie. Wpłaty nie obejmują zaliczki wpisanej osobno. Termin wprowadź w formacie RRRR-MM-DD. Pilne zlecenia pojawiają się na początku listy. Zapisany PDF jest podsumowaniem dla klienta. Historia kontaktów, wewnętrzne koszty i wynik pozostają w programie. Załączniki są odnośnikami do plików na dysku.
+- **Aplikacje WWW** tworzą lokalne rejestry dla jednego urządzenia. Nazwy pól można zmienić. Wpisy są przechowywane w pamięci przeglądarki. Regularnie pobieraj kopię JSON. Ścieżka, przeglądarka, konto i adres strony wpływają na dostęp do danych. Instalacja PWA wymaga bezpiecznego hostingu lub localhost. Wydruk i kopie danych zapisuj w prywatnym folderze.
+- **Studio produktu** przetwarza serię zdjęć. Wybierz powierzchnię, umieść logo na własnym zdjęciu i sprawdź dopasowanie. Wycinanie działa najlepiej na prostym tle.
+- **Studio druku** tworzy arkusze A4 w RGB, w tym etykiety, karty i opaski na opakowania. Możesz dołączyć QR i rozdzielać strony trzema myślnikami. Sprawdź wydruk przy skali 100% oraz wymagania drukarni.
+- **Montaż reklamy** łączy zdjęcia i filmy w krótki MP4. Analiza ruchu i jasności pomaga wybrać ujęcia. Wpisz napisy w osobnych wierszach. Przy włączonym lektorze dopasowanie czasu wynika z długości wypowiedzi. Odsłuchaj wynik, szczególnie po skracaniu ciszy.
+- **Lektor polski** zapisuje WAV i SRT. Podaj własną wymowę po znaku równości. Wbudowany głos działa od razu. Naturalne głosy wymagają pobrania w narzędziu Napisy i lektor. Ustawienia głosu i wymowy w Pracowni mają też zastosowanie w montażu reklamy.
+- **Naprawa strony** analizuje statyczne pliki HTML w UTF-8 bez uruchamiania skryptów. Wskaż osobny katalog zawierający tylko gotową witrynę. Zapisz poprawioną kopię poza oryginałem. Sprawdź raport, zasoby i porównaj obie wersje w przeglądarce. Nie otwieraj stron z niezaufanych źródeł. Przed publikacją sprawdź także zawartość folderu.

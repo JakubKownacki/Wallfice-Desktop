@@ -6,25 +6,25 @@ RequestExecutionLevel user
 !include "WinVer.nsh"
 ; Keep the old upgrade slot for installations using the original profile.
 !define SLOT "3.0.0"
-!define VERSION "1.2.2"
+!define VERSION "1.3"
 !define BASE "$LOCALAPPDATA\Programs\Wallfice"
 !define REMOVEKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Wallfice-${SLOT}"
-Name "Wallfice 1.2.2"
+Name "Wallfice 1.3"
 OutFile "${OUTPUT}"
 InstallDir "${BASE}\${SLOT}"
 ; Keep files independently decompressible for the 7-Zip verification gate.
 SetCompressor zlib
 ShowInstDetails show
 !ifdef FINAL_UNINSTALLER
-BrandingText "Wallfice 1.2.2"
+BrandingText "Wallfice 1.3"
 !else
-BrandingText "Wallfice 1.2.2 • bez podpisu cyfrowego"
+BrandingText "Wallfice 1.3 • bez podpisu cyfrowego"
 !endif
-VIProductVersion "1.2.2.0"
+VIProductVersion "1.3.0.0"
 VIAddVersionKey "ProductName" "Wallfice"
-VIAddVersionKey "ProductVersion" "${VERSION}.0"
-VIAddVersionKey "FileDescription" "Instalator Wallfice 1.2.2 dla Windows x64"
-VIAddVersionKey "FileVersion" "${VERSION}.0"
+VIAddVersionKey "ProductVersion" "${VERSION}.0.0"
+VIAddVersionKey "FileDescription" "Instalator Wallfice 1.3 dla Windows x64"
+VIAddVersionKey "FileVersion" "${VERSION}.0.0"
 VIAddVersionKey "LegalCopyright" "Wallfice contributors"
 !ifndef OFFLINE
 !ifndef BUNDLED

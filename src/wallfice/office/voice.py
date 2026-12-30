@@ -110,7 +110,7 @@ def _natural(rows, language, file, seconds, stop, progress, speed, volume, profi
             raise ValueError("Napisy zachodzą na siebie lub wykraczają poza film.")
         end = b
 
-    with wave.open(str(file), "wb") as out, closing(natural.render(lines, profile, speed, stop, progress)) as clips:
+    with wave.open(file if hasattr(file,"write") else str(file), "wb") as out, closing(natural.render(lines, profile, speed, stop, progress)) as clips:
         out.setparams((1, 2, RATE, 0, "NONE", ""))
 
         def silence(until):
@@ -143,6 +143,9 @@ def narrate(rows, language, file, seconds, stop, progress, speed=160, pitch=48, 
         raise ValueError("Wybierz jeden z dostępnych głosów.")
     if not (85 <= speed <= 300 and 0 <= pitch <= 99 and 5 <= volume <= 150 and 0 < seconds <= 14400):
         raise ValueError("Sprawdź ustawienia lektora.")
+    if language=="pl":
+        from .atelier_media import pronounce
+        rows=[dict(row,pl=pronounce(row["pl"])) if any(c.isdigit() for c in row["pl"]) or "." in row["pl"] else row for row in rows]
     if variant in ("natural", "darkman"):
         profile = natural.profile(language, variant)
         if profile:
@@ -150,7 +153,7 @@ def narrate(rows, language, file, seconds, stop, progress, speed=160, pitch=48, 
         variant = ""
     with _LOCK:
         lib, hz = _load()
-    with _LOCK, wave.open(str(file), "wb") as out:
+    with _LOCK, wave.open(file if hasattr(file,"write") else str(file), "wb") as out:
         out.setparams((1, 2, RATE, 0, "NONE", ""))
         name = (VOICES[language] + variant).encode()
         if lib.espeak_SetVoiceByName(name) != 0:

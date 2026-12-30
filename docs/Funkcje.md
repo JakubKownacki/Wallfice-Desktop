@@ -1,4 +1,4 @@
-# Wallfice 1.2.2 · 119 narzędzi
+# Wallfice 1.3 · 119 narzędzi
 
 [Instrukcja](Instrukcja.md)
 

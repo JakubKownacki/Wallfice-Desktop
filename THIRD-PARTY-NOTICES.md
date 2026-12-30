@@ -1,4 +1,4 @@
-# Wallfice 1.2.2 · materiały i komponenty zewnętrzne
+# Wallfice 1.3 · materiały i komponenty zewnętrzne
 
 Szczegóły wersji, autorów i źródeł zawierają [wykaz zależności](docs/Zaleznosci.md), katalog docs/licencje, runtime/LICENSE.txt i metadane dist-info po instalacji. Plik components.json zawiera adresy i sumy pobieranych komponentów. Zachowaj te informacje z aplikacją.
 

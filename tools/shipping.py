@@ -27,7 +27,7 @@ def public_help(stage):
         ],
         "docs/USB.md": [
             ("Instalator nie ma podpisu cyfrowego.", "Przed instalacją sprawdź podpis cyfrowy."),
-            ("Przenieś plik Wallfice-1.2.2-Windows-x64.exe na drugi komputer.", "Przenieś zweryfikowany instalator na drugi komputer."),
+            ("Przenieś plik Wallfice-1.3-Windows-x64.exe na drugi komputer.", "Przenieś zweryfikowany instalator na drugi komputer."),
         ],
         "docs/Instrukcja.md": [
             ("Instalator nie ma podpisu cyfrowego.", "Przed instalacją sprawdź podpis cyfrowy."),

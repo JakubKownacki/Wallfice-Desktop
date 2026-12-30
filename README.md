@@ -1,4 +1,4 @@
-# Wallfice 1.2.2
+# Wallfice 1.3
 
 **Polski pakiet biurowy na Windows 10 i 11 x64.** Dokumenty, arkusze, prezentacje, PDF, fiszki i Studio WWW w jednym oknie. Bez konta i abonamentu. Po pobraniu pakietu instalacja i edytory działają bez internetu.
 
@@ -18,6 +18,6 @@ Pakiet nie ma podpisu cyfrowego. Porównaj sumę SHA-256 pobranego pliku z sumą
 
 ## Dla programistów
 
-Paczka **Wallfice-1.2.2-Zrodla.zip** zawiera również zasoby aplikacji. Budowę wydania z kodu, weryfikację plików i próby instalacji opisuje [procedura budowania dla Windows](.github/workflows/test-122.yml). Skrypt [assemble.py](scripts/release122/assemble.py) sprawdza sumę poprzedniego pakietu przed użyciem jego środowiska uruchomieniowego. Pliki źródłowe Pythona pochodzą z tego wydania. Weryfikacja obejmuje cały wynik poza osobno kompilowanym plikiem uruchamiającym.
+Paczka **Wallfice-1.3-Zrodla.zip** zawiera również zasoby aplikacji. Budowę wydania z kodu, weryfikację plików i próby instalacji opisuje [procedura budowania dla Windows](.github/workflows/test-122.yml). Skrypt [assemble.py](scripts/release122/assemble.py) sprawdza sumę poprzedniego pakietu przed użyciem jego środowiska uruchomieniowego. Pliki źródłowe Pythona pochodzą z tego wydania. Weryfikacja obejmuje cały wynik poza osobno kompilowanym plikiem uruchamiającym.
 
 [Licencja GPLv3](LICENSE) · [Składniki](THIRD-PARTY-NOTICES.md) · [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues/new/choose)
