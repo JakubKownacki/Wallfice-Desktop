@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /Wallfice-Desktop/
+Sitemap: https://jakubkownacki.github.io/Wallfice-Desktop/sitemap.xml

@@ -1,144 +1,60 @@
 <p align="center">
-  <a href="https://jakubkownacki.github.io/Wallfice-Desktop/"><img src=".github/readme/wallfice.svg" width="100%" alt="Wallfice 1.0 — Twoje biuro. Na Twoim dysku."></a>
+  <a href="https://jakubkownacki.github.io/Wallfice-Desktop/"><img src="docs/site/wallfice.png" width="72" alt="Wallfice"></a>
+</p>
+
+<h1 align="center">Wallfice 1.2.2</h1>
+<p align="center">
+  <strong>Twoje biuro. Na Twoim dysku.</strong><br>
+  Dokumenty, arkusze, prezentacje, PDF, fiszki i strony WWW.<br>
+  Po polsku. Bez konta i abonamentu. Także bez internetu.
 </p>
 
 <p align="center">
-  <strong>Wallfice 1.0 to bezpłatny polski pakiet biurowy na Windows x64.</strong><br>
-  Napisz CV, policz wydatki w arkuszu, połącz pliki PDF lub zamień notatki w fiszki.<br>
-  Pracuj offline, bez konta i abonamentu.
+  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.2/Wallfice-1.2.2-Windows-x64.exe"><strong>Pobierz na Windows x64 · EXE 498,9 MB</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.2/Wallfice-1.2.2-Portable-x64.zip"><strong>Wersja przenośna · ZIP 501,2 MB</strong></a>
 </p>
-
 <p align="center">
-  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-studio-www-404e5b0/Wallfice-Studio-WWW-Windows-x64.exe"><img src=".github/readme/download.svg" width="300" alt="Pobierz Wallfice na Windows x64 — instalator EXE, 23,5 MB"></a>
-  <a href="https://jakubkownacki.github.io/Wallfice-Desktop/film/"><img src=".github/readme/play.svg" width="212" alt="Zobacz, jak działa Wallfice — film, 36 sekund"></a>
-</p>
-
-<p align="center">
-  <a href="#instalacja">Instalacja</a> ·
+  <a href="https://jakubkownacki.github.io/Wallfice-Desktop/">Strona główna</a> ·
   <a href="https://jakubkownacki.github.io/Wallfice-Desktop/#katalog">119 narzędzi</a> ·
-  <a href="docs/Instrukcja.md">Pomoc</a> ·
-  <a href="docs/README.en.md" lang="en">English</a>
+  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.2.2/docs/Instrukcja.md">Pomoc</a> ·
+  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.2/Wallfice-1.2.2-Zrodla.zip">Źródła z zasobami · 34,7 MB</a> ·
+  <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.2/SHA256SUMS.txt">SHA-256</a>
 </p>
 
-## Od czego zacząć?
+[![Edycja prezentacji w aplikacji Wallfice 1.2.2](docs/site/preview/slajdy-122.webp)](https://jakubkownacki.github.io/Wallfice-Desktop/#galeria)
 
-**Masz już plik?** Przeciągnij go na pulpit Wallfice, żeby zobaczyć dostępne działania. [Dokumenty DOCX, arkusze XLSX i prezentacje PPTX](https://jakubkownacki.github.io/Wallfice-Desktop/poradniki/otwieranie-docx-xlsx-pptx/) otworzysz bez instalowania Microsoft Office.
+## Co nowego w 1.2.2
 
-**Zaczynasz od zera?** Wybierz **Utwórz nowy → Szablony** albo naciśnij <kbd>Ctrl</kbd>&nbsp;+&nbsp;<kbd>K</kbd> i opisz zadanie.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/noc.webp">
-  <img src=".github/readme/pulpit.webp" width="100%" alt="Pulpit Wallfice z nowym dokumentem, arkuszem, prezentacją i PDF, ostatnimi plikami oraz planem dnia">
-</picture>
-
-Przy pierwszym uruchomieniu możesz dopasować pulpit do swoich potrzeb. Na przykład profil **Uczeń lub student** daje szybki dostęp do prezentacji i nauki.
-
-## Co chcesz zrobić?
-
-Kliknij zadanie, żeby rozwinąć instrukcję.
-
-<details open>
-<summary><strong>Przygotować CV do wysłania</strong></summary>
-
-Wybierz **Utwórz CV** i opisz doświadczenie własnymi słowami albo zacznij od wzoru. Poniżej widać te same dane w trzech stylach.
-
-<p align="center">
-  <img src=".github/readme/cv-blekit.webp" width="31%" alt="CV Leny Maj w stylu Błękitny profil">
-  <img src=".github/readme/cv-morze.webp" width="31%" alt="Te same dane w stylu Północ z ciemnym nagłówkiem">
-  <img src=".github/readme/cv-zloto.webp" width="31%" alt="Te same dane w stylu Pracownia z boczną kolumną">
-</p>
-
-W zakładce **Dane** uzupełnij kontakt, a w **Karierze** dodaj miejsca pracy i szkoły. Sprawdź daty, usuń przykładowy tekst i kliknij **Zapisz PDF**.
-
-</details>
-
-<details>
-<summary><strong>Zamienić notatki w prezentację PPTX</strong></summary>
-
-W kreatorze prezentacji wpisz tytuł w pierwszym wierszu, a niżej po jednej notatce na slajd. Wybierz **Ułóż slajdy z notatek**. W zakładce **Slajdy** zmienisz kolejność i dopracujesz treść. Zapisz prezentację jako PPTX.
-
-![Okładka prezentacji o Adamie Mickiewiczu w stylu Romantyzm](.github/readme/slajd-las.webp)
-
-</details>
-
-<details>
-<summary><strong>Połączyć PDF-y i zaznaczyć ważne fragmenty</strong></summary>
-
-Wybierz **Połącz w PDF**, dodaj dokumenty i ułóż je w odpowiedniej kolejności. Otwórz wynik, wybierz **Zakreśl** i przeciągnij myszą po fragmencie strony. Przycisk **Przypnij notatkę** pozwala dodać komentarz także na skanie.
-
-[Jak połączyć pliki PDF krok po kroku](https://jakubkownacki.github.io/Wallfice-Desktop/poradniki/laczenie-pdf/)
-
-</details>
-
-<details>
-<summary><strong>Przygotować kosztorys i ofertę dla klienta</strong></summary>
-
-Otwórz cennik obok dokumentu z ofertą. Dwukrotnie kliknij kartę kosztorysu, żeby przenieść go do osobnego okna. Możesz też przygotować stronę z wyceną.
-
-[Zobacz przykładową wycenę pracowni Dąb i Len](https://jakubkownacki.github.io/Wallfice-Desktop/site/pracownia.html) · [Praca z kilkoma plikami](docs/Praca-z-plikami.md)
-
-</details>
-
-<details>
-<summary><strong>Dodać napisy i głos lektora do filmu</strong></summary>
-
-Otwórz **Napisy i lektor**, wybierz nagranie i język. Kliknij **Dodaj napisy** lub **Dodaj lektora**. Przesuń napis w kadrze, dopasuj czas na osi i obejrzyj fragment. **Zapisz film MP4** tworzy nową kopię. Do lektora potrzebujesz pakietów mowy.
-
-[Poradnik z przykładami](https://jakubkownacki.github.io/Wallfice-Desktop/poradniki/napisy-do-filmu/)
-
-</details>
-
-<details>
-<summary><strong>Stworzyć własną stronę internetową</strong></summary>
-
-W **Studiu WWW** wpisz „Stwórz sklep z piernikami” i wybierz **Zrób z AI**. Pierwszy projekt powstaje lokalnie. Jeśli masz model Qwen, dopracuje on treść. Sprawdź podgląd telefonu i kliknij **Zapisz ZIP**.
-
-[![Studio WWW z podglądem sklepu z piernikami](docs/site/studio.webp)](https://jakubkownacki.github.io/Wallfice-Desktop/#studio-www)
-
-Otwórz [portfolio](https://jakubkownacki.github.io/Wallfice-Desktop/site/projekty/portfolio/), [menu restauracji](https://jakubkownacki.github.io/Wallfice-Desktop/site/projekty/menu/) lub [katalog produktów](https://jakubkownacki.github.io/Wallfice-Desktop/site/projekty/catalog/) w przeglądarce.
-
-</details>
-
-## Z notatek do fiszek w trzech krokach
-
-1. Naciśnij <kbd>Ctrl</kbd> + <kbd>K</kbd> i wpisz **Zrób mi fiszki**.
-2. Kliknij **Dodaj dokument** albo wklej poniższy tekst w pole **Tekst do nauki**.
-3. Kliknij **Utwórz fiszki**. Spróbuj odpowiedzieć, wybierz **Pokaż odpowiedź**, a potem **Umiem** lub **Do powtórki**.
-
-```text
-Portugalia: Lizbona
-Norwegia: Oslo
-Włochy: Rzym
-Austria: Wiedeń
-Grecja: Ateny
-```
-
-<p align="center">
-  <img src=".github/readme/polecenie.webp" width="40%" alt="Polecenie Zrób mi fiszki i wklejone notatki o stolicach">
-  <img src=".github/readme/odpowiedz.webp" width="57%" alt="Pierwsza z pięciu fiszek w Wallfice Edu. Odpowiedź na pytanie o stolicę Portugalii to Lizbona.">
-</p>
-
-Te pięć fiszek powstaje **bez internetu i bez modelu AI**. Zestaw zapisuje się w bibliotece Wallfice Edu. Gdy zechcesz wrócić do nauki, wybierz **Biblioteka → Kontynuuj**.
+- **Prezentacje.** Kliknij **Prezentacja** i od razu wpisz tytuł. Dwuklik pozwala poprawić tekst na slajdzie. Generowanie z opisu uruchamiasz przez **Zrób z AI**.
+- **Praca z plikami.** Dokumenty otwierają się w tle. Wallfice zapamiętuje szkice w projekcie. **Ctrl+S** zapisuje plik na dysku.
+- **Prywatność.** Wybierz **Ustawienia → Prywatność → Usuń dane**. Po potwierdzeniu program zamknie się i usunie lokalne projekty, szkice, historię, ustawienia, zapisane dane logowania, kopie wczytanych plików i modele pobrane do profilu. Operacji nie można cofnąć. Pliki poza profilem pozostają na dysku. [Pokaż ustawienia](docs/site/preview/prywatnosc-122.webp)
 
 ## Instalacja
 
-**Na komputerze z internetem** pobierz [instalator Windows x64 (EXE, 23,5 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-studio-www-404e5b0/Wallfice-Studio-WWW-Windows-x64.exe). Do pobrania nie potrzebujesz konta GitHub. Przygotuj 5 GB miejsca na dysku. Podczas instalacji program pobierze dodatkowe składniki.
+1. Zamknij Wallfice i zachowaj kopię ważnych plików. Przygotuj 1,5 GB wolnego miejsca lub 4 GB, jeśli przenosisz model Qwen.
+2. Pobierz [instalator EXE](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.2/Wallfice-1.2.2-Windows-x64.exe) i [sprawdź sumę SHA-256](https://jakubkownacki.github.io/Wallfice-Desktop/#zip-check). Instalator nie ma podpisu cyfrowego. Pozostaw włączoną ochronę systemu.
+3. Uruchom pobrany plik i wybierz **Instaluj**. Po pobraniu pakietu nie potrzebujesz internetu. Jeśli wolisz wersję przenośną, rozpakuj cały ZIP w nowym folderze i otwórz **Wallfice.exe**.
 
-- **Bez modelu AI** pobierzesz około 562 MB. Odznacz model przed kliknięciem **Instaluj**. Edycja plików i szybkie tworzenie fiszek nadal będą działać.
-- **Z lokalną AI** pobierzesz około 3,06 GB. Możesz wtedy zapytać o treść dokumentów bez wysyłania ich do chmury. [Jak korzystać z AI offline](https://jakubkownacki.github.io/Wallfice-Desktop/poradniki/lokalna-ai/)
+Oba warianty korzystają z tego samego lokalnego profilu na koncie Windows. Aktualizacja zachowuje profil. Przy odinstalowaniu możesz wybrać, czy usunąć dane. Samo skasowanie katalogu wersji przenośnej pozostawia profil na dysku.
 
-Instalator nie ma podpisu cyfrowego. [Sprawdź pobrany plik](https://jakubkownacki.github.io/Wallfice-Desktop/#zip-check) i pozostaw włączoną ochronę Windows. Przed aktualizacją zrób kopię dokumentów i profilu.
+## Pierwsze kroki
 
-<details>
-<summary><strong>Chcę uruchomić Wallfice bez instalacji lub przygotować pendrive</strong></summary>
+[![Pulpit Wallfice 1.2.2](docs/site/preview/pulpit-122.webp)](https://jakubkownacki.github.io/Wallfice-Desktop/#galeria)
 
-- **Bez instalacji** — [pobierz wersję przenośną (ZIP, 501,4 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-studio-www-404e5b0/Wallfice-Studio-WWW-Windows-x64.zip). Rozpakuj cały folder i uruchom **Wallfice.exe**. Model AI pobierzesz osobno.
-- **Na komputer bez internetu** — [pobierz zestaw USB z poprzedniego wydania (ZIP, 510,1 MB)](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-1.0-2afd7e5/Wallfice-1.0-USB.zip). Najpierw na komputerze z internetem pobierz pozostałe części przez kreator. [Instrukcja przygotowania pendrive’a](docs/USB.md)
+| Chcesz | Zacznij tutaj |
+| --- | --- |
+| Otworzyć plik | Naciśnij **Ctrl+O** lub przeciągnij plik do okna programu. |
+| Wrócić do pracy | Wybierz plik w sekcji **Ostatnie**. |
+| Przygotować fiszki | Naciśnij **Ctrl+K**, wpisz „zrób mi fiszki” i dodaj notatki. |
+| Stworzyć [stronę WWW](https://jakubkownacki.github.io/Wallfice-Desktop/#studio-www) | Opisz stronę, wybierz **Zrób z AI**, sprawdź widok telefonu i zapisz ZIP. |
+| Znaleźć pomoc | Naciśnij **F1**. Instrukcja jest dostępna offline. |
 
-</details>
+Pierwszy projekt WWW i edytory działają bez pobierania modelu. Do swobodnego generowania tekstów możesz oddzielnie dodać lokalny model Qwen.
 
----
+## Wydanie z 30 grudnia 2026 r.
 
-**Potrzebujesz pomocy?** Naciśnij <kbd>F1</kbd> w programie, otwórz [poradniki](https://jakubkownacki.github.io/Wallfice-Desktop/#poradniki) lub [zgłoś problem](https://github.com/JakubKownacki/Wallfice-Desktop/issues/new/choose).
+Przeznaczone dla Windows 10 i 11 x64. [Testy instalacji i uruchomienia](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/52770194562) wykonano na Windows Server 2022 x64. Nie przeprowadzono oddzielnych prób na Windows 10 i 11.
 
-[Strona Wallfice](https://jakubkownacki.github.io/Wallfice-Desktop/) · [Prywatność](docs/PRIVACY.md) · [Bezpieczeństwo](SECURITY.md) · [Pliki i sumy kontrolne](docs/RELEASE.md) · [Kod wydania](https://github.com/JakubKownacki/Wallfice-Desktop/tree/29049530f184ab190d924eee9f103b1969427504) · [Licencja](LICENSE) · [Składniki](https://github.com/JakubKownacki/Wallfice-Desktop/blob/29049530f184ab190d924eee9f103b1969427504/THIRD-PARTY-NOTICES.md)
+**Kod stabilnego wydania** jest pod [tagiem v1.2.2](https://github.com/JakubKownacki/Wallfice-Desktop/tree/v1.2.2). Do pracy z kompletem zasobów pobierz [Wallfice-1.2.2-Zrodla.zip](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.2/Wallfice-1.2.2-Zrodla.zip). Gałąź główna zawiera również pliki deweloperskie i stronę projektu.
+
+[Wydanie](https://github.com/JakubKownacki/Wallfice-Desktop/releases/tag/v1.2.2) · [Prywatność](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.2.2/PRIVACY.md) · [Licencja](LICENSE) · [Składniki](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.2.2/THIRD-PARTY-NOTICES.md) · [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues/new/choose)

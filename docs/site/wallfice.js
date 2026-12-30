@@ -296,10 +296,11 @@ function initDownloads() {
     status.textContent = '';
     if (!file) return;
     const exe = file.name.toLowerCase().endsWith('.exe');
-    const size = Number(exe ? picker.dataset.exeSize : picker.dataset.size);
-    const expected = exe ? picker.dataset.exeSha : picker.dataset.sha;
+    const src = !exe && file.size === Number(picker.dataset.srcSize);
+    const size = Number(exe ? picker.dataset.exeSize : src ? picker.dataset.srcSize : picker.dataset.size);
+    const expected = exe ? picker.dataset.exeSha : src ? picker.dataset.srcSha : picker.dataset.sha;
     if (file.size !== size || (!exe && !file.name.toLowerCase().endsWith('.zip'))) {
-      status.textContent = 'Plik nie pasuje do instalatora internetowego Wallfice 1.0. Sprawdź, czy wybrano właściwy ZIP lub EXE.';
+      status.textContent = 'Plik nie pasuje do wydania Wallfice 1.2.2. Sprawdź, czy wybrano właściwy ZIP lub EXE.';
       return;
     }
     status.textContent = 'Sprawdzam plik…';
@@ -308,7 +309,7 @@ function initDownloads() {
       const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
       const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
       status.textContent = hex === expected
-        ? 'Plik jest zgodny z wydaniem Wallfice 1.0 ze Studiem WWW z 28 grudnia. Instalator nie ma podpisu wydawcy.'
+        ? 'Plik jest zgodny z wydaniem Wallfice 1.2.2. Instalator nie ma podpisu wydawcy.'
         : 'Suma SHA-256 jest inna. Nie uruchamiaj tego pliku.';
     } catch {
       status.textContent = 'Nie udało się odczytać pliku. Sprawdź sumę SHA-256 ręcznie.';
@@ -326,3 +327,19 @@ initZoom();
 initMovie();
 initDemo();
 initAnchors();
+
+{
+  const copy = document.querySelector('#copy-download');
+  const link = document.querySelector('#download-options .button');
+  if (copy && link && navigator.clipboard?.writeText) {
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(link.href);
+        copy.textContent = 'Skopiowano link do instalatora Windows';
+      } catch {
+        copy.textContent = 'Przytrzymaj przycisk pobierania i wybierz Kopiuj link';
+      }
+    });
+  }
+}

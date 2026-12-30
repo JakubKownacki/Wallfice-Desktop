@@ -412,3 +412,8 @@ dialog p { padding: 18px; color: white }
   .arrows { gap: 6px }
   .group h3 button { font-size: .97rem; padding-inline: 12px }
 }
+
+#copy-download {display:none;color:var(--sea);font-size:.94rem;text-decoration:underline;text-underline-offset:.2em;min-height:44px}
+@media (max-width:900px),(pointer:coarse){#copy-download:not([hidden]){display:inline-block}}
+#usun-dane p+p {margin-top:10px}
+#installer-info a {text-decoration:underline;text-underline-offset:.2em}
