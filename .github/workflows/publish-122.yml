@@ -1,0 +1,90 @@
+name: Wallfice 1.2.2 • publish verified Windows release
+on:
+  push:
+    branches: ['publish/windows-v1.2.2']
+    paths: ['.github/workflows/publish-122.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency: wallfice-publish-122
+jobs:
+  verify:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner && github.ref == 'refs/heads/publish/windows-v1.2.2'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require this exact Windows build, successful checks and unexpired archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,subprocess
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api','repos/JakubKownacki/Wallfice-Desktop/'+path]))
+          run=api('actions/runs/52770194562')
+          assert run['head_sha']=='c5f7c277afa6d102dc7747d966fe3e119075bbf0' and run['head_branch']=='release/wallfice-1.2.2'
+          assert run['path']=='.github/workflows/test-122.yml' and run['event']=='push'
+          assert run['conclusion']=='success' and run['run_attempt']==1
+          jobs=api('actions/runs/52770194562/jobs')['jobs']
+          assert len(jobs)==2 and {j['name'] for j in jobs}=={'package','windows'} and all(j['conclusion']=='success' for j in jobs)
+          a=api('actions/artifacts/18248922552')
+          assert a['digest']=='sha256:b805ec367dc8c431823888035e1384a493dd900ac5d8588431745e99795af521' and a['name']=='wallfice-1.2.2' and not a['expired']
+          assert a['workflow_run']['id']==run['id'] and a['workflow_run']['head_sha']==run['head_sha']
+          PY
+  release:
+    needs: verify
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner && github.ref == 'refs/heads/publish/windows-v1.2.2'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    timeout-minutes: 18
+    steps:
+      - name: Publish the verified installer, portable, complete sources and checksums, then verify anonymous downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: JakubKownacki/Wallfice-Desktop
+        run: |
+          set -euo pipefail
+          tag=v1.2.2
+          exe=Wallfice-1.2.2-Windows-x64.exe
+          portable=Wallfice-1.2.2-Portable-x64.zip
+          source=Wallfice-1.2.2-Zrodla.zip
+          gh api "repos/$GH_REPO/actions/artifacts/18248922552/zip" > downloads.zip
+          echo "b805ec367dc8c431823888035e1384a493dd900ac5d8588431745e99795af521  downloads.zip" | sha256sum --strict -c -
+          unzip -q downloads.zip "$exe" "$portable" "$source" SHA256SUMS.txt
+          cat > expected <<'SUMS'
+          70ccb697c753f81c5d7837f84357bd65900bdc7be1587099dba84d53376ee67a  Wallfice-1.2.2-Windows-x64.exe
+          45120c2f8e60216dfffc49d715536457053dfdf2d006bb6e1751e217386d0a51  Wallfice-1.2.2-Portable-x64.zip
+          c295f533a739976e41d6616a81d33617ea59b0ee35d117d54bdbc9adf1976401  Wallfice-1.2.2-Zrodla.zip
+          SUMS
+          cmp expected SHA256SUMS.txt
+          sha256sum --strict -c expected
+          cat > notes.md <<'NOTES'
+          **[Pobierz instalator na Windows x64 · 498,9 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.2/Wallfice-1.2.2-Windows-x64.exe)**  
+          [Wersja przenośna ZIP · 501,2 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.2/Wallfice-1.2.2-Portable-x64.zip) · [Kompletny kod z zasobami · 34,7 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.2/Wallfice-1.2.2-Zrodla.zip) · [Sumy SHA-256](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.2/SHA256SUMS.txt)
+          
+          Wallfice to bezpłatny polski pakiet biurowy na Windows 10 i 11 x64. Po pobraniu instalator działa offline. Wersję przenośną rozpakuj do nowego folderu i otwórz **Wallfice.exe**. Obie wersje korzystają z tego samego profilu. Model Qwen do generowania tekstu można pobrać osobno.
+          
+          ### Nowości
+          
+          - Wybierz **Prezentacja** i od razu pisz na slajdzie. Generowanie z opisu uruchamiasz osobno przez **Zrób z AI**.
+          - Dokumenty otwierają się w tle. Szkice zapisują się w projekcie. **Ctrl+S** zapisuje plik na dysku.
+          - W **Ustawienia → Prywatność → Usuń dane** możesz usunąć lokalne projekty, szkice, historię, ustawienia, zapisane dane logowania i modele pobrane do profilu. Wymaga to potwierdzenia. Przy odinstalowaniu również wybierasz, czy zachować profil. Usunięcia danych nie można cofnąć. Pliki poza profilem pozostają na dysku.
+          
+          ### Przed instalacją
+          
+          Zamknij program i zachowaj kopię ważnych plików. Przygotuj 1,5 GB miejsca lub 4 GB przy przenoszeniu modelu Qwen. Instalator nie ma podpisu cyfrowego. Pozostaw ochronę Windows włączoną i sprawdź sumę pobranego pliku.
+          
+          [Sprawdź pobrany plik](https://jakubkownacki.github.io/Wallfice-Desktop/#zip-check) · [Pomoc](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.2.2/docs/Instrukcja.md) · [Prywatność](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.2.2/PRIVACY.md)
+          
+          Instalację, uruchomienie, aktualizację, odinstalowanie i czyszczenie profilu sprawdzono na [Windows Server 2022 x64](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/52770194562). Nie przeprowadzono osobnych prób na Windows 10 ani 11.
+          NOTES
+          gh release create "$tag" --target c5f7c277afa6d102dc7747d966fe3e119075bbf0 --title "Wallfice 1.2.2" --latest --notes-file notes.md "$exe" "$portable" "$source" SHA256SUMS.txt
+          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = "$tag"
+          for name in "$exe" "$portable" "$source" SHA256SUMS.txt; do
+            curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GH_REPO/releases/download/$tag/$name" -o public.bin
+            cmp "$name" public.bin
+            echo "Public file verified: $name"
+          done
