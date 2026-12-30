@@ -1,0 +1,75 @@
+name: Wallfice 1.2.2 • interactive Windows uninstall
+on:
+  push:
+    branches: ['publish/windows-v1.2.2']
+    paths: ['.github/workflows/check-uninstaller122.yml']
+permissions: {}
+jobs:
+  profile:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Test both profile choices on a disposable Windows VM
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName UIAutomationClient
+          Add-Type -AssemblyName UIAutomationTypes
+          $root = Join-Path $env:LOCALAPPDATA 'Programs\Wallfice\3.0.0'
+          $data = Join-Path $env:LOCALAPPDATA 'Wallfice'
+          if ((Test-Path $root) -or (Test-Path $data) -or $env:WALLFICE_HOME) { throw 'Expected a fresh runner' }
+          $exe = Join-Path $env:RUNNER_TEMP 'Wallfice-1.2.2-Windows-x64.exe'
+          curl.exe -fLsS --retry 3 'https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.2.2/Wallfice-1.2.2-Windows-x64.exe' -o $exe
+          if ((Get-FileHash $exe).Hash -ne '70ccb697c753f81c5d7837f84357bd65900bdc7be1587099dba84d53376ee67a') {throw 'Bad download'}
+          $db = Join-Path $data 'workspace.sqlite'
+          $outside = Join-Path $env:RUNNER_TEMP 'external-test.docx'
+          Set-Content -Path $outside -Value 'preserve'
+          $cond = [System.Windows.Automation.Condition]::TrueCondition
+          $scope = [System.Windows.Automation.TreeScope]
+          $ui = [System.Windows.Automation.AutomationElement]
+          function Invoke-WallficeButton([string]$name) {
+            for ($n=0; $n -lt 50; $n++) {
+              foreach ($win in $ui::RootElement.FindAll($scope::Children,$cond)) {
+                if ($win.Current.Name -notlike '*Wallfice*') {continue}
+                if ($name -eq 'NSIS' -and $win.Current.ClassName -ne '#32770') {continue}
+                if ($name -ne 'NSIS' -and $win.Current.Name -notlike '*Dane na komputerze*') {continue}
+                $items=$win.FindAll($scope::Descendants,$cond)
+                foreach ($c in $items) {
+                  if ($c.Current.ControlType -ne [System.Windows.Automation.ControlType]::Button) {continue}
+                  $text = $c.Current.Name.Replace('&','')
+                  if ($n -eq 1) {Write-Host $win.Current.Name $text $c.Current.AutomationId}
+                  if (!$c.Current.IsEnabled) {continue}
+                  if (($name -eq 'NSIS' -and ($c.Current.AutomationId -eq '1' -or $text -like 'Odinstaluj*')) -or $text -eq $name) {
+                    Write-Host "Wallfice button: $text"
+                    $c.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+                    return
+                  }
+                }
+              }
+              Start-Sleep -Milliseconds 500
+            }
+            throw "Could not invoke $name"
+          }
+          $keep='Zachowaj dane'
+          $erase='Usu'+[char]0x0144+' dane'
+          foreach ($choice in @($keep,$erase)) {
+            $p=Start-Process $exe -Wait -PassThru -ArgumentList '/S'
+            if ($p.ExitCode -ne 0) {throw 'Installation failed'}
+            if ($choice -eq $keep) {
+              & "$root\runtime\python.exe" -I -B -c "from wallfice.storage.workspace import Workspace,default_home; w=Workspace(default_home()); w.new_project('QA'); w.db.close()"
+              if ($LASTEXITCODE -ne 0) {throw 'Cannot create disposable profile'}
+              $initial = (Get-FileHash $db).Hash
+            }
+            if ((Get-FileHash $db).Hash -ne $initial) {throw 'Unexpected change to profile'}
+            $process=Start-Process "$root\Odinstaluj.exe" -PassThru
+            Invoke-WallficeButton 'NSIS'
+            Invoke-WallficeButton $choice
+            for ($n=0; $n -lt 120 -and (Test-Path "$root\Wallfice.exe"); $n++) {Start-Sleep -Milliseconds 500}
+            if (Test-Path "$root\Wallfice.exe") {throw 'Uninstall incomplete'}
+            Start-Sleep 2
+            if ($choice -eq $keep -and (Get-FileHash $db).Hash -ne $initial) {throw 'Keep changed user database'}
+            if ($choice -eq $erase -and (Test-Path $db)) {throw 'Data was not erased'}
+            if ((Get-Content $outside) -ne 'preserve') {throw 'External file changed'}
+            Write-Host "PASS $choice"
+          }
