@@ -23,6 +23,7 @@ jobs:
           zig="$(python -c 'import ziglang, pathlib; print(pathlib.Path(ziglang.__file__).parent/"zig")')"
           python scripts/windows/build_launcher.py Wallfice.exe --zig "$zig"
           curl -fsSL --retry 3 'https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-studio-www-404e5b0/Wallfice-Studio-WWW-Windows-x64.zip' -o previous.zip
+          python -m pip download --only-binary=:all: --platform win_amd64 --abi cp313 --python-version 3.13 --no-deps --require-hashes -r scripts/review13/speech.txt
           python scripts/review13/assemble.py previous.zip Wallfice.exe stage
           python scripts/windows/inspect_install.py stage stage/components.json
           python stage/components.py --bundled

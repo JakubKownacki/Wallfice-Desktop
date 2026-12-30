@@ -86,7 +86,7 @@ class Studio(QDialog):
         self.image=label('');self.image.setObjectName('art');self.image.setAlignment(Qt.AlignCenter)
         self.image.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Ignored)
         self.summary=QPlainTextEdit();self.summary.setReadOnly(True);self.summary.setAccessibleName('Wynik')
-        signs=QWidget();grid=QGridLayout(signs);grid.setContentsMargins(0,0,0,0);self.signs=[]
+        signs=QWidget();grid=QGridLayout(signs);grid.setContentsMargins(0,0,0,0);self.signs=[];self.grid=grid
         for j in range(12):
             b=btn('',lambda j=j:self.pick(j));b.setCheckable(True);b.setToolTip('Znak '+str(j+1));b.setAccessibleName(b.toolTip())
             b.setIconSize(QSize(62,62));b.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding)
@@ -103,7 +103,8 @@ class Studio(QDialog):
             qv.addLayout(row(label(k,'accent' if j==4 else ''),None,amount))
             line=QFrame();line.setFrameShape(QFrame.HLine);line.setStyleSheet('color:#dfebec');qv.addWidget(line)
         qv.addStretch()
-        qv.addWidget(label('Zapis obejmuje ofertę PDF i kalkulator HTML. Po akceptacji przenieś wycenę do Centrum firmy.','mini',True))
+        self.quote_note=label('Zapis obejmuje ofertę PDF i kalkulator HTML. Po akceptacji przenieś wycenę do Centrum firmy.','mini',True)
+        qv.addWidget(self.quote_note)
         for part in (self.summary,self.image,signs,orders,quote):self.stack.addWidget(part)
         self.aux=btn('',self.extra);self.second=btn('',self.secondary);box.addLayout(row(self.aux,self.second))
         self.status=label('','mini',True);self.status.setMinimumWidth(42);self.status.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred);self.status.setTextInteractionFlags(Qt.TextSelectableByMouse)
@@ -115,7 +116,9 @@ class Studio(QDialog):
         self.nav.currentRowChanged.connect(self.open)
         initial=self.state.setdefault(str(page),{})
         initial.update(a.from_prompt(page,text))
-        if start.paths and page in (1,3,5,6,7,9):initial['paths']=list(map(str,start.paths))
+        if start.paths and page in (1,3,5,6,7,9):
+            files=list(map(str,start.paths))
+            initial['paths']=list(dict.fromkeys(initial.get('paths',[])+files)) if page==3 else files[:1] if page in (1,9) else files
         self.nav.setCurrentRow(page)
         QShortcut(QKeySequence('Ctrl+S'),self,activated=guarded(self,self.export))
 
@@ -220,10 +223,27 @@ class Studio(QDialog):
             f('engine','Głos',0,['Wbudowany','Gosia • Piper','Darkman • Piper'])
             f('speed','Tempo',160,(95,250,' sł./min'));f('pause','Pauza',260,(0,1800,' ms'))
             f('dictionary','Słownik • słowo = wymowa','',84)
-            self.v.addWidget(label('Głosy Piper wymagają jednorazowego pobrania w narzędziu „Napisy i lektor”.','mini',True))
+            self.voice_note=label('','mini',True);self.v.addWidget(self.voice_note)
+            self.voice_pack=btn('Pobierz głos',self.download)
+            self.v.addWidget(self.voice_pack);self.inputs['engine'].currentIndexChanged.connect(self.voice_state);self.voice_state()
+
         if i==9:
             f('lang','Język HTML','pl');f('opt','Twórz mniejsze wersje dużych zdjęć',True)
             self.v.addWidget(label('Otwieraj w przeglądarce tylko własne, zaufane strony. Kopia zachowuje skrypty oryginału. Analiza nie uruchamia strony.','mini',True))
+    def voice_state(self,*_):
+        from ..office import natural
+        name=['','gosia','darkman'][self.inputs['engine'].currentIndex()]
+        missing=natural.missing([name]) if name else []
+        self.voice_pack.setVisible(bool(missing))
+        self.voice_note.setText(('Do pobrania • '+str((sum(x[1] for x in missing)+999999)//1000000)+' MB') if missing else 'Głos jest dostępny na tym komputerze.')
+    def download(self):
+        from ..office import natural
+        from .dom_widgets import confirm
+        from .caption_studio import work
+        name=['','gosia','darkman'][self.inputs['engine'].currentIndex()]
+        if not name or not confirm(self,'Pobrać głos '+natural.NAMES[name]+' i potrzebne składniki z PyPI i Hugging Face? To jednorazowe połączenie z internetem. Twój tekst pozostanie na komputerze.'):return
+        if work(self,'Pobieranie głosu',lambda c,t:natural.install([name],c.is_set,t,consent=True)):
+            self.voice_state()
     def pick(self,j):
         self.selected=j
         for k,b in enumerate(self.signs):b.setChecked(k==j)
@@ -302,6 +322,16 @@ class Studio(QDialog):
         if hasattr(self,'pixmap') and not self.pixmap.isNull() and self.image.width()>8:self.image.setPixmap(self.pixmap.scaled(self.image.size(),Qt.KeepAspectRatio,Qt.SmoothTransformation))
     def resizeEvent(self,event):
         super().resizeEvent(event);self.fit()
+        if hasattr(self,'quote_note'):
+            compact=self.height()<535
+            self.quote_note.setVisible(not compact)
+            cols=4 if compact else 3
+            for j,b in enumerate(self.signs):
+                self.grid.removeWidget(b)
+                self.grid.addWidget(b,j//cols,j%cols)
+                side=38 if compact else 54 if self.height()<610 else 62
+                b.setIconSize(QSize(side,side))
+
     def browse(self):
         filt={3:'Dokumenty (*.pdf *.docx *.xlsx *.pptx *.jpg *.png *.txt)',7:'Ujęcia (*.mp4 *.mov *.avi *.mkv *.webm *.jpg *.jpeg *.png *.webp)',9:'Strona HTML (*.html *.htm)'}.get(self.i,FILTER)
         paths,_=QFileDialog.getOpenFileNames(self,'Wybierz pliki','',filt)
@@ -315,6 +345,7 @@ class Studio(QDialog):
     def attach(self,paths):
         if self.i in (1,9):paths=paths[:1]
         if self.i==3 and paths:paths=list(dict.fromkeys(self.paths+paths))
+        if self.i==6 and len(paths)>60:raise ValueError('Podziel nakład na serie po 60 zdjęć.')
         self.paths=paths;self.filenames();self.changed()
         if self.i==9:self.second.setDisabled(True)
     def dragEnterEvent(self,e):

@@ -74,7 +74,8 @@ def narration(d,stop,progress):
             if not part or len(part)>320:raise ValueError('Podziel długie zdanie na krótsze wiersze lub sprawdź wymowę.')
             lines.append(part);original.append(line)
     engine=['','gosia','darkman'][d.get('engine',0)]
-    if engine and natural.missing([engine]):raise ValueError('Wybierz głos wbudowany lub pobierz wybrany głos w edytorze napisów, w sekcji Lektor.')
+    if engine and natural.missing([engine]):raise ValueError('Wybierz głos wbudowany lub kliknij Pobierz głos w narzędziu Lektor polski.')
+    if len(lines)>180 or sum(map(len,lines))>9500:raise ValueError('Podziel nagranie na części do 180 wypowiedzi i 9500 znaków po rozwinięciu skrótów.')
     sounds=clips(lines,engine,d.get('speed',160),stop,progress)
     gap=np.zeros(round(d.get('pause',260)*44.1),dtype='<i2')
     track=[];cues=[];pos=0

@@ -22,7 +22,7 @@ def app(root,d,profile):
     color=profile.get('accent','#05675e')
     if not re.fullmatch('#[0-9a-fA-F]{6}',color):color='#05675e'
     slug=hashlib.sha256(opts.encode()).hexdigest()[:14]
-    html=PAGE.replace('ACCENT',color).replace('DATA_JSON',opts).replace('APP_KEY',slug).replace('PAGE_TITLE',escape(title))
+    html=re.sub(r'ACCENT|DATA_JSON|APP_KEY|PAGE_TITLE',lambda m:{'ACCENT':color,'DATA_JSON':opts,'APP_KEY':slug,'PAGE_TITLE':escape(title)}[m[0]],PAGE)
     (root/'index.html').write_text(html,encoding='utf8')
     manifest={'name':title,'short_name':title[:18],'display':'standalone','start_url':'./index.html','scope':'./','theme_color':color,'background_color':'#ffffff','icons':[]}
     for size in (192,512):

@@ -48,6 +48,15 @@ def exercise(base):
         except Exception:
             errors.append(i);traceback.print_exc()
     assert not errors,errors
+    from wallfice.ui.easy_start import Guide
+    from PySide6.QtWidgets import QWidget,QLineEdit
+    start=QWidget();start.paths=[];start.input=QLineEdit(start);start.h=start;start.w=start
+    guide=Guide(start)
+    for i,name in enumerate(a.NAMES):
+        guide.search.setText(name)
+        assert guide.key=="workshop" and guide.workshop==i and guide.command()==name
+    guide.reject();start.close()
+    print("OK 10 CTRL+K menu entries",flush=True)
 
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as t:

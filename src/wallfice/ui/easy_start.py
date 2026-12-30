@@ -334,7 +334,7 @@ class Guide(QDialog):
         root.addLayout(row(self.back,None,self.copy,self.open))
         self.search.textChanged.connect(self.refresh)
         self.category.currentIndexChanged.connect(self.refresh)
-        self.search.returnPressed.connect(lambda: self.choose() if self.flash else self.list.setFocus())
+        self.search.returnPressed.connect(lambda: self.choose() if self.flash or self.workshop is not None else self.list.setFocus())
         self.list.currentRowChanged.connect(self.select)
         self.list.itemActivated.connect(lambda *_: self.choose())
         self.text.textChanged.connect(self.describe)
@@ -413,6 +413,11 @@ class Guide(QDialog):
             keys = ['quiz']
             self.action = None
             self.corrected = False
+        from ..office.workshop import route as workshop_route,NAMES
+        self.workshop=workshop_route(query,self.start.paths)
+        if self.workshop is not None:
+            self.action=None;self.flash=False;self.corrected=False
+            keys=['workshop']
         self.keys = keys
         self.list.setVisible(not self.flash)
         self.copy.setVisible(not self.flash)
@@ -425,6 +430,9 @@ class Guide(QDialog):
         self.list.blockSignals(True)
         self.list.clear()
         for k in keys:
+            if k=='workshop':
+                self.list.addItem(QListWidgetItem(glyph('BriefcaseBusiness',ink),NAMES[self.workshop]))
+                continue
             _, icon, _ = metadata(k)
             name, hint = GUIDED[self.action][1:] if self.action else (ALL[k], GUIDES[k])
             item = QListWidgetItem(glyph(icon,ink), name)
@@ -453,6 +461,16 @@ class Guide(QDialog):
             self.step.setText('Skróć zapytanie lub wybierz wszystkie kategorie.')
             self.needs.clear()
             self.info.clear()
+            return
+        if key=='workshop':
+            from .workshop import HINTS
+            from ..office.workshop import NAMES
+            self.group.setText('Pracownia')
+            self.title.setText(NAMES[self.workshop])
+            self.step.setText(HINTS[self.workshop])
+            self.needs.setText('Załączniki · '+str(len(self.start.paths)))
+            self.info.setText('Wynik zapiszesz w nowym folderze na tym komputerze.')
+            self.open.setText('Otwórz narzędzie')
             return
         self.group.setText(next(n for n,keys in self.groups if key in keys))
         if self.action:
@@ -523,7 +541,7 @@ class Guide(QDialog):
 
     def command(self):
         from .launchpad import ALL
-        if self.action:
+        if self.action or self.key=='workshop':
             return self.search.text().strip()
         arg = self.detail()
         return 'AI: '+ALL[self.key]+(' | '+' '.join(arg.split()) if arg else '')

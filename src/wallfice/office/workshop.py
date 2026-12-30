@@ -37,6 +37,7 @@ def route(text,paths=()):
 
 def from_prompt(i,text):
     if not text or clean(text).strip()==clean(NAMES[i]):return {}
+    if i==8 and clean(text).strip() in ('slownik wymowy','studio lektora'):return {}
     d={};q=clean(text)
     quoted=re.search('[„"«]([^"”»]+)',text)
     if i==0:

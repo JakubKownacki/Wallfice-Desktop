@@ -4,7 +4,11 @@
 
 [Strona Wallfice](https://jakubkownacki.github.io/Wallfice-Desktop/) · [Wydania](https://github.com/JakubKownacki/Wallfice-Desktop/releases) · [Instrukcja](docs/Instrukcja.md) · [Prywatność](PRIVACY.md)
 
-## Co się zmieniło
+## Nowości w 1.3
+
+Wybierz **Dla firmy** przy pasku poleceń lub wpisz nazwę w **Ctrl+K**. W Pracowni znajdziesz Studio marki, Studio reklamy, Kalkulator wyceny, Centrum firmy, Aplikacje WWW, Studio produktu, Studio druku, Montaż reklamy, Lektor polski oraz Naprawę strony. Wbudowany lektor działa lokalnie. Głosy Piper można pobrać oddzielnie. Szczegóły w instrukcji.
+
+## Dotychczasowe funkcje
 
 - Kliknij **Prezentacja** i od razu pisz na slajdzie. Generowanie z opisu uruchamiasz osobno przez **Zrób z AI**.
 - Odczyt dokumentów działa w tle. Wallfice zapamiętuje szkice w projekcie. **Ctrl+S** zapisuje plik na dysku.
@@ -18,6 +22,6 @@ Pakiet nie ma podpisu cyfrowego. Porównaj sumę SHA-256 pobranego pliku z sumą
 
 ## Dla programistów
 
-Paczka **Wallfice-1.3-Zrodla.zip** zawiera również zasoby aplikacji. Budowę wydania z kodu, weryfikację plików i próby instalacji opisuje [procedura budowania dla Windows](.github/workflows/test-122.yml). Skrypt [assemble.py](scripts/release122/assemble.py) sprawdza sumę poprzedniego pakietu przed użyciem jego środowiska uruchomieniowego. Pliki źródłowe Pythona pochodzą z tego wydania. Weryfikacja obejmuje cały wynik poza osobno kompilowanym plikiem uruchamiającym.
+Paczka **Wallfice-1.3-Zrodla.zip** zawiera również zasoby aplikacji. Budowę wydania z kodu, weryfikację plików i próby instalacji opisuje [procedura budowania dla Windows](.github/workflows/test-13.yml). Skrypt [assemble.py](scripts/review13/assemble.py) sprawdza sumę poprzedniego pakietu przed użyciem jego środowiska uruchomieniowego. Pliki źródłowe Pythona pochodzą z tego wydania. Weryfikacja obejmuje cały wynik poza osobno kompilowanym plikiem uruchamiającym.
 
 [Licencja GPLv3](LICENSE) · [Składniki](THIRD-PARTY-NOTICES.md) · [Zgłoś błąd](https://github.com/JakubKownacki/Wallfice-Desktop/issues/new/choose)

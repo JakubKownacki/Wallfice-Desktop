@@ -6,7 +6,7 @@ import sys
 import zipfile
 
 ARCHIVE = '404e5b0eaef60b7de4b5900346a7f1f6c4b8919cd8268ca71532696c931af015'
-EXPECTED = '4951c8acd6447cd1343b2997a1b96408aa20d966fe0cd5b9e9530094dfa28773'
+EXPECTED = 'e8ca183bac1410273ae16c7ffd8cc35ec7d8ee92417f19e33212e4eda6994584'
 
 
 def digest(path):
@@ -50,6 +50,10 @@ def main():
         shutil.copyfile(f,target/f)
     shutil.copyfile('scripts/windows/components.py',target/'components.py')
     shutil.copyfile(launcher,target/'Wallfice.exe')
+    voice=Path('espeakng_loader-0.2.4-py3-none-win_amd64.whl')
+    if digest(voice)!='41f1e08ac9deda2efd1ea9de0b81dab9f5ae3c4b24284f76533d0a7b1dd7abd7':
+        raise ValueError('Incorrect speech runtime')
+    shutil.copyfile(voice,target/'speech'/voice.name)
     result=check(target)
     print('Payload without separately compiled launcher',result,flush=True)
     if result!=EXPECTED:

@@ -24,9 +24,24 @@ def _load():
         from _ctypes import FreeLibrary
         temp = tempfile.TemporaryDirectory(prefix="wf-")
         base = Path(temp.name)
-        with archive("lektor") as z:
+        import hashlib
+        from zipfile import ZipFile
+        pack=speech.ROOT / 'espeakng_loader-0.2.4-py3-none-win_amd64.whl'
+        if pack.exists():
+            if pack.is_symlink() or pack.stat().st_size!=9437292:
+                raise ValueError('Nieprawidłowy pakiet głosu. Zainstaluj ponownie Wallfice.')
+            with pack.open('rb') as f:raw=f.read(9437293)
+            if hashlib.sha256(raw).hexdigest()!='41f1e08ac9deda2efd1ea9de0b81dab9f5ae3c4b24284f76533d0a7b1dd7abd7':
+                raise ValueError('Uszkodzony pakiet głosu. Zainstaluj ponownie Wallfice.')
+            from io import BytesIO
+            z=ZipFile(BytesIO(raw))
+            prefix="espeakng_loader/"
+        else:
+            z=archive("lektor")
+            prefix="lektor/"
+        with z:
             for name in z.namelist():
-                if not name.startswith("lektor/"):
+                if not name.startswith(prefix) or name.endswith((".py","/")):
                     continue
                 dest = base / name.split("/", 1)[1]
                 if not dest.resolve().is_relative_to(base.resolve()) or ":" in name or "\\" in name:

@@ -213,6 +213,7 @@ def print_job(root,d,prof,stop,progress):
     mm=300/25.4;gap=10
     cols=max(1,202//(pw+gap));rows=max(1,289//(ph+gap))
     pages=[];warnings=[];paths=d.get('paths',[])
+    if max(len(paths),len(d.get('detail','').split('---')))>60:raise ValueError('Podziel nakład na serie po 60 stron.')
     try:
         for i in range(max(len(paths),len(d.get('detail','').split('---')))):
             stop();progress('Arkusz A4 • '+str(i+1))
@@ -254,7 +255,11 @@ def brand_job(root,d,old,stop,progress):
         stop();im,svg=mark(d,j)
         (variants/f'Znak-{j+1:02}.svg').write_bytes(svg)
         if j==d.get('logo',0):(root/'Logo.svg').write_bytes(svg)
-    data=kit.suggested('',prof)
+    from .site_products import set_rows
+    data=set_rows(kit.suggested('',prof),prof.get('offers') or [])
+    if not prof.get('offers'):
+        data['_order']=[item for item in data.get('_order',[]) if item not in ('offer','shop')]
+        data['_suggested']=False
     data.update(brand=name,line=line or name,intro=line or name,_logo=prof['_logo'])
     data['_deliver']=['Strona.html','Wizytówka.png','Oferta.docx','Oferta.pdf','Prezentacja.pptx','Logo.png']
     for k,b in kit.materials(data,stop,progress).items():(root/k).write_bytes(b)

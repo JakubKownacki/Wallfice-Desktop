@@ -47,6 +47,9 @@ def catalog_dialog(start, key=None):
             start.input.setText(dlg.command())
             start.input.setFocus()
             return
+        if dlg.key=='workshop':
+            from .workshop import open_studio
+            return guarded(start,lambda:open_studio(start,dlg.workshop,dlg.command()))()
         if dlg.corrected and not confirm(start,'Otworzyć podpowiedziane narzędzie „'+dlg.title.text()+'”?'):
             return
         if dlg.action:

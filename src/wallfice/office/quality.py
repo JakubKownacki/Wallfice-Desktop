@@ -130,6 +130,12 @@ def verify_offer(files, rows, stop=lambda:None):
                     paths=[k for k in z.namelist() if k=='word/document.xml' or re.fullmatch(r'ppt/slides/slide\d+\.xml',k)]
                     text=' '.join(x.text or '' for k in paths for x in ET.fromstring(z.read(k)).iter() if x.tag.endswith('}t'))
             flat=compact(text)
+            if name.endswith('.pdf') and any(flat.count(pair)<n for pair,n in pairs.items()):
+                # Some Qt/Windows fonts encode word boundaries differently in the PDF.
+                # Independently read the rendered page text and require every price again.
+                import pdfplumber
+                with pdfplumber.open(BytesIO(files[name])) as pdf:
+                    flat=compact(' '.join(page.extract_text() or '' for page in pdf.pages))
             for pair,num in pairs.items():
                 if flat.count(pair)<num:
                     raise ValueError(f'Nie udało się potwierdzić pozycji cennika w {name}. Sprawdź nazwy i ceny, w tym długość tekstu i nietypowe znaki.')
