@@ -1,0 +1,45 @@
+name: Wallfice 1.2.2 • check public product site
+on:
+  push:
+    branches: ['publish/windows-v1.2.2']
+    paths: ['.github/workflows/site-122.yml']
+permissions: {}
+jobs:
+  public:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Fetch public pages and assets without credentials
+        run: |
+          python3 - <<'PY'
+          import hashlib,urllib.request as req, urllib.parse as url, time,re,concurrent.futures
+          root='https://jakubkownacki.github.io/Wallfice-Desktop/'
+          expected={"index.html":"4d20cd0033b40e3f199a832462ab401005da5437ce5980b5292814b98f457b2e","site/wallfice.js":"039a2d350b3f2dbaabd33f6ceaf8e7d55737e421f6836677684f0dfcfc58948f","site/home.css":"73e5ebda408ce9d8f6fcc798387357519b1e4e9b012dd36744041c3478de4692","site/preview/prywatnosc-122.webp":"82ae99b1ccd934bea493b2f3f5c3e0b4c78afa4c266a1f81d333a97098815ef8","site/preview/pulpit-122.webp":"644aee7efdd643a1c8bdb10e26a4e513b7e24bda81015de3d26eba7788dd6eab","site/preview/slajdy-122.webp":"5b36bf57a30f8274cdcdb46eab56328058b4254674c26384f2670565cb5c2a31","poradniki/lokalna-ai/index.html":"243b068d920bc3a6dfc37ca06dea19e6965aae65c80a9e1277c6e20f985be491","404.html":"951a06d660f8f1edfbec2845bc863b1655a613e513ec7a11666b8dfa8b1b664c","sitemap.xml":"4dfa04faf2114a9b00774a8719ef53f90709a7b6467531bd0d158bd80ae50545","robots.txt":"05b172410cfbba26987176ddadc134e01100db11935847535c0dc98f4fa0eeea"}
+          def get(name):
+              target=root+('' if name=='index.html' else name)
+              for i in range(6):
+                  try:
+                      with req.urlopen(target+('?release=122' if '?' not in target else '&release=122'),timeout=30) as f:
+                          assert f.status==200
+                          data=f.read()
+                      assert data
+                      k=name.split('?')[0]
+                      if k in expected:
+                          assert hashlib.sha256(data).hexdigest()==expected[k],name
+                      return data
+                  except Exception:
+                      if i==5: raise
+                      time.sleep(8)
+          html=get('index.html').decode()
+          assert 'Wallfice 1.2.2' in html and '70ccb697c753f81c5d7837f84357bd65900bdc7be1587099dba84d53376ee67a' in html
+          links=set(re.findall(r'(?:href|src)="([^"]+)"',html))
+          internal={p for p in links if not p.startswith(('http','#','/')) and '..' not in p and ':' not in p}
+          assert len(internal)>35
+          with concurrent.futures.ThreadPoolExecutor(5) as pool:
+              for p,body in zip(sorted(internal|set(expected)),pool.map(get,sorted(internal|set(expected)))):
+                  print(p,len(body))
+          for link in links:
+              if link.startswith('#'):assert 'id="'+link[1:]+'"' in html,link
+          print("PASS: verified all local page resources, fragments and updated file digests")
+          PY
