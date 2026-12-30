@@ -19,10 +19,11 @@ def start_export(start,parent,payload,estimate=False,remember=None):
     if not folder:return
     def job(c,p):return kit.export(folder,payload,c,p,estimate)
     def done(target):
-        from .continue_work import remember
+        from .continue_work import remember as remember_files,file_menu
         from ..office.project_links import export_files
-        remember(start,pid,export_files(target))
-        if remember is not None and owner.project==parent.pid:
+        files=export_files(target,0)
+        remember_files(start,pid,files)
+        if remember is not None and owner.project==pid:
             try:parent.persist(remember)
             except Exception:notice(parent,'Zapisano pliki. Profilu firmy nie udało się zapamiętać.')
         if parent.isVisible():parent.accept()
@@ -35,7 +36,9 @@ def start_export(start,parent,payload,estimate=False,remember=None):
         v.addWidget(summary)
         def reveal():
             if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(target))):notice(result,str(target))
-        v.addLayout(row(btn('Zamknij',result.accept),None,btn('Otwórz folder',reveal,'FolderOpen','go')))
+        more=btn('Użyj dalej',lambda:file_menu(more,start,pid,files))
+        more.setVisible(bool(files) and owner.project==pid)
+        v.addLayout(row(btn('Zamknij',result.accept),None,more,btn('Otwórz folder',reveal,'FolderOpen','go')))
         result.resize(550,340);result.exec();result.deleteLater()
     comparison.run_job(owner,parent,'Zapis lokalny',job,done)
 
@@ -223,11 +226,10 @@ class KitDialog(QDialog):
     def persist(self,profile):
         prior=kit.load(self.start.store,self.pid)
         profile=dict(prior,**profile)
-        profile['line']=profile.get('intro','')
         state=json.loads(hub.get(self.start.store,self.pid,'atelier13') or '{}')
-        brand=state.get('0',{})
+        brand=state.setdefault('0',{})
         for k in ('brand','line','phone','location','_mail'):
-            if k in profile and brand.get(k)==prior.get(k):brand[k]=profile[k]
+            if k in profile and (k not in brand or brand[k]==prior.get(k,'')):brand[k]=profile[k]
         hub.put(self.start.store,self.pid,'atelier13',json.dumps(state,ensure_ascii=False))
         hub.put(self.start.store,self.pid,'brand_local',json.dumps(profile,ensure_ascii=False))
         self.saved=profile;self.remember.setChecked(True)

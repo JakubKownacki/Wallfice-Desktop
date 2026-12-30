@@ -217,7 +217,16 @@ def narrate(rows, language, file, seconds, stop, progress, speed=160, pitch=48, 
                 if ratio>2.5:
                     raise ValueError(f"Wiersz {i} ({language.upper()}) · skróć tekst lub wydłuż czas lektora.")
                 y=_fit(data,hz,last-first)
-                out.writeframesraw(np.clip(y*volume/100, -32768, 32767).astype("<i2").tobytes())
+                # Fade truncated boundaries and soften loud consonants without
+                # normalising away the differences between phrases.
+                y=y.astype('float32')*(volume/100)
+                n=min(len(y)//2,round(RATE*.004))
+                if n:
+                    ramp=np.linspace(0,1,n,dtype='float32')
+                    y[:n]*=ramp;y[-n:]*=ramp[::-1]
+                loud=np.abs(y)>26000
+                y[loud]=np.sign(y[loud])*(26000+6400*np.tanh((np.abs(y[loud])-26000)/6400))
+                out.writeframesraw(y.astype("<i2").tobytes())
             fill(round(seconds*RATE) - out.tell())
         finally:
             lib.espeak_SetSynthCallback(None)

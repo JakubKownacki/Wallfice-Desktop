@@ -220,7 +220,7 @@ def build(e):
     b('Edytuj blok','FilePenLine',lambda:extra.edit_block(e))
     b('Obraz','Image',lambda:extra.publish(e,'image'));b('Formularz','ClipboardPaste',e.form);b('Spłaszcz kopię','FileOutput',lambda:extra.flatten(e))
     b('Nowe pole','Square',lambda:extra.publish(e,'field'))
-    b('Podpis','PenLine',menu=[('Odręczny',lambda:extra.sign(e)),('Certyfikat PFX',lambda:extra.publish(e,'sign'))])
+    b('Podpis','PenLine',menu=[('Narysuj lub wczytaj obraz',lambda:extra.sign(e)),('Certyfikat PFX',lambda:extra.publish(e,'sign'))])
     b('Zamazanie','SquareDashed',menu=[('Dodaj obszar',lambda:extra.queue(e)),('Zapisz zamazaną kopię',lambda:extra.mask(e)),('Zapisz zamazaną kopię z OCR',lambda:extra.mask(e,True)),('Wyczyść',lambda:extra.clear(e))])
     b('OCR strony','Scan',e.ocr);b('OCR dokumentu','FileSearch',lambda:extra.ocr(e))
     r.page('Plik')

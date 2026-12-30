@@ -40,7 +40,7 @@ def stamp(frame,caption,style=None,position=None):
                 and all(font.getlength(line)<w*.94 for line,_ in lines)):break
     else:raise ValueError('Napis nie mieści się w kadrze. Skróć tekst albo podziel go na dwa wiersze z różnymi czasami.')
     draw=ImageDraw.Draw(frame)
-    padding=max(1,size//12)
+    padding=round(size*style['stroke']/24) if 'stroke' in style else max(1,size//12)
     width=max(font.getlength(line) for line,_ in lines)
     cx=w/2
     last=h*.075+len(lines)*size*1.25 if style.get('top') else h*.914
@@ -56,7 +56,9 @@ def stamp(frame,caption,style=None,position=None):
         x,y,r,b=draw.textbbox(xy,line,font=font,anchor="ms")
         bounds.append((x-6,y-2,r+6,b+2))
         if style.get("box"):
-            draw.rectangle((x-6,y-2,r+6,b+2),fill="#112638")
+            ImageDraw.Draw(frame,"RGBA" if frame.mode=="RGB" else None).rounded_rectangle((x-6,y-2,r+6,b+2),radius=3,fill=style.get('shade','#112638')+f"{round(255*style.get('alpha',100)/100):02x}")
+        if style.get('shadow'):
+            draw.text((xy[0]+2,xy[1]+3),line,font=font,anchor='ms',fill='#071321',stroke_width=padding,stroke_fill='#071321')
         draw.text(xy,line,font=font,anchor='ms',fill=style.get("color") or ('#ffdf8a' if n else 'white'),stroke_width=padding,stroke_fill='#0a1119')
     return tuple(fn(v[i] for v in bounds) for i,fn in enumerate((min,min,max,max)))
 
@@ -98,6 +100,12 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
     import av
     import lameenc
     if end and end<=start:raise ValueError("Koniec musi wypadać po początku.")
+    from . import film_layers as layers
+    style=style or {}
+    import wave,contextlib
+    extra=style.get('extra')
+    graphics=style.get('layers',[])
+    row_styles=style.get('styles',[])
     subs=captions(sub)
     subidx=0
     if any(r[0]<l[1] for l,r in zip(subs,subs[1:])):raise ValueError("Uporządkuj nakładające się napisy.")
@@ -125,7 +133,7 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
             enc.set_quality(2)
         else:
             dest=av.open(str(out),'w',format="mp4",options={'movflags':'+faststart'})
-        with dest:
+        with dest, (wave.open(str(extra['path']),'rb') if extra else contextlib.nullcontext()) as song:
             if not mp3:
                 import struct,math
                 width0,height0=video.cctx.width,video.cctx.height
@@ -142,10 +150,26 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
                 vs.pix_fmt="yuv420p"
                 vs.options={'crf':str(quality),'preset':'veryfast'}
                 vs.codec_context.time_base=Fraction(1,90000)
-                if audio or voice is not None:
+                if audio or voice is not None or extra:
                     aus=dest.add_stream('aac',rate=44100)
                     aus.layout='stereo'
                     aus.bit_rate=160000
+            cleaner=None
+            if style.get('clean') and audio and not mp3:
+                cleaner=av.filter.Graph()
+                source=cleaner.add_abuffer(sample_rate=44100,format='fltp',layout='stereo',time_base=Fraction(1,44100))
+                sink=cleaner.add('abuffersink')
+                cleaner.link_nodes(source,*voice_filters(cleaner),cleaner.add('aformat','sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo'),sink)
+                cleaner.configure()
+            def filtered(piece):
+                if cleaner is None:
+                    if piece is not None:emit_audio(piece)
+                    return
+                source.push(piece)
+                while True:
+                    try:frame=sink.pull()
+                    except (av.error.BlockingIOError,av.error.EOFError):break
+                    emit_audio(frame)
             def emit_audio(a):
                 nonlocal audio_count
                 t=a.time-base if a.pts is not None else start+audio_count/44100
@@ -157,14 +181,19 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
                     dest.write(enc.encode(bytes(a.planes[0])[4*first:4*last]))
                 else:
                     piece=av.AudioFrame(format="fltp",layout="stereo",samples=n)
-                    for dst,source in zip(piece.planes,a.planes):
+                    pos=max(audio_count,round((t-start)*44100)+first)
+                    if extra:stereo=layers.mix_clip(song,extra,pos,n)
+                    for ch,(dst,source) in enumerate(zip(piece.planes,a.planes)):
                         samples=bytes(source)[4*first:4*last]
                         if gain!=100:
-                            from array import array
-                            samples=array('f',(max(-1,min(1,x*gain/100)) for x in array('f',samples))).tobytes()
+                            import numpy as np
+                            samples=(np.frombuffer(samples,'<f4')*(gain/100)).clip(-1,1).astype('<f4').tobytes()
                         if voice is not None:
                             from .voice import mix
                             samples=mix(samples,voice,max(audio_count,round((t-start)*44100)+first),background)
+                        if extra:
+                            import numpy as np
+                            samples=(np.frombuffer(samples,'<f4')+stereo[:,ch]).clip(-1,1).astype('<f4').tobytes()
                         dst.update(samples)
                     piece.sample_rate=44100
                     piece.time_base=Fraction(1,44100)
@@ -192,8 +221,8 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
                     continue
                 if isinstance(frame,av.VideoFrame):
                     if t<start:continue
-                    if voice is not None and not audio:
-                        fill_voice(min(voice.getnframes(),round((t-start)*44100)))
+                    if (voice is not None or extra) and not audio:
+                        fill_voice(round((t-start)*44100))
                     if effect in ('portrait','square','wide','blur'):
                         from PIL import ImageOps,ImageFilter
                         im=frame.to_image().rotate(turn,expand=True) if turn else frame.to_image()
@@ -202,7 +231,7 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
                             box=(im.width//4,im.height//4,im.width*3//4,im.height*3//4)
                             im.paste(im.crop(box).filter(ImageFilter.GaussianBlur(radius=26)),box)
                         else:
-                            im=canvas(im,(vs.width,vs.height))
+                            im=ImageOps.fit(im,(vs.width,vs.height)) if style.get('crop') else canvas(im,(vs.width,vs.height))
                         f=av.VideoFrame.from_image(im).reformat(format='yuv420p')
                     elif turn:
                         flip=turn in (90,270)
@@ -218,11 +247,12 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
                         f=av.VideoFrame.from_image(im).reformat(format='yuv420p')
                     while subidx<len(subs) and subs[subidx][1]<=t:subidx+=1
                     label=subs[subidx][2] if subidx<len(subs) and subs[subidx][0]<=t else caption
-                    if label or fade or grade!="original":
+                    if label or fade or grade!="original" or graphics:
                         im=grade_frame(f.to_image(),grade,fade,t,start,end)
+                        if graphics:im=layers.compose(im,graphics,round(t*1000))
                         if label:
                             positions=(style or {}).get('positions',())
-                            stamp(im,label,style,positions[subidx] if subidx<len(positions) else None)
+                            stamp(im,label,dict(style,**layers.style(row_styles[subidx])) if subidx<len(row_styles) and row_styles[subidx] else style,positions[subidx] if subidx<len(positions) else None)
                         f=av.VideoFrame.from_image(im).reformat(format='yuv420p')
                     f.time_base=Fraction(1,90000)
                     f.pts=prev=max(prev+1,round((t-start)*90000))
@@ -230,19 +260,22 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
                     for packet in vs.encode(f):dest.mux(packet)
                     encoded+=1
                 else:
-                    for a in sampler.resample(frame):emit_audio(a)
+                    for a in sampler.resample(frame):filtered(a)
                 progress(f"Przetworzono {max(0,int(t-start))} s nagrania")
             if audio:
-                for a in sampler.resample(None):emit_audio(a)
+                for a in sampler.resample(None):filtered(a)
+                filtered(None)
             if mp3:
                 if not audio_count:raise ValueError("Wybrany fragment nie zawiera dźwięku.")
                 dest.write(enc.flush())
             else:
                 if not encoded:raise ValueError("Brak klatek w wybranym zakresie.")
                 for packet in vs.encode():dest.mux(packet)
-                if voice is not None:
+                if extra:
+                    fill_voice(round(style['duration']*44100))
+                elif voice is not None:
                     fill_voice(min(voice.getnframes(),round((end-start)*44100)) if end else voice.getnframes())
-                if audio or voice is not None:
+                if audio or voice is not None or extra:
                     for packet in aus.encode():dest.mux(packet)
     return out.stat().st_size
 
@@ -332,6 +365,11 @@ def join(sources,out,cancel,progress,dimensions=(1280,720),lengths=None):
         for stream in (video,audio):
             for packet in stream.encode():dst.mux(packet)
 
+def voice_filters(graph):
+    return [graph.add('highpass','f=70'),graph.add('afftdn','nr=14:nf=-38:tn=1'),
+            graph.add('acompressor','threshold=0.1:ratio=3:attack=10:release=180:makeup=1.6'),
+            graph.add('dynaudnorm','f=120:g=5:p=0.88:m=4:r=0.17:b=1')]
+
 def clean_audio(source,out,mode,cancel,progress):
     import av,wave
     with Path(source).open('rb') as f,av.open(f,options={'protocol_whitelist':'none'}) as inp,wave.open(str(out),'wb') as dst:
@@ -342,9 +380,9 @@ def clean_audio(source,out,mode,cancel,progress):
         src=graph.add_abuffer(sample_rate=16000,format='s16',layout='mono',time_base=Fraction(1,16000))
         if mode=='silence':
             fx=graph.add('silenceremove','start_periods=1:start_duration=0.08:start_threshold=-44dB:stop_periods=-1:stop_duration=0.7:stop_threshold=-44dB:stop_silence=0.18')
-        else:fx=graph.add('afftdn','nr=12:nf=-36:tn=1')
+        effects=[fx] if mode=='silence' else voice_filters(graph)
         sink=graph.add('abuffersink')
-        graph.link_nodes(src,fx,graph.add('aformat','sample_fmts=s16:sample_rates=16000:channel_layouts=mono'),sink)
+        graph.link_nodes(src,*effects,graph.add('aformat','sample_fmts=s16:sample_rates=16000:channel_layouts=mono'),sink)
         graph.configure()
         def push(piece):
             src.push(piece)
@@ -352,7 +390,10 @@ def clean_audio(source,out,mode,cancel,progress):
                 try:x=sink.pull()
                 except (av.error.BlockingIOError,av.error.EOFError):break
                 dst.writeframesraw(bytes(x.planes[0])[:x.samples*2])
+        last=-1
         for frame in inp.decode(audio=0):
+            if dst.tell()//16000!=last:
+                last=dst.tell()//16000;progress(f'Oczyszczono {last} s')
             if cancel():raise InterruptedError("Anulowano.")
             for part in resample.resample(frame):push(part)
             if dst.tell()>16000*7200:raise ValueError('Limit to dwie godziny.')

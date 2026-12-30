@@ -122,6 +122,8 @@ def dispatch(start,pid,path,key,context=None):
     if previous and previous!=library.stamp(p):
         if not confirm(start.h.w,'Ten plik zmienił się na dysku. Użyć aktualnej wersji?\n'+str(p)):return
         check_project(start,pid)
+    from .paper_tools import LABELS,run as local
+    if key in LABELS:return local(start,key,paths=[p])
     if key=='open':return start.h.editor(p)
     if key=='reader':
         from .library_view import Reader
@@ -188,6 +190,9 @@ def editor_menu(menu,editor,start,*,nested=True):
     if not start or kind not in ('xlsx','pdf','docx','pptx'):return
     group=menu.addMenu('Użyj dalej') if nested else menu
     if nested:menu.continuation=group
+    from .paper_tools import editor_action,LABELS
+    for action in ['translate_file']+(['signature'] if kind in ('docx','pdf') else [])+(['sheets'] if kind=='pdf' else []):
+        group.addAction(LABELS[action],guarded(editor,lambda action=action:editor_action(editor,action)))
     for k,(_,name,inputs,_) in ACTIONS.items():
         if '.'+kind in inputs.split():
             group.addAction(name,guarded(editor,lambda k=k:run(start,k,editor=editor)))

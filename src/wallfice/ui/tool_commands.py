@@ -51,6 +51,9 @@ def catalog_dialog(start, key=None):
             start.input.setText(dlg.command())
             start.input.setFocus()
             return
+        if dlg.key=='local_action':
+            from .paper_tools import run as local
+            return guarded(start,lambda:local(start,dlg.local_action,dlg.command()))()
         if dlg.key=='workshop':
             from .workshop import open_studio
             return guarded(start,lambda:open_studio(start,dlg.workshop,dlg.command()))()

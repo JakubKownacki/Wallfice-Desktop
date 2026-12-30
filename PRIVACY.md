@@ -52,3 +52,9 @@ Sejf jest narzędziem do szyfrowania osobnych kopii. Nie dodaje ścieżek do his
 Pliki transkrypcji zawierają jawny tekst. JSON obejmuje nazwę i SHA-256 źródła, czasy, języki i teksty. Pracuj tylko na nagraniach, do których masz uprawnienia. Aplikacja nie uruchamia mikrofonu przy przepisywaniu pliku. Zestaw firmowy ZIP zawiera również poufne kwoty, nawet jeśli pominięto je na stronie.
 
 Historia ostatnich plików projektu zapisuje w profilu do 60 ścieżek z rozmiarem i znacznikiem czasu. Wyczyścisz ją w zarządzaniu danymi. Dodanie terminu zlecenia do wspólnego kalendarza wymaga użycia przycisku. Eksport EML jest lokalny i nie wysyła poczty. Zapisane poza profilem dokumenty i wiadomości pozostają na dysku po usunięciu danych programu.
+
+## Podpis i materiały montażowe
+
+Zaznaczenie „Zapamiętaj obraz lokalnie w tym projekcie” przechowuje obraz podpisu w bazie profilu. Osoba z dostępem do profilu lub jego kopii może odczytać obraz. W oknie podpisu możesz usunąć zapamiętany znak. Dokumenty z wstawionym podpisem pozostaną bez zmian.
+
+Szkice filmu mogą zawierać ścieżki plików, podpisy, tłumaczenia, grafikę i ustawienia głosu. Program zapisuje je w bazie projektu. Dodatkowe nagrania oraz wyniki przekazywane między montażem a napisami trafiają do folderu film-projects w profilu. W danych lokalnych możesz wyczyścić szkice i pliki robocze projektu. Uprzednio wyeksportuj film, bo projekty mogą korzystać z tych plików. Pliki zapisane samodzielnie poza profilem i osobne kopie zapasowe pozostają na dysku.

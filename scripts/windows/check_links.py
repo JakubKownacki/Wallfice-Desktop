@@ -11,7 +11,7 @@ def exercise():
         os.environ.update(WALLFICE_HOME=str(base/'home'))
         os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
         from wallfice.__main__ import open_workspace,Window
-        from PySide6.QtWidgets import QApplication,QMenu,QMessageBox
+        from PySide6.QtWidgets import QApplication,QMenu,QMessageBox,QFileDialog
         from PySide6.QtCore import QTimer
         from wallfice.office import guard,hub,planner,project_links,workshop,transfer
         from wallfice.ui import dom,continue_work,document_editor
@@ -22,10 +22,13 @@ def exercise():
         from io import BytesIO
         app=QApplication.instance() or QApplication([])
         app.setQuitOnLastWindowClosed(False)
+        errors=[]
         def dismiss_errors():
             box=app.activeModalWidget()
             if isinstance(box,QMessageBox):
-                print('Unexpected dialog',box.text(),flush=True)
+                if box.windowTitle()!='Zapisano kopię':
+                    errors.append(box.text())
+                    print('Unexpected dialog',box.text(),flush=True)
                 box.reject()
         watchdog=QTimer(app)
         watchdog.timeout.connect(dismiss_errors)
@@ -129,21 +132,38 @@ def exercise():
         app.processEvents()
         e=w.views.space.active.currentWidget()
         assert e.kind=='docx' and w.views.space.follow.isVisible()
+        original=QFileDialog.getExistingDirectory
+        QFileDialog.getExistingDirectory=lambda *args,**kwargs:str(base)
+        def converted(ext):
+            end=time.monotonic()+35
+            while getattr(w,'ai_worker',None):
+                app.processEvents();time.sleep(.02)
+                assert time.monotonic()<end
+            app.processEvents()
+            assert not errors,errors
+            files=list(base.glob('*.'+ext))
+            assert len(files)==1,files
+            assert str(files[0]) in read_list(store,p,'files3')
+            assert not read_list(store,other,'files3')
+            return files[0]
         labels=[]
         def inspect_menu():
             popup=app.activePopupWidget()
             if isinstance(popup,QMenu):
                 labels.extend(a.text() for a in popup.actions())
                 popup.close()
+                next(a for a in popup.actions() if a.text()=='Z dokumentu do prezentacji').trigger()
         QTimer.singleShot(100,inspect_menu)
         w.views.space.follow.click()
         assert 'Utwórz fiszki' in labels and 'Przeczytaj lektorem' in labels
         snap(w,'Dokument')
-        ppt=transfer.make('doc_slides','Przyroda.docx',e.draft.data)
-        assert len(Presentation(BytesIO(ppt)).slides)>=2
-        pdf=transfer.make('slides_pdf','Przyroda.pptx',ppt)
-        assert len(PdfReader(BytesIO(pdf)).pages)>=2
-        print('OK DOCX -> slides -> PDF, open tab actions',flush=True)
+        ppt=converted('pptx')
+        assert len(Presentation(str(ppt)).slides)>=2
+        continue_work.dispatch(s,p,ppt,'slides_pdf')
+        pdf=converted('pdf')
+        assert len(PdfReader(pdf).pages)>=2
+        QFileDialog.getExistingDirectory=original
+        print('OK editor menu -> slides -> saved history -> PDF -> saved history',flush=True)
         w.close();app.processEvents()
         store.db.close()
         store=open_workspace(base/'profile')

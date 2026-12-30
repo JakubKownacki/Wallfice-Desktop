@@ -334,7 +334,7 @@ class Guide(QDialog):
         root.addLayout(row(self.back,None,self.copy,self.open))
         self.search.textChanged.connect(self.refresh)
         self.category.currentIndexChanged.connect(self.refresh)
-        self.search.returnPressed.connect(lambda: self.choose() if self.flash or self.workshop is not None else self.list.setFocus())
+        self.search.returnPressed.connect(lambda: self.choose() if self.flash or self.workshop is not None or self.local_action else self.list.setFocus())
         self.list.currentRowChanged.connect(self.select)
         self.list.itemActivated.connect(lambda *_: self.choose())
         self.text.textChanged.connect(self.describe)
@@ -418,6 +418,11 @@ class Guide(QDialog):
         if self.workshop is not None:
             self.action=None;self.flash=False;self.corrected=False
             keys=['workshop']
+        from .paper_tools import detect
+        self.local_action=detect(query)
+        if self.local_action:
+            self.workshop=None;self.action=None;self.flash=False;self.corrected=False
+            keys=['local_action']
         self.keys = keys
         self.list.setVisible(not self.flash)
         self.copy.setVisible(not self.flash)
@@ -430,6 +435,10 @@ class Guide(QDialog):
         self.list.blockSignals(True)
         self.list.clear()
         for k in keys:
+            if k=='local_action':
+                from .paper_tools import LABELS
+                self.list.addItem(QListWidgetItem(glyph('FileText',ink),LABELS[self.local_action]))
+                continue
             if k=='workshop':
                 self.list.addItem(QListWidgetItem(glyph('BriefcaseBusiness',ink),NAMES[self.workshop]))
                 continue
@@ -461,6 +470,15 @@ class Guide(QDialog):
             self.step.setText('Skróć zapytanie lub wybierz wszystkie kategorie.')
             self.needs.clear()
             self.info.clear()
+            return
+        if key=='local_action':
+            from .paper_tools import LABELS
+            self.group.setText('Na tym komputerze')
+            self.title.setText(LABELS[self.local_action])
+            self.step.setText('Użyj otwartego materiału albo wybierz plik z dysku.')
+            self.needs.setText('Załączniki · '+str(len(self.start.paths)))
+            self.info.setText('Oryginał pozostanie bez zmian.')
+            self.open.setText('Otwórz narzędzie')
             return
         if key=='workshop':
             from .workshop import HINTS
@@ -548,7 +566,7 @@ class Guide(QDialog):
 
     def command(self):
         from .launchpad import ALL
-        if self.action or self.key=='workshop':
+        if self.action or self.key in ('workshop','local_action'):
             return self.search.text().strip()
         arg = self.detail()
         return 'AI: '+ALL[self.key]+(' | '+' '.join(arg.split()) if arg else '')

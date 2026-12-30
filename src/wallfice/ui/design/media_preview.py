@@ -126,7 +126,7 @@ class Canvas(QWidget):
             self.edit_requested.emit()
 
 
-def preview_sound(path, original, wav_path, background, cues, origin=0):
+def preview_sound(path, original, wav_path, background, cues, origin=0,gain=100):
     """Use the export mix and its ducking envelope without encoding video for playback."""
     from ...office import fala, voice
     import wave
@@ -142,6 +142,7 @@ def preview_sound(path, original, wav_path, background, cues, origin=0):
                 raw=next(source,None)
                 if raw is None:raw=bytes(4*min(2048,wav.getnframes()-pos))
                 samples=np.frombuffer(raw,'<i2').reshape(-1,2).astype('<f4')/32768
+                if gain!=100:samples=(samples*(gain/100)).clip(-1,1)
                 for ch in range(2):
                     data=voice.mix(samples[:,ch].tobytes(),wav,pos,background)
                     samples[:,ch]=np.frombuffer(data,'<f4')

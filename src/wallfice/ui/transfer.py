@@ -148,7 +148,7 @@ def run(start,action,query='',editor=None,source_path=None):
             studio.info.setText('Kopia · '+name+'   /   Sprawdź treść przed eksportem. Układ dokumentu i ilustracje nie są kopiowane.' if action=='doc_site' else 'Zdjęcie dodano. Zmień nagłówek i opis na karcie Treść.')
             return
         from .continue_work import remember
-        from ..office.continuity import export_files
+        from ..office.project_links import export_files
         remember(start,pid,export_files(result) if action=='lesson' else [result])
         if action=='lesson':
             box=QMessageBox(w);box.setTextFormat(Qt.PlainText);box.setWindowTitle('Materiały gotowe')

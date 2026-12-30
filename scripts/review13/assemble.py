@@ -6,7 +6,7 @@ import sys
 import zipfile
 
 ARCHIVE = '404e5b0eaef60b7de4b5900346a7f1f6c4b8919cd8268ca71532696c931af015'
-EXPECTED = '00005944cd4dd9ca0a051c2f51a40ec7754adc8338c75896f8494ee3a1a37909'
+EXPECTED = 'd45bb6c1eaef5f9e58f1cdd9e770a6274ac215eac8b489b71d0b868866244464'
 
 
 def digest(path):

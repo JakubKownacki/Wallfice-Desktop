@@ -206,6 +206,8 @@ def build(e):
 
     from .word_ink import draw
     ink=group("Rysowanie","Narzędzia pisma odręcznego")
+    from .paper_tools import sign
+    ink.button("Podpis…",lambda:sign(e))
     ink.button("Pióro…",lambda:draw(e))
     ink.button("Zakreślacz…",lambda:draw(e,True),1)
 

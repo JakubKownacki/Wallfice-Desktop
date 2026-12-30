@@ -131,30 +131,8 @@ def edit_block(e):
 
 
 def sign(e):
-    from .word_ink import Pad
-    if not e.region:raise ValueError("Najpierw wciśnij Ctrl i przeciągnij myszką, aby wskazać miejsce podpisu.")
-    dlg=QDialog(e)
-    dlg.setWindowTitle("Podpis odręczny")
-    box=QVBoxLayout(dlg)
-    box.addWidget(label("Rysunek na stronie PDF. Nie potwierdza tożsamości podpisującego."))
-    pad=Pad(dlg)
-    box.addWidget(pad)
-    box.addWidget(btn("Wyczyść",lambda:(pad.strokes.clear(),pad.update())))
-    box.addWidget(btn("Wstaw rysunek w zaznaczonym miejscu",dlg.accept))
-    if not dlg.exec():return
-    l,b,r,t=e.region
-    data=e.draft.data
-    if int(e.doc.pages[e.current_index].rotation)%360:raise ValueError("Przed podpisaniem ustaw obrót strony na 0°.")
-    strokes=[pts for _,_,pts in pad.strokes if len(pts)>1]
-    if not strokes or len(strokes)>40:raise ValueError("Narysuj podpis w maksymalnie 40 pociągnięciach.")
-    pts=[p for stroke in strokes for p in stroke]
-    x0,y0=min(p.x() for p in pts),min(p.y() for p in pts)
-    dx,dy=max(p.x() for p in pts)-x0,max(p.y() for p in pts)-y0
-    scale=min((r-l)/max(1,dx),(t-b)/max(1,dy))
-    for line in strokes:
-        coords=[((l+r)/2+(p.x()-x0-dx/2)*scale,(b+t)/2-(p.y()-y0-dy/2)*scale) for p in line]
-        data=pdf_review.ink(data,e.current_index,coords)
-    e.apply(data)
+    from .paper_tools import sign as graphic
+    return graphic(e)
 
 
 def publish(e,action):

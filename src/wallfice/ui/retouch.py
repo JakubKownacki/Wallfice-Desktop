@@ -31,7 +31,7 @@ class Surface(QLabel):
         painter.setPen(QPen(QColor('#00a998'),3))
         pts=list(map(move,self.pts));mode=self.owner.tool.currentIndex()
         if pts and mode==0:painter.drawRect(pts[0].x(),pts[0].y(),pts[-1].x()-pts[0].x(),pts[-1].y()-pts[0].y())
-        elif pts and mode in (1,2,3):
+        elif pts and mode in (1,2,3,6):
             painter.setPen(QPen(QColor(231,97,54,170) if mode==1 else QColor(10,159,131,160),max(1,int(self.owner.sizepx.value()/100*min(self.width(),self.height()))),Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin))
             painter.drawPolyline(pts)
         for i,p in enumerate(self.corners):
@@ -43,6 +43,7 @@ class Surface(QLabel):
         pts=self.pts+[self.coords(e)];self.pts=[];w=self.owner;k=w.tool.currentIndex()
         if k==0:op=('crop',[pts[0],pts[-1]])
         elif k in (1,2,3):op=('stroke',[['','remove','keep','soft'][k],w.sizepx.value()/100,pts])
+        elif k==6:op=('mend',[w.sizepx.value()/100,pts])
         elif k==4:op=('cut',['color',w.tolerance.value(),pts[-1]])
         else:
             self.corners.append(pts[-1]);self.update()
@@ -82,12 +83,19 @@ class Retouch(QWidget):
         self.help=label('Dodaj zdjęcia lub przeciągnij je tutaj. Każdy plik ma własną historię zmian.','mini',True);stage.addWidget(self.help)
         opt=QScrollArea();opt.setWidgetResizable(True);opt.setFrameShape(QFrame.NoFrame);opt.setMinimumWidth(225);opt.setMaximumWidth(273);main.addWidget(opt)
         panel,v=card(margin=12);opt.setWidget(panel)
+        v.addWidget(label('Napraw zdjęcie','title'))
+        v.addWidget(btn('Usuń obiekt pędzlem',lambda:self.tool.setCurrentIndex(6)))
+        v.addWidget(btn('Odnów stare zdjęcie',lambda:self.apply(('restore',None))))
+        self.tint=combo(['Ciepłe kolory','Chłodne kolory','Sepia'])
+        self.tint.setToolTip('Barwienie według jasności zdjęcia. Oryginalnych kolorów nie da się ustalić.')
+        v.addWidget(self.tint)
+        v.addLayout(row(btn('Koloryzuj',lambda:self.apply(('tint',self.tint.currentIndex()))),btn('Powiększ 2×',lambda:self.apply(('upscale',None)))))
         v.addWidget(btn('Galeria i komiksy',self.gallery,'Image'))
         v.addWidget(btn('Do dokumentu',self.portrait,'FileText'))
         v.addWidget(label('Tło i krawędzie','title'));v.addWidget(btn('Wytnij tło lokalnie',lambda:self.apply(('cut',['auto',self.tolerance.value(),None])),'Scissors','go'))
         self.tolerance=num(3,150,30);v.addLayout(row('Tolerancja',None,self.tolerance))
         v.addWidget(btn('Usuń tło od brzegu',lambda:self.apply(('cut',['edge',self.tolerance.value(),None]))))
-        self.tool=combo(['Przeciągnij kadr','Pędzel • usuń','Pędzel • zachowaj','Pędzel • wygładź','Wskaż kolor tła','Skan • 4 narożniki'])
+        self.tool=combo(['Przeciągnij kadr','Pędzel • usuń','Pędzel • zachowaj','Pędzel • wygładź','Wskaż kolor tła','Skan • 4 narożniki','Usuń obiekt'])
         self.tool.currentIndexChanged.connect(self.guide);v.addWidget(self.tool)
         self.sizepx=num(1,35,5,'%');v.addLayout(row('Średnica',None,self.sizepx))
         v.addLayout(row(btn('Obróć',lambda:self.apply(('turn',1))),btn('Odbij',lambda:self.apply(('flip',1)))))
@@ -115,7 +123,7 @@ class Retouch(QWidget):
         self.throttle=QTimer(self);self.throttle.setSingleShot(True);self.throttle.timeout.connect(self.draw)
     def guide(self,i):
         self.screen.corners=[];self.screen.update()
-        self.help.setText(['Przeciągnij od jednego rogu kadru do przeciwległego.','Zamaluj tło do usunięcia.','Odzyskaj fragment oryginału.','Przeciągnij po krawędzi.','Kliknij kolor do usunięcia, również w otworach.','Kliknij kolejno lewy górny, prawy górny, prawy dolny i lewy dolny narożnik.'][i])
+        self.help.setText(['Przeciągnij od jednego rogu kadru do przeciwległego.','Zamaluj tło do usunięcia.','Odzyskaj fragment oryginału.','Przeciągnij po krawędzi.','Kliknij kolor do usunięcia, również w otworach.','Kliknij kolejno lewy górny, prawy górny, prawy dolny i lewy dolny narożnik.','Zamaluj cały obiekt i puść mysz. Wypełnię zaznaczenie z otoczenia.'][i])
     def choose(self):
         self.add(QFileDialog.getOpenFileNames(self,'Dodaj zdjęcia','','Zdjęcia (*.png *.jpg *.jpeg *.webp *.bmp *.heic *.heif *.avif *.tiff)')[0])
     def dragEnterEvent(self,e):

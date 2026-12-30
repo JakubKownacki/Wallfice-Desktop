@@ -191,7 +191,15 @@ def resume(record, path, seconds, stop=lambda:False):
         if not isinstance(rows,list) or len(rows)>30000:
             raise ValueError()
         cues = [{k:r[k] for k in ["a","b",*keys]+(["xy"] if "xy" in r else [])} for r in rows]
-        validate(cues, keys, round(seconds*1000))
+        from . import film_layers
+        for row,cue in zip(rows,cues):
+            if row.get('style'):
+                cue['style']={k:v for k,v in film_layers.style(row['style']).items() if k!='font' and k in row['style']}
+            if 'dub_time' in row:cue['dub_time']=list(row['dub_time'])
+            if 'spoken' in row:cue['spoken']={k:v for k,v in row['spoken'].items() if k in keys}
+        if cues or 'film' not in data:validate(cues, keys, round(seconds*1000))
+        if "film" in data:film_layers.check(data['film'].get('layers',[]),round(seconds*1000))
+        for key in keys:film_layers.voice_rows(cues,key,round(seconds*1000))
         return source,cues,selected
     except (ValueError,TypeError,KeyError,AttributeError,RecursionError):
         raise ValueError("Nie można połączyć napisów z nagraniem. Sprawdź plik JSON i wybierz dokładnie to samo nagranie.") from None
@@ -236,11 +244,15 @@ def study_pack(stage, rows, key):
 
 def export(path, folder, rows, original, selected, seconds, stop, progress, *, formats=("srt","vtt","txt"),
            docs=False, learn=False, burn=False, soft=False, voice="", movie=False, speed=160, pitch=48, volume=90,
-           background=18, variant="", style=None, all_voices=False, duck=False, voice_captions=False, quick_video="", preview_audio=None):
+           background=18, variant="", style=None, all_voices=False, duck=False, voice_captions=False, quick_video="", preview_audio=None,project=None):
     from . import dom_media
     keys = list(dict.fromkeys([original, *selected]))
-    warnings = validate(rows, keys, round(seconds*1000))
+    warnings = validate(rows, keys, round(seconds*1000)) if rows or project is None else []
     voices=list(dict.fromkeys(selected if all_voices else ([voice] if voice else [])))
+    if not rows:
+        if voices or not duration(path)[1]:raise ValueError("Dodaj tekst lub wyłącz lektora.")
+        quick_video=selected[0]
+        formats=();docs=learn=soft=burn=False
     if not selected or (voice and voice not in keys) or (movie and not voices) or (voice_captions and not movie):
         raise ValueError("Wybierz gotowy język napisów lub lektora.")
     if quick_video and quick_video not in selected:raise ValueError("Wybierz język filmu.")
@@ -250,7 +262,13 @@ def export(path, folder, rows, original, selected, seconds, stop, progress, *, f
     import av
     with Path(path).open("rb") as f, av.open(f,options={"protocol_whitelist":"none"}) as src:
         has_audio=bool(src.streams.audio)
-    style=dict(style or {},positions=[r.get("xy") for r in rows])
+    from . import film_layers
+    style=dict(style or {},duration=seconds,positions=[r.get("xy") for r in rows],styles=[r.get("style",{}) for r in rows])
+    film_layers.check(style.get("layers",[]),round(seconds*1000))
+    aspect=style.get('aspect','original')
+    preset=style.get('quality',1)
+    height=([960,1280,1920] if aspect=='portrait' else [540,720,1080])[preset]
+    opts=dict(height=height,quality=[27,22,18][preset],effect=aspect,gain=style.get('gain',100))
     if abs(real_seconds-seconds)>.01 or (not video and (burn or soft or movie or quick_video)):
         raise ValueError("Sprawdź plik źródłowy i rodzaj eksportu.")
     folder = Path(folder)
@@ -260,6 +278,7 @@ def export(path, folder, rows, original, selected, seconds, stop, progress, *, f
         progress("Sprawdzam tożsamość nagrania…")
         result = dict(source=Path(path).name, language=original, duration=seconds, rows=rows,
                       tracks=selected, sha256=fingerprint(path,stop), review=warnings)
+        if project is not None:result["film"]=project
         (stage/"Transkrypcja.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
         for key in selected:
             for ext in formats:
@@ -270,11 +289,11 @@ def export(path, folder, rows, original, selected, seconds, stop, progress, *, f
                 if dest.read_text("utf-8") != content:
                     raise ValueError("Zapis napisów nie powiódł się.")
             if burn or key==quick_video:
-                if key in ("zh","ja","ko","ar"):
+                if rows and not style.get("hide_text") and key in ("zh","ja","ko","ar"):
                     raise ValueError("W tym języku wybierz ścieżki MKV lub oddzielny plik. Wypalanie wymaga zgodnych czcionek.")
                 dest = stage / f"Film_{key.upper()}.mp4"
-                dom_media.convert(path,dest,"mp4",sub=subfile(rows,key,"srt"),cancel=stop,progress=progress,style=style)
-                verify_movie(dest, seconds,expect_audio=has_audio)
+                dom_media.convert(path,dest,"mp4",sub=subfile(rows,key,"srt") if rows and not style.get("hide_text") else "",cancel=stop,progress=progress,style=style,**opts)
+                verify_movie(dest, seconds,expect_audio=bool(has_audio or style.get("extra")))
         if docs:
             progress("Zapisuję i otwieram kontrolnie transkrypcję…")
             documents(stage, rows, original)
@@ -287,6 +306,7 @@ def export(path, folder, rows, original, selected, seconds, stop, progress, *, f
             verify_movie(dest, seconds, [[(r["a"], r[k]) for r in rows] for k in selected],stop,expect_audio=has_audio)
         for voice in voices:
             from .voice import narrate, RATE
+            spoken=film_layers.voice_rows(rows,voice,round(seconds*1000))
             dest = stage / f"Lektor_{voice.upper()}.wav"
             if preview_audio and preview_audio[0] == voice:
                 # The editor only supplies a complete preview with identical text, timing and settings.
@@ -295,7 +315,7 @@ def export(path, folder, rows, original, selected, seconds, stop, progress, *, f
                         speech.check(stop)
                         out.write(chunk)
             else:
-                narrate(rows,voice,dest,seconds,stop,progress,speed,pitch,volume,variant)
+                narrate(spoken,voice,dest,seconds,stop,progress,speed,pitch,volume,variant)
             with wave.open(str(dest), "rb") as wav:
                 if wav.getnframes()!=round(seconds*RATE) or wav.getframerate()!=RATE:
                     raise ValueError("Nie udało się potwierdzić nagrania.")
@@ -304,10 +324,10 @@ def export(path, folder, rows, original, selected, seconds, stop, progress, *, f
                     if voice_captions and voice in ("zh","ja","ko","ar"):
                         raise ValueError("Dla tego języka zapisz napisy osobno lub w MKV.")
                     if duck:
-                        wav.duck_cues=[(round(r["a"]*RATE/1000),round(r["b"]*RATE/1000)) for r in rows]
+                        wav.duck_cues=[(round(r["a"]*RATE/1000),round(r["b"]*RATE/1000)) for r in spoken]
                         wav.duck_ends=[b for a,b in wav.duck_cues]
                     dom_media.convert(path,dub,"mp4",cancel=stop,progress=progress,voice=wav,background=background,
-                                      sub=subfile(rows,voice,"srt") if voice_captions else "",style=style)
+                                      sub=subfile(rows,voice,"srt") if voice_captions else "",style=style,**opts)
                     verify_movie(dub, seconds)
         with (stage/"SHA256SUMS.txt").open("x", encoding="utf8") as report:
             for item in sorted(stage.iterdir()):

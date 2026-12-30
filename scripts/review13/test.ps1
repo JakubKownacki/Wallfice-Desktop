@@ -14,7 +14,7 @@ function Install-WallficeTest {
 }
 Install-WallficeTest
 $python = Join-Path $root 'runtime/python.exe'
-foreach ($file in @('scripts/windows/test_release.py','scripts/windows/check_reset.py','scripts/windows/check_atelier.py','scripts/windows/check_links.py')) {
+foreach ($file in @('scripts/windows/test_release.py','scripts/windows/check_reset.py','scripts/windows/check_atelier.py','scripts/windows/check_links.py','scripts/windows/check_creative.py')) {
     & $python -I -B -X utf8 -u $file
     if ($LASTEXITCODE -ne 0) { throw "Check failed: $file" }
 }

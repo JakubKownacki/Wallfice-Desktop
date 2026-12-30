@@ -170,6 +170,13 @@ class Opening(QFrame):
             s=self.w.dom.start
             remember(self.w.store,self.project,self.path)
             s.side.remember(self.path)
+            if getattr(self,'then_sign',False):
+                from .transfer import active
+                from .paper_tools import sign
+                from .dom_widgets import guarded
+                e=active(s)
+                if e and getattr(e,'kind','')==self.kind:
+                    QTimer.singleShot(0,e,guarded(e,lambda:sign(e)))
             if self.mode:s.input.clear()
             if s.paths==[self.path]:s.assign([])
         self.w.notify("Otwarto w Wallfice · zmiany zapisują się w projekcie")

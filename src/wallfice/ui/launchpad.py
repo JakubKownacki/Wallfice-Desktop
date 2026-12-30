@@ -429,6 +429,10 @@ class Start(QWidget):
             notice(self,'Nie uruchomiono narzędzia. Wpisz jednoznaczne polecenie lub wybierz funkcję z katalogu.');return
         # A standalone website brief goes straight to the editor. Keep document
         # conversion, file actions and multi-output requests on their own routes.
+        from .paper_tools import detect,run as local
+        feature=detect(text)
+        if feature=='film_edit':return self.run('captions',text)
+        if feature:return local(self,feature,text)
         from ..office.workshop import route as studio_route
         action=studio_route(text,self.paths)
         if action is not None:

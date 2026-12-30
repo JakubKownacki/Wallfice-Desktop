@@ -19,6 +19,13 @@ def choices(path):
     ext = Path(path).suffix.lower()
     actions = {}
     if ext in OFFICE:
+        actions["open"]="Otwórz w edytorze"
+        actions["translate_file"]="Przetłumacz dokument"
+        if ext in ('.pdf','.docx'):actions["signature"]="Podpis graficzny"
+    if ext in IMAGES or ext=='.pdf':actions['sheets']='Drukuj na A4'
+    if ext in IMAGES:actions.update(mend='Usuń obiekt',restore='Odnów stare zdjęcie',tint='Koloryzuj zdjęcie',upscale='Powiększ 2×')
+    if ext in VIDEO | SOUND:actions['soundfix']='Wyczyść głos'
+    if ext in OFFICE:
         actions['open']='Otwórz w edytorze'
     if ext in {'.txt','.epub','.md'}:
         actions['reader']='Otwórz w czytniku'

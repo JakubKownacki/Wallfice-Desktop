@@ -31,89 +31,8 @@ def pane(tabs, text):
     return layout
 
 
-class CueStrip(QWidget):
-    def __init__(self, owner):
-        super().__init__()
-        self.owner=owner
-        self.rows=[]
-        self.drag=None
-        self.setFixedHeight(34)
-        self.setCursor(Qt.PointingHandCursor)
-        self.setToolTip("Przeciągnij pasek, aby przesunąć napis i głos. Przeciągnij krawędź, aby zmienić czas trwania.")
-        owner.slider.valueChanged.connect(lambda _:self.update())
-
-    def paintEvent(self,e):
-        p=QPainter(self)
-        p.fillRect(self.rect(),QColor("#112b43"))
-        scale=self.width()/max(1,self.owner.slider.maximum())
-        index=self.owner.table.currentRow()
-        for i,r in enumerate(self.rows):
-            a,b=self.range if self.drag and self.drag[0]==i else (r["a"],r["b"])
-            x=int(scale*a)
-            width=max(1,int(scale*b)-x-2)
-            p.fillRect(x,5,width,24,QColor("#66e1c4" if i==index else "#457faa"))
-            if width>24:
-                for pos in (x+3,x+width-5):
-                    p.fillRect(pos,11,2,12,QColor("#103957"))
-            if width>38:
-                p.setPen(QColor("#112b43" if i==index else "#ffffff"))
-                p.drawText(x,5,width,24,Qt.AlignCenter,str(i+1))
-        x=min(self.width()-2,int(scale*self.owner.slider.value()))
-        p.fillRect(x,0,2,34,QColor("#ffce6b"))
-        p.end()
-
-    def time_at(self,e):
-        o=self.owner
-        return max(0,min(o.slider.maximum(),round(e.position().x()*o.slider.maximum()/max(1,self.width()))))
-
-    def mousePressEvent(self,e):
-        if e.button()!=Qt.LeftButton:return
-        o=self.owner
-        o.pause()
-        ms=self.time_at(e)
-        o.seek(ms)
-        self.drag=None
-        if o.active>=0:
-            i=o.active
-            a,b=self.range=self.rows[i]["a"],self.rows[i]["b"]
-            slop=min((b-a)/4,8*o.slider.maximum()/self.width())
-            mode='a' if ms-a<slop else 'b' if b-ms<slop else 'both'
-            self.drag=(i,ms,mode,a,b)
-            self.setCursor(Qt.ClosedHandCursor)
-
-    def mouseMoveEvent(self,e):
-        if not e.buttons() & Qt.LeftButton:return
-        self.drag_to(self.time_at(e))
-
-    def drag_to(self,ms):
-        o=self.owner
-        if self.drag:
-            i,origin,mode,a,b=self.drag
-            left=self.rows[i-1]["b"] if i else 0
-            right=self.rows[i+1]["a"] if i+1<len(self.rows) else o.slider.maximum()
-            delta=ms-origin
-            if mode=='a':a=max(left,min(b-10,a+delta))
-            elif mode=='b':b=min(right,max(a+10,b+delta))
-            else:
-                delta=max(left-a,min(right-b,delta))
-                a,b=a+delta,b+delta
-            self.range=(a,b)
-            self.update()
-        else:
-            o.slider.setValue(ms)
-            o.tick.start(30)
-
-    def mouseReleaseEvent(self,e):
-        if not self.drag:return
-        self.drag_to(self.time_at(e))
-        i,_,_,a,b=self.drag
-        self.drag=None
-        self.setCursor(Qt.PointingHandCursor)
-        if (a,b)!=self.range:
-            rows=list(self.rows)
-            rows[i]=dict(rows[i],a=self.range[0],b=self.range[1])
-            self.owner.populate(rows,i)
-
+from .film_controls import Strips as CueStrip, Tools, page
+from ...office import film_layers as film
 
 class Media(QDialog):
     def __init__(self, parent, path=None, command=""):
@@ -131,13 +50,13 @@ class Media(QDialog):
         self.setAcceptDrops(True)
         root = QVBoxLayout(self)
         root.setContentsMargins(18,16,18,16)
-        title = label("Napisy i lektor", "heading")
+        title = label("Film, napisy i lektor", "heading")
         title.setObjectName("mediaTitle")
         self.name = label("Przeciągnij nagranie", "mini")
         root.addLayout(row(title, None, (self.name,1), btn("Wybierz plik",self.pick,"FolderOpen")))
         self.tabs = QTabWidget()
         root.addWidget(self.tabs,1)
-        layout = self.start_layout = pane(self.tabs,"1   Dodaj napisy lub głos")
+        layout = self.start_layout = pane(self.tabs,"1   Nagranie")
         self.vbox=QWidget()
         self.vbox.setObjectName("projectForm")
         controls=QVBoxLayout(self.vbox)
@@ -203,7 +122,7 @@ class Media(QDialog):
         layout.addLayout(grid)
         layout.addLayout(row(self.as_is,self.more_lang,None,btn("Wznów korektę…",self.reopen)))
         layout.addWidget(label("Tłumaczenie z PL, EN, ES i DE. Dla innych nagrań wybierz tylko oryginał. Głosy naturalne pobierasz przy pierwszym użyciu.", "mini", True))
-        self.auto=btn("Dodaj napisy",lambda:self.begin(False),"Mic","go")
+        self.auto=btn("Wygeneruj napisy",lambda:self.begin(False),"Mic","go")
         self.narrate=btn("Dodaj lektora",lambda:self.begin(True))
         layout.addLayout(row((self.auto,1),(self.narrate,1),btn("Wpisz ręcznie",self.manual)))
         layout=self.review_layout=pane(self.tabs,"2   Edytuj film")
@@ -249,16 +168,25 @@ class Media(QDialog):
         box.addLayout(row("Dźwięk filmu",None,self.background))
         self.background.setAccessibleName("Głośność filmu pod lektorem")
         box.addWidget(label("Przeciągnij napis na obrazie lub jego pasek na osi czasu.","mini",True))
-        self.stage=row(self.side)
+        box.addLayout(row(btn('Tekst lektora',lambda:self.tools.speak()),btn('Zgraj z napisami',lambda:self.tools.sync())))
+        box.addStretch()
+        self.inspector=QTabWidget()
+        self.inspector.setMinimumSize(360,248)
+        self.inspector.setMaximumWidth(425)
+        page(self.inspector,'Treść',self.side)
+        self.stage=row(self.inspector)
         layout.addLayout(self.stage,3)
         self.strip=CueStrip(self)
-        layout.addWidget(self.strip)
-        self.cut=btn("Przekaż tekst SRT do montażu",self.open_movie,"Scissors")
-        self.cut.setToolTip("Przekazuje tekst i czas. Aby zachować głos i położenie, zapisz film MP4.")
-        self.extras=QCheckBox("Więcej opcji")
+        layout.addLayout(row(self.strip.legend,(self.strip,1)))
+        self.cut=btn("Montaż klipów",self.composite_movie,"Scissors")
+        self.cut.setToolTip("Połącz gotowy obraz i głos z innymi filmami.")
+        self.extras=QCheckBox("Lista napisów")
+        z=self.strip
+        layout.addLayout(row(btn("−",lambda:z.change_zoom(.5)),z.counter,btn("+",lambda:z.change_zoom(2)),
+            z.snap,None,btn("Tłumacz napisy",lambda:self.tools.translate()),self.extras))
         layout.addLayout(row(btn("Początek tutaj",lambda:self.mark("a")),
             btn("Koniec tutaj",lambda:self.mark("b")),btn("Podziel", self.split),
-            btn("Połącz", self.join),None,self.extras))
+            btn("Połącz", self.join),None))
         self.table = QTableWidget()
         self.table.setMinimumSize(390,105)
         self.table.setAccessibleName("Czasy i tekst wypowiedzi")
@@ -274,11 +202,15 @@ class Media(QDialog):
         more.setContentsMargins(0,0,0,0)
         self.offset=num(-600000,600000,0," ms")
         self.offset.setSingleStep(100)
-        more.addLayout(row(self.cut,None,self.offset,btn("Przesuń wszystkie",self.shift)))
+        self.srt_to_cut=btn("Do montażu z edytowalnym SRT",self.open_movie)
+        self.srt_to_cut.setToolTip("Przenieś do montażu tylko tekst i czas. Pełny efekt przekaż przez Film → Montaż klipów.")
+        more.addLayout(row(self.srt_to_cut,None,self.offset,btn("Przesuń wszystkie",self.shift)))
         self.find,self.replace=edit("Znajdź w wybranym języku"),edit("Zamień na")
         more.addLayout(row((self.find,1),(self.replace,1),btn("Znajdź",self.search),btn("Zamień w tekście",self.replace_in)))
         layout.addWidget(advanced)
         advanced.hide()
+        self.table.hide()
+        self.extras.toggled.connect(self.table.setVisible)
         self.extras.toggled.connect(advanced.setVisible)
         layout = pane(self.tabs,"3   Opcje eksportu")
         self.formats = {k:QCheckBox(k.upper()) for k in ("srt","vtt","txt","ass","ssa")}
@@ -337,14 +269,20 @@ class Media(QDialog):
         self.history_timer.timeout.connect(self.remember_cues)
         self.project_buttons=project_buttons(self,self.save_cues,lambda:self.save_cues(True),
             lambda:self.restore_cues(False),lambda:self.restore_cues(True),[self.line])
-        self.project_buttons[0].setText("Zapisz napisy")
-        self.project_buttons[0].setAccessibleName("Zapisz napisy w pliku JSON")
-        self.project_buttons[0].setToolTip("Zapisz korektę napisów (JSON)    ·    Ctrl+S")
+        self.project_buttons[0].setText("Zapisz projekt")
+        self.project_buttons[0].setAccessibleName("Zapisz projekt filmu w pliku JSON")
+        self.project_buttons[0].setToolTip("Zapisz projekt do nagrania (JSON)    ·    Ctrl+S")
         root.addLayout(row((self.status,1),*self.project_buttons,self.open_final,btn("Zamknij",self.reject),self.next))
         self.tabs.currentChanged.connect(self.update_buttons)
         self.dub = any(w in prompt for w in ("lektor","dubbing")) and not re.search(r"bez (?:lektor|dubbing)",prompt)
         self.summary=label("", "mini", True)
-        self.tabs.widget(0).widget().layout().addWidget(self.summary)
+        if self.project_store and guard.offline and natural.missing(['gosia']):
+            self.mode="classic"
+            self.update_engines()
+        self.tools=Tools(self)
+        self.engine.currentIndexChanged.connect(self.tools.changed)
+        self.start_layout.addLayout(row(btn('Wczytaj SRT',self.tools.srt),btn('Grafika i kadr',self.tools.visual),self.tools.resume_btn,None))
+        self.start_layout.addWidget(self.summary)
         for choice in [*self.choices.values(),self.as_is,*self.formats.values(),self.docs,self.soft,self.burn,self.learn]:
             choice.toggled.connect(self.output_plan)
         self.show_subs.toggled.connect(self.refresh)
@@ -360,6 +298,10 @@ class Media(QDialog):
         self.update_buttons()
         if path:
             self.load(path)
+            if self.video and re.search(r'logo|grafik|zdjec|nakladk|kadr|proporcj|przezroczyst|(?:dodaj|wstaw|podloz).*?(?:audio|nagranie|dzwiek|muzyk)',prompt):
+                self.tools.visual()
+                if re.search('kadr|proporcj|audio|nagranie|dzwiek|muzyk',prompt):self.inspector.setCurrentIndex(3)
+            elif 'srt' in prompt and 'import' in prompt:QTimer.singleShot(60,guarded(self,self.tools.srt))
 
     def four_languages(self):
         self.as_is.setChecked(False)
@@ -443,7 +385,7 @@ class Media(QDialog):
         rows,_=self.checked()
         key=self.voice.currentData() if not self.batch.isChecked() else None
         key=key or self.preview.currentData()
-        r=rows[max(0,self.table.currentRow())]
+        r=film.voice_rows(rows,key,self.slider.maximum())[max(0,self.table.currentRow())]
         duration=r["b"]-r["a"]
         if not self.samples.isValid():raise ValueError("Brak folderu tymczasowego do odsłuchu.")
         file=Path(self.samples.path())/"glos.wav"
@@ -481,10 +423,21 @@ class Media(QDialog):
             editor.exec()
         finally:editor.deleteLater()
 
+    def composite_movie(self):
+        self.pause()
+        from ..timeline import Movie
+        from .film_controls import working_folder
+        folder=working_folder(self,self.samples)
+        path=self.proceed(folder)
+        if path:
+            editor=Movie(self,[path])
+            try:editor.exec()
+            finally:editor.deleteLater()
+
     def update_buttons(self,*_):
         self.pause()
         for index in (1,2):
-            self.tabs.setTabEnabled(index,bool(self.keys))
+            self.tabs.setTabEnabled(index,bool(self.keys) and (index!=2 or bool(self.table.rowCount())))
         tab=self.tabs.currentIndex()
         if tab==1:
             self.stage.insertWidget(0,self.vbox,3)
@@ -515,7 +468,7 @@ class Media(QDialog):
             self.load(path)
 
     def load(self, path):
-        if self.modified and not confirm(self,"Porzucić niezapisane zmiany napisów?"):
+        if self.modified and not self.remember_cues() and not confirm(self,"Porzucić niezapisane zmiany napisów?"):
             return
         path = Path(path)
         if path.suffix.casefold() not in lingua.MEDIA or not path.is_file():
@@ -537,11 +490,14 @@ class Media(QDialog):
             item.setEnabled(self.video)
             if not self.video:item.setChecked(False)
         self.cut.setEnabled(self.video)
+        self.srt_to_cut.setEnabled(self.video)
         self.history_timer.stop()
         self.history.clear()
         self.recording_hash=None
         self.project_link=None
         self.keys.clear()
+        self.tools.reset()
+        self.strip.update()
         self.strip.rows=[]
         self.starts=[]
         self.active=-1
@@ -575,7 +531,9 @@ class Media(QDialog):
             digest=sha256(path.read_bytes()).digest()
             data=work(self,"Sprawdzam zgodność nagrania",lambda c,p:tracks.resume(file,self.path,self.seconds,c.is_set))
             if data:
-                self.review(*data)
+                raw=path.read_bytes()
+                if sha256(raw).digest()!=digest:raise ValueError("Projekt zmienił się podczas otwierania.")
+                self.review(*data,project=json.loads(raw).get('film',{}))
                 if path.suffix.lower()==".json":self.project_link=(path,digest)
                 self.modified=False
 
@@ -604,7 +562,8 @@ class Media(QDialog):
     def save_cues(self,choose=False):
         from ..edit_actions import project_file
         self.pause()
-        rows,warnings=self.checked()
+        rows,warnings=self.checked() if self.table.rowCount() else ([],[])
+        if not rows and not self.video:raise ValueError("Dodaj napis.")
         if self.identity()!=self.stamp:
             raise ValueError("Nagranie się zmieniło. Wybierz je ponownie.")
         if not self.recording_hash:
@@ -614,36 +573,57 @@ class Media(QDialog):
                 raise ValueError("Nagranie się zmieniło. Wybierz je ponownie.")
             self.recording_hash=digest
         data=dict(source=self.path.name,language=self.source,duration=self.seconds,rows=rows,
-                  tracks=self.selected,sha256=self.recording_hash,review=warnings)
+                  tracks=self.selected,sha256=self.recording_hash,review=warnings,film=self.tools.snapshot())
         link=project_file(self,self.project_link,"Napisy",".json",json.dumps(data,ensure_ascii=False).encode(),
                           choose,limit=67_108_864)
         if link:
             self.project_link=link
             self.modified=False
-            self.status.setText("Zapisano tekst, czasy i pozycje · "+link[0].name)
+            self.status.setText("Zapisano projekt filmu · "+link[0].name)
         else:self.status.setText("Anulowano zapis napisów.")
 
     def remember_cues(self):
         self.history_timer.stop()
-        if self.strip.rows:
-            raw=json.dumps(self.strip.rows,ensure_ascii=False).encode()
-            self.history.record(raw,len(raw))
+        if not self.keys or (self.table.rowCount() and not self.strip.rows):return False
+        state=dict(rows=self.strip.rows,source=self.source,tracks=self.selected,film=self.tools.snapshot(),stamp=self.stamp)
+        raw=json.dumps(state,ensure_ascii=False).encode()
+        self.history.record(raw,len(raw))
+        if not self.strip.rows and not self.tools.layers and not self.tools.extra and self.history.index==0:
+            return False
+        return self.draft(raw)
+
+    def draft(self,raw):
+        if not self.project_store:return False
+        try:
+            from ...office import hub
+            hub.put(self.project_store,self.project,self.tools.slot(),raw.decode())
+            self.tools.resume_btn.show()
+            return True
+        except Exception:
+            self.status.setText("Nie udało się zapisać szkicu. Użyj przycisku Zapisz projekt.")
+            return False
 
     def restore_cues(self,redo):
         row=max(0,self.table.currentRow())
         def restore(raw):
-            rows=json.loads(raw)
-            self.populate(rows,min(row,len(rows)-1),replay=True)
-        if not self.strip.rows and not redo and self.history.index>=0:
+            data=json.loads(raw)
+            rows=data['rows']
+            if data['tracks']!=self.selected:
+                self.review(data['source'],rows,data['tracks'],data['film'],replay=True)
+            else:
+                self.tools.restore(data['film'])
+                self.populate(rows,min(row,len(rows)-1),replay=True)
+            self.draft(raw)
+        if not self.strip.rows and self.table.rowCount() and not redo and self.history.index>=0:
             restore(self.history.entries[self.history.index][0])
             return
         self.remember_cues()
         if not self.history.move(redo,restore):
             self.status.setText("Brak zmian do ponowienia." if redo else "Brak zmian do cofnięcia.")
 
-    def review(self, source, rows, selected):
+    def review(self, source, rows, selected, project=None, replay=False):
         self.history_timer.stop()
-        self.history.clear()
+        if not replay:self.history.clear()
         self.project_link=None
         self.pause()
         self.active=-1
@@ -670,7 +650,9 @@ class Media(QDialog):
         self.voice_controls()
         self.update_buttons()
         self.tabs.setCurrentIndex(1)
-        self.populate(rows)
+        if project is not None:self.tools.restore(project)
+        self.history_timer.stop()
+        self.populate(rows,replay=replay)
 
     def populate(self, rows, active=0, replay=False):
         if self.history_timer.isActive() and not replay:self.remember_cues()
@@ -680,10 +662,12 @@ class Media(QDialog):
         self.table.setColumnCount(len(self.keys)+2)
         self.table.setHorizontalHeaderLabels(["Od","Do"]+[lingua.LANGS[k]+("  ·  źródło" if k==self.source else "") for k in self.keys])
         self.table.setRowCount(len(rows))
+        self.tabs.setTabEnabled(2,bool(rows))
         for i,r in enumerate(rows):
             for j,text in enumerate([subtitles.clock(r["a"]),subtitles.clock(r["b"]),*[r[k] for k in self.keys]]):
                 item=QTableWidgetItem(text)
                 if j==0 and "xy" in r:item.setData(Qt.UserRole,r["xy"])
+                if j==0:item.setData(Qt.UserRole+1,{k:r[k] for k in ('style','dub_time','spoken') if k in r})
                 self.table.setItem(i,j,item)
         for j in range(len(self.keys)+2):
             self.table.setColumnWidth(j,120 if j<2 else 235)
@@ -710,6 +694,7 @@ class Media(QDialog):
             result.append(dict(zip(["a","b", *self.keys],[subtitles.millis(data[0]), subtitles.millis(data[1]), *data[2:]])))
             pos=self.table.item(i,0).data(Qt.UserRole)
             if pos is not None:result[-1]["xy"]=pos
+            result[-1].update(self.table.item(i,0).data(Qt.UserRole+1) or {})
         return result
 
     def checked(self):
@@ -721,7 +706,7 @@ class Media(QDialog):
         self.modified = True
         self.voice_cache=None
         try:
-            rows, warnings = self.checked()
+            rows, warnings = self.checked() if self.table.rowCount() else ([],[])
             self.strip.rows=rows
             self.history_timer.start(350)
             self.starts=[r["a"] for r in rows]
@@ -729,6 +714,10 @@ class Media(QDialog):
             self.status.setText(("Sprawdź tempo czytania w wierszach "+", ".join(warnings[:6])) if warnings else
                 f"Źródło · {lingua.LANGS[self.source]}    /    {len(rows)} wypowiedzi. Sprawdź słowa i tłumaczenie.")
             self.sync_text()
+            self.line.setEnabled(bool(rows))
+            if not rows:
+                self.line.clear()
+                self.status.setText("Dodaj zdjęcie, tekst lub napis. Na osi przeciągnij krawędź, aby zmienić czas.")
             self.tick.start(35)
         except ValueError as exc:
             self.strip.rows=[]
@@ -823,7 +812,7 @@ class Media(QDialog):
 
     def add_caption(self):
         self.pause()
-        rows,_=self.checked()
+        rows=self.read()
         at=self.slider.value()
         i=bisect_right([r["a"] for r in rows],at)
         if i:at=max(at,rows[i-1]["b"])
@@ -841,10 +830,11 @@ class Media(QDialog):
     def remove_caption(self):
         self.pause()
         rows=self.read()
-        if len(rows)<2:raise ValueError("Zmień treść ostatniego napisu w polu tekstowym.")
+        if len(rows)<2 and not self.video:raise ValueError("Zmień treść ostatniego napisu w polu tekstowym.")
         i=self.table.currentRow()
         if i>=0 and confirm(self,"Usunąć tę wypowiedź we wszystkich językach?"):
             rows.pop(i)
+            if not rows:self.dubbing.setChecked(False)
             self.populate(rows,min(i,len(rows)-1))
 
     def reset_positions(self,*_):
@@ -895,6 +885,7 @@ class Media(QDialog):
         from ...office import voice
         rows,_=self.checked()
         key=self.preview.currentData()
+        rows=film.voice_rows(rows,key,self.slider.maximum())
         args=self.voice_args()
         origin=0
         length=self.seconds
@@ -924,7 +915,7 @@ class Media(QDialog):
                     try:old.unlink()
                     except OSError:pass
         cues=[(round(r["a"]*voice.RATE/1000),round(r["b"]*voice.RATE/1000)) for r in rows] if self.duck.isChecked() else []
-        return preview_sound(self.path,self.has_audio,self.narration,self.background.value(),cues,origin/1000)
+        return preview_sound(self.path,self.has_audio,self.narration,self.background.value(),cues,origin/1000,self.tools.gain.value())
 
     def toggle(self,limit=0):
         if self.player.isActive() and not limit:return self.pause()
@@ -938,6 +929,8 @@ class Media(QDialog):
         if self.tabs.currentIndex()==1 and self.dubbing.isChecked():
             preview=self.voice_preview((self.at,end)) if limit else self.voice_preview()
             if preview is None:return
+        if self.tabs.currentIndex()==1 and (self.tools.extra or self.tools.gain.value()!=100):
+            preview=film.audition(self.path,self.has_audio,self.tools.sound(),self.tools.gain.value(),preview,self.seconds)
         self.preview_end=end
         self.seek(self.at)
         if self.has_audio or preview:
@@ -998,7 +991,11 @@ class Media(QDialog):
             self.frame.display(self.original)
             self.status.setText("W tym języku wybierz MKV lub oddzielny plik napisów.")
         else:
-            self.frame.display(self.original,text,self.style_options(),cue.get("xy"))
+            image=self.original
+            if self.tabs.currentIndex()==1:
+                opts=self.tools.options()
+                image=film.compose(film.viewport(image,opts['aspect'],opts['crop']),opts['layers'],self.slider.value())
+            self.frame.display(image,text,dict(self.style_options(),**film.style(cue.get('style',{}))),cue.get("xy"))
 
     def split(self):
         rows,_ = self.checked()
@@ -1019,6 +1016,17 @@ class Media(QDialog):
             else:
                 sep = " "
             a[k],b[k] = sep.join(parts[:len(parts)//2]),sep.join(parts[len(parts)//2:])
+        if "dub_time" in r:
+            x,y=r["dub_time"]
+            if y-x<20:raise ValueError("Wydłuż fragment lektora.")
+            a["dub_time"]=[x,(x+y)//2];b["dub_time"]=[(x+y)//2,y]
+        if r.get("spoken"):
+            a["spoken"]={};b["spoken"]={}
+            for key,t in r["spoken"].items():
+                parts=t.split()
+                if len(parts)<2:raise ValueError("Najpierw podziel tekst lektora na co najmniej dwa słowa.")
+                a["spoken"][key]=" ".join(parts[:len(parts)//2])
+                b["spoken"][key]=" ".join(parts[len(parts)//2:])
         rows[i:i+1] = [a,b]
         self.populate(rows,i)
 
@@ -1028,10 +1036,15 @@ class Media(QDialog):
         if i+1>=len(rows) or i<0:
             raise ValueError("Wybierz wcześniejszy wiersz.")
         a,b = rows[i:i+2]
+        if "dub_time" in a or "dub_time" in b:
+            a["dub_time"]=[a.get("dub_time",[a["a"]])[0],b.get("dub_time",[0,b["b"]])[1]]
+        if a.get('spoken') or b.get('spoken'):
+            a['spoken']={k:a.get('spoken',{}).get(k,a[k])+' '+b.get('spoken',{}).get(k,b[k]) for k in self.keys}
         a["b"] = b["b"]
         for k in self.keys:
             a[k] += " "+b[k]
         rows.pop(i+1)
+        tracks.validate(rows,self.keys,self.slider.maximum())
         self.populate(rows,i)
 
     def shift(self):
@@ -1039,6 +1052,8 @@ class Media(QDialog):
         for r in rows:
             r["a"] += self.offset.value()
             r["b"] += self.offset.value()
+            if "dub_time" in r:r["dub_time"]=[v+self.offset.value() for v in r["dub_time"]]
+        film.voice_rows(rows,self.preview.currentData(),self.slider.maximum())
         tracks.validate(rows,self.keys,self.slider.maximum())
         self.populate(rows)
         self.offset.setValue(0)
@@ -1070,8 +1085,9 @@ class Media(QDialog):
         return dict(font=font, color=["#ffffff","#ffdf8a","#9bdeff"][self.color.currentIndex()],
                     box=self.box.isChecked(),top=bool(self.top.currentIndex()),size=self.size.value())
 
-    def proceed(self):
-        rows,warnings = self.checked()
+    def proceed(self,internal=None):
+        rows,warnings = self.checked() if self.table.rowCount() else ([],[])
+        if not rows and not self.video:raise ValueError("Dodaj tekst.")
         self.pause()
         quick=self.tabs.currentIndex()==1
         if self.identity()!=self.stamp:
@@ -1083,15 +1099,15 @@ class Media(QDialog):
             voice=self.voice.currentData() or "", movie=self.movie.isChecked(),
             speed=self.speed.value(),pitch=self.pitch.value(),volume=self.volume.value(),
             background=self.background.value(),variant=self.voice_args(not quick)[-1],
-            style=self.style_options(),all_voices=self.batch.isChecked(),duck=self.duck.isChecked(),
+            style=dict(self.style_options(),**self.tools.options()),project=self.tools.snapshot(),all_voices=self.batch.isChecked(),duck=self.duck.isChecked(),
             voice_captions=self.movie.isChecked() and self.with_text.isChecked())
         selected=self.selected
         if quick:
             key=self.preview.currentData()
             use_voice=self.dubbing.isChecked()
             show=self.show_subs.isChecked()
-            if self.video and not (show or use_voice):
-                raise ValueError("Włącz napisy lub lektora.")
+            if use_voice and not rows:raise ValueError("Dodaj tekst dla lektora.")
+            if not show and not use_voice:opts["style"]["hide_text"]=True
             selected=list(dict.fromkeys([key,*self.selected]))
             opts.update(formats=["srt"],docs=False,learn=False,soft=False,burn=False,
                         voice=key if use_voice else "",movie=bool(use_voice and self.video),
@@ -1102,11 +1118,13 @@ class Media(QDialog):
             opts["preview_audio"]=(self.voice_cache[0],self.narration)
             keys=[key for key in keys if key!=self.voice_cache[0]]
         if not self.ensure_voices(keys,opts["variant"]):return
-        folder = QFileDialog.getExistingDirectory(self,"Gdzie zapisać osobny folder wyników?",str(self.path.parent))
+        folder = internal or QFileDialog.getExistingDirectory(self,"Gdzie zapisać osobny folder wyników?",str(self.path.parent))
         if folder:
             result = work(self,"Zapis i kontrola plików",lambda c,p:tracks.export(
                 self.path,folder,rows,self.source,selected,self.seconds,c.is_set,p,**opts))
             if result:
+                self.remember_cues()
+                if internal:return next(result.glob("*.mp4"),None)
                 self.result = result
                 self.modified = False
                 output=next(result.glob("*.mp4"),None)
@@ -1127,7 +1145,7 @@ class Media(QDialog):
 
     def reject(self):
         self.pause()
-        if not self.modified or confirm(self,"Zamknąć bez zapisywania ostatnich zmian?"):
+        if not self.modified or self.remember_cues() or confirm(self,"Zamknąć bez zapisywania ostatnich zmian?"):
             if os.name=="nt" and (Path(self.samples.path())/"glos.wav").exists():
                 import winsound
                 winsound.PlaySound(None,0)

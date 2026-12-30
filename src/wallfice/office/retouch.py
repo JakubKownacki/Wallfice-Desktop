@@ -59,7 +59,17 @@ def render(src,ops):
         if op=='shadow':
             if not isinstance(arg,bool):raise ValueError('Sprawdź efekt cienia.')
             continue
-        if op=='turn':
+        if op=='mend':im=mend(im,arg)
+        elif op=='restore':im=restore_photo(im)
+        elif op=='tint':
+            palette=[('#112639','#ffeedb','#bd8b71'),('#222638','#faf1de','#789690'),('#302012','#fff3d4','#ae835e')][arg]
+            im=ImageOps.colorize(ImageOps.grayscale(im),*palette).convert('RGBA')
+        elif op=='upscale':
+            if w*h>6400000:raise ValueError('Powiększenie 2× obsługuje oryginał do 6,4 megapiksela.')
+            size=w*2,h*2
+            im=im.resize(size,Image.Resampling.LANCZOS).filter(ImageFilter.UnsharpMask(1.2,66,2))
+            alpha=alpha.resize(size);mask=mask.resize(size)
+        elif op=='turn':
             im=im.transpose(Image.Transpose.ROTATE_270);mask=mask.transpose(Image.Transpose.ROTATE_270);alpha=alpha.transpose(Image.Transpose.ROTATE_270)
         elif op=='flip':
             im=ImageOps.mirror(im);alpha=ImageOps.mirror(alpha);mask=ImageOps.mirror(mask)
@@ -206,3 +216,57 @@ def portable(path,ops):
         z.writestr('Edycja.wfoto',history,compress_type=ZIP_DEFLATED)
         z.writestr('Czytaj.txt',('Rozpakuj ZIP. Otwórz w edytorze zdjęć plik '+original+' i wczytaj historię z Edycja.wfoto. Archiwum zawiera oryginał wraz z jego metadanymi.').encode('utf-8-sig'))
     return buf.getvalue()
+
+def mend(im,arg):
+    """Fill a brush mask from nearby pixels, with a coarse-to-fine harmonic extension."""
+    import numpy as np
+    width,pts=arg
+    if not 0<width<=.4 or not 1<=len(pts)<=100000:raise ValueError('Zaznacz mniejszy obiekt.')
+    w,h=im.size
+    points=[point(p,w,h) for p in pts]
+    diameter=max(3,round(width*min(w,h)))
+    r=diameter//2
+    xs,ys=zip(*points)
+    margin=diameter+32
+    box=max(min(xs)-margin,0),max(min(ys)-margin,0),min(w,max(xs)+margin+1),min(h,max(ys)+margin+1)
+    src=im.crop(box);ink=Image.new('L',src.size)
+    draw=ImageDraw.Draw(ink);path=[(x-box[0],y-box[1]) for x,y in points]
+    draw.line(path,255,width=diameter,joint='curve')
+    for x,y in (path[0],path[-1]):draw.ellipse((x-r,y-r,x+r,y+r),255)
+    if ink.getextrema()[0]:raise ValueError('Zostaw nieco tła wokół zaznaczenia.')
+    region=src.copy();region.thumbnail((900,900))
+    known=np.asarray(ink.resize(region.size,Image.Resampling.BOX))<20
+    if not known.any():raise ValueError('Zmniejsz zaznaczenie.')
+    img=np.asarray(region.convert('RGB'),dtype=np.float32)
+    def diffuse(a,valid):
+        if not valid.any():return np.zeros_like(a)
+        if valid.all():return a
+        if min(a.shape[:2])<=6:
+            result=np.broadcast_to(a[valid].mean(axis=0),a.shape).copy()
+        else:
+            p=np.pad(a*valid[:,:,None],((0,len(a)%2),(0,a.shape[1]%2),(0,0)),mode='edge')
+            v=np.pad(valid,((0,len(a)%2),(0,a.shape[1]%2)),mode='edge')
+            l,k=p.shape[:2]
+            count=v.reshape(l//2,2,k//2,2).sum((1,3))
+            mean=p.reshape(l//2,2,k//2,2,3).sum((1,3))/np.maximum(count[:,:,None],1)
+            coarse=diffuse(mean.astype('f'),count>0)
+            result=np.array(Image.fromarray(coarse.astype('uint8')).resize((a.shape[1],a.shape[0]),Image.Resampling.BILINEAR),dtype='f')
+        result[valid]=a[valid]
+        for j in range(9):
+            b=np.pad(result,((1,1),(1,1),(0,0)),mode='edge')
+            result=(b[:-2,1:-1]+b[2:,1:-1]+b[1:-1,:-2]+b[1:-1,2:])*.25
+            result[valid]=a[valid]
+        return result
+    fixed=Image.fromarray(diffuse(img,known).astype('uint8')).resize(src.size,Image.Resampling.BICUBIC)
+    out=im.copy();out.paste(fixed,box,ink.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.65)))
+    return out
+
+def restore_photo(im):
+    rgb=im.convert('RGB')
+    clean=rgb.filter(ImageFilter.MedianFilter(3))
+    diff=distance(rgb,clean)
+    dust=diff.point(lambda v:min(255,max(0,(v-38)*7)))
+    rgb=Image.composite(clean,rgb,dust)
+    rgb=Image.blend(rgb,clean,.23)
+    rgb=ImageOps.autocontrast(rgb,cutoff=.45,preserve_tone=True)
+    return rgb.filter(ImageFilter.UnsharpMask(radius=1.6,percent=96,threshold=5)).convert('RGBA')

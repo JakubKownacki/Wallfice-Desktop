@@ -11,6 +11,10 @@
 
 Wybierz **Dla firmy** przy pasku poleceń lub wpisz nazwę w **Ctrl+K**. W Pracowni znajdziesz Studio marki, Studio reklamy, Kalkulator wyceny, Centrum firmy, Aplikacje WWW, Studio produktu, Studio druku, Montaż reklamy, Lektor polski oraz Naprawę strony. Wbudowany lektor działa lokalnie. Głosy Piper można pobrać oddzielnie. Szczegóły w instrukcji.
 
+**Film, napisy i lektor** łączy podgląd, napisy, lektora, grafikę i nagrania na osi czasu. Z poziomu filmu poprawisz zdjęcie lub usuniesz tło. Szkic i pliki robocze pozostają na komputerze.
+
+Naciśnij **Ctrl+K** i wpisz „podpisz PDF”, „przetłumacz dokument”, „odnów stare zdjęcie”, „wyczyść głos” lub „wydrukuj broszurę”. Podpis jest grafiką. Tłumaczenie PDF tworzy kopię obrazową, a skan wymaga rozpoznania tekstu.
+
 ## Dotychczasowe funkcje
 
 - Kliknij **Prezentacja** i od razu pisz na slajdzie. Generowanie z opisu uruchamiasz osobno przez **Zrób z AI**.

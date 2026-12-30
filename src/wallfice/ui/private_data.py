@@ -37,7 +37,8 @@ def dashboard(s):
     with db:web_projects.schema(db)
     fields=[('Szkic tego projektu','current_site','code'),('Profil firmy w projekcie','brand_local','code'),('Szkic WWW','site_scratch','code'),('Ostatnie pliki','recent_v9',''),('Ostatnie narzędzia','local_actions','')]
     if project:
-        fields.extend([('Historia plików projektu i przypięcia','files3',''),('Pracownia i zlecenia w tym projekcie','atelier13','')])
+        fields.extend([('Podpis graficzny w projekcie','signature_png',''),('Historia plików projektu i przypięcia','files3',''),('Pracownia i zlecenia w tym projekcie','atelier13','')])
+        fields.append(('Szkice filmów i robocze nagrania w projekcie','film_131',''))
         fields.append(('Wersje sprzed podziału projektów','old_versions','code'))
     def refresh():
         ls.clear()
@@ -47,13 +48,18 @@ def dashboard(s):
             n,size=db.execute(f'SELECT count(*),sum(length(cast({col} as blob))) FROM {table}'+filt,(project,) if filt else ()).fetchone()
             item=QListWidgetItem(f'{name}   ·   {n} wpisów   ·   {(size or 0)/1000:.1f} kB');item.setData(Qt.UserRole,(name,table,tool));ls.addItem(item)
         for name,k,tool in fields:
+            if k=='film_131':
+                n,size=db.execute("SELECT COUNT(*),SUM(length(value)) FROM hub_setting WHERE project=? AND key GLOB 'film_131_*'",(project,)).fetchone()
+                item=QListWidgetItem(f'{name}   ·   {n} szkiców i pliki robocze')
+                item.setData(Qt.UserRole,(name,k,tool));ls.addItem(item)
+                continue
             if k=='old_versions':
                 n,size=db.execute('SELECT count(*),sum(length(cast(content as blob))) FROM web_versions WHERE project=0').fetchone()
                 if n:
                     item=QListWidgetItem(f'{name}   ·   {n} wpisów   ·   {size/1000:.1f} kB')
                     item.setData(Qt.UserRole,(name,k,tool));ls.addItem(item)
                 continue
-            item=QListWidgetItem(f'{name}   ·   {len(hub.get(s.store,project if k in ("current_site","brand_local","files3","atelier13") else 0,"site_scratch" if k=="current_site" else k).encode())/1000:.1f} kB');item.setData(Qt.UserRole,(name,k,tool));ls.addItem(item)
+            item=QListWidgetItem(f'{name}   ·   {len(hub.get(s.store,project if k in ("current_site","brand_local","files3","atelier13","signature_png") else 0,"site_scratch" if k=="current_site" else k).encode())/1000:.1f} kB');item.setData(Qt.UserRole,(name,k,tool));ls.addItem(item)
         if db.execute("SELECT 1 FROM sqlite_master WHERE name='find_prefs'").fetchone():
             text.setPlainText('\n'.join(f'{stamp}  ·  {root}\nPominięte  ·  {", ".join(json.loads(skip)) or "brak"}' for root,skip,stamp in db.execute("SELECT * FROM find_prefs WHERE stamp<>''")))
         else:text.setPlainText('Nie ma zindeksowanych folderów. Wybierz Znajdź plik, aby dodać pierwszy folder.')
@@ -72,6 +78,17 @@ def dashboard(s):
                 hub.put(s.store,project if table=='current_site' else 0,key,'')
         elif table=='old_versions':
             with db:db.execute('DELETE FROM web_versions WHERE project=0')
+        elif table=='film_131':
+            from .design.media import Media
+            from .timeline import Movie
+            from PySide6.QtWidgets import QApplication
+            if any(isinstance(w,(Movie,Media)) and w.isVisible() for w in QApplication.topLevelWidgets()):
+                raise ValueError('Zamknij najpierw montaż i napisy.')
+            import shutil
+            cache=s.store.home/'film-projects'/str(int(project))
+            if cache.is_dir():shutil.rmtree(cache)
+            with db:db.execute("DELETE FROM hub_setting WHERE project=? AND key GLOB 'film_131_*'",(project,))
+        elif table=='signature_png':hub.put(s.store,project,table,'')
         elif table=='files3':
             for key in ('files3','filemeta3','pinned3'):hub.put(s.store,project,key,'{}' if key=='filemeta3' else '[]')
             s.dashboard.refresh_files()

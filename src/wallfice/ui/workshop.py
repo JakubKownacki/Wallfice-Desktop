@@ -139,8 +139,8 @@ class Studio(QDialog):
         if previous!=self.p:
             # Merge only fields that the other view actually changed.
             draft=self.state.setdefault('0',{})
-            for src,dst in [('brand','brand'),('intro','line'),('phone','phone'),('_mail','_mail'),('location','location')]:
-                if self.p.get(src)!=previous.get(src):draft[dst]=self.p.get(src,'')
+            for src,dst in [('brand','brand'),('line','line'),('phone','phone'),('_mail','_mail'),('location','location')]:
+                if self.p.get(src)!=previous.get(src) and draft.get(dst,'')==previous.get(src,''):draft[dst]=self.p.get(src,'')
             if self.i==0:
                 self.i=-1
                 self.open(0)

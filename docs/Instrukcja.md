@@ -153,3 +153,24 @@ W otwartym dokumencie, prezentacji, arkuszu lub PDF kliknij **Użyj dalej** na p
 Po zapisaniu wyniku kliknij **Użyj dalej**. Jeśli powstało kilka plików, wybierz **Inny plik z zestawu**. Później te same czynności znajdziesz na pulpicie przy nazwie pliku w menu **•••**. Historia jest osobna w każdym projekcie. Załącznik do e-maila wybierasz samodzielnie. Program tworzy lokalny szkic EML, który możesz otworzyć w programie pocztowym. Niczego nie wysyła.
 
 W Pracowni przejdź ze zdjęcia produktu do reklamy, a z gotowej grafiki do montażu. Tekst i ustawienia wymowy możesz przekazać z lektora do filmu. Aby przyjąć istniejącą ofertę, otwórz zlecenie i wybierz **Wróć do wyceny**, a potem **Przyjmij zlecenie**. Wpłaty pozostaną przypisane do tego samego zlecenia. Do innego klienta użyj przycisku **Nowa wycena**. Żeby przenieść termin do wspólnego kalendarza albo zmienić tam datę, użyj przycisku pod terminem. Wpis zawiera nazwę klienta i zlecenia. Kalendarz jest wspólny dla projektów.
+
+## Film, napisy i lektor
+
+1. Naciśnij **Ctrl+K**, wpisz „dodaj napisy do filmu” i wybierz nagranie. Wybierz **Wygeneruj napisy** lub **Dodaj lektora**. Jeśli masz napisy, ustaw ich język i wybierz **Wczytaj SRT**. Sam obraz zmienisz przez **Grafika i kadr**.
+2. Kliknij wypowiedź na osi czasu. Przesuń cały pasek albo jego krawędź. **Przyciągaj** pomaga dopasować czasy. Przyciski **+** i **−** zmieniają skalę wokół kursora. Możesz podzielić tekst w miejscu odtwarzania lub połączyć go z kolejnym. Na obrazie przeciągnij napis w wybrane miejsce.
+3. W **Styl** wybierz wygląd i zastosuj go do bieżącego napisu lub wszystkich. W **Treść** popraw słowa. **Tekst lektora** pozwala czytać inną treść. Puste pole przywraca tekst napisu. Pasek lektora przesuniesz niezależnie. **Zgraj z napisami** przywraca wspólne czasy.
+4. **Grafiki** dodają zdjęcie, logo lub tekst. Ustaw pozycję, szerokość, krycie i animację. **Popraw zdjęcie lub usuń tło** otwiera edytor. Wybierz **Użyj w filmie**, aby zastosować zmiany.
+5. W **Film** wybierz kadr, jakość, głośność, oczyszczanie oryginału lub dodatkowe nagranie. Odszumianie działa przy zapisie MP4. Przycinanie kadru usuwa fragmenty obrazu po bokach lub u góry i dołu. Montaż klipów pozwala ustawić kolejność, zakresy, łagodne wejścia i wyjścia.
+6. **Zapisz film MP4** tworzy osobny folder. **Opcje eksportu** pozwalają wybrać inne formaty przy pracy z tekstem. Przełączalne napisy MKV zostawiają oryginalny obraz i dźwięk. **Lista napisów** daje dostęp do wyszukiwania, zamiany i przekazania samego SRT do montażu. Aby przenieść całość z efektami, wybierz **Film → Montaż klipów**. Powstanie plik roboczy.
+
+W profilu programu **Wznów pracę** odtwarza szkic po ponownym otwarciu tego samego nagrania. Montaż klipów ma osobny przycisk **Wznów montaż** dla pierwszego pliku. Zachowaj źródła. Dodatkowe audio i pliki pośrednie wymagają tego samego profilu. Przed czyszczeniem danych zapisz gotowy MP4. Własny projekt napisów zapiszesz przez **Ctrl+S** jako JSON do tego nagrania.
+
+Głos klasyczny działa offline. Głosy naturalne są opcjonalne i wymagają osobnego pobrania. Wybierz **Próba 10 s** przed dłuższym eksportem. Jeżeli lektor mówi za szybko, skróć tekst albo wydłuż czas. Sprawdź tłumaczenia, nazwy własne i podział wypowiedzi przed udostępnieniem.
+
+## Dokumenty, wydruk i zdjęcia
+
+- **Ctrl+K → podpisz PDF**. W dokumencie Word ustaw kursor. W PDF zaznacz obszar z Ctrl lub wybierz miejsce z listy. Narysuj znak albo wczytaj ciemny podpis na jasnym tle. Opcjonalnie zapamiętaj go w bieżącym projekcie. To obraz podpisu. Nie jest kwalifikowanym podpisem elektronicznym.
+- **Przetłumacz dokument** zapisuje kopię DOCX, XLSX, PPTX lub tekstowego PDF. Wybierz języki z dostępnych pakietów. Sprawdź układ, szczególnie długie wiersze i tabele. Wynik PDF jest obrazem stron. Skany wymagają wcześniejszego OCR.
+- **Wydrukuj broszurę**. Wybierz PDF lub zdjęcia. Ustaw liczbę obrazów na kartce, plakat albo broszurę. Sprawdź margines, oszczędzanie tuszu i podgląd. Druk dwustronny zależy od urządzenia i sterownika.
+- **Odnów stare zdjęcie** poprawia drobne ubytki, kontrast i ostrość. **Koloryzuj** nadaje barwy według jasności zdjęcia. Nie odtwarza historycznych kolorów. **Powiększ 2×** używa interpolacji i wyostrzania. **Usuń obiekt** wypełnia zamalowany obszar kolorami z sąsiedztwa. Najlepiej działa na niewielkich obiektach i prostym tle.
+- **Wyczyść głos** ogranicza szum i wyrównuje poziom mowy. Zapisuje WAV obok wybranych przez Ciebie plików. Silne zakłócenia mogą pozostać słyszalne.
