@@ -1,8 +1,25 @@
-# Wallfice 1.0 · 119 narzędzi
+# Wallfice 1.3 · 119 narzędzi i 10 nowości w Pracowni
 
 [Wyszukaj narzędzie](https://jakubkownacki.github.io/Wallfice-Desktop/#katalog) · [Pobierz program](../README.md) · [Instrukcja](Instrukcja.md)
 
 Wciśnij **Ctrl+K** i wpisz polecenie z ostatniej kolumny albo **AI: narzędzia**. [Przykłady z argumentami](Instrukcja.md#jedno-polecenie). Niektóre operacje wymagają plików lub potwierdzenia. Kliknij gwiazdkę, aby dodać ulubione. Prawy przycisk przypisuje skrót na pulpicie. [Skróty](Instrukcja.md#skróty-pliki-i-terminy)
+
+## Pracownia · Dla firmy
+
+Na pulpicie wybierz **Dla firmy** lub naciśnij **Ctrl+K** i wpisz nazwę narzędzia. Kliknij nazwę poniżej, aby zobaczyć jego ekran.
+
+| Narzędzie | Co możesz zrobić |
+| --- | --- |
+| [Studio marki](https://jakubkownacki.github.io/Wallfice-Desktop/#pracownia) | Logo, które wraca w każdym projekcie |
+| [Studio reklamy](https://jakubkownacki.github.io/Wallfice-Desktop/#pracownia-1) | Jedna grafika, siedem rozmiarów |
+| [Kalkulator wyceny](https://jakubkownacki.github.io/Wallfice-Desktop/#pracownia-2) | Ile będzie kosztować zlecenie? |
+| [Centrum firmy](https://jakubkownacki.github.io/Wallfice-Desktop/#pracownia-3) | Od wyceny do rozliczenia |
+| [Aplikacje WWW](https://jakubkownacki.github.io/Wallfice-Desktop/#pracownia-4) | Zbuduj własny rejestr |
+| [Studio produktu](https://jakubkownacki.github.io/Wallfice-Desktop/#pracownia-5) | Zobacz logo na swoim produkcie |
+| [Studio druku](https://jakubkownacki.github.io/Wallfice-Desktop/#pracownia-6) | Wykorzystaj cały arkusz |
+| [Montaż reklamy](https://jakubkownacki.github.io/Wallfice-Desktop/#pracownia-7) | Z kilku ujęć do krótkiego filmu |
+| [Lektor polski](https://jakubkownacki.github.io/Wallfice-Desktop/#pracownia-8) | Przed nagraniem sprawdź wymowę |
+| [Naprawa strony](https://jakubkownacki.github.io/Wallfice-Desktop/#pracownia-9) | Sprawdź stronę przed publikacją |
 
 ## Dokumenty i biuro
 
