@@ -1,4 +1,4 @@
-"""Join the three signed Windows jobs without rebuilding an installer."""
+"""Join the five signed Windows jobs without rebuilding an installer."""
 from pathlib import Path
 import hashlib
 import shutil
@@ -8,16 +8,27 @@ from build import PKG, ROOT
 from offline import BASIC, FULL, sums, usb
 
 
+EXTRA_PROOFS = {
+    "USB": ("Wallfice-3.0.0-USB.exe", "Wallfice-Instaluj.exe", "usb-3.0.0.json"),
+    "Portable": ("Wallfice-3.0.0-Windows-x64.zip",),
+}
+
+
 def assemble(folder, checks, model):
     expected = {PKG, BASIC, "components.json", usb.MANIFEST, "SHA256SUMS.txt"}
+    for files in EXTRA_PROOFS.values():
+        expected.update(files)
     if {p.name for p in folder.iterdir()} != expected or any(
         p.is_symlink() or not p.is_file() for p in folder.iterdir()
     ):
         raise ValueError("Unexpected signing output")
     proofs = {
         variant: (checks / ("proof-" + variant) / "digest.txt").read_text("ascii").splitlines()
-        for variant in ("Windows", "Offline", "Full-Offline")
+        for variant in ("Windows", "Offline", "Full-Offline", *EXTRA_PROOFS)
     }
+    for variant, files in EXTRA_PROOFS.items():
+        if proofs[variant] != [usb.digest(folder / name) for name in files]:
+            raise ValueError("Delivery differs from Windows job: " + variant)
     for variant, name in (("Windows", PKG), ("Offline", BASIC)):
         if proofs[variant] != [usb.digest(folder / name)]:
             raise ValueError("Installer differs from Windows job: " + variant)

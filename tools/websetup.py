@@ -7,6 +7,7 @@ import json,sys,hashlib
 from prepare import ROOT, DOWNLOADS, sha, validate
 sys.path.insert(0,str(ROOT/'scripts/windows'))
 from components import assemble
+from vendor_filter import include_member
 
 def make(payload, bundle, cache):
     runtime=json.loads((ROOT/'tools/runtime.json').read_text('utf8'))
@@ -34,7 +35,7 @@ def make(payload, bundle, cache):
     for file in sorted((ROOT/'scripts/windows/wheels').glob('*.whl')):
         with ZipFile(file) as pkg:
             for info in pkg.infolist():
-                if not info.is_dir():
+                if not info.is_dir() and include_member(info.filename.split(".data/platlib/")[-1]):
                     add('runtime/Lib/site-packages/'+info.filename.split('.data/platlib/')[-1],file.name,info.filename)
     add('runtime/msvcp140.dll',*origins['runtime/Lib/site-packages/PySide6/msvcp140.dll'])
     for file in (payload/'speech').rglob('*.bin'):
@@ -60,6 +61,10 @@ def make(payload, bundle, cache):
         copy2(file,bundle/rel)
     if origins or not all(v['files'] for v in sources.values()):
         raise ValueError('Niezgodny wykaz składników')
+    # Preserve the locked, audited component manifest across clean builds.
+    sources=dict(sorted(sources.items()))
+    for key,source in sources.items():
+        if key.startswith("pypdf-"):source["files"].sort()
     for directory in (bundle,payload):
         copy2(ROOT/'scripts/windows/components.py',directory/'components.py')
         (directory/'components.json').write_text(json.dumps(sources,ensure_ascii=False,indent=1)+'\n',encoding='utf8')

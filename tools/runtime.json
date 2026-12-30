@@ -1,8 +1,8 @@
 {
  "Wallfice/engine/concrt140.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/concrt140.dll",
-  "e602b12a21095d35cf263709eca29cae1cc300d4ab7ed17e1e0f95775b623d8a"
+  "821547c2e9a83693e27884cce4107a1c19a2249a81201069f3f0ab4d9b309c9d"
  ],
  "Wallfice/engine/ggml-base.dll": [
   "llama.zip",
@@ -105,24 +105,24 @@
   "feb382491d87190be4016d0975ece6b10831e5ba1b3414472c0659720235e38c"
  ],
  "Wallfice/engine/msvcp140.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/msvcp140.dll",
-  "2a2aef1d8ccb312edb33554e3db0ac8c158957dc3e31faf5de02b3eab340afcc"
+  "2869f84e6de14c91502fddde24b2e5922bffa7fc5bcf15148f062bd689c5bc78"
  ],
  "Wallfice/engine/msvcp140_1.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/msvcp140_1.dll",
-  "b5730e2601752205a35b5ea8b387942aafec3485f8b602749fc50a9a8fc13a41"
+  "bda93874952535bd1e6a0d681f0858a1876c5eccd5734b0b3ad6558a0009e682"
  ],
  "Wallfice/engine/msvcp140_2.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/msvcp140_2.dll",
-  "5a3acd58b316ea45fccd2e4d707a919f009d66eb5588e3dbacf8c3fbab8f4649"
+  "ce032ef5f4b479dce9ec5535660957b77ddd17087038c8074a2cce376ca34334"
  ],
  "Wallfice/engine/msvcp140_codecvt_ids.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/msvcp140_codecvt_ids.dll",
-  "fd3fb387ec99f2751fd9ae1a4a35717301c948f12d058edece5501e7094b92d8"
+  "45009bceaf65a02302565a46e35d44a3888972a85f4cb251cf18f3ad3c7bf2b6"
  ],
  "Wallfice/engine/mtmd.dll": [
   "llama.zip",
@@ -130,14 +130,14 @@
   "ac6b9d57f3cda729d81c90641c078a1a74c3092c82f67369d06ef2fefb6ddb50"
  ],
  "Wallfice/engine/vcruntime140.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/vcruntime140.dll",
-  "7516a369770fce4c993c0aa6a91f872e8e97873e85866851ae7351eb1dfed528"
+  "656637d48fd0a54d07dbde30db0a0c95fd78b6f5f14f152608e98fc437d5b4bf"
  ],
  "Wallfice/engine/vcruntime140_1.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/vcruntime140_1.dll",
-  "ac1a338047211cc6def2330b7e9f866260ce4ab50c43b858f156960b39846ca5"
+  "8340fe33fa8de1a3173676bdaec686746affb8e6082d3b7201b2dc7492c0d552"
  ],
  "Wallfice/runtime/LICENSE.txt": [
   "py313.zip",
@@ -700,194 +700,164 @@
   "ea6ecd3afd5adb8e7bed9889a315fcf62a7925e3a07f63b517de5febed4ae5a3"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/Qt6Core.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/Qt6Core.dll",
-  "6965720757c87788c1701b236b8157270f3ea9b7d5eaf2d1297b21803fc3b000"
+  "2ddd0de52a60683fb8ae000e81755334a2892eb75e3b7a720a5cf721e6539835"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/Qt6Gui.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/Qt6Gui.dll",
-  "428e11074a3764184f06bd437779f483f5c754c8c8de5a6cda94d9ed108a4789"
+  "a03a55835fc415136c6853b3606dbf2bfb54869deffefb7b9529a2c56a8ca62e"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/Qt6Test.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/Qt6Test.dll",
-  "c82b0e0944f1eb2c56426f58233785266ccf4163768db55409f57d26dd82c233"
+  "1205e86e2d8c7afdecad2f6af6edc7c632dfc6c2e71a1eff349ac80237776bc5"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/Qt6Widgets.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/Qt6Widgets.dll",
-  "85023696a1f024a8af06736b50afa44395d7b9ecb6462284fc4bd6363f27510f"
+  "2cc6d2221d25d95c2571baabf6afbf7f014f2831e38939f1a206883db264ac76"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/QtCore.pyd": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/QtCore.pyd",
-  "ba4413c25ecc3fb6f0456287ce8dd32c72225a45f42a0aa96f91c4a650a96b65"
+  "ecc4112cb22e01739b93020a0a6ffb2e518abb8e743fa32aacc4b8ca0205e1ea"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/QtGui.pyd": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/QtGui.pyd",
-  "8934ae4a884f87990b30bdb1bf8395aea2a3fb558f472ee5c1890e879e59baab"
+  "e777a631975e6b0af4cab322ac8b36a9cc635c6935d158e208c1888cdadc2653"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/QtTest.pyd": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/QtTest.pyd",
-  "17ec839933175911d2cd54fe047ddde4e9ab4d8eea4ea3913c110ae3d14d2fd7"
+  "db3f8ce24c8eebaa5c121a767e5bcfb64e1873c5162cf625545db72df420d65b"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/QtWidgets.pyd": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/QtWidgets.pyd",
-  "ae79cc3e2715b18aa8800508bccd953eca7e627256302748aa7f8ba6c8717211"
+  "1421084e9bd8423ba39b218ad7c5666515b517ec322580fc6dd94959dbe5581b"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/__init__.py": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/__init__.py",
-  "948bdfd1c13648887e938150019bb2388cbf1309fc829f43dd56d6dbb15f3af5"
+  "5f6682286a19f4c2f01807e5f48b75ebf687e2226e195df417dd85cc54686b0a"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/_config.py": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/_config.py",
-  "4e2a8807f80a7731442ca57fd7142d93e5d1342b58fe1e7f3665038ce53c4015"
+  "953fafecd3f035c6e767d59488c77d428c0bd1d1d0a47556d15369ee27755b98"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/_git_pyside_version.py": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/_git_pyside_version.py",
-  "30f15b2eb27be3bed38e9b5c03f38557df9432c02a789e1811c4af4a09639da4"
+  "fac63775d86c9aa70aeb6d6b9b55a3136dedaaf93743540c0f61f79c69a2051b"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/concrt140.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/concrt140.dll",
-  "e602b12a21095d35cf263709eca29cae1cc300d4ab7ed17e1e0f95775b623d8a"
+  "821547c2e9a83693e27884cce4107a1c19a2249a81201069f3f0ab4d9b309c9d"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/msvcp140.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/msvcp140.dll",
-  "2a2aef1d8ccb312edb33554e3db0ac8c158957dc3e31faf5de02b3eab340afcc"
+  "2869f84e6de14c91502fddde24b2e5922bffa7fc5bcf15148f062bd689c5bc78"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/msvcp140_1.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/msvcp140_1.dll",
-  "b5730e2601752205a35b5ea8b387942aafec3485f8b602749fc50a9a8fc13a41"
+  "bda93874952535bd1e6a0d681f0858a1876c5eccd5734b0b3ad6558a0009e682"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/msvcp140_2.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/msvcp140_2.dll",
-  "5a3acd58b316ea45fccd2e4d707a919f009d66eb5588e3dbacf8c3fbab8f4649"
+  "ce032ef5f4b479dce9ec5535660957b77ddd17087038c8074a2cce376ca34334"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/msvcp140_codecvt_ids.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/msvcp140_codecvt_ids.dll",
-  "fd3fb387ec99f2751fd9ae1a4a35717301c948f12d058edece5501e7094b92d8"
+  "45009bceaf65a02302565a46e35d44a3888972a85f4cb251cf18f3ad3c7bf2b6"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/plugins/imageformats/qico.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/plugins/imageformats/qico.dll",
-  "9b542b13094a4b4eb35845d0e0166b7c8e8146b4fddab855831d614dc2c18d85"
+  "10c3cdab01620d0aeff37cec3ecd31426524c2419caf34d0e005539720ef4e86"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/plugins/imageformats/qjpeg.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/plugins/imageformats/qjpeg.dll",
-  "3d82445b652c653282237350d41455faec8b1b13728ad04cc0e3a53ed89ee909"
+  "7ba4675b056c0ffe6bc71d64287fd84a85bf5cf806f7c2f3263af092d1b661cf"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/plugins/platforms/qoffscreen.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/plugins/platforms/qoffscreen.dll",
-  "9d797246a110199856ecb046f171959c3428313716a524a17f7d8aac865daf79"
+  "a5db827c70745f2c48f100a2077374fb0e7bdecb94d18c4abd19297810cfe070"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/plugins/platforms/qwindows.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/plugins/platforms/qwindows.dll",
-  "3fc5e6acb36a916aff3029c05d07fed89234394268f1467e3b6f7284b820def4"
+  "876b67dfb5157bd3193c4a7827d71bb5a80a1d9ebf9ac6b81347a17a2a3eecdc"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/plugins/styles/qmodernwindowsstyle.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/plugins/styles/qmodernwindowsstyle.dll",
-  "f3aab945da37da86df3cbd418b172889993be49e2a3789a07645d40ccde23bec"
+  "34c07709cdf0cbfd2192d02a2fcc4b0e1a298cfb77f2ae6cbd5611e2ac902358"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/pyside6.abi3.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/pyside6.abi3.dll",
-  "85c1a0c3303191cbaa18e8b52f813223b62ab1c34cacc3669c450a70f898cbd5"
+  "13b84605e0f3f40d63d628040430d0417a8e5482a07b463acbdd93df23a85773"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/support/__init__.py": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/support/__init__.py",
   "0ec13f5a5f7e381a31c2d1994d5baaea4d88f3a0524ba7ab9416bb1e9b3635ff"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/support/deprecated.py": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/support/deprecated.py",
   "e7e533bcdf14072d0bd0f1b0760218db35d980a8849edaf0b6d6ac39e3ba7996"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/support/generate_pyi.py": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/support/generate_pyi.py",
   "9b13fc5dc7584f751755f5693599cabb14f6a7eee3e8e31730ade545ea71e3ae"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/translations/qt_pl.qm": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/translations/qt_pl.qm",
   "e6890afa0caf0f6db0248e4c94f6016b8ec8bc266f1e0e9b8f01e8ea912cf968"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/translations/qtbase_pl.qm": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/translations/qtbase_pl.qm",
   "3cf6b5c14d5eb0cf81e9af2066e66b3aa579a6b9b3c323ed670761f6254a8c54"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/vcamp140.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/vcamp140.dll",
-  "af0b0fa628458aedaa7b60d5441a923ecfcbcaafea21972c126386537c202fd1"
+  "b02e9217716432cbc6f7bfcf974f631e6ad9fe94788a1b57f313e8a071c4d008"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/vccorlib140.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/vccorlib140.dll",
-  "5498aa33ad70046e3d3c42b6409f32334b4a7580ceeab82eebe7859146713443"
+  "f9fe568a001f4575505d1b8b5c51a9ce992b4c5f8e5cca077fa95d7d42ac9031"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/vcomp140.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/vcomp140.dll",
-  "05dfd774b21618546925eaec757120d2e30643385d119adaf0ab2a3585289535"
+  "115e5918b58f11509f6231cd698bfe1da1bafc3807497fa7d1a1e416574572f0"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/vcruntime140.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/vcruntime140.dll",
-  "7516a369770fce4c993c0aa6a91f872e8e97873e85866851ae7351eb1dfed528"
+  "656637d48fd0a54d07dbde30db0a0c95fd78b6f5f14f152608e98fc437d5b4bf"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/vcruntime140_1.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/vcruntime140_1.dll",
-  "ac1a338047211cc6def2330b7e9f866260ce4ab50c43b858f156960b39846ca5"
- ],
- "Wallfice/runtime/Lib/site-packages/PySide6_Essentials-6.8.3.dist-info/LicenseRef-Qt-Commercial.txt": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
-  "PySide6_Essentials-6.8.3.dist-info/LicenseRef-Qt-Commercial.txt",
-  "4f54763ac0fe2abd8f7f8d8fe370a94a08ebf84786aa0b91045bd6628deb08a3"
- ],
- "Wallfice/runtime/Lib/site-packages/PySide6_Essentials-6.8.3.dist-info/METADATA": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
-  "PySide6_Essentials-6.8.3.dist-info/METADATA",
-  "2fc5f4b55f2357454f03a08a0e315eeb7891bb08268eda5ca7c81ba1facda7d4"
- ],
- "Wallfice/runtime/Lib/site-packages/PySide6_Essentials-6.8.3.dist-info/RECORD": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
-  "PySide6_Essentials-6.8.3.dist-info/RECORD",
-  "08a72d6d65f9f5fe9b4305e9a7079363e52a93c477ce81c408bc68f2d4ca60ff"
- ],
- "Wallfice/runtime/Lib/site-packages/PySide6_Essentials-6.8.3.dist-info/WHEEL": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
-  "PySide6_Essentials-6.8.3.dist-info/WHEEL",
-  "bcec5242bc1ce051d4733b9340003d8f3ca3ed413a670b656e6f3fbaea8fe57e"
- ],
- "Wallfice/runtime/Lib/site-packages/PySide6_Essentials-6.8.3.dist-info/entry_points.txt": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
-  "PySide6_Essentials-6.8.3.dist-info/entry_points.txt",
-  "de8a2b30890aa67ff436780aa3727318720f03fe35c44452dfab7036216b574b"
- ],
- "Wallfice/runtime/Lib/site-packages/PySide6_Essentials-6.8.3.dist-info/top_level.txt": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
-  "PySide6_Essentials-6.8.3.dist-info/top_level.txt",
-  "912a30fe58b326e0b31c0fe878ee11e7e587cf2766709fc34bbf01bc87621c3f"
+  "8340fe33fa8de1a3173676bdaec686746affb8e6082d3b7201b2dc7492c0d552"
  ],
  "Wallfice/runtime/Lib/site-packages/_cffi_backend.cp313-win_amd64.pyd": [
   "cffi-2.1.1-cp313-cp313-win_amd64.whl",
@@ -6140,119 +6110,94 @@
   "ce46eb0f7826caa1e90ff5e11deee509baf6339bd3db6f67278505a85e558c8b"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/Shiboken.pyd": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/Shiboken.pyd",
-  "d823883139737f6591db4cce513cb7cf464636ba2d38525ab9894e2f0017da6c"
+  "b2b93e18a3f2ffe36dba31a3449de30fe49cd9daafe308eaa84afe75a06c6394"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/Shiboken.pyi": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/Shiboken.pyi",
   "287285f85a0a41d3468e0f30babc4d273fcee564c4e9c65a5205c13995f98008"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/__init__.py": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/__init__.py",
-  "c41c75780c23f1b0f05da0113318c596147cba228b1ead106f310dc32264911d"
+  "b984bf190f491925ffdb70a07b3f75646d1218db8a7ba196ccca44fa65ded4c1"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/_config.py": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/_config.py",
-  "765d86d3971650c76b394c27a2a20eb27f2251ff528618a1418b600be62a4313"
+  "09b5f331fe0d23ad8552e6d9af46f575ff599f08bd548a5cb0729f9157d88d3e"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/_git_shiboken_module_version.py": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/_git_shiboken_module_version.py",
-  "30f15b2eb27be3bed38e9b5c03f38557df9432c02a789e1811c4af4a09639da4"
+  "4db598d57d1aa8f598bc0058e215a040d8641fed57138107734c2f101c4edf9b"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/concrt140.dll": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/concrt140.dll",
-  "76e3fdd7fc5fbcb177a56920f5423b862a04438d1cfe2d4551bf5e6a3223878a"
+  "4998ec35da28fcf2f4669159f5cc528fad0e8f5a73105f438c84eff91ee3d149"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/msvcp140.dll": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/msvcp140.dll",
-  "38ea04a8369a8d578f194d50f9d050cd04821ce09ee1bc92aff755d12e8421ed"
+  "2fb24e1c0f24b4f151a9b1675438050f5c7e5e7c136d00405b49e94f1deead8a"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/msvcp140_1.dll": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/msvcp140_1.dll",
-  "40347dbf97c85604252c73a702d244d9c079ad320defd1840cf9b862b625f8a5"
+  "9be10e9f6e97e16a0d8ab85dce76fa27e46ddb3a841eb01f9ad6314c8fe01a01"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/msvcp140_2.dll": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/msvcp140_2.dll",
-  "c4d6a04b23a4c3f12e1d6d158f3f340efa3e37ef9ff1f500d4dd56ac51d057fd"
+  "29b06a2034f90bc236a05b035852ed7e94adad9b3c049cb7e2a1e3201b541f2e"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/msvcp140_codecvt_ids.dll": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/msvcp140_codecvt_ids.dll",
-  "437ff0d8f242bbe7a36e7730c1731ce72f736e4de618749d7140901c1326dff1"
+  "45cc272e12a20ad04dab75d68aeb8c8d00d5a0db7200c18ab92453846feee01b"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/py.typed": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/py.typed",
   "c39d141de78f9a4e8e4224b0c77dfaf12a540adbc562ceeb984af634a6911da5"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/shiboken6.abi3.dll": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/shiboken6.abi3.dll",
-  "e2dbcabaa68bf92f4bb2f70af4ee0970bb8fb8a7c3ae16a12c9cd5b0094b9c58"
+  "64634a0f9591481a8ff4ec218d6fa42c1d9712906a8cf6bdd5a419d42469885b"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/shiboken6.abi3.lib": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/shiboken6.abi3.lib",
-  "a613067e2c5e5675218b971108c07c39d486dc154f00d2fbd93e5af2f61116fc"
+  "10d07962031083172911c214c2a25fa98609db15f7ed432bdefee2545a0f98a5"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/vcamp140.dll": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/vcamp140.dll",
-  "49edf92ca11976384c01c6f8e8aa80888e630f382c37b7edad9c81d912027cd1"
+  "48544066cd47eb6eb1f09f187b1f770b76466f1b85cb68f8410a89209df97df7"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/vccorlib140.dll": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/vccorlib140.dll",
-  "78fce2f99c62e9e38ae35b712cd6e83bd86232ddbc904dd97cfd74324276edb1"
+  "30d0e8a8a3e701797fcef63229379f9fce19d9dd2b3f68daf6b60f244d16aab5"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/vcomp140.dll": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/vcomp140.dll",
-  "c7a29709a18794cb5c17a616caf75ff48991c31e88dc3d26b765353705c97eae"
+  "1850bab0c2da534b75109f30e5ea7715e62ec60ac0eb14fe5f49a4af46553204"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/vcruntime140.dll": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/vcruntime140.dll",
-  "578472ddb6ca711f866b4b355198989348d7c62348fcc9c314c20aea48f5434f"
+  "4e58698afb96bdb81a954f55861238577331da333c0bcfdbb0b8b5d5bd722f7b"
  ],
  "Wallfice/runtime/Lib/site-packages/shiboken6/vcruntime140_1.dll": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
   "shiboken6/vcruntime140_1.dll",
-  "68b277fd42d3a482e8284ca3fc0d68644857283b76eaaee33297c6d30b142e4a"
- ],
- "Wallfice/runtime/Lib/site-packages/shiboken6-6.8.3.dist-info/LicenseRef-Qt-Commercial.txt": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
-  "shiboken6-6.8.3.dist-info/LicenseRef-Qt-Commercial.txt",
-  "4f54763ac0fe2abd8f7f8d8fe370a94a08ebf84786aa0b91045bd6628deb08a3"
- ],
- "Wallfice/runtime/Lib/site-packages/shiboken6-6.8.3.dist-info/METADATA": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
-  "shiboken6-6.8.3.dist-info/METADATA",
-  "a513f2f1bd574634ca5796722c4d7c6048ae0f84e7bd0b274332ebfcfe30ff46"
- ],
- "Wallfice/runtime/Lib/site-packages/shiboken6-6.8.3.dist-info/RECORD": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
-  "shiboken6-6.8.3.dist-info/RECORD",
-  "e619492512626160d4789c5e7cb9adc70da6cbf0c5a945c5b8971e470f498cff"
- ],
- "Wallfice/runtime/Lib/site-packages/shiboken6-6.8.3.dist-info/WHEEL": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
-  "shiboken6-6.8.3.dist-info/WHEEL",
-  "bcec5242bc1ce051d4733b9340003d8f3ca3ed413a670b656e6f3fbaea8fe57e"
- ],
- "Wallfice/runtime/Lib/site-packages/shiboken6-6.8.3.dist-info/top_level.txt": [
-  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
-  "shiboken6-6.8.3.dist-info/top_level.txt",
-  "fe5f171c4385cce9975111bacc15d22ba2d71bc044cc79fd001052305755d3df"
+  "55261fe7c673bcbe4e0623f798bac4e45f2187f44387a8c2bf3208a3402e99e6"
  ],
  "Wallfice/runtime/Lib/site-packages/tesserocr/__init__.py": [
   "tesserocr-2.13.0-cp313-cp313-win_amd64.whl",
@@ -7050,14 +6995,14 @@
   "be5394496d9ef633dc6d81d95c7816f0b0ffa3e90763af3aa41270fba0c16fe6"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/QtPrintSupport.pyd": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/QtPrintSupport.pyd",
-  "d1d38067d48d9b38311f63c9329e6a7e2a7019a26458ca95ee9153e83a8b7071"
+  "ff6eec5ee8c9f4b07b67c30bdbd948a4c93c8a9b82ab4d1f3c831ae814d5108f"
  ],
  "Wallfice/runtime/Lib/site-packages/PySide6/Qt6PrintSupport.dll": [
-  "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
   "PySide6/Qt6PrintSupport.dll",
-  "d0cb3f3385c1d5cb15c5ea71d60bf6a178c34a59444c45221eb172eca5955f12"
+  "80553771c1218a852634533ba77720e36e93ebb1d0649490983db0a9dfea23fd"
  ],
  "Wallfice/runtime/Lib/site-packages/spylls/__init__.py": [
   "spylls-0.1.7-py2.py3-none-any.whl",
@@ -7178,5 +7123,75 @@
   "spylls-0.1.7-py2.py3-none-any.whl",
   "spylls-0.1.7.dist-info/RECORD",
   "ccfdf28c99915433d30c350af8770c7036bce5b22371a31ac31bf2cac954d6dd"
+ ],
+ "Wallfice/runtime/Lib/site-packages/pyside6_essentials-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt": [
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt",
+  "4f54763ac0fe2abd8f7f8d8fe370a94a08ebf84786aa0b91045bd6628deb08a3"
+ ],
+ "Wallfice/runtime/Lib/site-packages/pyside6_essentials-6.12.1.dist-info/METADATA": [
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1.dist-info/METADATA",
+  "c93da3e92b9604da59294b2eab6327a3acfdbd0ae40043d257b4f8cfb6bed539"
+ ],
+ "Wallfice/runtime/Lib/site-packages/pyside6_essentials-6.12.1.dist-info/RECORD": [
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1.dist-info/RECORD",
+  "0d8685e969b7da0208410e15ea7a50b7a39b8c95ae8c90c0a62ab1adf321a1f0"
+ ],
+ "Wallfice/runtime/Lib/site-packages/pyside6_essentials-6.12.1.dist-info/WHEEL": [
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1.dist-info/WHEEL",
+  "9526c8d29c3958609101dfed90e2a08287d73bcaf50fca46fa97b90a310280e4"
+ ],
+ "Wallfice/runtime/Lib/site-packages/pyside6_essentials-6.12.1.dist-info/entry_points.txt": [
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1.dist-info/entry_points.txt",
+  "de8a2b30890aa67ff436780aa3727318720f03fe35c44452dfab7036216b574b"
+ ],
+ "Wallfice/runtime/Lib/site-packages/pyside6_essentials-6.12.1.dist-info/top_level.txt": [
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1.dist-info/top_level.txt",
+  "912a30fe58b326e0b31c0fe878ee11e7e587cf2766709fc34bbf01bc87621c3f"
+ ],
+ "Wallfice/runtime/Lib/site-packages/pyside6_essentials-6.12.1.dist-info/sboms/pyside6-essentials-6.12.1.cdx.json": [
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1.dist-info/sboms/pyside6-essentials-6.12.1.cdx.json",
+  "6e950e215852ef7dc80e249210d7b095ba009fd1762280ca66aa032b84dfb196"
+ ],
+ "Wallfice/runtime/Lib/site-packages/pyside6_essentials-6.12.1.dist-info/sboms/pyside6-tools-essentials-6.12.1.cdx.json": [
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
+  "pyside6_essentials-6.12.1.dist-info/sboms/pyside6-tools-essentials-6.12.1.cdx.json",
+  "fc2089b62d6bddd4444fbbb6b0d480e7fda09852485a45a17e334a265a14af63"
+ ],
+ "Wallfice/runtime/Lib/site-packages/shiboken6-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt": [
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
+  "shiboken6-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt",
+  "4f54763ac0fe2abd8f7f8d8fe370a94a08ebf84786aa0b91045bd6628deb08a3"
+ ],
+ "Wallfice/runtime/Lib/site-packages/shiboken6-6.12.1.dist-info/METADATA": [
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
+  "shiboken6-6.12.1.dist-info/METADATA",
+  "f4e2b8e6fb9570c4a382d32ccb659fb3bc8a6b85714e97e70acd1afa8a10955d"
+ ],
+ "Wallfice/runtime/Lib/site-packages/shiboken6-6.12.1.dist-info/RECORD": [
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
+  "shiboken6-6.12.1.dist-info/RECORD",
+  "f8c69ef74d42e86229af8c09a0e10db8fe53593264b907462ef5e6ee2311d25c"
+ ],
+ "Wallfice/runtime/Lib/site-packages/shiboken6-6.12.1.dist-info/WHEEL": [
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
+  "shiboken6-6.12.1.dist-info/WHEEL",
+  "9526c8d29c3958609101dfed90e2a08287d73bcaf50fca46fa97b90a310280e4"
+ ],
+ "Wallfice/runtime/Lib/site-packages/shiboken6-6.12.1.dist-info/top_level.txt": [
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
+  "shiboken6-6.12.1.dist-info/top_level.txt",
+  "fe5f171c4385cce9975111bacc15d22ba2d71bc044cc79fd001052305755d3df"
+ ],
+ "Wallfice/runtime/Lib/site-packages/shiboken6-6.12.1.dist-info/sboms/shiboken6-6.12.1.cdx.json": [
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
+  "shiboken6-6.12.1.dist-info/sboms/shiboken6-6.12.1.cdx.json",
+  "6a73dfd5efb0e4eebf3a85b8422bf9df902f381764455e3a8e24ba59278ab512"
  ]
 }

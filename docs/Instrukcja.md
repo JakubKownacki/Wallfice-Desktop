@@ -1,6 +1,6 @@
 # Wallfice 1.2.2 · Pomoc · Windows x64
 
-Twoje biuro i Studio WWW
+Instalator nie ma podpisu cyfrowego. Pobieraj go z oficjalnej strony Wallfice i porównaj sumę SHA-256 przed uruchomieniem.
 
 Wybierz rodzaj pliku w sekcji **Utwórz nowy**. Do otwarcia istniejącego pliku użyj **Ctrl+O**. Odczyt można przerwać przyciskiem **Anuluj**.
 
