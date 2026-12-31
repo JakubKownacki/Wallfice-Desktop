@@ -1,0 +1,96 @@
+name: Wallfice 1.3.2 • publish verified Windows release
+on:
+  push:
+    branches: ['publish/windows-v1.3.2']
+    paths: ['.github/workflows/publish-132.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency: wallfice-publish-132
+jobs:
+  verify:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner && github.ref == 'refs/heads/publish/windows-v1.3.2'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require this exact Windows build, successful checks and unexpired archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,subprocess
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api','repos/JakubKownacki/Wallfice-Desktop/'+path]))
+          run=api('actions/runs/52920977655')
+          assert run['head_sha']=='bf1a0593e20e89f0d9492b829d471ab68534f802' and run['head_branch']=='qa/wallfice-1.3.2'
+          assert run['path']=='.github/workflows/test-13.yml' and run['event']=='push'
+          assert run['conclusion']=='success' and run['run_attempt']==1
+          repo_check=api('actions/runs/52920977670')
+          assert repo_check['head_sha']==run['head_sha'] and repo_check['conclusion']=='success'
+          assert repo_check['path']=='.github/workflows/review.yml' and repo_check['head_branch']==run['head_branch']
+          jobs=api('actions/runs/52920977655/jobs')['jobs']
+          assert len(jobs)==2 and {j['name'] for j in jobs}=={'package','windows'} and all(j['conclusion']=='success' for j in jobs)
+          a=api('actions/artifacts/18312450990')
+          assert a['digest']=='sha256:6466db69083af0d9c532d7f47a726233d29e0f190bbb9d023e0867d01b912248' and a['name']=='wallfice-1.3.2' and not a['expired']
+          assert a['workflow_run']['id']==run['id'] and a['workflow_run']['head_sha']==run['head_sha']
+          PY
+  release:
+    needs: verify
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner && github.ref == 'refs/heads/publish/windows-v1.3.2'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    timeout-minutes: 18
+    steps:
+      - name: Publish the verified installer, portable, complete sources and checksums, then verify anonymous downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: JakubKownacki/Wallfice-Desktop
+        run: |
+          set -euo pipefail
+          tag=v1.3.2
+          exe=Wallfice-1.3.2-Windows-x64.exe
+          portable=Wallfice-1.3.2-Portable-x64.zip
+          source=Wallfice-1.3.2-Zrodla.zip
+          gh api "repos/$GH_REPO/actions/artifacts/18312450990/zip" > downloads.zip
+          echo "6466db69083af0d9c532d7f47a726233d29e0f190bbb9d023e0867d01b912248  downloads.zip" | sha256sum --strict -c -
+          unzip -q downloads.zip "$exe" "$portable" "$source" SHA256SUMS.txt
+          cat > expected <<'SUMS'
+          72867aae71618301446587c395135a670ef6c10f21b9ac385eb5096bcf2bb0c4  Wallfice-1.3.2-Windows-x64.exe
+          64ccef91b82f89dd1a586d432f0d1161a32a2a964a8ae7c8d5a30ad98f396ce0  Wallfice-1.3.2-Portable-x64.zip
+          31c95175bb9fea0d5d40aa2efbc995a90ab8a726215b9c204fd7322b367bc38c  Wallfice-1.3.2-Zrodla.zip
+          SUMS
+          cmp expected SHA256SUMS.txt
+          sha256sum --strict -c expected
+          cat > notes.md <<'NOTES'
+          **[Pobierz instalator na Windows x64 · 453,2 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.3.2/Wallfice-1.3.2-Windows-x64.exe)**  
+          [Wersja przenośna ZIP · 509,8 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.3.2/Wallfice-1.3.2-Portable-x64.zip) · [Kompletny kod z zasobami · 36,0 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.3.2/Wallfice-1.3.2-Zrodla.zip) · [Sumy SHA-256](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.3.2/SHA256SUMS.txt)
+          
+          Wallfice to bezpłatny program do dokumentów, filmów, zdjęć i nauki na Windows 10 i 11 x64. Po pobraniu instalator działa offline. Wersję przenośną rozpakuj do nowego folderu i otwórz **Wallfice.exe**. Obie wersje korzystają z tego samego profilu. Model Qwen do generowania tekstu można pobrać osobno.
+          
+          ### Co zmieniło się w 1.3.2
+
+          - **Ctrl+K** rozpoznaje więcej opisów problemu i część literówek. Wpisz „Zniknęły mi zdjęcia z pendrive” albo „Szum w nagraniu”.
+          - **Odzyskiwanie** zaczyna się od miejsca i typu pliku. Zawęź wyniki, sprawdź podgląd i zapisz kopię na innym fizycznym dysku. Nie każdy plik można odzyskać.
+          - **Zdjęcia** porównasz przed korektą i po niej. Retusz korzysta z sąsiedniej faktury. Przez „Użyj dalej” przekaż zdjęcie do Studio WWW, a napisy SRT lub VTT do fiszek. Z pytań i odpowiedzi przygotuj tekst lektora.
+          - **Film i lektor** mają większe ścieżki, zbliżenie przy wskaźniku i precyzyjne przesuwanie. Poprawiliśmy odczyt polskich skrótów i kwot. Wbudowany głos nadal jest syntetyczny.
+          - **PDF po tłumaczeniu** ma warstwę tekstową do wyszukiwania i kopiowania. Sprawdź układ tabel oraz kolejność skopiowanych słów. Podpis graficzny to obraz, bez kwalifikowanego podpisu elektronicznego.
+          - **Start i praca offline**. Część bibliotek ładuje się dopiero po wybraniu narzędzia. Dołączone składniki pozostają dostępne bez sieci. Dodatkowe głosy i model tekstowy wymagają osobnego pobrania.
+
+          ### Przed instalacją
+          
+          Zamknij program i zachowaj kopię ważnych plików. Przygotuj 1,5 GB miejsca lub 4 GB przy przenoszeniu modelu Qwen. Instalator nie ma podpisu cyfrowego. Pozostaw ochronę Windows włączoną i sprawdź sumę pobranego pliku.
+          
+          [Sprawdź pobrany plik](https://jakubkownacki.github.io/Wallfice-Desktop/#zip-check) · [Pomoc](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.3.2/docs/Instrukcja.md) · [Prywatność](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.3.2/PRIVACY.md)
+          
+          Instalację, uruchomienie, aktualizację, odinstalowanie i czyszczenie profilu sprawdzono na [Windows Server 2022 x64](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/52920977655). Nie przeprowadzono osobnych prób na Windows 10 ani 11.
+          NOTES
+          gh release create "$tag" --target bf1a0593e20e89f0d9492b829d471ab68534f802 --title "Wallfice 1.3.2" --latest --notes-file notes.md "$exe" "$portable" "$source" SHA256SUMS.txt
+          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = "$tag"
+          for name in "$exe" "$portable" "$source" SHA256SUMS.txt; do
+            curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GH_REPO/releases/download/$tag/$name" -o public.bin
+            cmp "$name" public.bin
+            echo "Public file verified: $name"
+          done
