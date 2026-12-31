@@ -33,3 +33,11 @@ W wydaniu 1.3.3 dla Windows polski głos Gosia, silnik Piper i jego zależności
 * [Piper TTS 1.9.2](https://pypi.org/project/piper-tts/1.9.2/) od OHF-Voice, GPL-3.0, wraz z komponentami i danymi wymowy wskazanymi w archiwum. [Źródła](https://github.com/OHF-Voice/piper1-gpl) · [Archiwum źródłowe 1.9.2](https://files.pythonhosted.org/packages/00/f2/633a801ee423c0d8c37f7e18ef9499c1b4fd86bd17e67bcfd4c4801a69e4/piper_tts-1.9.2.tar.gz).
 * [ONNX Runtime 1.32.0](https://pypi.org/project/onnxruntime/1.32.0/) od Microsoft, MIT, wraz z powiadomieniami o zależnościach. Zależności z PyPI obejmują flatbuffers 26.12.11, packaging 26.4, pathvalidate 3.3.1 i protobuf 7.37.1.
 * [Piper Voices, wersja 6992629](https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6). W kartach modeli Gosia i Darkman (PL), Davefx (ES) oraz Thorsten (DE) wskazano zbiory danych CC0. Głos Alba (EN) wykorzystuje [zbiór Uniwersytetu w Edynburgu](https://datashare.ed.ac.uk/handle/10283/3270) na [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modele pobierane są bez zmian. Karty opisują zbiory treningowe.
+
+## Zdjęcia
+- rawpy 0.25.1 (MIT) wraz z LibRaw. https://github.com/letmaik/rawpy
+- opencv-python-headless 4.13.0.92 (opakowanie MIT, OpenCV Apache-2.0). https://github.com/opencv/opencv-python
+Zachowaj teksty licencji i informacje o składnikach dostarczone z pakietami binarnymi.
+
+* Windows zawiera współdzieloną bibliotekę LibRaw (LGPL 2.1, zobacz LICENSE.LibRaw wewnątrz rawpy). [Źródła i informacje o kompilacji](https://github.com/letmaik/rawpy/tree/v0.25.1). Wydanie zachowuje dołączone informacje o licencjach. Komponent wideo FFmpeg z koła OpenCV jest pominięty. Multimedia obsługuje PyAV.
+* [U²-NetP](https://github.com/xuebinqin/U-2-Net) autorstwa Xuebin Qin i współautorów, Apache License 2.0. [Informacja autora o wagach](https://github.com/xuebinqin/U-2-Net/issues/208). Model w formacie [ONNX z rembg](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx) dołączono bez zmian. SHA-256 `309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8`. Tekst licencji w photo/U2NET-License.txt. Nie dołączamy zbiorów treningowych.

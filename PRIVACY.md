@@ -58,3 +58,5 @@ Historia ostatnich plików projektu zapisuje w profilu do 60 ścieżek z rozmiar
 Zaznaczenie „Zapamiętaj obraz lokalnie w tym projekcie” przechowuje obraz podpisu w bazie profilu. Osoba z dostępem do profilu lub jego kopii może odczytać obraz. W oknie podpisu możesz usunąć zapamiętany znak. Dokumenty z wstawionym podpisem pozostaną bez zmian.
 
 Szkice filmu mogą zawierać ścieżki plików, podpisy, tłumaczenia, grafikę i ustawienia głosu. Program zapisuje je w bazie projektu. Dodatkowe nagrania oraz wyniki przekazywane między montażem a napisami trafiają do folderu film-projects w profilu. W danych lokalnych możesz wyczyścić szkice i pliki robocze projektu. Uprzednio wyeksportuj film, bo projekty mogą korzystać z tych plików. Pliki zapisane samodzielnie poza profilem i osobne kopie zapasowe pozostają na dysku.
+
+Zdjęcia, negatywy i RAW są przetwarzane lokalnie. Wycinanie sylwetki korzysta z modelu U²-NetP w plikach programu. Nie wymaga wysyłania fotografii ani pobierania modelu przy pierwszym użyciu.

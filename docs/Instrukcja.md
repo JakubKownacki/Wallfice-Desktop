@@ -181,3 +181,11 @@ Głos klasyczny działa offline. Głosy naturalne są opcjonalne i wymagają oso
 - Przy zdjęciu w **Użyj dalej** wybierz tworzenie strony. Sprawdź zdjęcie w podglądzie, uzupełnij dane i zapisz projekt. W retuszu możesz porównać obie wersje przed zapisaniem kopii.
 - Z pliku napisów SRT lub VTT przygotuj fiszki. Po sprawdzeniu pytań i odpowiedzi przejdź do lektora. Możesz jeszcze zmienić tekst przed nagraniem.
 - Na osi czasu użyj **Ctrl i kółka myszy**, by powiększyć fragment przy wskaźniku. Przytrzymaj **Alt** podczas przeciągania, by na chwilę wyłączyć przyciąganie.
+
+## Zdjęcia i wycinanie tła
+
+Naciśnij Ctrl+K i wpisz „usuń tło”. Wybierz plik lub przeciągnij zdjęcie do okna. Siatka pokazuje przezroczystość. Sprawdź „Przed i po”, w razie potrzeby wybierz „Przywróć” lub „Wymaż” i przeciągnij po zdjęciu. „Zapisz kopię” zapisuje wynik w pełnym rozmiarze. PNG zachowuje przezroczystość, JPEG zastępuje ją kolorem. W „Więcej opcji” znajdziesz format, rozmiar i zapis projektu do dalszej edycji.
+
+Przy jednolitym tle program sprawdza brzegi, przy złożonym korzysta z lokalnego modelu. Jeśli obiekt zlewa się ze ścianą, spróbuj „Wytnij dokładniej”. Drobne włosy, szkło, szprychy oraz cienie mogą wymagać pędzla. Oryginał pozostaje na dysku.
+
+Wpisz „popraw zdjęcia”, „odszum zdjęcie”, „wywołaj RAW do JPG”, „negatyw na pozytyw” lub „połącz zdjęcia w panoramę”. Obsługa NEF, CR2 i RAF zależy od modelu aparatu. Do panoramy wybierz od 2 do 10 ujęć, które zachodzą na siebie na ok. 1/3 szerokości. Każde zostanie dopasowane do maks. 2200 px przed połączeniem. Dla serii zdjęć sprawdź pierwszy podgląd, a potem wybierz „Zapisz wszystkie kopie”.

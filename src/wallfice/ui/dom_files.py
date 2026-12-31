@@ -73,6 +73,10 @@ class Files(QWidget):
         dim.addWidget(self.fit)
         self.tol=num(2,120,36);self.tol.setPrefix("Tolerancja tła   ");dim.addWidget(self.tol)
         self.pbox.addWidget(self.dims)
+        self.extra=btn('Więcej opcji',lambda:None)
+        self.extra.setCheckable(True)
+        self.extra.toggled.connect(self.options)
+        r.addWidget(self.extra)
         r.addWidget(self.photo)
         self.media,m=card('parameters',0)
         self.start=num(0,86400,0,' s',2);self.end=num(0,86400,0,' s',2);self.end.setSpecialValueText("Do końca")
@@ -105,6 +109,12 @@ class Files(QWidget):
 
     @property
     def key(self):return list(ACTIONS)[self.action.currentIndex()]
+
+    def options(self,on=False):
+        k=list(ACTIONS)[self.action.currentIndex()]
+        self.photo.setVisible(on and k in PHOTO|{'pdf'})
+        self.media.setVisible(on and k in ('mp4','mp3'))
+        self.extra.setText('Mniej opcji' if on else 'Więcej opcji')
 
     def changed_action(self):
         requested=self.key
@@ -198,11 +208,13 @@ class Files(QWidget):
             else:self.rows=[q.Page(p) for p in self.paths]
             self.original=self.rows[:]
         self.raster.setChecked(False)
-        self.limit.setValue(2000 if k=='pdf' else 500 if k=='jpg' else 0)
+        self.limit.setValue(0)
         self.photo.setVisible(k in PHOTO|{'pdf'})
         self.dims.setVisible(k in PHOTO);self.tol.setVisible(k=='cut')
         self.raster.setVisible(k=='pdf' and any(r.ext=='.pdf' for r in self.rows))
         self.sorted.setVisible(k=='unzip');self.media.setVisible(k in ('mp4','mp3'));self.video.setVisible(k=='mp4')
+        self.extra.setVisible(k in PHOTO|{'pdf','mp4','mp3'})
+        self.options(self.extra.isChecked())
         self.note.setText({'pdf':'Obróć lub usuń strony przed zapisem. Konwersja do obrazu wyłącza wyszukiwanie tekstu. Sprawdź czytelność kopii.',
            'doc':'PDF, DOCX i zdjęcia. Układ dokumentu DOCX może się różnić. Wersja końcowa bez skreśleń.',
            'merge':'Nowy DOCX z tekstem kolejnych plików. Bez układu źródłowego.',

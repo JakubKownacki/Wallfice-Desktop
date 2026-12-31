@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt,QTimer,QPoint
 from PySide6.QtGui import QPainter,QColor,QPen,QPixmap,QShortcut,QKeySequence
 from .dom_widgets import row,label,btn,edit,combo,num,guarded,notice,confirm,save,card,STYLE,pixmap
 from .rescue import Task
-from wallfice.office import quick,retouch as rt
+from wallfice.office import quick,retouch as rt,photo_plan
 from wallfice.office.rescue import fingerprint
 
 class Surface(QLabel):
@@ -53,11 +53,17 @@ class Surface(QLabel):
         self.update()
 
 class Retouch(QWidget):
-    def __init__(self,parent):
+    def __init__(self,parent,task='',command=''):
+        self.task=task
+        self.initial,self.format_hint=photo_plan.plan(task,command) if task else ([], 'PNG')
+        self.ready_paths=set()
+        self.preview_cache={}
         super().__init__(parent,Qt.Window);self.setObjectName('dom');self.setWindowTitle('Wallfice   /   Zdjęcia')
         fit(self,1170,790);bind_theme(self,STYLE);self.setAcceptDrops(True)
         self.states={};self.path=None;self.job=None;self.redo=[];self.display=None
-        body=QVBoxLayout(self);body.setContentsMargins(18,16,18,16)
+        body=QVBoxLayout(self);body.setContentsMargins(10,9,10,9)
+        name=photo_plan.LABELS.get(task,'Zdjęcia')
+        self.setWindowTitle('Wallfice   /   '+name)
         from .edit_actions import project_buttons,setup_project
         setup_project(self)
         self.redo_by_path={}
@@ -65,15 +71,22 @@ class Retouch(QWidget):
         self.saved_ops={}
         buttons=project_buttons(self,self.store,lambda:self.store(True),self.undo,self.again)
         from .easy_start import BarTitle
-        body.addLayout(row((BarTitle('Zdjęcia'),1),btn('Dodaj…',self.choose,'FolderOpen'),
-                           *buttons,btn('Wczytaj projekt',self.load),
-                           btn('Zapisz kopię',self.export,'Image','go')))
+        self.primary=btn('Zapisz kopię',self.export,'Image','go')
+        self.primary.setEnabled(False)
+        self.load_project=btn('Wczytaj projekt',self.load)
+        self.load_project.setVisible(not task)
+        body.addLayout(row((BarTitle(name),1),btn('Dodaj…',self.choose,'FolderOpen'),
+                           *buttons[2:],self.primary))
         main=QHBoxLayout();body.addLayout(main,1)
         self.files=QListWidget();self.files.setMinimumWidth(84);self.files.setMaximumWidth(151);self.files.setAccessibleName('Zdjęcia i stan eksportu');main.addWidget(self.files)
+        self.files.hide()
         self.files.currentRowChanged.connect(lambda i:guarded(self,lambda:self.select(i))())
         stage=QVBoxLayout();main.addLayout(stage,1)
         self.screen=Surface(self);self.area=QScrollArea();self.area.setWidget(self.screen);self.area.setAlignment(Qt.AlignCenter)
         self.area.setStyleSheet('QScrollArea{background:#dce4e9;border:1px solid #d2dbe3;border-radius:12px}')
+        self.screen.setText('Przeciągnij zdjęcie tutaj\nlub kliknij „Dodaj…”')
+        self.screen.setAlignment(Qt.AlignCenter)
+        self.screen.setMinimumSize(205,96)
         self.zoom=combo(['Dopasuj','50%','100%','150%','200%','300%'])
         self.background=combo(['Siatka','Biel','Czerń','Jasny błękit'])
         self.compare=btn('Oryginał',lambda:None);self.compare.setCheckable(True)
@@ -89,8 +102,43 @@ class Retouch(QWidget):
         self.help=label('Dodaj zdjęcia lub przeciągnij je tutaj. Każdy plik ma własną historię zmian.','mini',True);stage.addLayout(row((self.help,1),self.pair))
         opt=QScrollArea();opt.setWidgetResizable(True);opt.setFrameShape(QFrame.NoFrame);opt.setMinimumWidth(225);opt.setMaximumWidth(273);main.addWidget(opt)
         panel,v=card(margin=12);opt.setWidget(panel)
+        self.tools_panel=opt
+        if task:opt.hide()
+        self.summary=label('Wybierz zdjęcie','title',True)
+        v.addWidget(self.summary)
+        self.summary.setVisible(bool(task))
+        self.simple_cut=btn('Usuń tło',lambda:self.apply(('cut',['auto',32,None])),'Scissors')
+        self.simple_auto=btn('Popraw zdjęcie',lambda:self.apply(('auto_photo',None)))
+        if not task:
+            v.addWidget(self.simple_auto);v.addWidget(self.simple_cut)
+        if task=='photo_cut' or any(op[0]=='cut' for op in self.initial):
+            v.addWidget(label('Popraw krawędzie','mini'))
+            v.addLayout(row(btn('Przywróć',lambda:self.tool.setCurrentIndex(2)),btn('Wymaż',lambda:self.tool.setCurrentIndex(1))))
+            v.addWidget(btn('Wytnij dokładniej',lambda:self.apply(('cut',['detail',32,None]))))
+        if task!='photo_pan' and task:
+            v.addWidget(btn('Zmień tło',lambda:self.back.setCurrentIndex((self.back.currentIndex()+1)%4)))
+        self.batch_btn=btn('Zapisz wszystkie kopie',self.batch)
+        self.batch_btn.hide();v.addWidget(self.batch_btn)
+        self.more=btn('Więcej opcji',lambda:None)
+        self.more.setCheckable(True)
+        v.addWidget(self.more)
+        self.advanced=QWidget()
+        v.addWidget(self.advanced);v.addStretch()
+        self.more.toggled.connect(self.advanced.setVisible)
+        self.more.toggled.connect(lambda on:self.more.setText('Mniej opcji' if on else 'Więcej opcji'))
+        self.advanced.hide()
+        v=QVBoxLayout(self.advanced);v.setContentsMargins(0,2,0,0)
+        buttons[0].setText('Zapisz projekt')
+        self.load_project.show()
+        v.addLayout(row(*buttons[:2]))
+        v.addWidget(self.load_project)
         v.addWidget(label('Napraw zdjęcie','title'))
         v.addWidget(btn('Usuń obiekt pędzlem',lambda:self.tool.setCurrentIndex(6)))
+        if task:v.addWidget(self.simple_auto)
+        v.addWidget(btn('Popraw i eksportuj całą listę',lambda:self.batch(auto=True)))
+        v.addWidget(btn('Zmniejsz szum',lambda:self.apply(('denoise',None))))
+        v.addWidget(btn('Negatyw → pozytyw',lambda:self.apply(('negative',None))))
+        v.addWidget(btn('Połącz zdjęcia w panoramę…',self.stitch))
         v.addWidget(btn('Odnów stare zdjęcie',lambda:self.apply(('restore',None))))
         self.tint=combo(['Ciepłe kolory','Chłodne kolory','Sepia'])
         self.tint.setToolTip('Barwienie według jasności zdjęcia. Oryginalnych kolorów nie da się ustalić.')
@@ -106,7 +154,7 @@ class Retouch(QWidget):
         self.sizepx=num(1,35,5,'%');v.addLayout(row('Średnica',None,self.sizepx))
         v.addLayout(row(btn('Obróć',lambda:self.apply(('turn',1))),btn('Odbij',lambda:self.apply(('flip',1)))))
         v.addWidget(label('Światło i kolor','title'))
-        self.action=combo(['Jasność','Kontrast','Ostrość','Nasycenie','Ciepło','Miękkość maski'])
+        self.action=combo(['Jasność','Kontrast','Ostrość','Nasycenie','Ciepło','Miękkość maski','Cienie','Jasne partie'])
         v.addWidget(self.action);self.value=QSlider(Qt.Horizontal);self.value.setRange(-70,100);self.value.setValue(15)
         self.value.setAccessibleName('Siła korekty');self.amount=label('+15');self.value.valueChanged.connect(lambda n:self.amount.setText(f'{n:+d}'))
         v.addLayout(row((self.value,1),self.amount));v.addWidget(btn('Zastosuj korektę',self.enhance))
@@ -115,7 +163,17 @@ class Retouch(QWidget):
         v.addWidget(label('Gotowe zdjęcie','title'));self.fmt=combo(['PNG','JPEG','WEBP','PDF','SVG'])
         self.back=combo(['Bez tła','Białe','Czarne','Błękit'])
         self.preset=combo(['Rozmiar po edycji','Ogłoszenie • 1600 × 1600','Pion • 1200 × 1500','Ekran • 1920 × 1080','CV • 700 × 900','Relacja • 1080 × 1920','Miniatura • 1280 × 720','Post • 1080 × 1080'])
+        self.fmt.setCurrentText(self.format_hint)
+        self.back.currentIndexChanged.connect(self.background.setCurrentIndex)
+        self.background.currentIndexChanged.connect(self.back.setCurrentIndex)
+        self.background.setToolTip('Wybierz tło zapisywanej kopii. Siatka oznacza przezroczystość.')
         v.addLayout(row(self.fmt,self.back));v.addWidget(self.preset)
+        self.quality=num(35,100,95,'%')
+        self.quality.setAccessibleName('Jakość JPEG i WebP')
+        self.quality.setPrefix('Jakość ')
+        self.fmt.currentTextChanged.connect(lambda t:self.quality.setVisible(t in ('JPEG','WEBP')))
+        self.quality.setVisible(self.fmt.currentText() in ('JPEG','WEBP'));v.addWidget(self.quality)
+        if task:v.addWidget(btn('Wczytaj projekt',self.load))
         v.addWidget(label('JPEG i PDF użyją bieli zamiast przezroczystości. SVG zachowa edytowalny podpis i zdjęcie jako bitmapę w rozmiarze po edycji.','mini',True))
         v.addWidget(btn('Projekt ze zdjęciem…',self.portable))
         v.addWidget(btn('Seria w kilku rozmiarach…',self.web_sizes))
@@ -131,10 +189,13 @@ class Retouch(QWidget):
         self.screen.corners=[];self.screen.update()
         self.help.setText(['Przeciągnij od jednego rogu kadru do przeciwległego.','Zamaluj tło do usunięcia.','Odzyskaj fragment oryginału.','Przeciągnij po krawędzi.','Kliknij kolor do usunięcia, również w otworach.','Kliknij kolejno lewy górny, prawy górny, prawy dolny i lewy dolny narożnik.','Zamaluj cały obiekt i puść mysz. Wypełnię zaznaczenie z otoczenia.'][i])
     def choose(self):
-        self.add(QFileDialog.getOpenFileNames(self,'Dodaj zdjęcia','','Zdjęcia (*.png *.jpg *.jpeg *.webp *.bmp *.heic *.heif *.avif *.tiff)')[0])
+        if self.task=='photo_pan':return self.stitch()
+        self.add(QFileDialog.getOpenFileNames(self,'Dodaj zdjęcia','','Zdjęcia (*.png *.jpg *.jpeg *.webp *.bmp *.heic *.heif *.avif *.tiff *.tif *.nef *.cr2 *.raf)')[0])
     def dragEnterEvent(self,e):
         if e.mimeData().hasUrls():e.acceptProposedAction()
-    def dropEvent(self,e):guarded(self,lambda:self.add([u.toLocalFile() for u in e.mimeData().urls() if u.isLocalFile()]))()
+    def dropEvent(self,e):
+        paths=[u.toLocalFile() for u in e.mimeData().urls() if u.isLocalFile()]
+        guarded(self,lambda:self.stitch(paths) if self.task=='photo_pan' else self.add(paths))()
     def portrait(self):
         if not self.path:raise ValueError('Wybierz zdjęcie.')
         win=self.parentWidget().dom.start.run('portrait')
@@ -146,7 +207,11 @@ class Retouch(QWidget):
             if p not in self.states:
                 self.states[p]=[[],None];self.files.addItem(p.name);self.files.item(self.files.count()-1).setToolTip(str(p))
             if first is None:first=list(self.states).index(p)
-        if first is not None:self.files.setCurrentRow(first)
+        self.files.setVisible(len(self.states)>1)
+        self.batch_btn.setVisible(len(self.states)>1)
+        if first is not None:
+            if self.files.currentRow()==first and not self.path:self.select(first)
+            else:self.files.setCurrentRow(first)
         elif paths:raise ValueError('Wybierz zdjęcia.')
     def select(self,i):
         if i<0:return
@@ -154,12 +219,44 @@ class Retouch(QWidget):
         p=list(self.states)[i];ops,stamp=self.states[p]
         self.redo=self.redo_by_path.setdefault(p,[])
         if stamp and fingerprint(p)!=stamp:raise ValueError('Zdjęcie źródłowe zmieniło się.')
-        im=quick.pic(p);self.dim=im.size;im.thumbnail((1500,1500))
-        self.states[p][1]=fingerprint(p);self.source=im;self.ops=ops
-        self.display=rt.render(im,ops);self.path=p;self.draw();self.guide(self.tool.currentIndex())
+        from .caption_studio import work
+        self.primary.setEnabled(False);self.preview_cache={}
+        def preview(cancel,notify):
+            notify('Otwieram '+p.name)
+            im=quick.pic(p)
+            dim=im.size
+            im.thumbnail((1400,1400))
+            return dim,im
+        slow=p.suffix.lower() in quick.RAW or p.stat().st_size>4_000_000
+        result=work(self,'Otwieram zdjęcie',preview) if slow else preview(None,lambda _:None)
+        if result is None:return
+        self.dim,self.source=result
+        self.states[p][1]=fingerprint(p);self.ops=ops
+        self.path=p;self.display=self.source;self.tools_panel.show()
+        self.summary.setText(f'{self.dim[0]} × {self.dim[1]} px')
+        self.primary.setEnabled(True);self.draw();self.guide(self.tool.currentIndex())
+        if self.initial and not ops and p not in self.ready_paths:
+            self.primary.setEnabled(False)
+            try:self.change(deepcopy(self.initial))
+            finally:self.primary.setEnabled(True)
+            self.ready_paths.add(p)
+        elif ops:self.change(ops)
+        if any(o[0]=='cut' for o in self.ops):
+            self.tool.setCurrentIndex(2)
+            self.help.setText('Siatka oznacza przezroczystość. Przywróć lub wymaż fragment pędzlem.')
+        self.note.setText('Sprawdź podgląd i zapisz kopię. Oryginał pozostanie bez zmian.')
     def change(self,ops):
         if not self.path:raise ValueError('Najpierw wybierz zdjęcie.')
-        im=rt.render(self.source,ops);self.display=im;self.ops[:]=ops
+        def render(cancel,progress):
+            progress('Przygotowuję podgląd…')
+            return rt.render(self.source,ops,self.preview_cache)
+        slow=any(k in ('cut','auto_photo','restore','upscale','denoise') for k,_ in ops)
+        if slow and (not ops or ops[-1][0]!='stroke' or not self.preview_cache):
+            from .caption_studio import work
+            im=work(self,'Poprawiam zdjęcie',render)
+            if im is None:raise InterruptedError('Zatrzymano. Poprzedni wygląd zdjęcia jest zachowany.')
+        else:im=render(None,lambda _:None)
+        self.display=im;self.ops[:]=ops
         self.compare.setChecked(False);self.draw()
     def caption(self):
         if not self.path:raise ValueError('Wybierz zdjęcie.')
@@ -173,7 +270,7 @@ class Retouch(QWidget):
         self.apply(('shadow',not next((v for k,v in reversed(self.ops) if k=='shadow'),False)))
     def enhance(self):
         k=self.action.currentIndex();n=self.value.value()
-        self.apply((['brightness','contrast','sharp','color','balance','feather'][k],n if k==4 else abs(n)/12 if k==5 else 1+n/100))
+        self.apply((['brightness','contrast','sharp','color','balance','feather','shadows','lights'][k],n if k in (4,6,7) else abs(n)/12 if k==5 else 1+n/100))
     def apply(self,op):
         if not self.path:raise ValueError('Wybierz zdjęcie.')
         if self.compare.isChecked():raise ValueError('Wyłącz podgląd oryginału przed zmianą.')
@@ -270,19 +367,57 @@ class Retouch(QWidget):
         settings=variants(self)
         if settings:self.batch(variants=settings)
 
-    def batch(self,market=False,variants=None):
+    def stitch(self,paths=None):
+        from wallfice.office.photo_lab import panorama
+        if self.job:raise ValueError('Trwa eksport.')
+        if not paths:paths,_=QFileDialog.getOpenFileNames(self,'Wybierz 2–10 oryginałów • do 2200 px na ujęcie','',
+            'Zdjęcia ('+' '.join('*'+s for s in sorted(quick.PHOTOS))+')')
+        if not paths:return
+        if not 2<=len(paths)<=10:raise ValueError('Wybierz od 2 do 10 zdjęć.')
+        folder=QFileDialog.getExistingDirectory(self,'Gdzie zapisać panoramę PNG?')
+        if not folder:return
+        dest=quick.free_path(Path(folder),'Panorama','.png')
+        def job(stop,msg):
+            from io import BytesIO
+            result=panorama(list(map(Path,paths)),stop,msg)
+            data=BytesIO()
+            result.save(data,'PNG')
+            if stop():raise InterruptedError
+            quick.write_new(dest,data.getvalue())
+        worker=self.job=Task(self,job)
+        self.stop.show()
+        worker.message.connect(self.note.setText)
+        def done():
+            self.job=None
+            self.stop.hide()
+            worker.deleteLater()
+            if worker.error:
+                self.note.setText(worker.error)
+                return
+            if not dest.exists():
+                self.note.setText('Przerwano łączenie zdjęć.')
+                return
+            guarded(self,lambda:self.add([dest]))()
+            self.note.setText('Zapisano panoramę • '+str(dest))
+        worker.finished.connect(done)
+        worker.start()
+
+    def batch(self,market=False,variants=None,auto=False):
         if not self.states:raise ValueError('Dodaj zdjęcia.')
         folder=QFileDialog.getExistingDirectory(self,'Folder nowych kopii')
         if not folder:return
         work=[]
         for p,(ops,stamp) in self.states.items():
-            items=deepcopy(ops)
+            items=deepcopy(self.initial if not ops and p not in self.ready_paths else ops)
+            if auto and not any(op[0]=='auto_photo' for op in items):
+                items.append(('auto_photo',None))
             if market and not any(op[0]=='cut' for op in items):items.append(('cut',['auto',self.tolerance.value(),None]))
             work.append((p,Path(folder),items,stamp or fingerprint(p)))
         if market and not confirm(self,'Wyciąć tło automatycznie tam, gdzie nie ma już maski, i utworzyć białe kopie 1600 × 1600? Sprawdź każdy wynik przed publikacją.'):return
         self.execute(work,variants or (('JPEG','white',1) if market else self.settings()))
     def execute(self,work,settings):
         if self.job:raise ValueError('Trwa eksport.')
+        quality=self.quality.value()
         def job(stop,msg):
             results=[]
             for number,(p,dst,ops,stamp) in enumerate(work,1):
@@ -307,7 +442,13 @@ class Retouch(QWidget):
                             quick.write_new(file,data)
                             results.append((p,file,''))
                         continue
-                    data=rt.output(im,*settings)
+                    data=rt.output(im,*settings,quality=quality)
+                    if settings[0] in ('JPEG','PNG','WEBP'):
+                        from PIL import Image
+                        from io import BytesIO
+                        with Image.open(BytesIO(data)) as check:
+                            if check.format!=settings[0] or not min(check.size):raise ValueError('Nieprawidłowy wynik.')
+                            check.verify()
                     if stop():break
                     ext={'JPEG':'.jpg','PNG':'.png','WEBP':'.webp','SVG':'.svg','PDF':'.pdf'}[settings[0]]
                     if dst.is_dir():dst=quick.free_path(dst,p.stem+'-kopia',ext)
@@ -325,7 +466,7 @@ class Retouch(QWidget):
                 item.setText(('⚠ ' if error else '✓ ')+p.name)
                 if dst:ok+=1
                 else:bad.append(p.name+' · '+error)
-            self.note.setText(worker.error or f'Zapisane kopie · {ok}   ·   '+('  /  '.join(bad[:2]) or str(work[0][1])))
+            self.note.setText(worker.error or ('Zatrzymano. ' if worker.stop.is_set() else '')+f'Zapisane kopie · {ok}   ·   '+('  /  '.join(bad[:2]) or str(work[0][1])))
             from .saved_notice import show
             files=[f for _,f,err in getattr(worker,'result',[]) if f and not err]
             if files:show(self,files[0],paths=files,start=start,project=pid)
@@ -336,3 +477,22 @@ class Retouch(QWidget):
             self.job.stop.set();event.ignore()
         elif any(v[0]!=self.saved_ops.get(p,[]) for p,v in self.states.items()) and not confirm(self,'Zamknąć edytor? Zapisane kopie pozostaną na dysku. Niezapisana historia zmian zniknie.'):event.ignore()
 
+
+def open_photo(start,key,command,paths):
+    paths=list(map(Path,paths))
+    if len(paths)==1 and paths[0].is_dir():
+        paths=sorted(p for p in paths[0].iterdir() if p.is_file() and not p.is_symlink() and p.suffix.lower() in quick.PHOTOS)
+        if not paths:raise ValueError('W folderze nie ma obsługiwanych zdjęć.')
+    if any(p.suffix.lower() not in quick.PHOTOS or not p.is_file() for p in paths):
+        raise ValueError('Dodaj pliki ze zdjęciami, bez dokumentów lub filmów.')
+    # Never replace unsaved edits if the user repeats the command.
+    existing=start.windows.get(key)
+    if existing is not None and (paths or existing.states):
+        key_id=key+'_'+str(id(existing))+'_'+str(id(paths))
+    else:key_id=key
+    window=start.open_window(key_id,lambda:Retouch(start.h.w,key,command))
+    if key=='photo_pan':window.stitch(paths)
+    elif paths:window.add(paths)
+    else:window.choose()
+    if window.path and start.paths:start.assign([])
+    return window

@@ -5,7 +5,9 @@ from dataclasses import dataclass
 from io import BytesIO
 from PIL import Image, ImageOps, ImageChops, ImageFilter, ImageDraw
 
-PHOTOS={'.jpg','.jpeg','.png','.webp','.bmp','.tif','.tiff','.heic','.heif','.avif'}
+from .photo_lab import RAW, develop
+
+PHOTOS=RAW | {'.jpg','.jpeg','.png','.webp','.bmp','.tif','.tiff','.heic','.heif','.avif'}
 MEDIA={'.mp4','.mov','.avi','.mkv','.webm','.wmv','.mp3','.wav','.m4a','.ogg','.flac','.aac'}
 DOCUMENTS={'.docx','.xlsx','.xlsm','.pptx','.pdf'}
 FORBIDDEN=re.compile(r'[\x00-\x1f<>:"/\\|?*\u202a-\u202e\u2066-\u2069]')
@@ -68,6 +70,8 @@ def requirements(text):
     return next(iter(kinds),''),kb,dim
 
 def pic(path):
+    if Path(path).suffix.lower() in RAW:
+        return develop(path)
     if Path(path).suffix.lower() in ('.heic','.heif'):
         import pillow_heif
         pillow_heif.register_heif_opener(thumbnails=False)
@@ -92,11 +96,8 @@ def encode(im,fmt='PNG',**opts):
     return b.getvalue()
 
 def clear_bg(im,tolerance=36):
-    from .retouch import cut
-    mask=cut(im,tolerance)
-    out=im.convert("RGBA")
-    out.putalpha(ImageChops.darker(out.getchannel('A'),mask.filter(ImageFilter.GaussianBlur(.6))))
-    return out
+    from .retouch import render
+    return render(im,[('cut',['auto',tolerance,None])])
 
 def photo_bytes(im,fmt,limit=0,bounds=(0,0),fit='max',tolerance=36):
     if fmt=='cut':

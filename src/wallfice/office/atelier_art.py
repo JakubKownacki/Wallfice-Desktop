@@ -113,9 +113,9 @@ def write(im,txt,rect,sz,c,bold=True,strict=False):
         y+=px*1.23
 
 def photo(path,d,limit):
-    from .retouch import cut
+    from .quick import clear_bg
     im=picture(path,limit)
-    if d.get('cut'):im.putalpha(ImageChops.multiply(im.getchannel('A'),cut(im,d.get('tolerance',36))))
+    if d.get('cut'):im=clear_bg(im,d.get('tolerance',36))
     if d.get('light'):
         a=im.getchannel('A');im=ImageEnhance.Brightness(ImageOps.autocontrast(im.convert('RGB'),cutoff=.5,mask=a,preserve_tone=True)).enhance(1.055).convert('RGBA');im.putalpha(a)
     return im

@@ -9,6 +9,11 @@ def distance(rgb,back):
     return ImageChops.lighter(a,ImageChops.lighter(b,c))
 
 def cut(im,tolerance=36,mode='auto',seed=None):
+    from .cutout import trim
+    return trim(im,tolerance,mode,seed,_fallback)[0]
+
+
+def _fallback(im,tolerance=36,mode='auto',seed=None):
     if min(im.size)<4:raise ValueError('Zdjęcie jest za małe.')
     # Fit a per-channel bilinear background and compare against a palette learned from the border.
     orig=im.size
@@ -54,9 +59,9 @@ def cut(im,tolerance=36,mode='auto',seed=None):
 def point(pair,w,h):
     return tuple(round(max(0,min(1,float(t)))*(size-1)) for t,size in zip(pair,(w,h)))
 
-def render(src,ops):
+def render(src,ops,cache=None):
     im=src.convert('RGBA');im.info.clear();alpha=im.getchannel('A');mask=Image.new('L',im.size,255)
-    for op,arg in ops:
+    for step,(op,arg) in enumerate(ops):
         w,h=im.size
         if op=='caption':continue
         if op=='shadow':
@@ -77,7 +82,16 @@ def render(src,ops):
         elif op=='flip':
             im=ImageOps.mirror(im);alpha=ImageOps.mirror(alpha);mask=ImageOps.mirror(mask)
         elif op=='cut':
-            mode,t,seed=arg;mask=cut(im,t,mode,seed)
+            from .cutout import trim,unmix
+            mode,t,seed=arg
+            key=repr(ops[:step+1]) if cache is not None else None
+            if cache is not None and key in cache:
+                stored,base=cache[key];mask=stored.copy()
+            else:
+                mask,base=trim(im,t,mode,seed,_fallback)
+                if cache is not None:
+                    cache.clear();cache[key]=(mask.copy(),base)
+            im=unmix(im,mask,base)
         elif op=='stroke':
             action,width,pairs=arg;pts=[point(p,w,h) for p in pairs]
             size=max(1,round(min(w,h)*min(.5,max(.001,width))))
@@ -100,6 +114,9 @@ def render(src,ops):
             if min(width,height)<8 or width*height>min(55_000_000,2*w*h):raise ValueError('Sprawdź położenie narożników.')
             def fix(pic):return pic.transform((width,height),Image.Transform.QUAD,a+d+c+b,Image.Resampling.BICUBIC)
             im=fix(im);alpha=fix(alpha);mask=fix(mask)
+        elif op in ('auto_photo','negative','denoise','shadows','lights'):
+            from .photo_lab import adjust
+            im=adjust(im,op,arg)
         elif op=='balance':
             v=max(-70,min(70,arg))
             red,g,blue,_=im.split()
@@ -128,7 +145,7 @@ def backdrop(im,kind):
     else:bg=Image.new('RGB',im.size,kind)
     bg.paste(im,mask=im.getchannel('A'));return bg
 
-def output(im,kind='PNG',background='transparent',preset=0):
+def output(im,kind='PNG',background='transparent',preset=0,quality=95):
     if preset:
         bounds=[None,(1600,1600),(1200,1500),(1920,1080),(700,900),(1080,1920),(1280,720),(1080,1080)][preset]
         box=im.getchannel('A').getbbox()
@@ -144,7 +161,7 @@ def output(im,kind='PNG',background='transparent',preset=0):
         im.paste((0,0,0,0),mask=im.getchannel('A').point(lambda x:0 if x else 255))
     im.info.clear()
     if kind=='PDF':return quick.encode(quick.white(im),'PDF',resolution=144,quality=95)
-    return quick.encode(im,kind,quality=95)
+    return quick.encode(im,kind,quality=quality)
 def project(path,ops):
     from .rescue import digest
     return json.dumps({'format':'Wallfice photo 1','sha256':digest(path),'steps':ops},ensure_ascii=False).encode('utf-8')
@@ -203,10 +220,13 @@ def portable(path,ops):
     from pathlib import Path
     path=Path(path)
     if path.stat().st_size>64_000_000:raise ValueError('Dla plików ponad 64 MB skopiuj osobno oryginał i projekt.')
-    with Image.open(path) as src:
-        ext=Image.registered_extensions().get(path.suffix.lower())
-        if not ext or src.format!=ext:raise ValueError('Sprawdź rozszerzenie zdjęcia.')
-        src.verify()
+    if path.suffix.lower() in quick.RAW:
+        quick.pic(path)
+    else:
+        with Image.open(path) as src:
+            ext=Image.registered_extensions().get(path.suffix.lower())
+            if not ext or src.format!=ext:raise ValueError('Sprawdź rozszerzenie zdjęcia.')
+            src.verify()
     raw=path.read_bytes()
     if not raw or len(raw)>64_000_000:raise ValueError('Otwórz ponownie zdjęcie.')
     history=project(path,ops)

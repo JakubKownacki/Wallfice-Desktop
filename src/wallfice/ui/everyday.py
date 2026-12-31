@@ -161,6 +161,9 @@ def run(s,k,text=''):
     if k in ('casepack','devices','subs','memories','trace','outbox'):
         from .life import open_tool
         return open_tool(s,k,text,paths)
+    if k=='cut':
+        from .retouch import open_photo
+        return open_photo(s,'photo_cut',text,paths)
     if k=='retouch':
         from .retouch import Retouch
         win=s.open_window(k,lambda:Retouch(s.h.w))
@@ -275,7 +278,7 @@ def run(s,k,text=''):
     if k=='phone':
         from .relay import phone
         return phone(h)
-    if k in ('mp3','mp4','zip','unzip','jpg','png','webp','cut','pdf','doc','merge','ocr'):
+    if k in ('mp3','mp4','zip','unzip','jpg','png','webp','pdf','doc','merge','ocr'):
         return setfiles(s,paths_for(s),k,text)
     if k=='mask':
         files=paths_for(s,False)

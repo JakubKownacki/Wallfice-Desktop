@@ -6,7 +6,7 @@ import sys
 import zipfile
 
 ARCHIVE = '404e5b0eaef60b7de4b5900346a7f1f6c4b8919cd8268ca71532696c931af015'
-EXPECTED = '58de929097f6489e015ab3cdcbddbad936b2ad6115c6652d674b35e51e1b2e4c'
+EXPECTED = 'ba5bf95a8468fdcc9e9418980faba04fd5f84205e0cf3b9a58e0f9c13a8b15f1'
 
 
 def digest(path):
@@ -53,6 +53,57 @@ def bundle_voice(target, cache=None):
             raise ValueError(f"Incorrect voice asset: {rel}")
 
 
+def bundle_photo(target, cache=None):
+    """Pin RAW decoding, OpenCV and the small offline foreground model."""
+    import json
+    import subprocess
+    import tempfile
+    locked = json.loads(Path("tools/pypi.json").read_text())
+    manifest_path = target / "components.json"
+    components = json.loads(manifest_path.read_text(encoding="utf-8"))
+    def acquire(name, info, folder):
+        if cache is None:
+            file = folder / name
+            subprocess.run(["curl", "--fail", "--location", "--proto", "=https",
+                            "--proto-redir", "=https", "--retry", "3", "--max-time", "300",
+                            "--output", str(file), info["url"]], check=True)
+        else:
+            file = cache / name
+        if file.stat().st_size != info["size"] or digest(file) != info["sha256"]:
+            raise ValueError(f"Incorrect photo component: {name}")
+        return file
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        for name, info in locked.items():
+            if info['project'] not in ('rawpy', 'opencv-python-headless'):
+                continue
+            archive = acquire(name, info, folder)
+            files = []
+            with zipfile.ZipFile(archive) as z:
+                for m in sorted(z.infolist(), key=lambda entry:entry.filename):
+                    if m.is_dir():continue
+                    rel = Path(m.filename)
+                    if rel.is_absolute() or '..' in rel.parts or '\x5c' in m.filename:
+                        raise ValueError('Unsafe wheel path')
+                    # The video engine is PyAV. Exclude OpenCV's optional video plugin.
+                    if rel.name.startswith('opencv_videoio_ffmpeg') and rel.suffix=='.dll':continue
+                    dest = target / "runtime/Lib/site-packages" / rel
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    with z.open(m) as src, dest.open("xb") as out:
+                        shutil.copyfileobj(src, out)
+                    files.append([dest.relative_to(target).as_posix(),m.filename,m.file_size,digest(dest)])
+            components[name] = dict(info, files=files)
+        for name,url,size,sha in [
+            ('u2netp.onnx','https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx',
+             4574861,'309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8'),
+            ('U2NET-License.txt','https://raw.githubusercontent.com/xuebinqin/U-2-Net/master/LICENSE',
+             11357,'c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4')]:
+            source = acquire(name, dict(url=url,size=size,sha256=sha),folder)
+            (target / 'photo').mkdir(exist_ok=True)
+            shutil.copyfile(source, target/'photo'/name)
+    manifest_path.write_text(json.dumps(components,indent=1,sort_keys=True),encoding='utf8')
+
+
 def main():
     archive, launcher, target = map(Path, sys.argv[1:])
     if digest(archive) != ARCHIVE or target.exists():
@@ -87,6 +138,7 @@ def main():
         raise ValueError('Incorrect speech runtime')
     shutil.copyfile(voice,target/'speech'/voice.name)
     bundle_voice(target)
+    bundle_photo(target)
     result=check(target)
     print('Payload without separately compiled launcher',result,flush=True)
     if result!=EXPECTED:

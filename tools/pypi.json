@@ -62,6 +62,13 @@
     "url": "https://files.pythonhosted.org/packages/0c/88/e2eaa6cffb115b85ed7c7c87775cb8bcf0816816bc98ca8dbfa2ee33fe6e/numpy-2.3.5-cp313-cp313-win_amd64.whl",
     "version": "2.3.5"
   },
+  "opencv_python_headless-4.13.0.92-cp37-abi3-win_amd64.whl": {
+    "project": "opencv-python-headless",
+    "sha256": "77a82fe35ddcec0f62c15f2ba8a12ecc2ed4207c17b0902c7a3151ae29f37fb6",
+    "size": 40070414,
+    "url": "https://files.pythonhosted.org/packages/4a/90/b338326131ccb2aaa3c2c85d00f41822c0050139a4bfe723cfd95455bd2d/opencv_python_headless-4.13.0.92-cp37-abi3-win_amd64.whl",
+    "version": "4.13.0.92"
+  },
   "openpyxl-3.1.5-py2.py3-none-any.whl": {
     "project": "openpyxl",
     "sha256": "5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2",
@@ -152,6 +159,13 @@
     "size": 154298,
     "url": "https://files.pythonhosted.org/packages/bd/09/e785d2a9d64de2449cc3aecaa03f1c34670d7a688dc00da7246a858b7e8f/pyyaml-6.0.4-cp313-cp313-win_amd64.whl",
     "version": "6.0.4"
+  },
+  "rawpy-0.25.1-cp313-cp313-win_amd64.whl": {
+    "project": "rawpy",
+    "sha256": "71a24f688f80df829baa0b639d2ebf04a2e6934cbf62a95651b6541cfa21610f",
+    "size": 864062,
+    "url": "https://files.pythonhosted.org/packages/e4/f0/6c770f8161decd878c7bf8be01359d856f20f88731686d2fa9ba0ff5d07c/rawpy-0.25.1-cp313-cp313-win_amd64.whl",
+    "version": "0.25.1"
   },
   "sentencepiece-0.2.3-cp313-cp313-win_amd64.whl": {
     "project": "sentencepiece",

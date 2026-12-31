@@ -13,11 +13,16 @@ from .dom_widgets import STYLE
 LABELS={'signature':'Podpis graficzny','translate_file':'Przetłumacz dokument','sheets':'Drukuj na A4',
         'mend':'Usuń obiekt ze zdjęcia','restore':'Odnów stare zdjęcie','tint':'Koloryzuj zdjęcie',
         'upscale':'Powiększ zdjęcie 2×','soundfix':'Wyczyść głos','film_edit':'Napisy, lektor i grafiki','clips':'Montaż klipów'}
+from ..office import photo_plan
+LABELS.update(photo_plan.LABELS)
+
 def detect(command):
     from ..office.intent import clean
     q=clean(command).strip()
     if q.startswith('ai:') or re.search('usuniete|odzysk|z pendrive|trzy krotkie|zgubilem|zniknely|skasowalem',q):return
     if not q or re.search(r'\b(nie|anuluj|zatrzymaj)\b',q):return
+    photo=photo_plan.detect(q)
+    if photo and (photo!='photo_cut' or re.search('png|jpe?g|webp|popraw|odszum',q)):return photo
     if re.search('podpisz|podpis (graficz|odrecz)|wstaw podpis|dodaj podpis|^podpis$',q) and not re.search('kwalifik|certyfikat|pfx|elektroniczn|mail|poczt|podpisy|podpis pod',q):return 'signature'
     if re.search('tlumacz',q) and re.search('dokument|word|pdf|prezentac|arkusz|excel|docx|xlsx|pptx|caly plik',q):return 'translate_file'
     if re.search('druk|broszur|plakat na .*kart|zdjec.*na (jedn|1 |kart)',q) and not re.search('nadruk|studio druku|naklejk|etykiet|wydrukuj (umow|oferte)',q):return 'sheets'
@@ -220,6 +225,9 @@ def run(start,key,command='',paths=None):
     from .transfer import active
     from ..office import project_links as flow
     w=start.h.w;paths=list(start.paths if paths is None else paths)
+    if key in photo_plan.LABELS:
+        from .retouch import open_photo
+        return open_photo(start,key,command,paths)
     e=active(start)
     allowed={'signature':{'.docx','.pdf'},'translate_file':flow.OFFICE,'sheets':flow.IMAGES|{'.pdf'},
              'film_edit':flow.VIDEO|flow.SOUND,'clips':flow.VIDEO,'soundfix':flow.VIDEO|flow.SOUND}.get(key,flow.IMAGES)
