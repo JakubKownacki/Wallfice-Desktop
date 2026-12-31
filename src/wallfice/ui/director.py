@@ -164,6 +164,8 @@ def run(start,text,keys):
     done=lambda result:guarded(start,lambda:save(result))()
     if not paths and keys & {'photos','merge'}:return notice(start,'Dodaj pliki z menu obok wyszukiwarki.')
     from ..office import source_cards
+    if paths and keys=={'pptx'} and ' z kart ' in ' '+source_cards.clean(text)+' ':
+        return comparison.run_job(h.w,h,'Dobieram slajdy z Twoich kart',lambda c,p:job(None,c,p),done)
     if not paths and keys=={'pptx'} and source_cards.overview(text) and director.count(text)<=len(source_cards.ATLAS):
         return comparison.run_job(h.w,h,'Dobieram slajdy z lokalnej biblioteki',lambda c,p:job(None,c,p),done)
     if ('pptx' in keys and (director.slide_notes.literal(text) or director.excerpts(text))) or keys & {'photos','merge'} or ('xlsx' in keys and 'pptx' not in keys and director.is_estimate(text)):

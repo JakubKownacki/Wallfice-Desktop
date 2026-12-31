@@ -89,7 +89,13 @@ def run(root):
     pic=Retouch(w);pic.show();pic.add([target]);pic.apply(('mend',(.28,[(.5,.5)])))
     assert pic.display.getpixel((310,190))[1]>200
     pic.pair.click();app.processEvents()
-    assert not pic.screen.isEnabled()
+    from PySide6.QtCore import Qt
+    count=len(pic.ops)
+    QTest.mouseClick(pic.screen,Qt.LeftButton)
+    assert pic.screen.isEnabled() and not pic.screen.pts and len(pic.ops)==count
+    center=pic.screen.grab().toImage()
+    red=center.pixelColor(center.width()//4,center.height()//2)
+    assert red.red()>red.green()+60,red.name()
     snap(pic,'retouch')
     pic.pair.click();pic.undo();pic.again()
     assert pic.display.getpixel((310,190))[1]>200 and target.read_bytes()==original

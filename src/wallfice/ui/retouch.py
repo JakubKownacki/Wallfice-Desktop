@@ -17,7 +17,7 @@ class Surface(QLabel):
     def coords(self,e):
         return [min(1,max(0,a/max(1,n-1))) for a,n in zip((e.position().x(),e.position().y()),(self.width(),self.height()))]
     def mousePressEvent(self,e):
-        if not self.owner.path:return
+        if not self.owner.path or self.owner.pair.isChecked():return
         self.pts=[self.coords(e)]
         self.update()
     def mouseMoveEvent(self,e):
@@ -188,7 +188,9 @@ class Retouch(QWidget):
         if hasattr(self,'throttle'):self.throttle.start(110)
     def comparison(self,on):
         if on:self.compare.setChecked(False)
-        self.screen.setEnabled(not on)
+        self.screen.pts.clear()
+        self.screen.corners.clear()
+        self.screen.setCursor(Qt.ArrowCursor if on else Qt.CrossCursor)
         self.draw()
     def draw(self,*_):
         if self.display is None:return

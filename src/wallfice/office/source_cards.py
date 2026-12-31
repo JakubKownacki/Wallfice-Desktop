@@ -66,6 +66,18 @@ def select(model,text,rows,n,stop,msg):
     if stop.is_set():raise InterruptedError()
     order=list(dict.fromkeys(str(pick.get(k)) for k in keys if str(pick.get(k)) in topics))
     # Fill omitted slots evenly across the source rather than repeating an item.
+    if model is None:
+        # Favour named topics when the brief explicitly mentions them.
+        # Short Polish inflections are common in prompts, e.g. Saturn / Saturnie.
+        skip={'prez','slaj','kart','tema','wlas','kosm','wybi','pros','moje','zrob','poka','wied','auto','stwo','przy'}
+        def terms(value):
+            return {w[:4] for w in re.findall(r'[a-z]{4,}',clean(value)) if w[:4] not in skip}
+        words=terms(text)
+        ranked=[]
+        for i,row in enumerate(rows[1:-1],1):
+            score=3*len(words & terms(row[0]))+len(words & terms(' '.join(row[1:3])))
+            if score:ranked.append((-score,i))
+        order=[str(i) for _,i in sorted(ranked)]
     chosen={0,len(rows)-1}|{int(x) for x in order[:n-2]}
     while len(chosen)<n:
         chosen.add(max(range(len(rows)),key=lambda i:min(abs(i-j) for j in chosen)))

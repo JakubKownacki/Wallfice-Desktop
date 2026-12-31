@@ -56,7 +56,7 @@ def session(step, screenshot):
             if step == "pierwszy":
                 assert not w.office.cards
                 QTimer.singleShot(0, lambda: QApplication.activeModalWidget().accept())
-                press("Wypróbuj na przykładowej sprawie")
+                w.office.demo()  # Load the test fixture without a demo button in the product.
                 assert {card.title for card in w.office.cards} == {
                     "Potwierdź cenę dostawy LT-4",
                     "Ustal termin dostawy LT-4",

@@ -6,7 +6,7 @@ import sys
 import zipfile
 
 ARCHIVE = '404e5b0eaef60b7de4b5900346a7f1f6c4b8919cd8268ca71532696c931af015'
-EXPECTED = '7f705e8ec9dd23c3c7eace8837c6d9194fa1d9bc23db84b7507594115b7adc14'
+EXPECTED = 'b50fda5562fc702d4858d58c036da7975ff70996f182b30e8cdea4b59590068e'
 
 
 def digest(path):
@@ -48,6 +48,10 @@ def main():
     for f in ('NOTICE','Pierwsze-kroki.txt','PRIVACY.md','THIRD-PARTY-NOTICES.md','start.py',
               'docs/Instrukcja.md','docs/Funkcje.md','docs/Praca-z-plikami.md','docs/USB.md','docs/Zaleznosci.md','docs/Poczta.md'):
         shutil.copyfile(f,target/f)
+    # Keep the web catalogue online while installing a self-contained help tree.
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'windows'))
+    from offline_help import install
+    install(target)
     shutil.copyfile('scripts/windows/components.py',target/'components.py')
     shutil.copyfile(launcher,target/'Wallfice.exe')
     voice=Path('espeakng_loader-0.2.4-py3-none-win_amd64.whl')
