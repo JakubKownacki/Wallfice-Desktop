@@ -153,18 +153,21 @@ def test_sparse_range(app):
 
 def test_pdf_owned_pixels():
     import pypdfium2 as pdfium
-    from reportlab.pdfgen.canvas import Canvas
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, NameObject
     from wallfice.ui.pdf_tools import qt_image
     raw=BytesIO()
-    canvas=Canvas(raw,pagesize=(111,73))
-    canvas.setFillColorRGB(1,.2,.3)
-    canvas.rect(2,4,50,62,fill=1)
-    canvas.showPage()
-    canvas.save()
+    writer=PdfWriter()
+    page=writer.add_blank_page(width=111,height=73)
+    commands=DecodedStreamObject()
+    commands.set_data(b"q 1 .2 .3 rg 2 4 50 62 re B Q")
+    page[NameObject("/Contents")]=writer._add_object(commands)
+    writer.write(raw)
     with pdfium.PdfDocument(raw.getvalue()) as pdf,closing(pdf[0]) as page:
         for options in ({},{'rev_byteorder':True},{'grayscale':True},{'fill_color':(255,255,255,0)}):
             with closing(page.render(**options)) as bitmap:
                 expected=bitmap.to_pil().convert('RGBA').tobytes()
+                assert len(set(expected))>2
                 image=qt_image(bitmap)
             rgba=image.convertToFormat(QImage.Format_RGBA8888)
             assert bytes(rgba.constBits())==expected

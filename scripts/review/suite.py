@@ -25,8 +25,9 @@ def run(test,out,stage):
                 code=124
         print(test.name,code,round(time.monotonic()-start,1),flush=True)
         if code:
-            for line in (out/(test.stem+'.log')).read_text(errors='replace').splitlines():
-                if line.startswith(('FAILED ','ERROR ')):
+            lines=(out/(test.stem+'.log')).read_text(errors='replace').splitlines()
+            for line in lines:
+                if line.startswith(('FAILED ','ERROR ', 'E   ')):
                     print(line.split(' - ')[0],flush=True)
         return code
 

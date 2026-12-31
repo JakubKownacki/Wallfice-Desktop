@@ -81,7 +81,7 @@ class Retouch(QWidget):
         self.compare.setToolTip('Pokaż oryginał. Kliknij ponownie, żeby wrócić do edycji.')
         self.pair=btn('Przed i po',lambda:None)
         self.pair.setCheckable(True)
-        self.pair.setToolTip('Porównaj oryginał z wynikiem obok siebie.')
+        self.pair.setToolTip('Porównaj zdjęcie przed zmianami i po nich.')
         self.pair.toggled.connect(self.comparison)
         self.compare.toggled.connect(lambda on:self.pair.setChecked(False) if on else None)
         self.zoom.currentIndexChanged.connect(self.draw);self.background.currentIndexChanged.connect(self.draw)
@@ -197,19 +197,25 @@ class Retouch(QWidget):
         im=self.source if self.compare.isChecked() else self.display
         if self.pair.isChecked():
             from PIL import Image,ImageOps
-            bounds=(max(60,(self.area.viewport().width()-24)//2),max(60,self.area.viewport().height()-26))
-            before=ImageOps.contain(self.source.convert('RGBA'),bounds)
-            after=ImageOps.contain(self.display.convert('RGBA'),bounds)
-            im=Image.new('RGBA',(bounds[0]*2+4,bounds[1]),'#c5d2dc')
-            for n,pic in enumerate([before,after]):
-                im.paste(pic,(n*(bounds[0]+4)+(bounds[0]-pic.width)//2,(bounds[1]-pic.height)//2))
+            width=max(124,self.area.viewport().width()-24)
+            height=max(124,self.area.viewport().height()-26)
+            # Stack broad landscape photos when the inspector leaves a narrow viewport.
+            vertical=width/height < self.source.width/self.source.height
+            bounds=(width,(height-4)//2) if vertical else ((width-4)//2,height)
+            photos=[ImageOps.contain(pic.convert('RGBA'),bounds) for pic in (self.source,self.display)]
+            w,h=max(p.width for p in photos),max(p.height for p in photos)
+            im=Image.new('RGBA',(w,2*h+4) if vertical else (2*w+4,h),'#c5d2dc')
+            for n,pic in enumerate(photos):
+                x,y=(0,n*(h+4)) if vertical else (n*(w+4),0)
+                im.paste(pic,(x+(w-pic.width)//2,y+(h-pic.height)//2))
         index=self.zoom.currentIndex()
         factor=[1,.5,1,1.5,2,3][index] if index else min(1,(self.area.viewport().width()-14)/im.width,(self.area.viewport().height()-14)/im.height)
         im=rt.backdrop(im,['checker','white','black','#d9edfb'][self.background.currentIndex()])
         pm=pixmap(im).scaled(max(1,round(im.width*factor)),max(1,round(im.height*factor)),Qt.KeepAspectRatio,Qt.SmoothTransformation)
         self.screen.setPixmap(pm);self.screen.resize(pm.size())
         if self.pair.isChecked():
-            self.note.setText('Po lewej oryginał    •    Po prawej wynik    •    Wyłącz porównanie, aby użyć pędzla.')
+            order='U góry oryginał, na dole wynik.' if vertical else 'Po lewej oryginał, po prawej wynik.'
+            self.note.setText(order+' Wyłącz porównanie, aby użyć pędzla.')
             return
         self.note.setText(f'Oryginał {self.dim[0]} × {self.dim[1]}   ·   podgląd {im.width} × {im.height}   ·   zmian {len(self.ops)}')
     def portable(self):

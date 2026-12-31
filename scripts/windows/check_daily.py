@@ -94,8 +94,12 @@ def run(root):
     QTest.mouseClick(pic.screen,Qt.LeftButton)
     assert pic.screen.isEnabled() and not pic.screen.pts and len(pic.ops)==count
     center=pic.screen.grab().toImage()
-    red=center.pixelColor(center.width()//4,center.height()//2)
-    assert red.red()>red.green()+60,red.name()
+    vertical='U góry' in pic.note.text()
+    def sample(index):
+        x,y=(2,index) if vertical else (index,2)
+        return center.pixelColor(x*center.width()//4,y*center.height()//4)
+    red=sample(1)
+    assert red.red()>red.green()+60 and sample(3).green()>200,red.name()
     snap(pic,'retouch')
     pic.pair.click();pic.undo();pic.again()
     assert pic.display.getpixel((310,190))[1]>200 and target.read_bytes()==original
