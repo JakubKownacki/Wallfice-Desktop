@@ -29,7 +29,9 @@ def main():
     config = PiperConfig.from_dict(json.loads(Path(model + ".json").read_text("utf8")))
     session = ort.InferenceSession(model, opts, providers=["CPUExecutionProvider"])
     engine = PiperVoice(session=session, config=config)
-    style = SynthesisConfig(length_scale=160 / int(speed))
+    # A full-volume int16 conversion before resampling can clip soft consonants.
+    # Preserve the voice model's own intonation and duration variability.
+    style = SynthesisConfig(length_scale=160 / int(speed), volume=.94)
     hz = config.sample_rate
     if hz != 22050:
         raise ValueError("Nieprawidłowa częstotliwość głosu.")
@@ -43,7 +45,7 @@ def main():
                 continue
             if parts:
                 parts.append(np.zeros(round(.18 * hz), dtype=np.int16))
-            parts.append(samples[max(0, active[0] - hz // 40):active[-1] + hz // 15])
+            parts.append(samples[max(0, active[0] - hz // 24):active[-1] + hz // 10])
         tmp = Path("voice.tmp")
         tmp.write_bytes(b"".join(p.astype("<i2", copy=False).tobytes() for p in parts))
         tmp.replace("voice.pcm")

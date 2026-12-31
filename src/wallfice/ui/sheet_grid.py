@@ -13,7 +13,20 @@ class CellBorders(QStyledItemDelegate):
         if isinstance(edit,QLineEdit):
             from .sheet_plus import formula_help
             formula_help(edit,True)
+            owner=index.model().editor
+            def reflect(value):
+                if not owner.pending_bar and owner.current()[0].currentIndex()==index:
+                    owner.formula.setText(value)
+            edit.textEdited.connect(reflect)
         return edit
+
+    def destroyEditor(self,editor,index):
+        # On Escape revert the mirror, on Enter show the formatted saved value.
+        if index.isValid():
+            owner=index.model().editor
+            if not owner.rebuilding and not owner.pending_bar:
+                owner.update_bar()
+        super().destroyEditor(editor,index)
 
     def initStyleOption(self,option,index):
         super().initStyleOption(option,index)

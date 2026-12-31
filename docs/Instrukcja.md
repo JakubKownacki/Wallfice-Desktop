@@ -1,4 +1,4 @@
-# Wallfice 1.3.2 · Pomoc · Windows x64
+# Wallfice 1.3.3 · Pomoc · Windows x64
 
 Instalator nie ma podpisu cyfrowego. Pobieraj go z oficjalnej strony Wallfice i porównaj sumę SHA-256 przed uruchomieniem.
 
@@ -74,7 +74,7 @@ Układ, kolory i ilustracje powstają na komputerze. Studio dopasowuje zdjęcia 
 
 **Jak zmienić lektora**
 
-W polu **Głos** wybierz **Gosia** lub **Darkman** dla polskiego. Po zmianie języka dostępne są też Alba (EN), Davefx (ES) oraz Thorsten (DE). Wybierz **Odsłuchaj**, aby przetestować krótką wypowiedź. Za pierwszym razem potwierdź pobranie około 116 MB dla Windows. Każdy dodatkowy głos zajmuje około 63 MB. Jeśli rezygnujesz z pobierania, możesz wybrać **Klasyczny · eSpeak NG** z pakietu mowy. Ten głos obsługuje też pozostałe języki.
+W polu **Głos** wybierz **Gosia** lub **Darkman** dla polskiego. Po zmianie języka dostępne są też Alba (EN), Davefx (ES) oraz Thorsten (DE). Wybierz **Odsłuchaj**, aby przetestować krótką wypowiedź. Gosia jest dostępna od razu bez internetu. Każdy dodatkowy głos zajmuje około 63 MB. Jeśli rezygnujesz z pobierania, możesz wybrać **Klasyczny · eSpeak NG** z pakietu mowy. Ten głos obsługuje też pozostałe języki.
 
 Tempo zmienisz stylem lektora lub w opcjach eksportu. Ton i wariant dotyczą głosu klasycznego. Gdy wypowiedź się nie mieści, przeciągnij krawędź paska lub skróć zdanie. Po kliknięciu **Odtwórz** Wallfice zachowa gotową ścieżkę do eksportu, dopóki nie zmienisz tekstu, czasów albo parametrów głosu. Jeśli weryfikacja plików zawiedzie, wybierz **Opcje eksportu** i **Sprawdź pakiet głosu**.
 
@@ -130,7 +130,7 @@ Przy zwykłym odinstalowaniu możesz wybrać **Zachowaj dane** lub **Usuń dane*
 
 Dokumenty, archiwa i kopie zapasowe poza folderem danych pozostają na dysku. Usuwanie dotyczy danych aplikacji na tym koncie Windows. Nie jest to bezpieczne nadpisywanie nośnika ani usuwanie danych z usług zewnętrznych.
 
-## Pracownia w Wallfice 1.3.2
+## Pracownia w Wallfice 1.3.3
 
 Wybierz **Dla firmy** przy pasku poleceń lub naciśnij **Ctrl+K** i wpisz nazwę narzędzia. Dotychczasowy generator znajdziesz pod pozycją **Materiały dla firmy**. Pracownia przechowuje szkice w bieżącym projekcie na komputerze. Skrót **Ctrl+S** zapisuje wynik w nowym folderze. Po zakończeniu wybierz **Otwórz folder**.
 
@@ -142,7 +142,7 @@ Wybierz **Dla firmy** przy pasku poleceń lub naciśnij **Ctrl+K** i wpisz nazw�
 - **Studio produktu** przetwarza serię zdjęć. Wybierz powierzchnię, umieść logo na własnym zdjęciu i sprawdź dopasowanie. Wycinanie działa najlepiej na prostym tle.
 - **Studio druku** tworzy arkusze A4 w RGB, w tym etykiety, karty i opaski na opakowania. Możesz dołączyć QR i rozdzielać strony trzema myślnikami. Sprawdź wydruk przy skali 100% oraz wymagania drukarni.
 - **Montaż reklamy** łączy zdjęcia i filmy w krótki MP4. Analiza ruchu i jasności pomaga wybrać ujęcia. Wpisz napisy w osobnych wierszach. Przy włączonym lektorze dopasowanie czasu wynika z długości wypowiedzi. Odsłuchaj wynik, szczególnie po skracaniu ciszy.
-- **Lektor polski** zapisuje WAV i SRT. Podaj własną wymowę po znaku równości. Wbudowany głos działa od razu. Po wybraniu głosu Piper kliknij Pobierz głos. Jednorazowe pobranie wymaga połączenia z internetem. Ustawienia głosu i wymowy w Pracowni mają też zastosowanie w montażu reklamy.
+- **Lektor polski** zapisuje WAV i SRT. Podaj własną wymowę po znaku równości. W nowych projektach Gosia działa od razu. Możesz zachować dotychczasowy głos w zapisanym projekcie. Dla dodatkowych głosów kliknij Pobierz głos. Jednorazowe pobranie wymaga połączenia z internetem. Ustawienia głosu i wymowy w Pracowni mają też zastosowanie w montażu reklamy.
 - **Naprawa strony** analizuje statyczne pliki HTML w UTF-8 bez uruchamiania skryptów. Wskaż osobny katalog zawierający tylko gotową witrynę. Zapisz poprawioną kopię poza oryginałem. Sprawdź raport, zasoby i porównaj obie wersje w przeglądarce. Nie otwieraj stron z niezaufanych źródeł. Przed publikacją sprawdź także zawartość folderu.
 
 

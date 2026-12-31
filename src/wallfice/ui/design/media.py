@@ -330,7 +330,7 @@ class Media(QDialog):
                     ctrl.addItem("Naturalne z Darkman PL · pozostałe klasyczne","darkman")
             elif key in natural.DEFAULTS:
                 name=natural.NAMES[natural.DEFAULTS[key]]
-                ctrl.addItem(name+" · naturalny","natural")
+                ctrl.addItem("Gosia · kobiecy, offline" if key=="pl" and natural.polish_default() else name+" · naturalny","natural")
                 if key=="pl":ctrl.addItem("Darkman · naturalny","darkman")
             ctrl.addItem("Klasyczny · eSpeak NG","classic")
             ctrl.setCurrentIndex(max(0,ctrl.findData(self.mode)))
@@ -356,7 +356,11 @@ class Media(QDialog):
         if not keys or mode not in ("natural","darkman"):return True
         names=list(dict.fromkeys(n for key in keys if (n:=natural.profile(key,mode))))
         if not names:return True
-        items=natural.files(names) if repair else natural.missing(names)
+        if repair:
+            checked=work(self,"Sprawdzam głos",lambda c,p:natural.verified(names,c.is_set,p))
+            if checked is None:return False
+            if checked:return True
+        items=natural.missing(names) or (natural.files(names) if repair else ())
         if not items:return True
         size=sum(item[1] for item in items)
         action="Sprawdzić pakiet i pobrać brakujące lub uszkodzone pliki" if repair else "Pobrać pakiet głosu"

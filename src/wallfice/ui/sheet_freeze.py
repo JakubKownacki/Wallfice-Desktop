@@ -1,6 +1,6 @@
 """Pinned worksheet rows and columns share the main grid's data and selection."""
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QTableView,QFrame,QAbstractItemView
+from PySide6.QtWidgets import QTableView,QFrame,QAbstractItemView,QAbstractItemDelegate
 from .sheet_grid import CellBorders
 from wallfice.sheets import advanced as x
 from wallfice.sheets.book import tag,valid_addr
@@ -11,6 +11,10 @@ class PinnedView(QTableView):
     def __init__(self,grid):
         super().__init__(grid.viewport())
         self.base=grid
+        # The main view is the sole scroll owner. Shared selection otherwise
+        # scrolls each small overlay to the new cell, hiding its own headings.
+        self.setAutoScroll(False)
+        self.setStyleSheet("QTableView#sheetGrid {border: none;}")
         self.setObjectName('sheetGrid')
         self.setFrameShape(QFrame.NoFrame)
         self.setModel(grid.model())
@@ -33,10 +37,31 @@ class PinnedView(QTableView):
         for r in tab.hidden_rows:self.hideRow(r-1)
         for lo,hi in tab.hidden_cols:
             for c in range(lo,min(hi,grid.model().cols)+1):self.hideColumn(c-1)
+        for row in range(min(grid.model().rowCount(),tab.frozen[0])):
+            self.setRowHeight(row,grid.rowHeight(row))
         for c,r,cc,rr in tab.merges[:10000]:
             if grid.rowSpan(r-1,c-1)>1 or grid.columnSpan(r-1,c-1)>1:self.setSpan(r-1,c-1,rr-r+1,cc-c+1)
         grid.horizontalHeader().sectionResized.connect(lambda c,old,new:self.setColumnWidth(c,new))
         grid.verticalHeader().sectionResized.connect(lambda r,old,new:self.setRowHeight(r,new))
+
+    def scrollTo(self,index,hint=QAbstractItemView.EnsureVisible):
+        # The shared selection already updates the main view. Only arrange()
+        # may change these offsets, including when a delegate opens/closes.
+        return
+
+    def closeEditor(self,editor,hint):
+        if hint not in (QAbstractItemDelegate.EditNextItem,QAbstractItemDelegate.EditPreviousItem):
+            return super().closeEditor(editor,hint)
+        # Tab may leave a frozen pane. End the old editor before hiding it,
+        # then move the shared cursor once in the main view.
+        super().closeEditor(editor,QAbstractItemDelegate.NoHint)
+        grid=self.base
+        grid.setFocus()
+        step=QAbstractItemView.CursorAction.MoveNext if hint==QAbstractItemDelegate.EditNextItem else QAbstractItemView.CursorAction.MovePrevious
+        index=grid.moveCursor(step,Qt.NoModifier)
+        if index.isValid():
+            grid.setCurrentIndex(index)
+            grid.scrollTo(index)
 
     def wheelEvent(self,event):
         self.base.wheelEvent(event)
@@ -48,6 +73,10 @@ class PinnedView(QTableView):
         if self.state()!=QAbstractItemView.EditingState and (event.modifiers()&Qt.ControlModifier or event.key() in (Qt.Key_Delete,Qt.Key_Backspace)):
             return self.base.keyPressEvent(event)
         super().keyPressEvent(event)
+        # An ignored printable key would bubble to the underlying Grid and
+        # open a second, off-screen editor for the same model index.
+        if self.state()==QAbstractItemView.EditingState:
+            event.accept()
 
 def install(grid):
     rows,cols=grid.editor.book.sheets[grid.model().name].frozen
@@ -59,21 +88,40 @@ def install(grid):
         if (pin_row and not rows) or (pin_col and not cols):continue
         overlay=PinnedView(grid)
         grid.pinned.append((overlay,pin_row,pin_col))
+    grid.horizontalHeader().sectionResized.connect(lambda *_:arrange(grid))
+    grid.verticalHeader().sectionResized.connect(lambda *_:arrange(grid))
     grid.horizontalScrollBar().valueChanged.connect(lambda _:arrange(grid))
     grid.verticalScrollBar().valueChanged.connect(lambda _:arrange(grid))
     arrange(grid)
 
-def arrange(grid):
-    if not getattr(grid,'pinned',None):return
+def extents(grid):
+    # At high display scaling the frozen title and notes can be taller than
+    # the whole viewport. Allow them to scroll away instead of hiding input.
     nr,nc=grid.editor.book.sheets[grid.model().name].frozen
     h,v=grid.horizontalHeader(),grid.verticalHeader()
     width,height=grid.viewport().width(),grid.viewport().height()
-    fw=min(width,max(0,h.sectionPosition(nc))) if nc else 0
-    fh=min(height,max(0,v.sectionPosition(nr))) if nr else 0
+    fw=max(0,h.sectionPosition(nc)) if nc else 0
+    fh=max(0,v.sectionPosition(nr)) if nr else 0
+    if width-fw<max(90,h.sectionSize(nc)):fw=0
+    if height-fh<max(60,v.sectionSize(nr)):fh=0
+    return fw,fh
+
+
+def arrange(grid):
+    if not getattr(grid,'pinned',None):return
+    width,height=grid.viewport().width(),grid.viewport().height()
+    fw,fh=extents(grid)
     for view,pr,pc in grid.pinned:
         view.setGeometry(0,0,fw if pc else width,fh if pr else height)
         view.setShowGrid(grid.showGrid())
-        view.show()
+        # No overlay is needed on an axis until its header actually moves.
+        # This also leaves the editor in the first column unobscured.
+        show_row = pr and fh>0 and grid.verticalScrollBar().value()>0
+        show_col = pc and fw>0 and grid.horizontalScrollBar().value()>0
+        visible = show_row and show_col if pr and pc else show_row or show_col
+        if not visible and view.hasFocus():
+            grid.setFocus()
+        view.setVisible(visible)
         view.horizontalScrollBar().setValue(0 if pc else grid.horizontalScrollBar().value())
         view.verticalScrollBar().setValue(0 if pr else grid.verticalScrollBar().value())
 

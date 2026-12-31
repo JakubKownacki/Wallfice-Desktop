@@ -51,13 +51,26 @@ def target(item):
     return root() / item[0].rsplit("/", 1)[-1]
 
 
+def _present(path,item):
+    return not path.is_symlink() and path.is_file() and path.stat().st_size==item[1]
+
+
+def installed(item):
+    """The offline edition ships the Polish model and shared runtime, never user text."""
+    bundled = speech.ROOT / "piper" / target(item).name
+    return bundled if _present(bundled,item) else target(item)
+
+
 def missing(names):
-    result = []
-    for item in files(names):
-        p = target(item)
-        if p.is_symlink() or not p.is_file() or p.stat().st_size != item[1]:
-            result.append(item)
-    return result
+    return [item for item in files(names) if not _present(installed(item),item)]
+
+
+def polish_default():
+    """Use Gosia on a new project if available, without contacting any server."""
+    try:
+        return 0 if missing(["gosia"]) else 1
+    except (ValueError, OSError):
+        return 0
 
 
 def _copy(source, dest, item, stop, progress):
@@ -92,6 +105,22 @@ def urlopen(request, timeout):
     return build_opener(_SecureRedirect()).open(request, timeout=timeout)
 
 
+def verified(names, stop, progress):
+    """Check installed packs offline before proposing any download."""
+    for item in files(names):
+        speech.check(stop)
+        path = installed(item)
+        if not _present(path, item):
+            return False
+        progress("Sprawdzam głos na tym komputerze…")
+        with path.open("rb") as src:
+            if sha256_stream(src, stop) != item[2]:
+                if path != target(item):
+                    raise ValueError("Uszkodzony głos w instalacji. Zainstaluj Wallfice ponownie lub wybierz głos klasyczny.")
+                return False
+    return True
+
+
 def install(names, stop, progress, *, consent=False):
     """Call only after explicit consent. Preserve the previous file on failure."""
     if not consent:
@@ -101,10 +130,13 @@ def install(names, stop, progress, *, consent=False):
     for item in files(names):
         speech.check(stop)
         path = target(item)
-        if path.is_file() and not path.is_symlink() and path.stat().st_size == item[1]:
-            with path.open("rb") as src:
+        source = installed(item)
+        if _present(source,item):
+            with source.open("rb") as src:
                 if sha256_stream(src, stop) == item[2]:
                     continue
+            if source != path:
+                raise ValueError("Uszkodzony głos w instalacji. Zainstaluj Wallfice ponownie lub wybierz głos klasyczny.")
         req = Request(item[0], headers={"User-Agent": "Wallfice/1.0", "Accept-Encoding": "identity"})
         progress("Łączę się z dostawcą pakietu lektora…")
         try:
@@ -135,7 +167,7 @@ def prepare(name, folder, stop):
     """Verify private snapshots before importing any native code. Never import from the cache."""
     for item in files([name]):
         speech.check(stop)
-        path = target(item)
+        path = installed(item)
         if path.is_symlink() or not path.is_file():
             raise ValueError("Brakuje plików lektora. Pobierz głos w edytorze.")
         tmp = folder / path.name

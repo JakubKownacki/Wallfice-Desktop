@@ -223,12 +223,55 @@ class Grid(ObjectSurface, FillHandle, QTableView):
         for bar,vertical in ((self.verticalScrollBar(),True),(self.horizontalScrollBar(),False)):
             bar.valueChanged.connect(lambda _,s=bar,v=vertical:grow(s,v))
 
+    def scrollTo(self,index,hint=QAbstractItemView.EnsureVisible):
+        if not getattr(self,'pinned',None) or not index.isValid():
+            return super().scrollTo(index,hint)
+        rows,cols=self.editor.book.sheets[self.model().name].frozen
+        from .sheet_freeze import extents
+        fw,fh=extents(self)
+        if not fw:cols=0
+        if not fh:rows=0
+        # QTableView.scrollTo() temporarily moves a pinned axis to zero.
+        # This hides the overlay with keyboard focus during the mouse press,
+        # sending a spurious Tab to the main grid and editing the next cell.
+        # Calculate the final offsets first and move each free axis only once.
+        if hint!=QAbstractItemView.EnsureVisible and index.row()>=rows and index.column()>=cols:
+            super().scrollTo(index,hint)
+        for header,bar,pos,frozen,size,span in (
+            (self.horizontalHeader(),self.horizontalScrollBar(),index.column(),cols,
+             self.viewport().width(),self.columnSpan(index.row(),index.column())),
+            (self.verticalHeader(),self.verticalScrollBar(),index.row(),rows,
+             self.viewport().height(),self.rowSpan(index.row(),index.column()))):
+            if pos<frozen or not size:
+                continue
+            edge=header.sectionPosition(frozen) if frozen else 0
+            start=header.sectionPosition(pos)
+            end=header.sectionPosition(pos+span) if pos+span<header.count() else header.length()
+            if edge<0 or edge>=size or start<0:
+                continue
+            if start<bar.value()+edge or end-start>=size-edge:
+                bar.setValue(start-edge)
+            elif end>bar.value()+size:
+                bar.setValue(end-size)
+        from .sheet_freeze import arrange
+        arrange(self)
+
     def resizeEvent(self,event):
         super().resizeEvent(event)
         from .sheet_freeze import arrange
         arrange(self)
 
     def keyPressEvent(self, event):
+        # A mouse wheel can move the selection out of view without changing it.
+        # Bring it back before Qt creates the editor at the old coordinates.
+        typing_key=event.key()==Qt.Key_F2 or (event.text() and event.text().isprintable()
+                    and not event.modifiers()&Qt.ControlModifier)
+        if typing_key and self.pinned and self.state()!=QAbstractItemView.EditingState:
+            index=self.currentIndex()
+            rows,cols=self.editor.book.sheets[self.model().name].frozen
+            if index.column()<cols:self.horizontalScrollBar().setValue(0)
+            if index.row()<rows:self.verticalScrollBar().setValue(0)
+            self.scrollTo(index)
         if event.text()=='=' and not event.modifiers()&Qt.ControlModifier and self.state()!=QAbstractItemView.EditingState:
             from .sheet_point import typing
             typing(self);return
@@ -378,6 +421,17 @@ class SheetEditor(QDialog):
         studio.compact(self,outer,'xlsx')
         self.rebuild(draft, note)
         self.desktop_timer=QTimer(self)
+
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        layout=self.layout()
+        if layout is not None:
+            tight=event.size().height()<490
+            if tight!=getattr(self,'_tight_sheet',False):
+                self._tight_sheet=tight
+                margin=1 if tight else 8
+                layout.setContentsMargins(8,margin,8,margin)
+                layout.setSpacing(2 if tight else 5)
 
     def perform(self, fn):
         try:

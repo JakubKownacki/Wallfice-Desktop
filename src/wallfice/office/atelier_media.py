@@ -26,15 +26,44 @@ def pronounce(text,custom=''):
         if not sep or not k.strip() or not v.strip() or len(v)>120:raise ValueError('W słowniku podaj słowo i wymowę po znaku =, w osobnych wierszach.')
         changes[k.strip().casefold()]=v.strip()
     if changes:text=re.sub(r'(?<!\w)(?:'+'|'.join(map(re.escape,sorted(changes,key=len,reverse=True)))+r')(?!\w)',lambda m:changes.get(m[0].casefold(),m[0]),text,flags=re.I)
+    # Numbers with spaces as thousands separators are common in Polish price lists.
+    text=re.sub(r'(?<![\w.,])(\d{1,3})[ \u00a0\u202f](\d{3})(?=(?:[,.]\d{1,2})?\s*(?:zł|pln)\b)',r'\1\2',text,flags=re.I)
+    for k,v in [('PDF','pe de ef'),('WWW','wu wu wu'),('USB','u es be'),('AI','ej aj')]:
+        text=re.sub(r'(?<!\w)'+k+r'(?!\w)',v,text)
+    text=re.sub(r'(?<!\w)wallfice(?!\w)','łol fis',text,flags=re.I)
+    def clock(m):
+        before=(m[1] or '').lower()
+        when=before.startswith('o') and len(before)>1
+        hour=int(m[2]); minute=int(m[3])
+        if not hour:return m[0]
+        words='- pierwsza druga trzecia czwarta piąta szósta siódma ósma dziewiąta dziesiąta jedenasta dwunasta trzynasta czternasta piętnasta szesnasta siedemnasta osiemnasta dziewiętnasta dwudziesta'.split()
+        parts=[hour] if hour<=20 else [20,hour-20]
+        phrase=' '.join(('drugiej' if n==2 else words[n][:-1]+'ej') if when else words[n] for n in parts)
+        return ('o ' if when else 'godzina ' if before else '')+phrase+(' '+('zero ' if minute<10 else '')+number(minute) if minute else '')
+    text=re.sub(r'(?<![\w:])((?:o\s+(?:godz(?:inie|\.)\s+)?|godz(?:ina|\.)\s+))?([01]?\d|2[0-3]):([0-5]\d)(?![\w:])',clock,text,flags=re.I)
     def money(m):
         n=int(m[1]);g=int((m[2] or '0').ljust(2,'0'))
         return number(n)+' '+form(n,['złoty','złote','złotych'])+(' i '+number(g)+' '+form(g,['grosz','grosze','groszy']) if g else '')
     text=re.sub(r'(?<![\d.,])(\d{1,6})(?:[,.](\d{1,2}))?\s*(?:zł|pln)\b',money,text,flags=re.I)
+    text=re.sub(r'(?<![\w.,])(\d{1,6})[,.](\d{1,3})\s*%',lambda m:number(int(m[1]))+' przecinek '+' '.join(number(int(n)) for n in m[2])+' procent',text)
+    text=re.sub(r'(?<![\w.,])(\d{1,6})\s*m²(?!\w)',lambda m:number(int(m[1]))+' '+form(int(m[1]),['metr kwadratowy','metry kwadratowe','metrów kwadratowych']),text)
     text=re.sub(r'(?<![\d.,])(\d{1,6})\s*%',lambda m:number(int(m[1]))+' procent',text)
     text=re.sub(r'(?<![\w.,])([1-9]\d{0,5}|0)(?!\w|[.,]\d)',lambda m:number(int(m[1])),text)
     for k,v in [('np.','na przykład'),('m.in.','między innymi'),('itd.','i tak dalej'),('ok.','około'),('godz.','godzina'),('tel.','telefon'),('ul.','ulica'),('m²','metrów kwadratowych')]:
         text=re.sub(r'(?<!\w)'+re.escape(k)+r'(?!\w)',v,text,flags=re.I)
     return ' '.join(text.replace('[',' ').replace(']',' ').split())
+def phrases(text):
+    """Keep written captions and spoken text separate. Do not pause after e.g. 'np.'."""
+    start=0
+    for hit in re.finditer(r'(?<=[.!?…])[^\S\n]+|\n+',text):
+        line=text[start:hit.start()].strip()
+        if '\n' not in hit[0] and re.search(r'(?<!\w)(?:np|m\.in|ok|godz|tel|ul|nr|mgr|dr|prof|inż|im|al|św|tj|tzn|itp|[A-ZĄĘŁŃÓĆŹŻŚ])\.$',line):
+            continue
+        if line:yield line
+        start=hit.end()
+    if text[start:].strip():yield text[start:].strip()
+
+
 _cache=OrderedDict();_lock=RLock()
 def clips(rows,engine,speed,stop,progress):
     from . import voice,natural
@@ -68,16 +97,18 @@ def narration(d,stop,progress):
     text=d.get('text','').strip()
     if not text or len(text)>5000:raise ValueError('Wpisz do 5000 znaków tekstu dla lektora.')
     lines=[];original=[]
-    for line in re.split(r'(?<=[.!?])\s+|\n+',text):
+    for line in phrases(text):
         if line.strip():
             part=pronounce(line,d.get('dictionary',''))
             if not part or len(part)>320:raise ValueError('Podziel długie zdanie na krótsze wiersze lub sprawdź wymowę.')
             lines.append(part);original.append(line)
-    engine=['','gosia','darkman'][d.get('engine',0)]
+    choice=d['engine'] if 'engine' in d else natural.polish_default()
+    if choice not in (0,1,2):raise ValueError('Wybierz głos z listy.')
+    engine=['','gosia','darkman'][choice]
     if engine and natural.missing([engine]):raise ValueError('Wybierz głos wbudowany lub kliknij Pobierz głos w narzędziu Lektor polski.')
     if len(lines)>180 or sum(map(len,lines))>9500:raise ValueError('Podziel nagranie na części do 180 wypowiedzi i 9500 znaków po rozwinięciu skrótów.')
-    sounds=clips(lines,engine,d.get('speed',160),stop,progress)
-    gap=np.zeros(round(d.get('pause',260)*44.1),dtype='<i2')
+    sounds=clips(lines,engine,d.get('speed',155 if engine=='gosia' else 160),stop,progress)
+    gap=np.zeros(round(d.get('pause',300 if engine=='gosia' else 260)*44.1),dtype='<i2')
     track=[];cues=[];pos=0
     for line,clip in zip(original,sounds):
         if track:track.append(gap);pos+=len(gap)

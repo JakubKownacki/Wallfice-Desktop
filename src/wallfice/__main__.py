@@ -57,8 +57,8 @@ def main():
     app = QApplication([sys.argv[0]])
     app.setStyle("Fusion")
     app.setApplicationName("Wallfice")
-    app.setApplicationVersion("1.3.2")
-    app.setApplicationDisplayName("Wallfice 1.3.2")
+    app.setApplicationVersion("1.3.3")
+    app.setApplicationDisplayName("Wallfice 1.3.3")
     app.setWindowIcon(icon("brand"))
     app.setFont(QFont("Segoe UI", 10))
     from .ui.design.icons import family

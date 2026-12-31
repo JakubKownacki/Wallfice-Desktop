@@ -73,13 +73,13 @@ def kit(s):
     from ..ai import engine
     p=comparison.model_path(s.store.home)
     if not p.is_file():return comparison.settings(s.h.w)
-    exe=QFileDialog.getOpenFileName(s,'Wybierz instalator offline Wallfice','','Instalator (Wallfice-1.3.2-Windows-x64.exe Wallfice-Instaluj.exe Wallfice-3.0.0-Offline-x64.exe)')[0]
+    exe=QFileDialog.getOpenFileName(s,'Wybierz instalator offline Wallfice','','Instalator (Wallfice-1.3.3-Windows-x64.exe Wallfice-Instaluj.exe Wallfice-3.0.0-Offline-x64.exe)')[0]
     if not exe:return
     full=Path(exe).name.casefold()=='wallfice-instaluj.exe'
-    bundled=Path(exe).name.casefold()=='wallfice-1.3.2-windows-x64.exe'
+    bundled=Path(exe).name.casefold()=='wallfice-1.3.3-windows-x64.exe'
     if not full and not bundled and Path(exe).name.casefold()!='wallfice-3.0.0-offline-x64.exe':
         from PySide6.QtWidgets import QMessageBox
-        QMessageBox.warning(s,'Instalator offline','Wybierz instalator Wallfice 1.3.2 do pracy offline.')
+        QMessageBox.warning(s,'Instalator offline','Wybierz instalator Wallfice 1.3.3 do pracy offline.')
         return
     folder=QFileDialog.getExistingDirectory(s,'Gdzie umieścić instalator i model?')
     if not folder:return
@@ -91,7 +91,7 @@ def kit(s):
             manifest=[]
             sources=[(p,engine.MODEL),(Path(exe),'Wallfice-Instaluj.exe' if full else 'Wallfice-3.0.0-Full-Offline-x64.exe')]
             if bundled:
-                sources[1]=(Path(exe),'Wallfice-1.3.2-Windows-x64.exe')
+                sources[1]=(Path(exe),'Wallfice-1.3.3-Windows-x64.exe')
                 quick.write_new(dest/'Jak uruchomić.txt',('Zainstaluj Wallfice. W ustawieniach lokalnego AI wybierz plik modelu '+engine.MODEL+' z tego folderu. Przed odłączeniem nośnika skopiuj plik modelu na dysk i wskaż kopię.').encode('utf-8-sig'))
             if full:
                 from ..office import speech,lingua

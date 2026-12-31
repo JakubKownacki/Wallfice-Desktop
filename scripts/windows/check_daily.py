@@ -137,7 +137,33 @@ def exercise(app,store,root):
     audio,cues=ad.narration(args,lambda:False,lambda t:None)
     assert len(audio)>44100 and max(audio)>0 and cues[-1][1]==len(audio)
     print('OK subtitles ->',len(edu.deck.cards),'cards -> narration script',flush=True)
-    edu.hide();w.hide()
+    edu.hide()
+    from PySide6.QtCore import Qt
+    from wallfice.ui.design import creation
+    from wallfice.sheets import advanced
+    from wallfice.sheets.book import Book
+    with patch('wallfice.ui.dom_widgets.confirm',return_value=True):
+        creation.create(s,'Kosztorys 20 m² malowania po 40 zł i 5 l farby po 30 zł','xlsx')
+    app.processEvents()
+    sheet=w.views.currentWidget()
+    sheet.focus_cell('Materiały','B5')
+    grid=sheet.current()[0]
+    w.activateWindow()
+    grid.setFocus()
+    app.processEvents()
+    QTest.keyClicks(grid,'1')
+    QTest.keyClicks(app.focusWidget(),'5')
+    assert sheet.formula.text()=='15'
+    assert not any(view.isVisible() for view,_,_ in grid.pinned)
+    snap(w,'kosztorys')
+    QTest.keyClick(app.focusWidget(),Qt.Key_Return)
+    app.processEvents()
+    assert sheet.book.value('Materiały','E5')==450
+    saved=Book(advanced.baked(sheet.book))
+    assert saved.value('Podsumowanie','F5')==1250
+    sheet.flush()
+    w.hide()
+    print('OK material quantity, formula bar, 1250 PLN after XLSX reload',flush=True)
     assert not failures,failures
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as d:run(Path(d))

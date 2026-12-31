@@ -1,12 +1,12 @@
 # Skład paczki Windows x64
 
-## Wallfice 1.3.2
+## Wallfice 1.3.3
 
 Składniki są odtwarzane z przypiętych źródeł i sprawdzane według SHA-256. Wersja Pillow 13.0.0 pozostaje przedmiotem kontroli GHSA-rr9w-vmjp-9cg9. Brak modułów ImageMath i _imagingmath w dystrybucji ogranicza zakres ekspozycji. Kontrola wersji pozostaje otwarta. Brak zatwierdzonego odstępstwa.
 
 W interfejsie aplikacji użyto DM Sans w odmianach Regular i Bold. Pliki i licencja SIL Open Font License 1.1 są w katalogu zasobów. Lista zmian i kontrola zależności · Manifest USB.
 
-W Wallfice 1.3.2 zaktualizowano Qt, PySide6 i Shiboken do 6.12.1. Nadal trwa kontrola CVE-2026-124650 (online). Aplikacja rejestruje tylko dwa własne pliki DM Sans po potwierdzeniu SHA-256. Należy sprawdzić wydanie z poprawką producenta przed zakończeniem przeglądu.
+W Wallfice 1.3.3 zaktualizowano Qt, PySide6 i Shiboken do 6.12.1. Nadal trwa kontrola CVE-2026-124650 (online). Aplikacja rejestruje tylko dwa własne pliki DM Sans po potwierdzeniu SHA-256. Należy sprawdzić wydanie z poprawką producenta przed zakończeniem przeglądu.
 
 ## Pakiet Windows x64
 
@@ -84,4 +84,4 @@ Modele do rozpoznawania mowy i tłumaczenia są dołączone i działają lokalni
 - Whisper Small, model OpenAI w kwantyzacji q5_1 z repozytorium https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-small-q5_1.bin (plik bez dalszej modyfikacji). Silnik whisper.cpp przez pywhispercpp 1.5.1. Teksty licencji MIT znajdują się w docs/licencje i metadanych pakietu.
 - Tłumaczenia OPUS-MT. Autorzy Jörg Tiedemann i Santhosh Thottingal, „OPUS-MT — Building open translation services for the World”, EAMT 2020. Paczki Argos Translate 1.9 z https://argos-net.com/v1/translate-pl_en-1_9.argosmodel oraz https://argos-net.com/v1/translate-en_pl-1_9.argosmodel. Zachowane wagi, konfiguracja, słownik i informacje autorów. Pominięto katalogi stanza, podział zdań i tokenizację BPE obsługuje aplikacja. Oryginalny model na licencji CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Źródłowe informacje są w każdym folderze translate w speech.
 - CTranslate2 4.9.3 (MIT), SentencePiece 0.2.3 (Apache 2.0), NumPy 2.3.5 i PyYAML 6.0.4. Podczas budowy pakiety Windows x64 dla Pythona 3.13 trafiają do scripts/windows/wheels. Wersje i informacje dostawców znajdują się w plikach dist-info. Plik msvcp140.dll w runtime to kopia biblioteki uruchomieniowej z PySide6.
-- Próbki mowy wygenerowano lokalnie za pomocą eSpeak NG 1.52.0. Wbudowany lektor korzysta z eSpeak NG w pakiecie espeakng-loader 0.2.4. Program nie wywołuje zewnętrznego ffmpeg.
+- Próbki mowy wygenerowano lokalnie za pomocą eSpeak NG 1.52.0. Domyślny polski lektor korzysta z Piper TTS i modelu Gosia. Szczegóły znajdują się w THIRD-PARTY-NOTICES.md. Klasyczny lektor korzysta z eSpeak NG w pakiecie espeakng-loader 0.2.4. Program nie wywołuje zewnętrznego ffmpeg.

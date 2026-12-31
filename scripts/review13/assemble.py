@@ -6,7 +6,7 @@ import sys
 import zipfile
 
 ARCHIVE = '404e5b0eaef60b7de4b5900346a7f1f6c4b8919cd8268ca71532696c931af015'
-EXPECTED = 'a9935b39bcd4842e7e02e7417ed09e8095d4ee62b22d24b35ab82b2ed462dd70'
+EXPECTED = '58de929097f6489e015ab3cdcbddbad936b2ad6115c6652d674b35e51e1b2e4c'
 
 
 def digest(path):
@@ -23,6 +23,34 @@ def check(root):
     data.pop('Wallfice.exe')
     body = ''.join(f'{v}  {k}\n' for k,v in sorted(data.items()))
     return hashlib.sha256(body.encode()).hexdigest()
+
+
+def bundle_voice(target, cache=None):
+    """Bundle the same verified voice used by offline playback, including attribution."""
+    import runpy
+    import subprocess
+    data = runpy.run_path("src/wallfice/office/voice_assets.py")
+    folder = target / "speech" / "piper"
+    folder.mkdir(parents=True, exist_ok=True)
+    items = [(url.rsplit("/", 1)[1], url, size, sha) for url, size, sha in
+             data["COMMON"] + data["WINDOWS"] + data["VOICES"]["gosia"]]
+    items.extend([
+        ("legal/MODEL_CARD.gosia", data["BASE"]+"pl/pl_PL/gosia/medium/MODEL_CARD",
+         452, "238bae411adb04592aedec7f297270323b6f6f4a41542232cfc1c25fb61f75a9"),
+        ("legal/MODEL_REPO.md", data["BASE"]+"README.md",
+         497, "33e93643fce5180886300f9f0070eeeab8af148efb8e84361f8904def80fd9fb"),
+    ])
+    for rel, url, size, sha in items:
+        dest = folder / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if cache is None:
+            subprocess.run(["curl", "--fail", "--location", "--proto", "=https",
+                            "--proto-redir", "=https", "--retry", "3", "--max-time", "300",
+                            "--output", str(dest), url], check=True)
+        else:
+            shutil.copyfile(cache / rel, dest)
+        if dest.stat().st_size != size or digest(dest) != sha:
+            raise ValueError(f"Incorrect voice asset: {rel}")
 
 
 def main():
@@ -58,6 +86,7 @@ def main():
     if digest(voice)!='41f1e08ac9deda2efd1ea9de0b81dab9f5ae3c4b24284f76533d0a7b1dd7abd7':
         raise ValueError('Incorrect speech runtime')
     shutil.copyfile(voice,target/'speech'/voice.name)
+    bundle_voice(target)
     result=check(target)
     print('Payload without separately compiled launcher',result,flush=True)
     if result!=EXPECTED:

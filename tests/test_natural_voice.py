@@ -104,3 +104,20 @@ def test_finish_voice_process():
 def test_voice_redirect_requires_tls():
     with pytest.raises(ValueError, match="HTTPS"):
         natural._SecureRedirect().redirect_request(None, None, 301, "", {}, "http://example.org")
+
+
+def test_gosia_default_and_polish_words(tmp_path):
+    from wallfice.office import atelier_media as ad
+    with patch.object(natural, 'missing', return_value=[]), patch.object(ad, 'clips') as synth:
+        synth.return_value = [np.zeros(3000, dtype='<i2')]*2
+        text = 'Spotkajmy się o 22:05. Koszt np. 20 m² to 1 299,50 zł.'
+        _, cues = ad.narration(dict(text=text), lambda: False, lambda _: None)
+        assert synth.call_args.args[1] == 'gosia'
+        assert ' '.join(x[2] for x in cues) == text
+        assert synth.call_args.args[0] == [
+            'Spotkajmy się o dwudziestej drugiej zero pięć.',
+            'Koszt na przykład dwadzieścia metrów kwadratowych to tysiąc dwieście dziewięćdziesiąt dziewięć złotych i pięćdziesiąt groszy.']
+        ad.narration(dict(text=text, engine=0), lambda: False, lambda _: None)
+        assert synth.call_args.args[1] == ''
+    with patch.object(natural, 'missing', return_value=[object()]):
+        assert natural.polish_default() == 0

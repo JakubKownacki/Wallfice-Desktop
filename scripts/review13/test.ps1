@@ -2,19 +2,19 @@ $ErrorActionPreference = 'Stop'
 $env:WALLFICE_HOME = Join-Path $env:RUNNER_TEMP 'test-user'
 $root = Join-Path $env:LOCALAPPDATA 'Programs/Wallfice/3.0.0'
 if (Test-Path $root) { throw 'Expected clean install' }
-$exe = (Resolve-Path check/Wallfice-1.3.2-Windows-x64.exe).Path
+$exe = (Resolve-Path check/Wallfice-1.3.3-Windows-x64.exe).Path
 Get-FileHash $exe -Algorithm SHA256 | Format-List
 function Install-WallficeTest {
     $p = Start-Process $exe -ArgumentList '/S' -Wait -PassThru
     if ($p.ExitCode -ne 0) { throw "Setup failed $($p.ExitCode)" }
     foreach ($path in @($exe, "$root\Wallfice.exe")) {
         $v = (Get-Item $path).VersionInfo
-        if ($v.ProductVersion -ne '1.3.2.0') { throw "Incorrect version $($v.ProductVersion)" }
+        if ($v.ProductVersion -ne '1.3.3.0') { throw "Incorrect version $($v.ProductVersion)" }
     }
 }
 Install-WallficeTest
 $python = Join-Path $root 'runtime/python.exe'
-foreach ($file in @('scripts/windows/test_release.py','scripts/windows/check_reset.py','scripts/windows/check_atelier.py','scripts/windows/check_links.py','scripts/windows/check_creative.py','scripts/windows/check_daily.py')) {
+foreach ($file in @('scripts/windows/test_release.py','scripts/windows/check_reset.py','scripts/windows/check_atelier.py','scripts/windows/check_links.py','scripts/windows/check_creative.py','scripts/windows/check_daily.py','scripts/windows/check_gosia.py')) {
     & $python -I -B -X utf8 -u $file
     if ($LASTEXITCODE -ne 0) { throw "Check failed: $file" }
 }

@@ -1,4 +1,4 @@
-# Wallfice 1.3.2 · materiały i komponenty zewnętrzne
+# Wallfice 1.3.3 · materiały i komponenty zewnętrzne
 
 Szczegóły wersji, autorów i źródeł zawierają [wykaz zależności](docs/Zaleznosci.md), katalog docs/licencje, runtime/LICENSE.txt i metadane dist-info po instalacji. Plik components.json zawiera adresy i sumy pobieranych komponentów. Zachowaj te informacje z aplikacją.
 
@@ -26,10 +26,10 @@ Zestaw do oceny. Przed publiczną dystrybucją trzeba udokumentować komplet odp
 Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts).
 Czcionki interfejsu DM Sans Regular i Bold są rozpowszechniane na licencji SIL Open Font License 1.1. Pełny tekst zawiera plik `src/wallfice/resources/DMSans-OFL.txt`.
 
-## Opcjonalne głosy pobierane od dostawców
+## Głosy do pracy offline
 
-Instalator nie zawiera tych plików. Wersje i SHA-256 określa src/wallfice/office/voice_assets.py. Przy pierwszym pobraniu użytkownik zatwierdza połączenie. Pliki źródłowe pakietów, informacje prawne oraz licencje można sprawdzić w archiwach .whl zapisanych w models/piper i na stronach dostawców.
+W wydaniu 1.3.3 dla Windows polski głos Gosia, silnik Piper i jego zależności są dołączone w speech/piper. Pliki licencji są w oryginalnych archiwach .whl, a karta modelu i opis repozytorium (MIT) w speech/piper/legal. Dodatkowe głosy są pobierane za zgodą użytkownika do models/piper. Wersje i SHA-256 określa src/wallfice/office/voice_assets.py.
 
-* [Piper TTS 1.9.2](https://pypi.org/project/piper-tts/1.9.2/) od OHF-Voice, GPL-3.0, wraz z komponentami i danymi wymowy wskazanymi w archiwum. [Źródła](https://github.com/OHF-Voice/piper1-gpl).
+* [Piper TTS 1.9.2](https://pypi.org/project/piper-tts/1.9.2/) od OHF-Voice, GPL-3.0, wraz z komponentami i danymi wymowy wskazanymi w archiwum. [Źródła](https://github.com/OHF-Voice/piper1-gpl) · [Archiwum źródłowe 1.9.2](https://files.pythonhosted.org/packages/00/f2/633a801ee423c0d8c37f7e18ef9499c1b4fd86bd17e67bcfd4c4801a69e4/piper_tts-1.9.2.tar.gz).
 * [ONNX Runtime 1.32.0](https://pypi.org/project/onnxruntime/1.32.0/) od Microsoft, MIT, wraz z powiadomieniami o zależnościach. Zależności z PyPI obejmują flatbuffers 26.12.11, packaging 26.4, pathvalidate 3.3.1 i protobuf 7.37.1.
-* [Piper Voices, wersja 6992629](https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6). W kartach modeli Gosia i Darkman (PL), Davefx (ES) oraz Thorsten (DE) wskazano zbiory danych CC0. Głos Alba (EN) wykorzystuje [zbiór Uniwersytetu w Edynburgu](https://datashare.ed.ac.uk/handle/10283/3270) na [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modele pobierane są bez zmian. Karty opisują zbiory treningowe. Przed ewentualnym dołączeniem plików do dystrybucji trzeba potwierdzić osobno warunki modeli i wszystkich komponentów.
+* [Piper Voices, wersja 6992629](https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6). W kartach modeli Gosia i Darkman (PL), Davefx (ES) oraz Thorsten (DE) wskazano zbiory danych CC0. Głos Alba (EN) wykorzystuje [zbiór Uniwersytetu w Edynburgu](https://datashare.ed.ac.uk/handle/10283/3270) na [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modele pobierane są bez zmian. Karty opisują zbiory treningowe.

@@ -62,7 +62,7 @@ class Studio(QDialog):
         self.state=json.loads(hub.get(start.store,self.pid,'atelier13','{}'))
         self.state.setdefault('orders',[]);self.i=-1;self.inputs={};self.jobs=set();self.rev=0
         self.pending=None;self.outputs=[];self.busy=None;self.last=None;self.loading=False;self.setAcceptDrops(True)
-        self.setWindowTitle('Wallfice 1.3.2   /   Pracownia')
+        self.setWindowTitle('Wallfice 1.3.3   /   Pracownia')
         self.setObjectName('dom')
         self.setStyleSheet(STYLE+'''QLabel[role="heading"]{font-size:20px}QScrollArea{border:0;background:white}
         QWidget#form{background:white}QListWidget#studioNav{background:#122d43;color:#ecf4fa;border:0;border-radius:6px;padding:5px}
@@ -246,8 +246,9 @@ class Studio(QDialog):
         if i==8:
             f('text','Tekst do przeczytania','',144)
             self.v.addWidget(btn('Użyj tekstu i głosu w filmie',lambda:self.words(7)))
-            f('engine','Głos',0,['Wbudowany','Gosia • Piper','Darkman • Piper'])
-            f('speed','Tempo',160,(95,250,' sł./min'));f('pause','Pauza',260,(0,1800,' ms'))
+            from ..office import natural
+            f('engine','Głos',natural.polish_default(),['Klasyczny • eSpeak','Gosia • kobiecy','Darkman • męski'])
+            f('speed','Tempo',155,(95,250,' sł./min'));f('pause','Pauza',300,(0,1800,' ms'))
             f('dictionary','Słownik • słowo = wymowa','',84)
             self.voice_note=label('','mini',True);self.v.addWidget(self.voice_note)
             self.voice_pack=btn('Pobierz głos',self.download)
@@ -261,7 +262,7 @@ class Studio(QDialog):
         name=['','gosia','darkman'][self.inputs['engine'].currentIndex()]
         missing=natural.missing([name]) if name else []
         self.voice_pack.setVisible(bool(missing))
-        self.voice_note.setText(('Do pobrania • '+str((sum(x[1] for x in missing)+999999)//1000000)+' MB') if missing else 'Głos jest dostępny na tym komputerze.')
+        self.voice_note.setText(('Do pobrania • '+str((sum(x[1] for x in missing)+999999)//1000000)+' MB') if missing else ('Gosia działa offline. Kliknij „Posłuchaj”, żeby sprawdzić brzmienie.' if name=='gosia' else 'Głos działa offline.'))
     def download(self):
         from ..office import natural
         from .dom_widgets import confirm
@@ -553,7 +554,10 @@ class Studio(QDialog):
             from ..office.atelier_media import narration
             from io import BytesIO
             import wave
-            d=self.data();d['text']=d['text'][:250]
+            d=self.data()
+            greeting='Dzień dobry! Mam na imię Gosia.' if d['engine']==1 else 'Dzień dobry!'
+            sample_text=d['text'].strip() or greeting+' Tak brzmi mój głos.'
+            d['text']=sample_text if len(sample_text)<=250 else sample_text[:250].rsplit(' ',1)[0]
             def sample(c,t):
                 data,cues=narration(d,c,t);buf=BytesIO()
                 with wave.open(buf,'wb') as out:

@@ -113,12 +113,7 @@ def spoken_text(line,language):
     # Keep the written subtitle intact. Use the same Polish reading rules as the studio.
     if language=='pl':
         from .atelier_media import pronounce
-        import re
-        t=re.sub(r'(?<!\w)PDF(?!\w)','pe de ef',line)
-        t=re.sub(r'(?<!\w)USB(?!\w)','u es be',t)
-        t=re.sub(r'(?<!\w)WWW(?!\w)','wu wu wu',t)
-        t=re.sub(r'(?<!\w)AI(?!\w)','ej aj',t)
-        expanded=pronounce(t)
+        expanded=pronounce(line)
         if 0<len(expanded)<=350:return expanded
     return line
 
@@ -172,9 +167,6 @@ def narrate(rows, language, file, seconds, stop, progress, speed=160, pitch=48, 
         raise ValueError("Wybierz jeden z dostępnych głosów.")
     if not (85 <= speed <= 300 and 0 <= pitch <= 99 and 5 <= volume <= 150 and 0 < seconds <= 14400):
         raise ValueError("Sprawdź ustawienia lektora.")
-    if language=="pl":
-        from .atelier_media import pronounce
-        rows=[dict(row,pl=pronounce(row["pl"])) if any(c.isdigit() for c in row["pl"]) or "." in row["pl"] else row for row in rows]
     if variant in ("natural", "darkman"):
         profile = natural.profile(language, variant)
         if profile:
