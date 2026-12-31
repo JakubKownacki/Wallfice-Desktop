@@ -9,7 +9,6 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QInputDialog, QGridLayout, QHBoxLayout,
                                QLineEdit, QListWidget, QMessageBox, QPlainTextEdit,
                                QScrollArea, QVBoxLayout, QWidget)
-from wallfice.editors import word
 from wallfice.office import guidance, organizer
 from wallfice.storage.workspace import Workspace
 from .results import label, btn
@@ -564,6 +563,7 @@ class Home(QScrollArea):
     def launch(self, action):
         from . import document_editor, sheet_editor
         if action == "docx":
+            from wallfice.editors import word
             document_editor.show(self.office, "docx", word.blank(), "Nowy dokument")
         elif action == "pdf":
             PdfText(self).exec()

@@ -44,6 +44,9 @@ def cut(im,tolerance=36,mode='auto',seed=None):
         edge=ImageOps.expand(mask.point(lambda x:255 if x else 0),1,fill=0)
         ImageDraw.floodfill(edge,(0,0),128)
         mask=edge.crop((1,1,w+1,h+1)).point(lambda x:0 if x==128 else 255)
+    if mode=='auto' and not seed and baseline<=18:
+        # Keep openings in products and logos transparent. Edge mode protects interiors.
+        mask=mask.filter(ImageFilter.GaussianBlur(.52))
     if not mask.getbbox() or mask.getextrema()[0]==255:
         raise ValueError('Nie rozpoznano tła. Wskaż kolor lub skorzystaj z pędzla.')
     return mask.resize(orig,Image.Resampling.BILINEAR) if mask.size!=orig else mask
@@ -217,6 +220,44 @@ def portable(path,ops):
         z.writestr('Czytaj.txt',('Rozpakuj ZIP. Otwórz w edytorze zdjęć plik '+original+' i wczytaj historię z Edycja.wfoto. Archiwum zawiera oryginał wraz z jego metadanymi.').encode('utf-8-sig'))
     return buf.getvalue()
 
+def _repeat_patch(img,known):
+    """Match the rim against nearby intact texture, otherwise use diffusion."""
+    import numpy as np
+    y,x=np.nonzero(~known)
+    if not len(x):return
+    l,r,t,b=x.min(),x.max()+1,y.min(),y.max()+1
+    height,width=known.shape
+    if max(r-l,b-t)>300 or min(l,t,width-r,height-b)<3:return
+    rim=Image.fromarray((~known).astype('uint8')*255).filter(ImageFilter.MaxFilter(7))
+    yy,xx=np.nonzero((np.asarray(rim)>0)&known)
+    if not len(xx):return
+    step=max(1,len(xx)//220)
+    xx,yy=xx[::step],yy[::step]
+    ref=img[yy,xx]
+    variation=ref.std(axis=0).mean()
+    if variation<8:return
+    best=(float('inf'),0,0)
+    # A translated bounding box must not overlap any painted pixel.
+    for horizontal in (True,False):
+        span=(r-l) if horizontal else (b-t)
+        for move in range(span+3,span+62):
+            for sign in (-1,1):
+                for shift in (0,-1,1,-2,2,-4,4):
+                    dx,dy=(sign*move,shift) if horizontal else (shift,sign*move)
+                    if min(l+dx,t+dy,width-r-dx,height-b-dy)<3:continue
+                    delta=img[yy+dy,xx+dx]-ref
+                    score=float(np.abs(delta).mean())
+                    if score<best[0]:best=(score,dx,dy)
+                    if score<.35:break
+                if best[0]<.35:break
+            if best[0]<.35:break
+        if best[0]<.35:break
+    error,dx,dy=best
+    if error>min(19,variation*.45):return
+    result=img.copy()
+    result[y,x]=img[y+dy,x+dx]
+    return result
+
 def mend(im,arg):
     """Fill a brush mask from nearby pixels, with a coarse-to-fine harmonic extension."""
     import numpy as np
@@ -227,7 +268,7 @@ def mend(im,arg):
     diameter=max(3,round(width*min(w,h)))
     r=diameter//2
     xs,ys=zip(*points)
-    margin=diameter+32
+    margin=diameter+64
     box=max(min(xs)-margin,0),max(min(ys)-margin,0),min(w,max(xs)+margin+1),min(h,max(ys)+margin+1)
     src=im.crop(box);ink=Image.new('L',src.size)
     draw=ImageDraw.Draw(ink);path=[(x-box[0],y-box[1]) for x,y in points]
@@ -257,16 +298,24 @@ def mend(im,arg):
             result=(b[:-2,1:-1]+b[2:,1:-1]+b[1:-1,:-2]+b[1:-1,2:])*.25
             result[valid]=a[valid]
         return result
-    fixed=Image.fromarray(diffuse(img,known).astype('uint8')).resize(src.size,Image.Resampling.BICUBIC)
+    fill=_repeat_patch(img,known)
+    if fill is None:fill=diffuse(img,known)
+    fixed=Image.fromarray(fill.astype('uint8')).resize(src.size,Image.Resampling.BICUBIC)
     out=im.copy();out.paste(fixed,box,ink.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.65)))
+    if im.mode=='RGBA':out.putalpha(im.getchannel('A'))
     return out
 
 def restore_photo(im):
     rgb=im.convert('RGB')
     clean=rgb.filter(ImageFilter.MedianFilter(3))
     diff=distance(rgb,clean)
-    dust=diff.point(lambda v:min(255,max(0,(v-38)*7)))
+    # Treat isolated dust more strongly than adjacent detail (letters and edges).
+    contrast=diff.point(lambda v:min(255,max(0,(v-38)*7)))
+    cluster=contrast.filter(ImageFilter.BoxBlur(1))
+    dust=ImageChops.multiply(contrast,cluster.point(lambda n:max(48,255-max(0,n-32)*3)))
     rgb=Image.composite(clean,rgb,dust)
     rgb=Image.blend(rgb,clean,.23)
     rgb=ImageOps.autocontrast(rgb,cutoff=.45,preserve_tone=True)
-    return rgb.filter(ImageFilter.UnsharpMask(radius=1.6,percent=96,threshold=5)).convert('RGBA')
+    result=rgb.filter(ImageFilter.UnsharpMask(radius=1.6,percent=96,threshold=5)).convert('RGBA')
+    if im.mode=='RGBA':result.putalpha(im.getchannel('A'))
+    return result

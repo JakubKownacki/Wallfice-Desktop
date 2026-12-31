@@ -40,8 +40,9 @@ with tempfile.TemporaryDirectory() as tmp:
  assert d.read()[0]['pl']=='Dzień dobry!'
  d.dubbing.setChecked(True);app.processEvents()
  st=d.strip;st.snap.setChecked(False)
+ from wallfice.ui.design.film_controls import H
  def drag(lane,x,y):
-    a=QPoint(round(x*st.width()/6583),lane*22+11);b=QPoint(round(y*st.width()/6583),lane*22+11)
+    a=QPoint(round(x*st.width()/6583),lane*H+H//2);b=QPoint(round(y*st.width()/6583),lane*H+H//2)
     QTest.mousePress(st,Qt.LeftButton,pos=a);QTest.mouseMove(st,b,10);QTest.mouseRelease(st,Qt.LeftButton,pos=b);QTest.qWait(70)
  drag(1,2770,2340)
  print(d.read());assert d.read()[0]['dub_time'][1]<2500 and d.read()[0]['b']==2800

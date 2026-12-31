@@ -444,7 +444,7 @@ class Sessions:
                 "heroSub",
             )
         )
-        row = line(button("Wróć do zestawu", self.overview, "primary"), button("Postępy", self.stats), None)
+        row = line(button("Wróć do zestawu", self.overview, "primary"), button("Postępy", self.stats), button("Nagraj z lektorem", self.listen_cards), None)
         if st["errors"]:
             row.insertWidget(0, button("Powtórz błędy", self.retry_errors))
         self.body.addLayout(row)

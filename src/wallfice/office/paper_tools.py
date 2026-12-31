@@ -58,6 +58,13 @@ def translate(raw,suffix,src,dst,stop=lambda:False,progress=lambda t:None):
     with zipfile.ZipFile(BytesIO(raw)) as z:
         if len(z.infolist())>10000 or sum(m.file_size for m in z.infolist())>320000000:
             raise ValueError('Zbyt duży dokument do tłumaczenia.')
+        names=set()
+        for info in z.infolist():
+            name=info.filename
+            if (name.casefold() in names or name.startswith('/') or '..' in name.split('/') or
+                    chr(92) in name or ':' in name or info.flag_bits & 1):
+                raise ValueError('Niejednoznaczna lub zaszyfrowana zawartość dokumentu. Zapisz czystą kopię.')
+            names.add(name.casefold())
         if any(m.lower().startswith('_xmlsignatures/') for m in z.namelist()):
             raise ValueError('Do tłumaczenia użyj wersji sprzed podpisu cyfrowego.')
         for name in z.namelist():
@@ -67,7 +74,8 @@ def translate(raw,suffix,src,dst,stop=lambda:False,progress=lambda t:None):
             tree=xml.fromstring(z.read(name),xml.XMLParser(resolve_entities=False,no_network=True,load_dtd=False))
             if tree.getroottree().docinfo.doctype:raise ValueError('Nieobsługiwany dokument.')
             seen=set()
-            for group in tree.iter('{*}p','{*}si','{*}is'):
+            for n_group,group in enumerate(tree.iter('{*}p','{*}si','{*}is')):
+                if n_group%512==0:speech.check(stop)
                 nodes=[]
                 def emit():
                     line=''.join(n.text or '' for n in nodes)
@@ -88,17 +96,23 @@ def translate(raw,suffix,src,dst,stop=lambda:False,progress=lambda t:None):
         with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as out:
             for info in z.infolist():
                 speech.check(stop);name=info.filename
-                out.writestr(name,xml.tostring(parts[name],encoding='UTF-8',xml_declaration=True) if name in parts else z.read(info))
+                if name in parts:
+                    out.writestr(name,xml.tostring(parts[name],encoding='UTF-8',xml_declaration=True))
+                else:
+                    with z.open(info) as inp,out.open(name,'w') as dst_part:
+                        while block:=inp.read(1024**2):
+                            speech.check(stop)
+                            dst_part.write(block)
     with zipfile.ZipFile(BytesIO(buf.getvalue())) as out:
         if out.testzip():raise ValueError('Nie udało się potwierdzić zapisu dokumentu.')
     return buf.getvalue()
 
 def pdf_translate(raw,src,dst,stop,progress):
-    """Preserve the visible page, including ruled cells. Flatten translated copies only."""
+    """Keep the page image and add only translated or unchanged visible text."""
     import pdfplumber,pypdfium2 as pdfium
     from PIL import Image,ImageDraw,ImageFont
     from pypdf import PdfWriter,PdfReader,Transformation
-    pages=[];texts=[]
+    pages=[];texts=[];layers=[]
     with pdfplumber.open(BytesIO(raw)) as doc:
         for i,page in enumerate(doc.pages):
             speech.check(stop);progress('Odczyt strony '+str(i+1))
@@ -109,7 +123,7 @@ def pdf_translate(raw,src,dst,stop,progress):
                     last[2]=r;last[3]=max(b,last[3]);last[4]+=' '+w['text']
                 else:
                     last=[x,y,r,b,w['text']];rows.append(last)
-            rows=[r for r in rows if text_ok(r[4])]
+            if len(rows)>15000:raise ValueError("Za dużo wierszy na stronie PDF.")
             pages.append(rows);texts.extend(r[4] for r in rows)
             page.close()
     values=iter(translate_strings(texts,src,dst,stop,progress))
@@ -120,8 +134,12 @@ def pdf_translate(raw,src,dst,stop,progress):
             page=doc[i];w,h=page.get_size()
             scale=min(2.5,3200/max(h,w))
             im=page.render(scale=scale).to_pil().convert('RGB');draw=ImageDraw.Draw(im)
-            for x,y,r,b,_ in rows:
+            layer=[];layers.append((i,layer))
+            for x,y,r,b,original in rows:
                 t=next(values)
+                if t==original:
+                    layer.append((t,(x/w,y/h,(r-x)/w,(b-y)/h)))
+                    continue
                 l,u,right,down=map(round,(x*scale,y*scale,r*scale,b*scale))
                 if not (0<=l<right<=im.width and 0<=u<down<=im.height):raise ValueError('Nietypowa strona PDF. Zapisz najpierw kopię z poprawnym kadrem.')
                 bg=im.getpixel((l,max(0,u-1)))
@@ -133,11 +151,16 @@ def pdf_translate(raw,src,dst,stop,progress):
                 ImageDraw.Draw(strip).text((1-bb[0],1-bb[1]),t,font=font,fill=fg)
                 strip.thumbnail((right-l,down-u),Image.Resampling.LANCZOS)
                 draw.rectangle((l,u,right-1,down-1),fill=bg)
-                im.paste(strip,(l,(u+down-strip.height)//2))
+                yt=(u+down-strip.height)//2
+                im.paste(strip,(l,yt))
+                layer.append((t,(l/im.width,yt/im.height,strip.width/im.width,strip.height/im.height)))
             buf=BytesIO();im.save(buf,'PDF',resolution=72*scale,quality=95)
             writer.add_page(PdfReader(buf).pages[0])
             page.close()
-    buf=BytesIO();writer.write(buf);return buf.getvalue()
+    buf=BytesIO();writer.write(buf)
+    from ..editors.pdf import searchable_pages
+    progress('Dodaję tekst do wyszukiwania i kopiowania')
+    return searchable_pages(buf.getvalue(),layers,lambda:speech.check(stop))
 
 def signature(im):
     from PIL import Image,ImageOps,ImageChops,ImageFilter

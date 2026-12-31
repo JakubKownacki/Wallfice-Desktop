@@ -4,7 +4,6 @@ from pathlib import Path
 from dataclasses import dataclass
 from io import BytesIO
 from PIL import Image, ImageOps, ImageChops, ImageFilter, ImageDraw
-from pypdf import PdfReader, PdfWriter
 
 PHOTOS={'.jpg','.jpeg','.png','.webp','.bmp','.tif','.tiff','.heic','.heif','.avif'}
 MEDIA={'.mp4','.mov','.avi','.mkv','.webm','.wmv','.mp3','.wav','.m4a','.ogg','.flac','.aac'}
@@ -142,6 +141,7 @@ class Page:
         return self.path.name+(f'   ·   s. {self.number+1}' if self.ext=='.pdf' else '')+(f'   ·   {self.rotation}°' if self.rotation else '')
 
 def read_pdf(path):
+    from pypdf import PdfReader
     reader=PdfReader(path)
     if reader.is_encrypted:raise ValueError("Zaszyfrowany PDF. Wybierz niezabezpieczoną kopię.")
     root=reader.root_object
@@ -178,6 +178,7 @@ def page_image(p,edge=1600):
     return im.rotate(-p.rotation,expand=True) if p.rotation else im
 
 def pdf_bundle(rows,limit=0,raster=False,cancel=lambda:False,progress=lambda _:None):
+    from pypdf import PdfReader, PdfWriter
     if not rows or len(rows)>120:raise ValueError("Dodaj od 1 do 120 stron.")
     docs={p.path:None for p in rows if p.ext=='.pdf'}
     for path in docs:docs[path]=read_pdf(path)

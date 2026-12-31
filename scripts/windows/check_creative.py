@@ -57,6 +57,11 @@ def files(base):
     raw=project_pack.pdf('Dzień dobry',[text],[],'',None)
     flat=paper.translate(raw,'.pdf','pl','en')
     assert raw!=flat and len(PdfReader(BytesIO(flat)).pages)==1
+    from contextlib import closing
+    with pd.PdfDocument(flat) as translated_pdf:
+        page=translated_pdf[0]
+        with closing(page.get_textpage()) as layer:
+            assert 'day' in layer.get_text_bounded().lower(), 'Translated PDF has no searchable layer'
     print('OK real local document translation, styles, table, photo and formula')
     return raw
 

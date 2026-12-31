@@ -3,7 +3,6 @@ import re
 from io import BytesIO
 from datetime import date
 from decimal import Decimal as D, ROUND_CEILING, ROUND_HALF_UP
-import xlsxwriter
 from . import project_facts,desk_commands as desk,guard
 
 def offers(store,p):
@@ -63,6 +62,7 @@ def calculate(items,today=None):
 
 def workbook(groups):
     output=BytesIO()
+    import xlsxwriter
     with xlsxwriter.Workbook(output,{"in_memory":True,"strings_to_formulas":False,"strings_to_urls":False}) as book:
         summary=book.add_worksheet("Porównanie")
         lines=book.add_worksheet("Pozycje")

@@ -385,6 +385,15 @@ class Edu(QWidget, Sessions):
             r.addWidget(w, 1)
         self.body.addLayout(r)
 
+    def listen_cards(self):
+        from .workshop import open_studio
+        if str(self.host.project)!=self.lib.project:
+            raise ValueError('Wróć do projektu, do którego należą te fiszki.')
+        text='\n'.join(part for card in self.deck.cards for part in (card.q,card.main))
+        if not text or len(text)>5000:
+            raise ValueError('Wybierz krótszy zestaw do nagrania. Limit wynosi 5000 znaków.')
+        return open_studio(self.start,8,files=[],values={'text':text})
+
     def overview(self):
         if self.in_review:
             return self.edit_cards(preview=True)
@@ -396,6 +405,7 @@ class Edu(QWidget, Sessions):
         menu = QMenu(more)
         for label, fn in [
             ("Edytuj karty", self.edit_cards),
+            ("Nagraj pytania i odpowiedzi", self.listen_cards),
             ("Zapisz test w Wordzie", lambda: self.export("Test")),
             ("Zapisz notatki w Wordzie", lambda: self.export("Notatki")),
             ("Usuń zestaw", self.remove),

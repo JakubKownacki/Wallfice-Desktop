@@ -1,6 +1,6 @@
-# Wallfice 1.3.1 · Instalacja offline
+# Wallfice 1.3.2 · Instalacja offline
 
-Przenieś plik Wallfice-1.3.1-Windows-x64.exe na drugi komputer. Zamknij Wallfice i przed aktualizacją zrób kopię profilu oraz dokumentów. Uruchom instalator. Instalator nie ma podpisu cyfrowego. Pozostaw włączoną ochronę systemu.
+Przenieś plik Wallfice-1.3.2-Windows-x64.exe na drugi komputer. Zamknij Wallfice i przed aktualizacją zrób kopię profilu oraz dokumentów. Uruchom instalator. Instalator nie ma podpisu cyfrowego. Pozostaw włączoną ochronę systemu.
 
 Jeśli wybierasz ZIP, przenieś całe archiwum, rozpakuj je do nowego folderu i uruchom Wallfice.exe. Zachowaj wszystkie pliki obok programu. Wersja przenośna korzysta z danych profilu użytkownika.
 

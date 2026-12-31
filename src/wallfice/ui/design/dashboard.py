@@ -610,7 +610,7 @@ def settings(s):
                 "Wyczyść lokalne projekty, szkice, historię i ustawienia na tym komputerze")
             v.addWidget(label("Usuwanie wymaga potwierdzenia. Pliki poza folderem danych pozostaną na dysku.", "mini", True))
         if name=="Informacje o programie":
-            info=label("Wallfice 1.3.1   ·   Windows x64\nLicencja GPL-3.0-only", "mini", True)
+            info=label("Wallfice 1.3.2   ·   Windows x64\nLicencja GPL-3.0-only", "mini", True)
             v.addWidget(info)
             s.preference_targets[name]=info
         for key in keys:
@@ -679,7 +679,7 @@ def navigation(h, root):
     h.rail.setWidget(rail)
     h.logo = QLabel()
     h.logo.setAccessibleName("Wallfice")
-    h.logo.setToolTip("Wallfice 1.3.1")
+    h.logo.setToolTip("Wallfice 1.3.2")
     h.logo.setAlignment(Qt.AlignCenter)
     v.addWidget(h.logo)
     v.addSpacing(15)

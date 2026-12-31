@@ -423,6 +423,17 @@ class Guide(QDialog):
         if self.local_action:
             self.workshop=None;self.action=None;self.flash=False;self.corrected=False
             keys=['local_action']
+        if query and not (self.workshop is not None or self.flash or self.local_action or self.action):
+            from ..office.requests_pl import problem
+            from .paper_tools import LABELS
+            suggestion=problem(query)
+            if suggestion in LABELS:
+                self.local_action=suggestion
+                self.corrected=False
+                keys=['local_action']
+            elif suggestion in pool:
+                keys=[suggestion]
+                self.corrected=False
         self.keys = keys
         self.list.setVisible(not self.flash)
         self.copy.setVisible(not self.flash)

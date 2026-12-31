@@ -10,7 +10,7 @@ from ..dom_widgets import row,label,btn,num,combo,confirm,guarded
 from ..caption_studio import work
 
 LANES=('Napisy','Lektor','Film','Dźwięk','Grafiki','Nagranie')
-H=22
+H=26
 ASPECT=('original','wide','portrait','square')
 
 
@@ -25,9 +25,12 @@ class Strips(QWidget):
         self.snap=QCheckBox('Przyciągaj')
         self.snap.setChecked(True)
         self.setFixedHeight(H*len(LANES))
+        self.setMouseTracking(True)
+        self.setFocusPolicy(Qt.StrongFocus)
+        self.snap.setToolTip('Wyrównuj do wskaźnika i granic wypowiedzi. Przytrzymaj Alt, aby wyłączyć przyciąganie.')
         self.setCursor(Qt.PointingHandCursor)
-        self.setToolTip('Przeciągnij napis, głos lub grafikę. Krawędzią zmienisz długość. Kliknij film, aby ustawić kadr i dźwięk.')
-        self.setAccessibleName('Oś czasu · napisy, lektor, film, dźwięk i grafiki')
+        self.setToolTip('Przeciągnij środek lub krawędź. Alt wyłącza przyciąganie. Strzałki przesuwają kursor o 0,1 s. Ctrl i kółko myszy zmieniają powiększenie.')
+        self.setAccessibleName('Oś czasu · napisy, lektor, film, dźwięk, grafiki i nagranie')
         self.legend=QWidget()
         v=QVBoxLayout(self.legend)
         v.setContentsMargins(0,0,0,0);v.setSpacing(0)
@@ -103,6 +106,22 @@ class Strips(QWidget):
     def time_at(self,e):
         return max(0,min(self.owner.slider.maximum(),self.start+round(e.position().x()*self.span()/max(1,self.width()))))
 
+    def keyPressEvent(self,e):
+        if e.key() in (Qt.Key_Left,Qt.Key_Right):
+            self.owner.pause()
+            step=1000 if e.modifiers()&Qt.ShiftModifier else 100
+            return self.owner.seek(self.owner.slider.value()+(step if e.key()==Qt.Key_Right else -step))
+        super().keyPressEvent(e)
+
+    def wheelEvent(self,e):
+        if e.modifiers()&Qt.ControlModifier and e.angleDelta().y():
+            ms=self.time_at(e)
+            self.change_zoom(2 if e.angleDelta().y()>0 else .5)
+            self.start=max(0,min(self.owner.slider.maximum()-self.span(),ms-round(e.position().x()*self.span()/max(1,self.width()))))
+            self.update()
+            e.accept()
+        else:e.ignore()
+
     def mousePressEvent(self,e):
         if e.button()!=Qt.LeftButton:return
         o=self.owner
@@ -121,14 +140,29 @@ class Strips(QWidget):
             if lane==4:o.tools.select(i)
             elif lane!=5:o.select_row(i)
             self.range=(a,b)
-            slop=min((b-a)/4,8*self.span()/self.width())
+            slop=min((b-a)/4,10*self.span()/self.width())
             edge='a' if ms-a<slop else 'b' if b-ms<slop else 'both'
             self.drag=(lane,i,ms,edge,a,b)
             self.setCursor(Qt.ClosedHandCursor)
             break
 
     def mouseMoveEvent(self,e):
-        if e.buttons()&Qt.LeftButton:self.drag_to(self.time_at(e))
+        self.free=bool(e.modifiers()&Qt.AltModifier)
+        if e.buttons()&Qt.LeftButton:
+            self.drag_to(self.time_at(e))
+            if self.drag:
+                a,b=self.range
+                self.owner.current.setText(f'{a/1000:.2f} – {b/1000:.2f} s')
+            return
+        lane=int(e.position().y()//H)
+        ms=self.time_at(e)
+        for r in reversed(self.intervals(lane)):
+            a,b=self.times(r,lane)
+            if a<=ms<=b:
+                edge=min(ms-a,b-ms)<min((b-a)/4,10*self.span()/max(1,self.width()))
+                self.setCursor(Qt.SizeHorCursor if edge else Qt.OpenHandCursor)
+                return
+        self.setCursor(Qt.PointingHandCursor)
 
     def drag_to(self,ms):
         o=self.owner
@@ -139,7 +173,7 @@ class Strips(QWidget):
         left=self.times(items[i-1],lane)[1] if lane!=4 and i else 0
         right=self.times(items[i+1],lane)[0] if lane!=4 and i+1<len(items) else o.slider.maximum()
         delta=ms-origin
-        if self.snap.isChecked() and delta:
+        if self.snap.isChecked() and delta and not getattr(self,'free',False):
             points=[left,right,self.playhead]
             if lane in (1,4):
                 points.extend(t for r in self.rows for t in (r['a'],r['b']))
@@ -159,12 +193,14 @@ class Strips(QWidget):
 
     def mouseReleaseEvent(self,e):
         if not self.drag:return
+        self.free=bool(e.modifiers()&Qt.AltModifier)
         self.drag_to(self.time_at(e))
+        self.free=False
         lane,i,_,_,a,b=self.drag
         self.drag=None
         self.setCursor(Qt.PointingHandCursor)
         o=self.owner
-        if (a,b)==self.range:return
+        if (a,b)==self.range:return o.seek(o.slider.value())
         if lane==5:
             o.tools.extra.update(a=self.range[0],b=self.range[1])
             o.tools.changed();o.seek(self.range[0]);return

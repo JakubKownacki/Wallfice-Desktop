@@ -13,9 +13,10 @@ class Frames:
 
     def close(self):
         self.stack.close()
-        self.path = self.frame = self.iterator = None
+        self.path = self.frame = self.iterator = self.picture = None
+        self.key = None
 
-    def read(self, path, ms):
+    def read(self, path, ms, max_height=720):
         import av
         if path != self.path:
             self.close()
@@ -30,7 +31,7 @@ class Frames:
         if self.iterator is None or ms < self.previous or ms-self.previous > 750:
             self.container.seek(self.base+int(ms*1000), backward=True)
             self.iterator = self.container.decode(video=0)
-            self.frame = None
+            self.frame = self.key = None
             self.when = -1
         self.previous = ms
         while self.frame is None or self.when < ms-0.1:
@@ -41,11 +42,15 @@ class Frames:
         f = self.frame
         if f is None:
             raise ValueError("Brak klatki w wybranym miejscu.")
+        key=(id(f),self.when,max_height)
+        if key==self.key:return self.picture
         flip = self.turn in (90,270)
-        factor = min(1,720/(f.width if flip else f.height))
+        factor = min(1,max_height/(f.width if flip else f.height),1600/(f.height if flip else f.width))
         w,h = [max(2,int(n*factor)//2*2) for n in (f.width,f.height)]
         image = f.reformat(width=w,height=h,format='rgb24').to_image()
-        return image.rotate(self.turn,expand=True) if self.turn else image
+        self.picture=image.rotate(self.turn,expand=True) if self.turn else image
+        self.key=key
+        return self.picture
 
 
 class Canvas(QWidget):

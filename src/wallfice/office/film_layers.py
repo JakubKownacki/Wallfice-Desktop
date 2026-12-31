@@ -64,17 +64,20 @@ def check(layers,limit):
         elif not isinstance(d.get('text'),str) or not 1<=len(d.get('text',''))<=100:raise ValueError('Wpisz do 100 znaków.')
     return layers
 
+@lru_cache(maxsize=6)
+def text_bitmap(text):
+    font=ImageFont.truetype(font_path(2),60)
+    bb=font.getbbox(text)
+    pic=Image.new('RGBA',(bb[2]-bb[0]+12,bb[3]-bb[1]+12))
+    ImageDraw.Draw(pic).text((6-bb[0],6-bb[1]),text,font=font,fill='white',stroke_width=3,stroke_fill='#0b2031')
+    return pic
+
 def compose(im,layers,ms):
-    if not layers:return im
+    active=[d for d in layers if d['a']<=ms<d['b']]
+    if not active:return im
     im=im.copy()
-    for d in layers:
-        if not d['a']<=ms<d['b']:continue
-        if d.get('png'):pic=bitmap(d['png'])
-        else:
-            font=ImageFont.truetype(font_path(2),60)
-            bb=font.getbbox(d['text'])
-            pic=Image.new('RGBA',(bb[2]-bb[0]+12,bb[3]-bb[1]+12))
-            ImageDraw.Draw(pic).text((6-bb[0],6-bb[1]),d['text'],font=font,fill='white',stroke_width=3,stroke_fill='#0b2031')
+    for d in active:
+        pic=bitmap(d['png']) if d.get('png') else text_bitmap(d['text'])
         k=min(1.,(ms-d['a'])/300,(d['b']-ms)/300)
         width=max(1,int(im.width*d['width']/100))
         zoom=1 if d['anim']!=2 else .86+.14*k

@@ -218,7 +218,7 @@ class Home(QWidget):
         self.w.mode_stack.setCurrentIndex(1 if home else 0)
         for shortcut in self.w.shell_keys:shortcut.setEnabled(not home and self.w.views.currentIndex()<2)
         self.open_shortcut.setEnabled(home)
-        self.w.setWindowTitle("Wallfice 1.3.1")
+        self.w.setWindowTitle("Wallfice 1.3.2")
         self.resize_rail()
         if home:
             self.deadlines()

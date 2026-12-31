@@ -42,7 +42,9 @@ class Rescue(QWidget):
         v=QVBoxLayout(body);v.setContentsMargins(23,21,23,20);v.setSpacing(12)
         top=label('Odzyskaj pliki','heading');v.addLayout(row(top,None,label('Odczyt lokalny','accent')))
         v.addWidget(label('Jeśli pliki zniknęły, przestań używać nośnika. Nie instaluj na nim programu. Przy stukaniu, błędach lub rozłączaniu dysku przerwij próbę i skontaktuj się ze specjalistą.','',True))
-        self.why=combo(['Usunięcie plików lub szybkie formatowanie','Zła wersja lub dokument, który nie chce się otworzyć','Dysk wyzerowany, SSD lub szyfrowanie','Nośnik znika, stuka lub zgłasza błędy'])
+        self.why=combo(['Plik zniknął, został usunięty lub dysk sformatowano','Mam złą wersję lub dokument się nie otwiera','Dysk został wyzerowany lub jest zaszyfrowany','Dysk znika, stuka lub zgłasza błędy'])
+        self.why.setAccessibleName('Co się stało?')
+        v.addWidget(label('Co się stało?', 'title'))
         self.home=parent if hasattr(parent,'office') and hasattr(parent,'store') else None
         if self.home:
             self.why.addItem('Awaria edytora lub niezapisane zmiany w projekcie')
@@ -53,46 +55,46 @@ class Rescue(QWidget):
         self.session=btn('Karty ostatniej sesji…',self.open_tabs,'Files')
         v.addLayout(row(self.recent,self.session,None))
         self.controls=QWidget();area=QVBoxLayout(self.controls);area.setContentsMargins(0,0,0,0)
-        self.search_here=btn('Wskaż folder…',self.pick_folder,'FolderOpen','go')
-        self.open=btn('Otwórz obraz…',self.choose,'FolderOpen')
         self.trash=btn('Kosz Windows…',self.bin_dialog,'History')
-        self.usb=btn('Odzyskaj z pendrive’a…', self.make,'Search','go')
         self.deep=btn('Szukaj też po zawartości',self.deep_scan,'Search')
         self.deep.hide()
-        area.addLayout(row(self.search_here,self.usb,self.trash,self.open,None,self.deep))
+        area.addLayout(row(self.deep,None))
+        self.trash.setText('Kopia Kosza…')
         self.location=label('1  Wybierz źródło      2  Sprawdź pliki      3  Zapisz odzyskane kopie','mini',True)
         area.addWidget(self.location)
         self.intro=QFrame()
         self.intro.setObjectName('rescueIntro')
         intro=QVBoxLayout(self.intro);intro.setContentsMargins(21,17,21,17);intro.setSpacing(12)
-        intro.addWidget(label('Gdzie chcesz szukać?', 'title'))
-        self.quick=btn('Wybierz folder i szukaj',self.pick_folder,'Search','go')
-        intro.addLayout(row(self.quick,(label('Wskaż dawny folder lub jego folder nadrzędny. Sprawdzę Kosz, usunięte katalogi i zapisy awaryjne. Możesz też przeciągnąć tutaj folder lub obraz dysku.','mini',True),1)))
+        intro.addWidget(label('Gdzie był plik?', 'title'))
+        self.place=combo(['W folderze na tym komputerze','W Koszu Windows','Na pendrivie lub karcie pamięci'])
+        self.place.setAccessibleName('Gdzie był plik?')
+        self.type_filter=combo(['Wszystkie pliki',*core.GROUPS])
+        self.type_filter.setAccessibleName('Rodzaj szukanego pliku')
+        self.wanted=edit('Fragment nazwy, jeśli pamiętasz')
+        self.wanted.setAccessibleName('Fragment nazwy pliku')
+        self.quick=btn('Wybierz folder i szukaj',self.start_search,'Search','go')
+        intro.addWidget(self.place)
+        intro.addWidget(label('Czego szukasz?', 'title'))
+        intro.addLayout(row((self.type_filter,1),(self.wanted,2)))
+        self.advice=label('','mini',True)
+        intro.addWidget(self.advice)
+        self.advanced=btn('Więcej opcji',self.more_options)
+        intro.addLayout(row(self.advanced,None,self.quick))
+        self.advanced_panel=QWidget()
+        panel=QVBoxLayout(self.advanced_panel)
+        panel.setContentsMargins(0,0,0,0)
+        self.select_media=btn('Wybierz nośnik…',self.make,'Search')
+        panel.addLayout(row(self.select_media,btn('Otwórz obraz dysku…',self.choose,'FolderOpen'),self.trash,None))
+        self.advanced_panel.hide()
+        self.search_here=self.quick
+        self.usb=self.select_media
+        intro.addWidget(self.advanced_panel)
+        self.place.currentIndexChanged.connect(self.suggest)
+        self.wanted.returnPressed.connect(self.quick.click)
+        self.suggest()
         self.setAcceptDrops(True)
-        steps=QHBoxLayout();steps.setSpacing(12)
-        for i,(title,help_text,action) in enumerate((
-                ('Pendrive lub karta','Utwórz kopię całego nośnika na komputerze. Wyszukam usunięte wpisy i ślady po zawartości.',self.make),
-                ('Kosz Windows','Sprawdź poprzedni folder i datę usunięcia. Zapisz kopię bez opróżniania Kosza.',self.bin_dialog),
-                ('Obraz dysku','Masz już plik IMG, DD, RAW lub BIN? Poszukaj w nim zdjęć, dokumentów i nagrań.',self.choose)),1):
-            tile=QFrame();tile.setObjectName('rescueStep');col=QVBoxLayout(tile)
-            col.setContentsMargins(14,14,14,14);col.setSpacing(10)
-            no=label('');no.setObjectName('stepNum');no.setFixedSize(38,38);no.setAlignment(Qt.AlignCenter)
-            art = ('FileSearch','Trash2','FolderOpen')[i-1]
-            colours = (icons.SEA, icons.LILAC, icons.SUN)
-            no.setPixmap(motion.badge(glyph(art, icons.INK), colours[i-1]).pixmap(38, 38)
-                         if current() != theme.HIGH else glyph(art,current().accent).pixmap(21,21))
-            col.addLayout(row(no,(label(title,'accent',True),1)))
-            detail=label(help_text,'mini',True)
-            detail.setAlignment(Qt.AlignLeft|Qt.AlignTop)
-            col.addWidget(detail,1)
-            col.addWidget(label(('Odczyt bez zapisu','Bez opróżniania Kosza','Praca na kopii')[i-1],'accent',True))
-            btn_text=['Wybierz nośnik…','Sprawdź Kosz…','Wybierz obraz…'][i-1]
-            action_btn=btn(btn_text,action,('Search','History','FolderOpen')[i-1],'')
-            if i==1:self.select_media=action_btn
-            action_btn.setFixedHeight(42)
-            col.addWidget(action_btn)
-            steps.addWidget(tile,1)
-        intro.addLayout(steps,1)
+        self.back=btn('Nowe wyszukiwanie',lambda:self.result_mode(False),'Search')
+        area.addLayout(row(self.back,None))
         area.addWidget(self.intro,1)
         self.browser=QWidget()
         self.browser.setMinimumHeight(310)
@@ -103,14 +105,18 @@ class Rescue(QWidget):
         self.condition=combo(['Każdy stan','Z granicami formatu','Niepewne fragmenty'])
         self.condition.setMinimumWidth(202);self.condition.setAccessibleName('Stan odzyskanych danych')
         self.condition.currentIndexChanged.connect(self.filter)
-        results.addLayout(row((self.query,1),self.origin,self.condition,btn('Zaznacz widoczne',self.select),btn('Wyczyść wybór',self.unselect)))
+        results.addLayout(row((self.query,1),btn('Zaznacz widoczne',self.select),btn('Wyczyść wybór',self.unselect)))
         self.category=combo(['Rodzaj pliku',*core.GROUPS])
         self.weight=combo(['Dowolny rozmiar','Poniżej 1 MB','1–100 MB','Od 100 MB'])
         self.category.currentIndexChanged.connect(self.filter)
         self.weight.currentIndexChanged.connect(self.filter)
         self.unique=btn('Wybierz bez duplikatów',self.unique_files)
         self.find_lost=btn('Szukaj utraconych partycji',self.lost_scan)
-        results.addLayout(row(self.category,self.weight,None,self.unique,self.find_lost))
+        results.addLayout(row(self.category,self.weight,None,self.unique))
+        results.addLayout(row(self.origin,self.condition,None,self.find_lost))
+        self.condition.setItemText(1,'Rozpoznany format')
+        self.condition.setItemText(2,'Możliwe uszkodzenia')
+        self.origin.setItemText(2,'Bez nazwy')
         self.table=QTableWidget(0,5);self.table.setHorizontalHeaderLabels(['Nazwa lub pozycja','Bajty','Źródło','Stan','Dawny folder'])
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows);self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.verticalHeader().hide();self.table.setShowGrid(False);self.table.setAlternatingRowColors(True)
@@ -124,6 +130,13 @@ class Rescue(QWidget):
         self.result_mode(False)
         v.addWidget(self.controls,1)
         self.state=label('Wyszukiwanie po zawartości może też znaleźć istniejące pliki. Kontrola formatu nie potwierdza pełnej zgodności z oryginałem.','mini',True)
+        from PySide6.QtWidgets import QProgressBar
+        self.progress=QProgressBar()
+        self.progress.setAccessibleName('Postęp odzyskiwania')
+        self.progress.setRange(0,0)
+        self.progress.setFixedHeight(6)
+        self.progress.hide()
+        v.addWidget(self.progress)
         self.stop=btn('Zatrzymaj',lambda:self.job.stop.set());self.stop.hide()
         self.results=btn('Otwórz folder wyników',self.open_results,'FolderOpen')
         self.results.hide()
@@ -133,9 +146,26 @@ class Rescue(QWidget):
         self.intro.setVisible(not show)
         self.browser.setVisible(show)
         self.location.setVisible(show)
-        for b in (self.search_here,self.usb,self.trash,self.open):b.setVisible(show)
+        self.back.setVisible(show)
+        if not show:
+            self.deep.hide()
+            if hasattr(self,'state'):self.state.clear();self.results.hide()
+    def start_search(self):
+        if self.job or self.why.currentIndex()!=0:return
+        return (self.pick_folder,self.bin_dialog,self.make)[self.place.currentIndex()]()
+    def suggest(self,*_):
+        i=self.place.currentIndex()
+        self.quick.setText(('Wybierz folder i szukaj','Sprawdź Kosz','Wybierz nośnik')[i])
+        self.advice.setText((
+            'Sprawdzę Kosz i zapisy awaryjne. Jeśli folder zniknął, wybierz ten, w którym się znajdował.',
+            'Wybierz dysk, na którym był plik. Kosz pozostanie bez zmian.',
+            'Najpierw utworzę kopię na innym dysku. Przygotuj tyle wolnego miejsca, ile wynosi pojemność nośnika.')[i])
+    def more_options(self):
+        expand=self.advanced_panel.isHidden()
+        self.advanced_panel.setVisible(expand)
+        self.advanced.setText('Mniej opcji' if expand else 'Więcej opcji')
     def explain(self,i):
-        self.hint.setText(['Do kopii pendrive’a przygotuj na komputerze tyle wolnego miejsca, ile wynosi jego cała pojemność. Oryginał odczytujemy bez zapisu.',
+        self.hint.setText(['Odczyt nie zmienia plików. Odzyskane kopie zapisz na innym dysku fizycznym.',
         'Gdy brakuje końcowego katalogu ZIP, można odtworzyć go w nowej kopii. Inne uszkodzenia · sprawdź wersje lub wybierz „Odzyskaj tekst z dokumentu”.',
         'Po wyzerowaniu dostępne mogą być jedynie kopie zapasowe. Na SSD po TRIM część danych może zniknąć. Zablokowany nośnik wymaga własnego klucza.',
         'Przerwij pracę z urządzeniem. Nie wykonuj kolejnych skanów ani napraw. Skorzystaj z pomocy specjalisty od odzyskiwania danych.',
@@ -174,10 +204,14 @@ class Rescue(QWidget):
         self.hide()
     def task(self,fn,done):
         if self.job:return
+        self.state.setText('Sprawdzam pliki…')
+        self.progress.show()
+        self.stop.setEnabled(True)
         t=self.job=Task(self,fn);t.message.connect(self.state.setText)
         self.controls.setEnabled(False);self.why.setEnabled(False);self.repair_btn.setEnabled(False);self.recent.setEnabled(False);self.stop.show()
         def finish():
             self.job=None;self.controls.setEnabled(self.why.currentIndex()==0);self.repair_btn.setEnabled(True);self.recent.setEnabled(True);self.why.setEnabled(True);self.stop.hide()
+            self.progress.hide()
             if t.error:self.state.setText(t.error)
             else:guarded(self,lambda:done(t.result))()
             t.deleteLater()
@@ -213,7 +247,7 @@ class Rescue(QWidget):
             hits,skipped=result
             self.populate(hits)
             self.state.setText(f'Znaleziono {len(hits)}. Pominięto {skipped} niedostępnych pozycji. '
-                'Folder obejmuje Kosz i kopie zapasowe. Po opróżnieniu Kosza wybierz nośnik lub obraz do skanu sektorowego.')
+                'Folder obejmuje Kosz i kopie zapasowe. Brakuje pliku? Sprawdź inną lokalizację lub kopię zapasową.')
         self.task(lambda stop,msg:salvage.scan_folder(path,stop,msg),ready)
 
     def choose(self):
@@ -238,14 +272,17 @@ class Rescue(QWidget):
     def repair(self):
         name=QFileDialog.getOpenFileName(self,"Dokument z uszkodzonym katalogiem ZIP","","Dokumenty i archiwa (*.docx *.xlsx *.pptx *.zip)")[0]
         if not name:return
-        folder=QFileDialog.getExistingDirectory(self,"Miejsce na nową kopię · najlepiej na osobnym dysku")
+        folder=QFileDialog.getExistingDirectory(self,"Wybierz inny dysk fizyczny na naprawioną kopię")
         if not folder:return
         self.results.hide()
         def ready(out):
             self.result_dir=out
             self.results.show()
             self.state.setText("Odbudowano katalog i sprawdzono sumy CRC zachowanych części. Sprawdź treść kopii. Nie da się potwierdzić, czy zachowały się wszystkie elementy.")
-        self.task(lambda stop,msg:salvage.repair(name,folder,stop,msg),ready)
+        def repair_copy(stop,msg):
+            core.separate(Path(name).parent,folder)
+            return salvage.repair(name,folder,stop,msg)
+        self.task(repair_copy,ready)
 
     def reset_scan(self,trash):
         self.result_mode(True)
@@ -253,11 +290,13 @@ class Rescue(QWidget):
         self.deep.hide()
         self.hits=[]
         self.table.setRowCount(0)
-        self.query.clear()
+        self.query.setText(self.wanted.text().strip())
         for action in (self.unique,self.find_lost):action.setVisible(not trash)
         for box in (self.condition,self.origin,self.category,self.weight):
             box.setCurrentIndex(0)
             box.setVisible(not trash)
+        self.category.show()
+        self.category.setCurrentIndex(self.type_filter.currentIndex())
         self.table.horizontalHeaderItem(3).setText('Data usunięcia' if trash else 'Stan')
         self.results.hide()
         self.count()
@@ -270,7 +309,7 @@ class Rescue(QWidget):
             cells=(salvage.origin(h),h.date,str(h.original.parent)) if self.in_bin else (h.source,h.status,h.folder or 'Brak danych')
             for j,txt in enumerate((h.title(),str(h.length),*cells)):
                 it=QTableWidgetItem(txt)
-                it.setToolTip(h.details())
+                it.setToolTip(h.details()+(' • Rozmiar zgodny z wpisem. Sprawdź zawartość.' if self.in_bin else ''))
                 if not j:it.setCheckState(Qt.Unchecked)
                 self.table.setItem(i,j,it)
         self.table.blockSignals(False)
@@ -365,6 +404,9 @@ class Rescue(QWidget):
         for i,h in enumerate(self.hits):
             hide=self.query.text().casefold() not in (h.title()+' '+h.details()).casefold()
             if self.in_bin:
+                if self.category.currentIndex():
+                    ext=salvage.backup_suffix(h) or h.original.suffix.lower().lstrip('.')
+                    hide=hide or ext not in core.GROUPS[self.category.currentText()].split()
                 self.table.setRowHidden(i,hide)
                 continue
             if self.category.currentIndex():
@@ -377,7 +419,12 @@ class Rescue(QWidget):
     def selected(self):
         return [h for i,h in enumerate(self.hits) if not self.table.isRowHidden(i) and self.table.item(i,0).checkState()==Qt.Checked]
     def count(self,*_):
-        hits=self.selected();self.total.setText(f'Wybrano {len(hits)}  ·  {sum(h.length for h in hits):,} B')
+        hits=self.selected()
+        count=sum(not self.table.isRowHidden(i) for i in range(len(self.hits)))
+        text=f'Widać {count} z {len(self.hits)}   ·   Wybrano {len(hits)}'
+        if not count and self.hits:text='Brak dopasowań. Usuń nazwę lub zmień rodzaj pliku.'
+        self.total.setText(text)
+        self.total.setToolTip(f'{sum(h.length for h in hits):,} B')
     def select(self,on=True):
         self.table.blockSignals(True)
         for i in range(len(self.hits)):

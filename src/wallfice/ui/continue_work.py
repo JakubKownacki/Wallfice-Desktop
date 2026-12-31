@@ -135,8 +135,29 @@ def dispatch(start,pid,path,key,context=None):
         if start.paths and [p]!=start.paths and not confirm(start.h.w,'Zastąpić bieżące załączniki tym archiwum?'):return
         return setfiles(start,[p],key,'')
     if key=='order':return add_to_order(start,pid,p)
+    if key=='site_photo':
+        from .site_studio import Studio
+        from ..office import webcraft
+        win=start.open_window('code',lambda:Studio(start))
+        check_project(start,pid)
+        photo=webcraft.photo(p,'Zdjęcie projektu')
+        if win.data.get('_art'):
+            win.revise('Dodaj galerię zdjęć',[photo])
+        elif not win.dirty:
+            if not win.prompt.text():win.prompt.setText('Portfolio fotograficzne z galerią')
+            win.ai(photos=[photo])
+        else:
+            raise ValueError('Zapisz bieżącą stronę lub otwórz nowy projekt przed wstawieniem zdjęcia.')
+        return win
     if key=='cards':
         from .edu_quick import run_flashcards
+        if p.suffix.lower() in ('.srt','.vtt'):
+            from ..readers.files import file_bytes
+            from .caption_studio import work
+            material=work(start.h.w,'Czytam napisy',lambda c,t:flow.script_for(p.name,file_bytes(p),c.is_set,True))
+            if not material:return
+            check_project(start,pid)
+            return run_flashcards(start,'Utwórz fiszki',paths=[],material=material)
         return run_flashcards(start,'Utwórz fiszki',paths=[p])
     if key=='voice':
         from .caption_studio import work

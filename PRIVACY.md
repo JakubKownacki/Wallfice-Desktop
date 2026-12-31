@@ -1,8 +1,8 @@
-# Prywatność w Wallfice 1.3.1
+# Prywatność w Wallfice 1.3.2
 
 [English privacy notice](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/docs/PRIVACY.en.md) · [Bezpieczeństwo](https://github.com/JakubKownacki/Wallfice-Desktop/blob/main/SECURITY.md)
 
-W Wallfice 1.3.1 import EML działa lokalnie. Brakuje konfiguracji Google wydawcy. Zaawansowane połączenie wymaga osobnej konfiguracji. Zapamiętanie hasła aplikacji jest domyślnie wyłączone. Odłączenie źródła nie usuwa zaimportowanych kopii z projektów i archiwów.
+W Wallfice 1.3.2 import EML działa lokalnie. Brakuje konfiguracji Google wydawcy. Zaawansowane połączenie wymaga osobnej konfiguracji. Zapamiętanie hasła aplikacji jest domyślnie wyłączone. Odłączenie źródła nie usuwa zaimportowanych kopii z projektów i archiwów.
 
 ## Pobieranie przy instalacji
 

@@ -81,7 +81,7 @@ def masked_ocr(clean,progress=lambda i,n:None):
     return data,count
 
 
-def recognize(data,progress=lambda i,n:None):
+def recognize(data,progress=lambda i,n:None,*,allow_text=False):
     n=len(pdf.reader(data).pages)
     count=0
     for i in range(n):
@@ -90,7 +90,7 @@ def recognize(data,progress=lambda i,n:None):
         lines=pdf.scan_lines(data,i)
         data=pdf.add_ocr(data,i,lines)
         count+=1
-    if not count:raise ValueError("Wszystkie strony mają już warstwę tekstową.")
+    if not count and not allow_text:raise ValueError("Wszystkie strony mają już warstwę tekstową.")
     return data,count
 
 

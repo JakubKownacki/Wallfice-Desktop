@@ -6,10 +6,7 @@ from email.policy import SMTP
 from io import BytesIO
 from pathlib import Path
 import re
-from docx import Document
-from docx.shared import Cm
 from wallfice.domain.language import fold
-from wallfice.editors import word
 from wallfice.editors.files import LIMIT
 from wallfice.sheets import estimate
 from wallfice.sheets.book import Book
@@ -151,6 +148,9 @@ def refresh_text(text,previous,current):
     return text
 
 def letter(row,values,client,logo=None,place=""):
+    from docx import Document
+    from docx.shared import Cm
+    from wallfice.editors import word
     doc=Document()
     if logo:
         from PIL import Image
@@ -202,6 +202,7 @@ def save(store,p,rows,selected,values,client,logo,letter_text,render_pdf,folder=
     decks.load(external)
     decks.load(internal)
     doc=letter(row,values,client,logo,place)
+    from wallfice.editors import word
     pdf=render_pdf(word.load(doc))
     message=EmailMessage(policy=SMTP)
     message["Subject"]="Oferta · "+description(row)

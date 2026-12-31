@@ -35,8 +35,6 @@ from PySide6.QtWidgets import (
 )
 
 from wallfice.domain.offers import FIELDS, money, recognize
-from wallfice.exporters.excel import export_project
-from wallfice.exporters.word import export_word
 from wallfice.readers.ocr import IMAGES, needs_ocr, scan_part, source_label
 
 from wallfice.ai.analysis import NAMES
@@ -874,6 +872,7 @@ class Window(QMainWindow):
             dest += ".xlsx"
         try:
             docs = self.export_sources()
+            from wallfice.exporters.excel import export_project
             export_project(
                 dest,
                 self.crumb.text(),
@@ -902,6 +901,7 @@ class Window(QMainWindow):
             path += ".docx"
         try:
             docs = self.export_sources()
+            from wallfice.exporters.word import export_word
             export_word(
                 path,
                 self.title.text()

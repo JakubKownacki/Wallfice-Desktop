@@ -52,16 +52,7 @@ def validate(values):
 def fields(raw):
     if len(raw) > LIMIT:
         raise ValueError("Maksymalny rozmiar formularza wynosi 40 MB.")
-    reader = pdf.reader(raw)
-    root = reader.root_object
-    form = root.get('/AcroForm')
-    if form and '/XFA' in form.get_object():
-        raise ValueError('Ten formularz wymaga obsługi XFA. Nie zmieniono pliku.')
-    entries = reader.get_fields() or {}
-    if any(v.get('/FT') == '/Sig' and v.get('/V') for v in entries.values()):
-        raise ValueError('Ten PDF ma podpis. Użyj niepodpisanego oryginału.')
-    texts = {n: str(v.get('/V', '')) for n, v in entries.items()
-             if v.get('/FT') == '/Tx' and not int(v.get('/Ff', 0)) & (1 | 8192 | 1048576)}
+    texts = pdf.fields(raw)
     if not texts:
         raise ValueError("Brak edytowalnych pól tekstowych. Dodaj pole w narzędziach PDF.")
     return validate(texts)

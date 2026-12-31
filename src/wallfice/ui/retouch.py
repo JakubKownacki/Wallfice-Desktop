@@ -78,9 +78,15 @@ class Retouch(QWidget):
         self.background=combo(['Siatka','Biel','Czerń','Jasny błękit'])
         self.compare=btn('Oryginał',lambda:None);self.compare.setCheckable(True)
         self.compare.toggled.connect(self.draw)
+        self.compare.setToolTip('Pokaż oryginał. Kliknij ponownie, żeby wrócić do edycji.')
+        self.pair=btn('Przed i po',lambda:None)
+        self.pair.setCheckable(True)
+        self.pair.setToolTip('Porównaj oryginał z wynikiem obok siebie.')
+        self.pair.toggled.connect(self.comparison)
+        self.compare.toggled.connect(lambda on:self.pair.setChecked(False) if on else None)
         self.zoom.currentIndexChanged.connect(self.draw);self.background.currentIndexChanged.connect(self.draw)
         stage.addLayout(row(self.zoom,self.background,None,self.compare));stage.addWidget(self.area,1)
-        self.help=label('Dodaj zdjęcia lub przeciągnij je tutaj. Każdy plik ma własną historię zmian.','mini',True);stage.addWidget(self.help)
+        self.help=label('Dodaj zdjęcia lub przeciągnij je tutaj. Każdy plik ma własną historię zmian.','mini',True);stage.addLayout(row((self.help,1),self.pair))
         opt=QScrollArea();opt.setWidgetResizable(True);opt.setFrameShape(QFrame.NoFrame);opt.setMinimumWidth(225);opt.setMaximumWidth(273);main.addWidget(opt)
         panel,v=card(margin=12);opt.setWidget(panel)
         v.addWidget(label('Napraw zdjęcie','title'))
@@ -180,14 +186,29 @@ class Retouch(QWidget):
     def resizeEvent(self,e):
         super().resizeEvent(e)
         if hasattr(self,'throttle'):self.throttle.start(110)
+    def comparison(self,on):
+        if on:self.compare.setChecked(False)
+        self.screen.setEnabled(not on)
+        self.draw()
     def draw(self,*_):
         if self.display is None:return
         im=self.source if self.compare.isChecked() else self.display
+        if self.pair.isChecked():
+            from PIL import Image,ImageOps
+            bounds=(max(60,(self.area.viewport().width()-24)//2),max(60,self.area.viewport().height()-26))
+            before=ImageOps.contain(self.source.convert('RGBA'),bounds)
+            after=ImageOps.contain(self.display.convert('RGBA'),bounds)
+            im=Image.new('RGBA',(bounds[0]*2+4,bounds[1]),'#c5d2dc')
+            for n,pic in enumerate([before,after]):
+                im.paste(pic,(n*(bounds[0]+4)+(bounds[0]-pic.width)//2,(bounds[1]-pic.height)//2))
         index=self.zoom.currentIndex()
         factor=[1,.5,1,1.5,2,3][index] if index else min(1,(self.area.viewport().width()-14)/im.width,(self.area.viewport().height()-14)/im.height)
         im=rt.backdrop(im,['checker','white','black','#d9edfb'][self.background.currentIndex()])
         pm=pixmap(im).scaled(max(1,round(im.width*factor)),max(1,round(im.height*factor)),Qt.KeepAspectRatio,Qt.SmoothTransformation)
         self.screen.setPixmap(pm);self.screen.resize(pm.size())
+        if self.pair.isChecked():
+            self.note.setText('Po lewej oryginał    •    Po prawej wynik    •    Wyłącz porównanie, aby użyć pędzla.')
+            return
         self.note.setText(f'Oryginał {self.dim[0]} × {self.dim[1]}   ·   podgląd {im.width} × {im.height}   ·   zmian {len(self.ops)}')
     def portable(self):
         if not self.path:raise ValueError("Najpierw otwórz zdjęcie.")

@@ -1,4 +1,4 @@
-# Wallfice 1.3.1 · Praca z kilkoma plikami
+# Wallfice 1.3.2 · Praca z kilkoma plikami
 
 Otwórz menu karty prawym przyciskiem myszy, aby umieścić dwa dokumenty obok siebie. Zmień szerokość każdej części, przeciągając separator.
 

@@ -25,8 +25,10 @@ def choices(path):
     if ext in IMAGES or ext=='.pdf':actions['sheets']='Drukuj na A4'
     if ext in IMAGES:actions.update(mend='Usuń obiekt',restore='Odnów stare zdjęcie',tint='Koloryzuj zdjęcie',upscale='Powiększ 2×')
     if ext in VIDEO | SOUND:actions['soundfix']='Wyczyść głos'
-    if ext in OFFICE:
-        actions['open']='Otwórz w edytorze'
+    if ext in {'.jpg','.jpeg','.png','.webp'}:
+        actions['site_photo']='Użyj zdjęcia na stronie WWW'
+    if ext in {'.srt','.vtt'}:
+        actions['cards']='Utwórz fiszki z napisów'
     if ext in {'.txt','.epub','.md'}:
         actions['reader']='Otwórz w czytniku'
     if ext=='.zip':
@@ -78,8 +80,8 @@ def script_for(name,raw,stop,for_cards=False):
         parts=files.read_bytes(name,raw,cancel=stop)['parts']
         text='\n'.join(p['text'].strip() for p in parts if p['text'].strip())
     if not text.strip():raise ValueError('Brak czytelnej treści. Sprawdź tekst lub użyj OCR.')
-    if not for_cards and (len(text)>9500 or len(text.splitlines())>180):
-        raise ValueError('Zaznacz krótszy fragment w dokumencie. Lektor obsługuje do 9500 znaków i 180 wierszy.')
+    if not for_cards and (len(text)>5000 or len(text.splitlines())>180):
+        raise ValueError('Zaznacz krótszy fragment w dokumencie. Lektor obsługuje do 5000 znaków i 180 wierszy.')
     return text
 
 def eml(path,raw,to,subject,body):

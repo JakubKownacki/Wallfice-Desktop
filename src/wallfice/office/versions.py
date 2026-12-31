@@ -2,9 +2,6 @@
 from io import BytesIO
 from difflib import unified_diff
 from pathlib import Path
-from docx import Document
-from docx.oxml.ns import qn
-from pypdf import PdfReader
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS recent_work(
@@ -99,6 +96,8 @@ def copy_version(store, p, kind, draft, version, title):
 
 def text_lines(kind, data, state=None):
     if kind == "docx":
+        from docx import Document
+        from docx.oxml.ns import qn
         doc = Document(BytesIO(data))
         for par in doc.element.body.iter(qn("w:p")):
             yield "".join(t.text or "" for t in par.iter(qn("w:t")))
@@ -111,6 +110,7 @@ def text_lines(kind, data, state=None):
                 elif x.has_chart:
                     for series in x.chart.series:yield str(series.values)
     elif kind == "pdf":
+        from pypdf import PdfReader
         for i,page in enumerate(PdfReader(BytesIO(data)).pages,1):
             yield f"Strona {i}"
             yield from (page.extract_text() or "").splitlines()

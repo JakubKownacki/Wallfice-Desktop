@@ -16,7 +16,7 @@ LABELS={'signature':'Podpis graficzny','translate_file':'Przetłumacz dokument',
 def detect(command):
     from ..office.intent import clean
     q=clean(command).strip()
-    if q.startswith('ai:') or re.search('usuniete|odzysk|z pendrive|trzy krotkie',q):return
+    if q.startswith('ai:') or re.search('usuniete|odzysk|z pendrive|trzy krotkie|zgubilem|zniknely|skasowalem',q):return
     if not q or re.search(r'\b(nie|anuluj|zatrzymaj)\b',q):return
     if re.search('podpisz|podpis (graficz|odrecz)|wstaw podpis|dodaj podpis|^podpis$',q) and not re.search('kwalifik|certyfikat|pfx|elektroniczn|mail|poczt|podpisy|podpis pod',q):return 'signature'
     if re.search('tlumacz',q) and re.search('dokument|word|pdf|prezentac|arkusz|excel|docx|xlsx|pptx|caly plik',q):return 'translate_file'
@@ -124,13 +124,26 @@ def translated(w,name,raw,command):
     dest.setCurrentIndex(languages.index(out))
     if not src and out=='pl':source.setCurrentIndex(sources.index('en'))
     v.addWidget(label(name,'mini',True));v.addLayout(row('Z',source,'Na',dest))
-    v.addWidget(label('PDF zapiszę jako obraz stron. Przetłumaczę wykryte wiersze tekstu. Układ i wielkość liter mogą się zmienić. Skany wymagają OCR.' if ext=='.pdf' else 'Zapiszę osobną kopię. Sprawdź dłuższe napisy, szerokość kolumn i podział stron. Nie zmieniam zdjęć ani formuł.','mini',True))
+    v.addWidget(label('W kopii PDF będzie można wyszukiwać i zaznaczać tekst. Przetłumaczę wykryte wiersze. Układ i wielkość liter mogą się zmienić. Skany wymagają OCR.' if ext=='.pdf' else 'Zapiszę osobną kopię. Sprawdź dłuższe napisy, szerokość kolumn i podział stron. Nie zmieniam zdjęć ani formuł.','mini',True))
+    scan=QCheckBox('Rozpoznaj tekst ze skanów przed tłumaczeniem')
+    if ext=='.pdf':
+        v.addWidget(scan)
     v.addLayout(row(btn('Anuluj',d.reject),None,btn('Przetłumacz',d.accept,'','go')))
     d.resize(475,225)
     try:
         if d.exec():
             a,b=sources[source.currentIndex()],languages[dest.currentIndex()]
-            data=work(w,'Tłumaczę na komputerze',lambda c,p:paper.translate(raw,ext,a,b,c.is_set,p))
+            recognize=ext=='.pdf' and scan.isChecked()
+            def job(c,p):
+                original=raw
+                if recognize:
+                    from ..editors import pdf_extra
+                    def page(i,n):
+                        if c.is_set():raise InterruptedError()
+                        p(f'Rozpoznaję tekst • strona {i+1} z {n}')
+                    original,_=pdf_extra.recognize(raw,page,allow_text=True)
+                return paper.translate(original,ext,a,b,c.is_set,p)
+            data=work(w,'Tłumaczę na komputerze',job)
             if data:return save(w,Path(name).stem+' - '+b.upper(),ext,data)
     finally:d.deleteLater()
 

@@ -40,7 +40,7 @@ MORE={'receipts':'Zestaw rachunki w XLSX','letters':'Korespondencja seryjna z DO
  'meeting':'Notatka ze spotkania','picture_table':'Tabela ze zdjęcia','bill':'Rozpoznaj rachunki',
  'expense':'Zestawienie wydatków','scan':'Skan dokumentu do PDF','gift':'Kreator prezentacji z tekstu',
  'text_pdf':'Zapisz tekst do PDF','history':'Ostatnie działania','tools':'Szybkie pliki'}
-TOOLS.update(rescue=('Odzyskaj pliki','History','Skanowanie obrazu dysku','#995027'),retouch=('Edytor zdjęć','Image','Kadruj i wytnij tło','#7b4893'))
+TOOLS.update(rescue=('Odzyskaj pliki','History','Znajdź skasowane pliki','#995027'),retouch=('Edytor zdjęć','Image','Kadruj i wytnij tło','#7b4893'))
 PROFILES={'Na co dzień':['docx','sheet','slides','open','pdf','retouch','reader','code'],
  'Szkoła i studia':['quiz','reader','slides','docx','pdf','sheet','find','code'],
  'Praca':['docx','sheet','slides','find','agenda','check','letter','cv'],
@@ -121,19 +121,7 @@ _TOOL_WORDS = {
 }
 
 
-def _one_edit(a, b):
-    """One insertion, deletion, substitution or adjacent transposition."""
-    if abs(len(a) - len(b)) > 1:
-        return False
-    if len(a) > len(b):
-        a, b = b, a
-    i = next((i for i in range(len(a)) if a[i] != b[i]), len(a))
-    if len(a) < len(b):
-        return a[i:] == b[i + 1:]
-    return a[i + 1:] == b[i + 1:] or (
-        i + 1 < len(a) and a[i:i+2] == b[i:i+2][::-1] and a[i+2:] == b[i+2:]
-    )
-
+from ..office.requests_pl import _one_edit
 
 def tool_results(query, candidates=None):
     """Return matching keys and whether the user should confirm a suggestion."""
@@ -431,6 +419,11 @@ class Start(QWidget):
         # conversion, file actions and multi-output requests on their own routes.
         from .paper_tools import detect,run as local
         feature=detect(text)
+        if not feature:
+            from ..office.requests_pl import problem
+            hint=problem(text)
+            if hint in ALL:return self.run(hint,text)
+            feature=hint
         if feature=='film_edit':return self.run('captions',text)
         if feature:return local(self,feature,text)
         from ..office.workshop import route as studio_route

@@ -1,4 +1,4 @@
-# Wallfice 1.3.1 · Pomoc · Windows x64
+# Wallfice 1.3.2 · Pomoc · Windows x64
 
 Instalator nie ma podpisu cyfrowego. Pobieraj go z oficjalnej strony Wallfice i porównaj sumę SHA-256 przed uruchomieniem.
 
@@ -102,8 +102,8 @@ W **Poczcie projektu** możesz otworzyć plik EML bez logowania. Połączenie z 
 
 1. Jeśli awarii uległ edytor, otwórz **Odzyskaj pliki** w biurze, wybierz **Awaria edytora lub niezapisane zmiany w projekcie**, a następnie **Szkice i wcześniejsze wersje**. Starszy zapis otwiera się jako osobna kopia. Sprawdź też **Karty ostatniej sesji** i kopie projektów. Ostatnie znaki przed zapisem mogły nie zostać zapamiętane.
 2. Przy podejrzeniu skasowania z dysku ogranicz zapis na tym urządzeniu. Nie instaluj na nim programu. Dla uszkodzonego fizycznie nośnika przerwij próby.
-3. Użyj **Wybierz folder i szukaj** lub przeciągnij katalog do okna odzyskiwania. Sprawdzane są dostępne wpisy Twojego Kosza według pierwotnej ścieżki, również wewnątrz usuniętych katalogów, oraz lokalne kopie awaryjne. Jeśli katalog zniknął, wybierz nadrzędny. Skan folderu nie odczytuje wolnych sektorów. Do takiego wyszukiwania otwórz obraz dysku. Zapisuj kopie na innym fizycznym dysku.
-4. W **Odzyskaj pliki → Sprawdź Kosz** wskaż dysk lub folder z kopiami par $I i $R. Lista zawiera dostępne pliki z Kosza, datę i wcześniejszy folder. Dla obsługiwanych typów możesz podejrzeć zawartość przed zapisem. Filtruj po miejscu, zaznacz plik i wybierz inny dysk fizyczny. Program zapisze osobny katalog z raportem i sumami. Nie zmienia zawartości Kosza. Raport zawiera prywatne ścieżki.
+3. Wskaż, co się stało i gdzie był plik. Jeśli pamiętasz część nazwy, wpisz ją i wybierz rodzaj pliku. Dla znanego folderu kliknij **Wybierz folder i szukaj** lub przeciągnij katalog do okna odzyskiwania. Sprawdzane są dostępne wpisy Twojego Kosza według pierwotnej ścieżki, również wewnątrz usuniętych katalogów, oraz lokalne kopie awaryjne. Jeśli katalog zniknął, wybierz nadrzędny. Skan folderu nie odczytuje wolnych sektorów. Do takiego wyszukiwania otwórz obraz dysku. Zapisuj kopie na innym fizycznym dysku.
+4. W **Odzyskaj pliki → Więcej opcji → Kosz Windows** wskaż dysk lub folder z kopiami par $I i $R. Lista zawiera dostępne pliki z Kosza, datę i wcześniejszy folder. Dla obsługiwanych typów możesz podejrzeć zawartość przed zapisem. Filtruj po miejscu, zaznacz plik i wybierz inny dysk fizyczny. Program zapisze osobny katalog z raportem i sumami. Nie zmienia zawartości Kosza. Raport zawiera prywatne ścieżki.
 5. Aby szukać na pendrivie bez gotowego obrazu, w menu Start systemu Windows kliknij prawym przyciskiem **Wallfice - Ratunek** i wybierz **Uruchom jako administrator**. Nie uruchamiaj całego biura jako administrator. Zamknij inne programy korzystające z nośnika. Kliknij **Wybierz nośnik**. Sprawdź literę, etykietę i pojemność. Na innym dysku przygotuj miejsce na całą pojemność wybranego woluminu oraz odzyskane pliki. Zapisz obraz IMG i potwierdź odczyt. Program nie zapisuje na wybranym źródle, ale nie blokuje zapisów innych programów i systemu. Chroń obraz tak samo jak prywatne dokumenty.
 6. Po utworzeniu obrazu program sprawdza również utracone partycje i zawartość. Szukaj po nazwie lub dawnym folderze. Skanowanie po sygnaturach może pokazać również pliki, których nie usuwano. Sprawdź podgląd, zaznacz wyniki i wybierz **Odzyskaj zaznaczone**. Porównaj zapisane kopie z dostępnymi oryginałami. Przy przerwaniu tworzenia obrazu zachowaj pliki pomocnicze i przy kolejnej próbie wskaż tę samą nazwę.
 7. **Wybierz obraz** czyta istniejącą kopię sektorową IMG, DD, BIN lub RAW. Przy zachowanym wpisie FAT16, FAT32 lub exFAT możesz zobaczyć ścieżkę. Krótkie nazwy FAT mogą być niepełne. Dane podzielone na nieciągłe fragmenty mogą nie zostać odtworzone poprawnie. Nieznanych folderów NTFS i plików znalezionych po sygnaturze program nie zgaduje. Plik z końcówką .fragment może być niekompletny. Nie uruchamiaj go. Nadpisanie, szyfrowanie i TRIM mogą uniemożliwić odzyskanie.
@@ -130,7 +130,7 @@ Przy zwykłym odinstalowaniu możesz wybrać **Zachowaj dane** lub **Usuń dane*
 
 Dokumenty, archiwa i kopie zapasowe poza folderem danych pozostają na dysku. Usuwanie dotyczy danych aplikacji na tym koncie Windows. Nie jest to bezpieczne nadpisywanie nośnika ani usuwanie danych z usług zewnętrznych.
 
-## Pracownia w Wallfice 1.3.1
+## Pracownia w Wallfice 1.3.2
 
 Wybierz **Dla firmy** przy pasku poleceń lub naciśnij **Ctrl+K** i wpisz nazwę narzędzia. Dotychczasowy generator znajdziesz pod pozycją **Materiały dla firmy**. Pracownia przechowuje szkice w bieżącym projekcie na komputerze. Skrót **Ctrl+S** zapisuje wynik w nowym folderze. Po zakończeniu wybierz **Otwórz folder**.
 
@@ -170,7 +170,14 @@ Głos klasyczny działa offline. Głosy naturalne są opcjonalne i wymagają oso
 ## Dokumenty, wydruk i zdjęcia
 
 - **Ctrl+K → podpisz PDF**. W dokumencie Word ustaw kursor. W PDF zaznacz obszar z Ctrl lub wybierz miejsce z listy. Narysuj znak albo wczytaj ciemny podpis na jasnym tle. Opcjonalnie zapamiętaj go w bieżącym projekcie. To obraz podpisu. Nie jest kwalifikowanym podpisem elektronicznym.
-- **Przetłumacz dokument** zapisuje kopię DOCX, XLSX, PPTX lub tekstowego PDF. Wybierz języki z dostępnych pakietów. Sprawdź układ, szczególnie długie wiersze i tabele. Wynik PDF jest obrazem stron. Skany wymagają wcześniejszego OCR.
+- **Przetłumacz dokument** zapisuje kopię DOCX, XLSX, PPTX lub tekstowego PDF. Wybierz języki z dostępnych pakietów. Sprawdź układ, szczególnie długie wiersze i tabele. Wynik PDF zawiera obraz stron i warstwę tekstu do zaznaczania i wyszukiwania. Sprawdź kolejność słów po skopiowaniu tekstu z tabeli. Dla skanów wybierz rozpoznawanie tekstu.
 - **Wydrukuj broszurę**. Wybierz PDF lub zdjęcia. Ustaw liczbę obrazów na kartce, plakat albo broszurę. Sprawdź margines, oszczędzanie tuszu i podgląd. Druk dwustronny zależy od urządzenia i sterownika.
 - **Odnów stare zdjęcie** poprawia drobne ubytki, kontrast i ostrość. **Koloryzuj** nadaje barwy według jasności zdjęcia. Nie odtwarza historycznych kolorów. **Powiększ 2×** używa interpolacji i wyostrzania. **Usuń obiekt** wypełnia zamalowany obszar kolorami z sąsiedztwa. Najlepiej działa na niewielkich obiektach i prostym tle.
 - **Wyczyść głos** ogranicza szum i wyrównuje poziom mowy. Zapisuje WAV obok wybranych przez Ciebie plików. Silne zakłócenia mogą pozostać słyszalne.
+
+## Praca między narzędziami
+
+- Wciśnij **Ctrl+K**. Możesz napisać „Zniknęły mi zdjęcia z pendrive”, „Jak podpisać umowę?” lub „Szum w nagraniu”. Wybierz podpowiedź. Program otworzy narzędzie i poprosi o potrzebny plik.
+- Przy zdjęciu w **Użyj dalej** wybierz tworzenie strony. Sprawdź zdjęcie w podglądzie, uzupełnij dane i zapisz projekt. W retuszu możesz porównać obie wersje przed zapisaniem kopii.
+- Z pliku napisów SRT lub VTT przygotuj fiszki. Po sprawdzeniu pytań i odpowiedzi przejdź do lektora. Możesz jeszcze zmienić tekst przed nagraniem.
+- Na osi czasu użyj **Ctrl i kółka myszy**, by powiększyć fragment przy wskaźniku. Przytrzymaj **Alt** podczas przeciągania, by na chwilę wyłączyć przyciąganie.

@@ -92,15 +92,29 @@ def annotate(data,idx,note,at=None):
     return saved(writer)
 
 
+def editable_form(data):
+    doc=reader(data)
+    form=doc.root_object.get('/AcroForm')
+    if form and '/XFA' in form.get_object():
+        raise ValueError('Ten formularz wymaga obsługi XFA. Nie zmieniono pliku.')
+    entries=doc.get_fields() or {}
+    if any(v.get('/FT')=='/Sig' and v.get('/V') for v in entries.values()):
+        raise ValueError('To podpisany dokument. Wybierz wersję sprzed podpisania.')
+    return entries
+
+
 def fields(data):
-    return {k:str(v.get("/V","")) for k,v in (reader(data).get_fields() or {}).items() if v.get("/FT")=="/Tx" and not int(v.get("/Ff",0))&1}
+    return {k:str(v.get("/V","")) for k,v in editable_form(data).items()
+            if v.get("/FT")=="/Tx" and not int(v.get("/Ff",0))&(1|8192|1048576)}
 
 
 def set_field(data,name,value):
     if name not in fields(data): raise ValueError("Wybierz edytowalne pole tekstowe formularza.")
     w=PdfWriter(clone_from=reader(data))
     w.update_page_form_field_values(None,{name:value},auto_regenerate=False)
-    return saved(w)
+    result=saved(w)
+    if fields(result).get(name)!=value:raise ValueError('Nie potwierdzono zmiany pola. Oryginał pozostał bez zmian.')
+    return result
 
 
 def page_text_objects(page):
@@ -197,23 +211,32 @@ def text_matrix(page,x,y,sx=1):
     return pdfium.PdfMatrix(u[0]*sx,u[1]*sx,-v[0],-v[1],origin[0]+x*u[0]+y*v[0],origin[1]+x*u[1]+y*v[1])
 
 def add_ocr(data,idx,lines):
-    with pdfium.PdfDocument(data) as doc,closing(doc[idx]) as page:
-        width,height=page.get_size()
-        if text_objects(data,idx): raise ValueError("Strona ma już tekst. Wybrany fragment można poprawić w edytorze tekstu PDF.")
-        left,bottom,right,top=page.get_bbox()
+    return searchable_pages(data,[(idx,lines)])
+
+
+def searchable_pages(data, pages, check=lambda:None):
+    """Reuse one embedded font and one save for all flattened pages."""
+    with pdfium.PdfDocument(data) as doc:
         font=embedded_font(doc)
         try:
-            for text,(x,y,w,h) in lines:
-                if not text.strip(): continue
-                size=max(2,h*height*0.84)
-                obj=pdfium.PdfObject(raw.FPDFPageObj_CreateTextObj(doc,font,size),pdf=doc)
-                if not raw.FPDFText_SetText(obj,wide(text)): raise ValueError("Nie można zapisać tekstu OCR.")
-                raw.FPDFTextObj_SetTextRenderMode(obj,3)
-                page.insert_obj(obj)
-                l,b,r,t=obj.get_bounds()
-                sx=w*width/max(1,r-l)
-                obj.set_matrix(text_matrix(page,x*width-l*sx,y*height+t,sx))
-            page.gen_content()
+            for idx,lines in pages:
+                check()
+                with closing(doc[idx]) as page:
+                    if page_text_objects(page):
+                        raise ValueError("Strona ma już tekst. Wybrany fragment można poprawić w edytorze tekstu PDF.")
+                    width,height=page.get_size()
+                    for text,(x,y,w,h) in lines:
+                        if not text.strip():continue
+                        size=max(2,h*height*0.84)
+                        obj=pdfium.PdfObject(raw.FPDFPageObj_CreateTextObj(doc,font,size),pdf=doc)
+                        if not raw.FPDFText_SetText(obj,wide(text)):
+                            raise ValueError("Nie można zapisać warstwy tekstowej.")
+                        raw.FPDFTextObj_SetTextRenderMode(obj,3)
+                        page.insert_obj(obj)
+                        l,b,r,t=obj.get_bounds()
+                        sx=w*width/max(1,r-l)
+                        obj.set_matrix(text_matrix(page,x*width-l*sx,y*height+t,sx))
+                    page.gen_content()
             return pdf_bytes(doc)
         finally:
             raw.FPDFFont_Close(font)
@@ -240,7 +263,7 @@ def insert_text(data,idx,value,x,y,size):
 
 def form_choices(data):
     choices={}
-    for name,v in (reader(data).get_fields() or {}).items():
+    for name,v in editable_form(data).items():
         flags=int(v.get('/Ff',0))
         if flags&1:continue
         kind=v.get('/FT')

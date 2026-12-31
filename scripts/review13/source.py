@@ -13,7 +13,7 @@ for f in (stage/'src').rglob('*'):
         tracked[path]=f
 with ZipFile(sys.argv[2],'w',ZIP_DEFLATED,compresslevel=6) as z:
     for name,f in sorted(tracked.items()):
-        z.write(f,'Wallfice-1.3.1/'+name.as_posix())
+        z.write(f,'Wallfice-1.3.2/'+name.as_posix())
 with ZipFile(sys.argv[2]) as z:
     assert z.testzip() is None
     print(len(z.namelist()),'source files')

@@ -976,7 +976,7 @@ class Media(QDialog):
         self.active=i if i>=0 and ms<self.strip.rows[i]["b"] else -1
         if self.active>=0:self.select_row(self.active)
         try:
-            self.original=self.decoder.read(self.path,ms) if self.video else None
+            self.original=self.decoder.read(self.path,ms, max(360,min(720,self.frame.height()*2)) if self.player.isActive() else 720) if self.video else None
             self.redraw()
         except Exception as exc:
             self.frame.display(None,message="Podgląd niedostępny · "+str(exc))

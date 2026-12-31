@@ -6,9 +6,7 @@ from hashlib import sha256
 from pathlib import PureWindowsPath
 import json
 from wallfice.domain.language import fold
-from wallfice.editors import pdf,word
 from wallfice.editors.files import DocumentDraft,read_file
-from wallfice.sheets.book import Book
 from wallfice.sheets.workspace import Draft
 from .catalog import ACTIVE
 
@@ -88,7 +86,15 @@ def attachment_draft(store,project,sid,number):
     row=mapped()
     sheet=kind in ('xlsx','xlsm')
     if row is None:
-        (Book if sheet else word.load if kind=='docx' else pdf.reader)(data)
+        if sheet:
+            from wallfice.sheets.book import Book
+            Book(data)
+        elif kind=='docx':
+            from wallfice.editors.word import load
+            load(data)
+        else:
+            from wallfice.editors.pdf import reader
+            reader(data)
         title=PureWindowsPath(item.name).stem
         with db:
             claim=db.execute('INSERT OR IGNORE INTO mail_working_files VALUES(?,?,?,?,?,0)',(*key,kind))

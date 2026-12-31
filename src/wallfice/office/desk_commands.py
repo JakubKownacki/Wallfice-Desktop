@@ -7,8 +7,6 @@ from itertools import islice
 import json
 import re
 
-from docx import Document
-from docx.shared import Pt
 
 from wallfice.domain.language import fold
 from . import scope
@@ -343,6 +341,8 @@ def comparison_sheet(store, p, docs, request):
 
 
 def report(store, p, docs, request, project_name):
+    from docx import Document
+    from docx.shared import Pt
     doc = Document()
     doc.styles["Normal"].font.size = Pt(11)
     doc.add_heading("Raport projektu", 0)
@@ -497,6 +497,7 @@ def create(store, project, request, stop=lambda: False):
                 from .studio import slides
                 data=slides(title,"# Zakres i terminy\n"+"\n".join(lines))
             else:
+                from docx import Document
                 doc=Document()
                 doc.add_heading(title,0)
                 for line in lines:doc.add_paragraph(line)

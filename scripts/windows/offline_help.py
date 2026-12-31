@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[2]
 DOCS=('Instrukcja.md','Funkcje.md','Poczta.md','Zaleznosci.md','Praca-z-plikami.md')
 PICTURES=('tools.webp','missing.webp','conflict.webp')
 LINK=re.compile(r'\[([^\[\]]+)\]\(([^()]+)\)')
-VERSION='Wallfice 1.3.1'
+VERSION='Wallfice 1.3.2'
 
 def install(root):
     folder=root/'docs'

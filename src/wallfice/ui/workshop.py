@@ -62,7 +62,7 @@ class Studio(QDialog):
         self.state=json.loads(hub.get(start.store,self.pid,'atelier13','{}'))
         self.state.setdefault('orders',[]);self.i=-1;self.inputs={};self.jobs=set();self.rev=0
         self.pending=None;self.outputs=[];self.busy=None;self.last=None;self.loading=False;self.setAcceptDrops(True)
-        self.setWindowTitle('Wallfice 1.3.1   /   Pracownia')
+        self.setWindowTitle('Wallfice 1.3.2   /   Pracownia')
         self.setObjectName('dom')
         self.setStyleSheet(STYLE+'''QLabel[role="heading"]{font-size:20px}QScrollArea{border:0;background:white}
         QWidget#form{background:white}QListWidget#studioNav{background:#122d43;color:#ecf4fa;border:0;border-radius:6px;padding:5px}

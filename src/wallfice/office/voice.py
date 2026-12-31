@@ -109,12 +109,26 @@ def _fit(data, hz, available):
     return y
 
 
+def spoken_text(line,language):
+    # Keep the written subtitle intact. Use the same Polish reading rules as the studio.
+    if language=='pl':
+        from .atelier_media import pronounce
+        import re
+        t=re.sub(r'(?<!\w)PDF(?!\w)','pe de ef',line)
+        t=re.sub(r'(?<!\w)USB(?!\w)','u es be',t)
+        t=re.sub(r'(?<!\w)WWW(?!\w)','wu wu wu',t)
+        t=re.sub(r'(?<!\w)AI(?!\w)','ej aj',t)
+        expanded=pronounce(t)
+        if 0<len(expanded)<=350:return expanded
+    return line
+
+
 def _natural(rows, language, file, seconds, stop, progress, speed, volume, profile):
     from contextlib import closing
     from . import natural
     import numpy as np
     # Keep text literal, including inputs which look like Piper phoneme overrides.
-    lines = [" ".join(r[language].replace("[", " ").replace("]", " ").split()) for r in rows]
+    lines = [" ".join(spoken_text(r[language],language).replace("[", " ").replace("]", " ").split()) for r in rows]
     if any(not line or len(line) > 350 for line in lines):
         raise ValueError("Sprawdź tekst lektora. Maksymalnie 350 znaków na wiersz.")
     total = round(seconds * RATE)
@@ -199,7 +213,7 @@ def narrate(rows, language, file, seconds, stop, progress, speed=160, pitch=48, 
                 progress(f"Lektor {language.upper()} · nagranie {i} z {len(rows)}")
                 first, last = (round(row[k]*RATE/1000) for k in ("a", "b"))
                 fill(first - out.tell())
-                src = row[language].replace("[[", " ").replace("]]", " ").encode("utf8")
+                src = spoken_text(row[language],language).replace("[[", " ").replace("]]", " ").encode("utf8")
                 pace=speed
                 for attempt in range(2):
                     buffers.clear()
@@ -253,6 +267,8 @@ def mix(samples, wav, pos, amount):
     else:
         audio=values*(amount/100)
     audio[:len(words)] += words / 32768
+    peak=np.abs(audio)>.92
+    audio[peak]=np.sign(audio[peak])*(.92+.08*np.tanh((np.abs(audio[peak])-.92)/.08))
     return np.clip(audio, -1, 1).astype("<f4").tobytes()
 
 def sample_rows(rows, start, end):

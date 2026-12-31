@@ -8,8 +8,6 @@ from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 
-from docx import Document
-from pypdf import PdfReader
 
 from .ocr import IMAGES, recognize_pages
 
@@ -51,6 +49,7 @@ def read_bytes(
             recognize_pages(data, ext, parts, progress, cancel)
 
     if ext == ".pdf":
+        from pypdf import PdfReader
         pdf = PdfReader(BytesIO(data))
         if pdf.is_encrypted:
             raise ValueError("PDF jest chroniony hasłem.")
@@ -83,6 +82,7 @@ def read_bytes(
         for i,slide in enumerate(load(data).slides,1):
             if slide._element.get("show")!="0":add(f"Slajd {i}","\n".join(content(slide.shapes)))
     elif ext == ".docx":
+        from docx import Document
         d = Document(BytesIO(data))
         for i, p in enumerate(d.paragraphs, 1):
             if p.text.strip():

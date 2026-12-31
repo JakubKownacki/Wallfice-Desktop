@@ -11,7 +11,7 @@ for path in ['Wallfice.exe','runtime/pythonw.exe','runtime/python313.dll','runti
  assert raw[:2]==b'MZ' and raw[struct.unpack_from('<I',raw,60)[0]:][:6]==b'PE\x00\x00\x64\x86'
  print('Windows amd64',path)
 out=Path(sys.argv[2])
-with ZipFile(out,'w',ZIP_DEFLATED,compresslevel=6) as z:
+with ZipFile(out,'w',ZIP_DEFLATED,compresslevel=9) as z:
  for k in paths:z.write(inst/k,'Wallfice/'+k.as_posix())
 with ZipFile(out) as z:
  assert len(z.infolist())==len(paths)
