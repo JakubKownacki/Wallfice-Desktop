@@ -20,12 +20,19 @@ def main():
         if os.name == 'nt' and (Path(sys.executable).parent.parent / 'components.json').is_file():
             from importlib.util import find_spec
             import pypdf
+            from PySide6 import __version__ as binding
+            from PySide6.QtCore import qVersion
+            from shiboken6 import __version__ as shiboken
+            if (binding, qVersion(), shiboken) != ("6.12.1",)*3:
+                raise ValueError("Unexpected Qt runtime")
+            print("OK  Qt, PySide6, Shiboken 6.12.1")
             if pypdf.__version__ != '7.4.2' or any(find_spec(m) for m in ('PIL.ImageMath', 'PIL._imagingmath')):
                 raise ValueError('Unexpected PDF or image runtime')
             print("OK  pypdf 7.4.2, brak ImageMath i _imagingmath")
         import tesserocr,spylls,pdfplumber,pypdfium2
         from wallfice.office import fala,portrait,life
         from threading import Event
+        fala.DEMO=Path(__file__).resolve().parents[2]/'src/wallfice/resources/fala'
         assert fala.info(fala.demos()[0]['path'])['length']>10
         assert len(next(fala.pcm(fala.demos()[1]['path'])))>0
         pic=portrait.Crop(Image.new('RGB',(800,1050),'white'))
@@ -34,7 +41,7 @@ def main():
         assert len(life.album([probe],'.mp4',fala.demos()[1]['path'],1,Event(),str))>1000
         print("OK  Fala, zdjęcie do dokumentu, film z muzyką")
         from wallfice.office import speech,subtitles
-        example=speech.ROOT.parent/"examples"/"Napisy"/"polski.mp4"
+        example=Path(__file__).resolve().parents[2]/"examples"/"Napisy"/"polski.mp4"
         lang,cues=speech.bilingual(example,0.,6.55,"auto",lambda:False,lambda msg:None)
         assert lang=="pl" and cues and all(item["pl"] and item["en"] for item in cues)
         assert "-->" in subtitles.track(cues,"both")
@@ -104,8 +111,8 @@ def main():
                 app.processEvents()
             click('fala')
             player=home.start.windows.get('fala')
-            assert player is not None and player.list.count()>=3
-            assert player.item()['length']>20
+            assert player is not None and player.list.count()==0
+            assert not player.tracks and player.item()['length']==0
             player.close()
             QCoreApplication.sendPostedEvents(None,QEvent.DeferredDelete)
             click('rescue')
@@ -150,6 +157,10 @@ def main():
                 app.processEvents()
             ppt=DocumentDraft(store,p,"pptx","Test",studio.slides("Tytuł","Treść"))
             w.office.simple.open_saved("pptx",ppt.id)
+            until=time.monotonic()+15
+            while getattr(w,"file_task",None) and time.monotonic()<until:
+                app.processEvents()
+                time.sleep(.01)
             app.processEvents()
             assert w.views.count()==6,w.views.count()
             from wallfice.ui import slide_studio,sheet_plus

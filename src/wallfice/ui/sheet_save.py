@@ -3,6 +3,7 @@ from pathlib import Path
 from hashlib import sha256
 from PySide6.QtWidgets import QFileDialog,QMessageBox
 from wallfice.editors.files import read_file
+from .edit_actions import cancelled,saved,chosen_path
 
 def target(draft):
     db=draft.db
@@ -41,9 +42,9 @@ def save(e,choose=False):
     if choose or not link:
         name,_=QFileDialog.getSaveFileName(e,'Zapisz skoroszyt jako',str(path),'Skoroszyt (*'+suffix+')')
         if not name:
-            e.status.setText('Anulowano zapis pliku. Szkic jest w projekcie.')
+            cancelled(e)
             return False
-        path=Path(name if name.lower().endswith(suffix) else name+suffix)
+        path=chosen_path(name,suffix)
     positions={}
     for i in range(e.tabs.count()):
         grid=e.tabs.widget(i)
@@ -52,15 +53,15 @@ def save(e,choose=False):
         positions[grid.model().name]=(address(idx.row(),idx.column()),grid.showGrid())
     from tempfile import TemporaryDirectory
     from wallfice.office.preservation import checked_write
-    import os
     with TemporaryDirectory(dir=path.parent) as temp:
         result=Path(temp)/('Nowy'+suffix)
         e.book.export(result,view_state=(e.current()[1],positions))
-        checked_write(e,path,result.read_bytes(),link['digest'] if link and path.resolve()==Path(link['path']).resolve() else None)
-    bind(e.draft,path,sha256(path.read_bytes()).hexdigest(),True)
+        payload=result.read_bytes()
+        checked_write(e,path,payload,link['digest'] if link and path.resolve()==Path(link['path']).resolve() else None)
+    bind(e.draft,path,sha256(payload).hexdigest(),True)
     from .design.library import remember as track_file
     track_file(e.store,e.project,path)
     e.title.setText(path.name)
     e.setWindowTitle('Arkusz · '+path.name)
-    e.status.setText('Zapisano plik · '+str(path))
+    saved(e,path)
     return True

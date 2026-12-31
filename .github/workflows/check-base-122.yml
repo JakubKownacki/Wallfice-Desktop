@@ -1,0 +1,24 @@
+name: Wallfice 1.2.2 • check baseline and portable runtime
+on:
+  push:
+    branches: ['release/wallfice-1.2.2']
+    paths: ['.github/workflows/check-base-122.yml']
+permissions:
+  contents: read
+jobs:
+  checks:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Record tracked source and resource hashes for comparison with the desktop distribution
+        run: git ls-files --stage
+      - name: Verify the previous public runtime
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 'https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-studio-www-404e5b0/Wallfice-Studio-WWW-Windows-x64.zip' -o previous.zip
+          echo '404e5b0eaef60b7de4b5900346a7f1f6c4b8919cd8268ca71532696c931af015  previous.zip' | sha256sum -c -
+          unzip -p previous.zip Wallfice/components.json | sha256sum

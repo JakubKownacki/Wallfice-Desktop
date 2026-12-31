@@ -1,7 +1,9 @@
-# Wallfice 1.0 · Instalacja offline
+# Wallfice 1.3.1 · Instalacja offline
 
-Instalator nie ma podpisu cyfrowego. Pozostaw włączoną ochronę systemu.
+Przenieś plik Wallfice-1.3.1-Windows-x64.exe na drugi komputer. Zamknij Wallfice i przed aktualizacją zrób kopię profilu oraz dokumentów. Uruchom instalator. Instalator nie ma podpisu cyfrowego. Pozostaw włączoną ochronę systemu.
 
-Na komputerze z internetem utwórz pusty folder na nośniku z 5 GB wolnego miejsca. Skopiuj do niego Wallfice-Instaluj.exe z archiwum tej kompilacji. Otwórz Wallfice-3.0.0-USB.exe i wybierz ten folder. Kreator sprawdzi istniejące pliki i pobierze brakujące części. W razie błędu sumy przenieś błędny plik poza folder, zachowaj pozostałe i ponów.
+Jeśli wybierasz ZIP, przenieś całe archiwum, rozpakuj je do nowego folderu i uruchom Wallfice.exe. Zachowaj wszystkie pliki obok programu. Wersja przenośna korzysta z danych profilu użytkownika.
 
-Po sprawdzeniu kompletu dziesięciu plików przenieś cały folder. Na drugim komputerze przygotuj 7 GB wolnego miejsca i uruchom Wallfice-Instaluj.exe. Nie łącz części ręcznie. Przed ponowną instalacją zamknij program i zachowaj osobną kopię profilu.
+Do swobodnej rozmowy z AI możesz osobno przenieść Qwen3-4B-Instruct-2507-Q4_K_M.gguf i wskazać plik w oknie modelu lokalnego. Brak tego pliku nie blokuje edytorów ani tworzenia pierwszej wersji strony.
+
+[Wróć do instrukcji](Instrukcja.md)

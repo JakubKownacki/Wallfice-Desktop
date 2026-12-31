@@ -49,9 +49,24 @@ def render(data,palette,mail=''):
     from .webcraft import build
     return build(data,palette,mail)
 
+def standalone(files):
+    """Combine the Studio stylesheet and deferred script without changing the saved project."""
+    page, css, js = (files[name] for name in ('index.html','style.css','app.js'))
+    style = re.compile(r'<link\s+rel=["\']stylesheet["\']\s+href=["\']style\.css["\']\s*/?>', re.I)
+    script = re.compile(r'<script\s+defer\s+src=["\']app\.js["\']\s*>\s*</script>', re.I)
+    if (len(style.findall(page))!=1 or len(script.findall(page))!=1
+            or len(re.findall(r'</body\s*>',page,re.I))!=1
+            or re.search(r'</style\b',css,re.I) or re.search(r'</script\b',js,re.I)):
+        raise ValueError('Zmieniono strukturę plików strony. Użyj „Zapisz ZIP”, żeby zachować własny kod.')
+    page=script.sub('',page)
+    page=re.sub(r'</body\s*>',lambda m:'<script>\n'+js+'\n</script>\n'+m[0],page,flags=re.I)
+    page=style.sub(lambda m:'<style>\n'+css+'\n</style>',page,count=1)
+    return page.encode('utf-8')
+
+
 def archive(files):
     out=io.BytesIO()
-    with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:
         for f in FILES:z.writestr(f,files[f].encode('utf-8'))
     return out.getvalue()
 
@@ -62,6 +77,25 @@ def preview(files):
     safe="""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">"""
     content=safe+'<style>'+files['style.css']+'</style>'+page+'<script>'+files['app.js']+'</script>'
     return '<!doctype html><meta charset="utf-8"><title>Wallfice · Podgląd lokalny</title><style>body{margin:0}iframe{border:0;width:100vw;height:100vh;display:block}</style><iframe sandbox="allow-scripts" referrerpolicy="no-referrer" srcdoc="'+html.escape(content,quote=True)+'"></iframe>'
+
+
+def review_flags(prompt,data):
+    """Flag high-impact claims absent from the source brief for human review."""
+    source=clean(prompt)
+    terms=(r"rejestr\w*|zarejestr\w*|zalog\w*|logowan\w*|kont[oa]",
+           r"android\w*|ios|windows\w*|macos|linux\w*|telefon\w*|mobiln\w*",
+           r"bezplatn\w*|darmow\w*|gratis",r"gwaran\w*",r"certyf\w*",
+           r"subskrypc\w*|abonament\w*",r"wysylk\w*|dostaw\w*")
+    absent=[r"\b(?:"+term+r")\b" for term in terms if not re.search(r"\b(?:"+term+r")\b",source)]
+    flags=set()
+    for key,value in data.items():
+        if not isinstance(value,str) or key.startswith('_'):continue
+        text=clean(value)
+        if (any(re.search(pattern,text) for pattern in absent)
+            or any(num not in re.findall(r"\d+",source) for num in re.findall(r"\d+",text))
+            or any(ref not in prompt for ref in re.findall(r"https?://\S+|\S+@\S+",value))):
+            flags.add(key)
+    return flags
 
 
 def facts(prompt,data):
@@ -104,6 +138,14 @@ def facts(prompt,data):
         out['_layout']='Karta menu'
     elif find(r'\bgaleri\w* (prac|realizacji)\b'):
         out['_layout']='Galeria prac'
+    elif find(r'\b(gazet\w*|dziennik\w*|prasow\w*)\b'):
+        out['_layout']='Pierwsza strona gazety'
+    elif find(r'\b(atlas prac|mozaik\w*|wystaw\w* sztuki)\b'):
+        out['_layout']='Atlas prac'
+    elif find(r'\b(scena|festiwal\w*|line[- ]?up)\b'):
+        out['_layout']='Scena'
+    elif find(r'\b(studio produktu|landing page|stron\w* produktow\w*|stron\w* produktu)\b'):
+        out['_layout']='Studio produktu'
     if out.get('_layout')=='Katalog z kalkulatorem' and 'offer' not in out.get('_order',['offer']):
         out['_order']=['offer',*out['_order']]
     if re.search(r'\b(?:bez formularza|nie dodawaj formularza)',clean(prompt)):

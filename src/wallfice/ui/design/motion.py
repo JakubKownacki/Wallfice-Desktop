@@ -141,7 +141,7 @@ def star(p, x, y, radius, colour):
 
 class Hero(Reveal, QWidget):
     """The film's opening fan, drawn into the free space beside the actions."""
-    duration = 620
+    duration = 340
 
     def __init__(self, home):
         super().__init__()
@@ -154,7 +154,7 @@ class Hero(Reveal, QWidget):
         p.setRenderHint(QPainter.Antialiasing)
         bounds = QRectF(self.rect()).adjusted(1, 1, -1, -1)
         shape = QPainterPath()
-        shape.addRoundedRect(bounds, 21, 21)
+        shape.addRoundedRect(bounds, 12, 12)
         if c == theme.HIGH:
             p.setPen(QPen(QColor(c.line), 2))
             p.drawPath(shape)
@@ -174,10 +174,10 @@ class Hero(Reveal, QWidget):
                 veil.setColorAt(.55, QColor(8, 29, 51, 182))
                 veil.setColorAt(1, QColor(8, 29, 51, 38))
                 p.fillPath(shape, veil)
-        if space > 134:
+        if space > 150 and w > 765:
             progress = self.progress()
-            scale = min(space / 460, h / 180, 1.35)
-            p.translate(w - min(space * .51, w * .235), h * .49)
+            scale = min(space / 460, h / 180, max(.42, (w-590)/430), 1.08)
+            p.translate(w - min(space * .62 + 135, w * .355), h * .49)
             p.scale(scale, scale)
             p.setPen(QPen(QColor(64, 226, 205, 51), .95))
             for i in range(10):
@@ -194,7 +194,7 @@ class Hero(Reveal, QWidget):
             )):
                 t = max(0., min(1., (progress - .075 * i) / .775))
                 p.save()
-                p.translate(x * t, y + (1 - t) * 145)
+                p.translate(x * t, y + (1 - t) * 29)
                 p.rotate(tilt * t)
                 p.setBrush(QColor(3, 17, 31, 90))
                 p.drawRoundedRect(-42, -39, 92, 102, 10, 10)
@@ -206,7 +206,7 @@ class Hero(Reveal, QWidget):
 
 class EmptyPanel(Reveal, QWidget):
     """Illustrate an empty list without inventing entries or covering the message."""
-    duration = 390
+    duration = 255
 
     def __init__(self, caption, files=False):
         super().__init__()
@@ -216,7 +216,7 @@ class EmptyPanel(Reveal, QWidget):
         box.setContentsMargins(0, 0, 0, 0)
         box.setSpacing(0)
         box.addStretch()
-        box.addSpacing(68)
+        box.addSpacing(55 if theme.current()!=theme.HIGH else 4)
         caption.setAlignment(Qt.AlignCenter)
         box.addWidget(caption)
         box.addStretch()
@@ -226,8 +226,8 @@ class EmptyPanel(Reveal, QWidget):
             return
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        p.translate(self.width() / 2, self.caption.y() - 37)
-        p.scale(.85 + .15 * self.progress(), .85 + .15 * self.progress())
+        p.translate(self.width() / 2, self.caption.y() - 31)
+        p.scale(.72 + .13 * self.progress(), .72 + .13 * self.progress())
         p.setPen(Qt.NoPen)
         p.setBrush(QColor(icons.LILAC if self.files else icons.SEA))
         p.drawEllipse(-27, -27, 54, 54)

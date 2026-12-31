@@ -63,14 +63,14 @@ def validate(items):
         sub.validate(d.get("cues",[]),round(d["length"]*1000))
         media.captions(d['sub'])
         if not Path(d['path']).is_file():raise ValueError('Brak pliku '+Path(d['path']).name)
-def render(items,target,cancel,progress):
+def render(items,target,cancel,progress,fast=False):
     validate(items)
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         files=[]
         for i,d in enumerate(items):
             if cancel():raise InterruptedError('Anulowano montaż.')
             out=Path(tmp)/f'klip{i}.mp4';files.append(out)
-            media.convert(Path(d['path']),out,'mp4',start=d['start'],end=d['end'],gain=d['gain'],caption=d['caption'],sub=d['sub'],cancel=cancel,progress=lambda t:progress(f'Klip {i+1}/{len(items)} · '+t),blur=d['blur'],grade=d.get('grade','original'),fade=d.get('fade',False),effect=d.get('canvas'),height=1280 if d.get('canvas')=='portrait' else 720)
+            media.convert(Path(d['path']),out,'mp4',start=d['start'],end=d['end'],gain=d['gain'],caption=d['caption'],sub=d['sub'],cancel=cancel,progress=lambda t:progress(f'Klip {i+1}/{len(items)} · '+t),blur=d['blur'],grade=d.get('grade','original'),fade=d.get('fade',False),effect=d.get('canvas'),height=((960 if fast else 1280) if d.get('canvas')=='portrait' else (540 if fast else 720)),quality=28 if fast else 24)
         if len(files)>1:
             out=Path(tmp)/'wynik.mp4'
             size=dimensions(items[0].get('canvas'))
@@ -79,6 +79,7 @@ def render(items,target,cancel,progress):
                 with av.open(str(files[0])) as movie:
                     stream=movie.streams.video[0]
                     size=(720,1280) if stream.height>stream.width else (720,720) if stream.height==stream.width else (1280,720)
+            if fast:size=tuple(int(x*.75)//2*2 for x in size)
             media.join(files,out,cancel,progress,size,[d['end']-d['start'] for d in items])
         if cancel():raise InterruptedError('Anulowano montaż.')
         quick.write_new(target,out)
@@ -148,18 +149,35 @@ class Movie(QDialog):
         v.setSpacing(9)
         self.undo = btn("Cofnij montaż",self.restore,"History")
         self.undo.hide()
-        v.addLayout(row(label("Montaż filmu","heading"),None,self.undo,btn("Otwórz projekt",self.read,"FolderOpen"),
-                        btn("Zapisz projekt",self.store,"Save")))
-        self.command = edit("Np. zmontuj film, dodaj efekty i napisy po polsku i angielsku")
+        from .edit_actions import Timeline,setup_project,project_buttons,workspace
+        from .easy_start import BarTitle
+        from PySide6.QtWidgets import QWidget
+        setup_project(self)
+        self.recovery=None
+        self.autosave=QTimer(self)
+        self.autosave.setSingleShot(True)
+        self.autosave.timeout.connect(self.keep)
+        self.history=Timeline(budget=24_000_000)
+        self.replaying=False
+        self.group=QTimer(self)
+        self.group.setSingleShot(True)
+        self.group.timeout.connect(self.remember)
+        buttons=project_buttons(self,self.store,lambda:self.store(True),
+                                lambda:self.travel(False),lambda:self.travel(True))
+        self.resume_btn=btn('Wznów montaż',self.resume)
+        self.resume_btn.hide()
+        v.addLayout(row((BarTitle("Montaż filmu"),1),self.undo,self.resume_btn,
+                        btn("Otwórz projekt",self.read,"FolderOpen"),*buttons))
+        self.command = edit("Opisz montaż filmu")
         self.command.setText(text)
-        self.demo=btn("Przykład PL + EN",self.demonstration)
-        self.demo.setVisible(not paths)
         self.command.returnPressed.connect(guarded(self,self.automatic))
-        v.addLayout(row((self.command,1),self.demo,btn("Zmontuj",self.automatic,"Scissors","tag")))
+        v.addLayout(row((self.command,1),btn("Zmontuj",self.automatic,"Scissors","tag")))
         self.info = label("Przeciągaj klipy, aby zmienić kolejność. Wszystkie zmiany dotyczą kopii.","mini",True)
         v.addWidget(self.info)
-        box = QHBoxLayout()
-        v.addLayout(box,1)
+        canvas=QWidget()
+        box=QHBoxLayout(canvas)
+        box.setContentsMargins(0,0,0,0)
+        workspace(v,canvas)
         left = QVBoxLayout()
         right = QVBoxLayout()
         box.addLayout(left,2)
@@ -201,30 +219,89 @@ class Movie(QDialog):
         right.addLayout(row("Od",self.start,"Do",self.end,"Dźwięk",self.gain,None,btn("Przetnij",self.split,"Scissors")))
         self.caption = edit("Stały napis na klipie")
         self.caption.setMaxLength(165)
+        from .edit_actions import TextHistory
+        self.edit_filter=TextHistory(self,buttons[2].click,buttons[3].click)
+        self.caption.installEventFilter(self.edit_filter)
         self.caption.textEdited.connect(self.change)
         right.addLayout(row((self.caption,1),btn("Początek tutaj",lambda:self.start.setValue(self.slider.value()/1000)),
                             btn("Koniec tutaj",lambda:self.end.setValue(self.slider.value()/1000))))
         right.addLayout(row(btn("Napisy PL / EN",self.captions,"Mic","tag"),btn("Wklej SRT",self.srt),
                             btn("Rozmycie",self.blur),None,export_button(self,lambda:sub.joined(self.items()),"Montaż")))
+        self.fast=QCheckBox('Mniejszy MP4')
+        self.fast.setToolTip('Szybka kopia do wysłania. 540p w poziomie lub 540 × 960 w pionie.')
+        left.addWidget(self.fast)
         self.total = label("","accent")
-        v.addLayout(row(self.total,None,btn("Zamknij",self.reject),btn("Eksportuj MP4",self.finish,"Save","go")))
+        self.total.setWordWrap(True)
+        v.addLayout(row((self.total,1),btn("Napisy i lektor",self.voice_editor,"Mic"),
+                        btn("Zamknij",self.reject),btn("Eksportuj MP4",self.finish,"Save","go")))
         from PySide6.QtWidgets import QPushButton
         for b in self.findChildren(QPushButton):b.setAutoDefault(False)
         self.add(paths)
         self.dirty = False
+        self.autosave.stop()
+        if self.project_store:
+            from ..office import hub
+            from hashlib import sha256
+            token=str(Path(paths[0]).absolute()) if paths else ''
+            self.recovery='film_131_cut_'+sha256(token.encode()).hexdigest()
+            self.resume_btn.setVisible(bool(hub.get(self.project_store,self.project,self.recovery)))
         if text and paths and text.lower().strip() not in ("oś czasu","montaż","montaż filmu","edytor filmu","edytor wideo"):
             QTimer.singleShot(90,guarded(self,self.automatic))
 
-    def demonstration(self):
-        if self.ls.count():return
-        root=Path(__file__).resolve().parents[3]/"examples"/"Napisy"
-        self.add([root/"polski.mp4",root/"english.mp4"])
-        self.command.setText("Zmontuj film, dodaj efekt kinowy i napisy PL i EN")
-        self.automatic()
+    def keep(self):
+        self.autosave.stop()
+        if not self.recovery or not self.dirty or not self.ls.count():return False
+        from ..office import hub
+        try:
+            data=self.items()
+            validate(data)
+            hub.put(self.project_store,self.project,self.recovery,json.dumps(data,ensure_ascii=False))
+            self.resume_btn.show()
+            return True
+        except Exception:
+            self.info.setText('Nie udało się zapisać szkicu. Zapisz projekt ręcznie.')
+            return False
 
-    def modified(self,*_):
-        self.demo.setVisible(not self.ls.count())
+    def resume(self):
+        from ..office import hub
+        self.stop()
+        if self.dirty and not confirm(self,'Przywrócić ostatni szkic montażu?'):return
+        raw=hub.get(self.project_store,self.project,self.recovery)
+        self.restore_list(raw,None)
+        self.info.setText('Przywrócono klipy, ich kolejność, efekty i czasy.')
+
+    def remember(self):
+        self.group.stop()
+        if self.replaying:return
+        raw=json.dumps(self.items(),ensure_ascii=False).encode()
+        self.history.record(raw,len(raw))
+
+    def travel(self,redo):
+        self.remember()
+        index=max(0,self.ls.currentRow())
+        def restore(raw):
+            self.replaying=True
+            try:
+                clips=json.loads(raw)
+                if clips:
+                    self.replace_list(clips)
+                    self.ls.setCurrentRow(min(index,len(clips)-1))
+                else:
+                    self.stop()
+                    self.current=None
+                    self.ls.clear()
+                    self.modified()
+            finally:
+                self.replaying=False
+        if not self.history.move(redo,restore):
+            self.info.setText("Brak zmian do ponowienia." if redo else "Brak zmian do cofnięcia.")
+
+    def modified(self,*_,group=False):
+        if not self.replaying:
+            if group:self.group.start(350)
+            else:self.remember()
         self.dirty=True
+        if self.recovery:self.autosave.start(800)
         self.total.setText(f"{self.ls.count()} klipów   /   {sum(d['end']-d['start'] for d in self.items()):.2f} s   /   MP4")
 
     def items(self):
@@ -249,6 +326,7 @@ class Movie(QDialog):
         return it
 
     def add(self,files):
+        if self.group.isActive():self.remember()
         if self.ls.count()+len(files)>16:
             raise ValueError("Limit 16 klipów.")
         data = [clip(p) for p in files]
@@ -263,6 +341,7 @@ class Movie(QDialog):
         self.add(QFileDialog.getOpenFileNames(self,"Wybierz filmy","","Filmy (*.mp4 *.mov *.avi *.mkv *.webm *.wmv)")[0])
 
     def remove(self):
+        if self.group.isActive():self.remember()
         self.stop()
         if self.ls.currentRow()>=0:
             self.ls.takeItem(self.ls.currentRow())
@@ -295,10 +374,11 @@ class Movie(QDialog):
         x.update(start=self.start.value(),end=self.end.value(),caption=self.caption.text(),gain=self.gain.value(),
                  grade=sub.GRADES[self.grade.currentIndex()],canvas=sub.CANVASES[self.canvas.currentIndex()],fade=self.fade.isChecked())
         self.set_item(self.current,x)
-        self.modified()
+        self.modified(group=True)
         self.timer.start(100)
 
     def copy_style(self):
+        if self.group.isActive():self.remember()
         x=self.selected()
         for i,d in enumerate(self.items()):
             d.update({k:x.get(k,default) for k,default in (("canvas","original"),("grade","original"),("fade",False))})
@@ -306,6 +386,7 @@ class Movie(QDialog):
         self.modified()
 
     def split(self):
+        if self.group.isActive():self.remember()
         if self.ls.count()>=16:raise ValueError("Limit 16 klipów.")
         x=self.selected()
         t=self.slider.value()/1000
@@ -362,6 +443,7 @@ class Movie(QDialog):
             self.info.setText(str(e))
 
     def update_clip(self,x):
+        if self.group.isActive():self.remember()
         validate([x])
         self.set_item(self.current,x)
         self.modified()
@@ -401,6 +483,7 @@ class Movie(QDialog):
         self.modified()
 
     def automatic(self):
+        if self.group.isActive():self.remember()
         self.stop()
         data=self.items()
         validate(data)
@@ -425,13 +508,18 @@ class Movie(QDialog):
             self.undo.hide()
             self.info.setText("Przywrócono klipy sprzed montażu automatycznego.")
 
-    def store(self):
+    def store(self,choose=False):
+        from .edit_actions import project_file
         self.stop()
         data=self.items()
         validate(data)
         raw=json.dumps(data,ensure_ascii=False).encode()
         if len(raw)>32000000:raise ValueError("Projekt przekracza 32 MB. Podziel go na części.")
-        if save(self,"Montaż",".wfvideo",raw):
+        link=project_file(self,self.project_link,"Montaż",".wfvideo",raw,choose,limit=32_000_000)
+        if not link:
+            self.info.setText("Anulowano zapis projektu.")
+        else:
+            self.project_link=link
             self.dirty=False
             self.info.setText("Zapisano projekt z napisami. Zachowaj źródła w tych samych folderach.")
 
@@ -441,20 +529,51 @@ class Movie(QDialog):
         if not path:return
         p=Path(path)
         if p.stat().st_size>32000000:raise ValueError("Za duży projekt.")
-        data=json.loads(p.read_bytes())
+        self.restore_list(p.read_bytes(),p)
+
+    def restore_list(self,raw,p):
+        data=json.loads(raw)
         if not isinstance(data,list) or not 1<=len(data)<=16:raise ValueError("Nieprawidłowy projekt.")
         names=[x["path"] for x in data]
         if any(not Path(n).is_absolute() or n.replace(chr(92),"/").startswith("//") or Path(n).suffix.lower() not in quick.MEDIA for n in names):
             raise ValueError("Wymagane są lokalne ścieżki do nagrań.")
-        if not confirm(self,"Zastąpić obecną listę i otworzyć pliki źródłowe?\n"+"\n".join(names)):return
+        if p and not confirm(self,"Zastąpić obecną listę i otworzyć pliki źródłowe?\n"+"\n".join(names)):return
         for x in data:
             if len(x["caption"])>165:raise ValueError("Sprawdź długość napisów.")
             source=clip(x["path"])
             x.update(length=source["length"],sound=source["sound"])
         self.replace_list(data)
+        self.history.clear()
+        self.remember()
+        from hashlib import sha256
+        self.project_link=(p.absolute(),sha256(raw).digest()) if p and p.suffix.lower()==".wfvideo" else None
         self.original=None
         self.undo.hide()
         self.dirty=False
+
+    def voice_editor(self):
+        from .design.media import Media
+        self.stop()
+        data=self.items()
+        validate(data)
+        first=data[0]
+        if (len(data)==1 and first["start"]==0 and first["end"]==first["length"]
+                and first["gain"]==100 and not any(first.get(k) for k in ("caption","sub","blur","fade"))
+                and first.get("canvas","original")==first.get("grade","original")=="original"):
+            path=Path(first["path"])
+        else:
+            if self.project_store:
+                from .design.film_controls import working_folder
+                import uuid
+                folder=working_folder(self,None)
+                out=folder/('Montaż-'+uuid.uuid4().hex+'.mp4')
+                fast=self.fast.isChecked()
+                path=work(self,"Przygotowuję montaż do dalszej edycji",lambda c,p:render(data,out,c.is_set,p,fast))
+            else:path=self.finish()
+            if not path:return
+        editor=Media(self,path)
+        try:editor.exec()
+        finally:editor.deleteLater()
 
     def finish(self):
         self.stop()
@@ -464,12 +583,17 @@ class Movie(QDialog):
         if not target:return
         name=Path(target if target.lower().endswith(".mp4") else target+".mp4")
         if name.exists():raise ValueError("Podaj nową nazwę pliku.")
-        result=work(self,"Eksport filmu",lambda c,p:render(data,name,c.is_set,p))
-        if result:self.info.setText("Zapisano film   ·   "+str(result))
+        fast=self.fast.isChecked()
+        result=work(self,"Eksport filmu",lambda c,p:render(data,name,c.is_set,p,fast))
+        if result:
+            self.info.setText("Zapisano film   ·   "+str(result))
+            from .saved_notice import show
+            show(self,result,start=self.s)
+        return result
 
     def reject(self):
         self.stop()
-        if self.dirty and not confirm(self,"Zamknąć bez zapisywania projektu? Wyeksportowane pliki pozostaną na dysku."):return
+        if self.dirty and not self.keep() and not confirm(self,"Zamknąć bez zapisywania projektu? Wyeksportowane pliki pozostaną na dysku."):return
         super().reject()
 
 

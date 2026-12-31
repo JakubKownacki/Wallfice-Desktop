@@ -30,7 +30,11 @@ def repack():
     for name in ('Wallfice.exe','Odinstaluj.exe'):
         require_certificate(signed/name)
     stage = OUT/'web'
-    shutil.copyfile(signed/'Wallfice.exe',stage/'Wallfice.exe')
+    from shipping import public_help
+    from preview_rc4 import build_carrier
+    for target in (stage, OUT/'stage'):
+        shutil.copyfile(signed/'Wallfice.exe',target/'Wallfice.exe')
+        public_help(target)
     result = OUT/'candidate'
     result.mkdir()
     installer = result/PKG
@@ -46,6 +50,12 @@ def repack():
     from offline import BASIC, distribution
     distribution(signed)
     shutil.copyfile(OUT / "files" / BASIC, result / BASIC)
+    # The legacy package has its own manifest. Add speech parts only for USB.
+    import tempfile
+    with tempfile.TemporaryDirectory() as work:
+        carrier = build_carrier(OUT/'offline', result, Path(work), stage/'components.json',
+                                uninstaller=signed/'Odinstaluj.exe')
+        version(carrier)
 
 if __name__ == '__main__':
     repack()

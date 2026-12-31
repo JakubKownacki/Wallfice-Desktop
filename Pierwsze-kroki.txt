@@ -1,0 +1,22 @@
+Wallfice 1.3.1 • Windows 10 i 11 x64 • wydanie bez podpisu cyfrowego
+
+Wersję przenośną rozpakuj w całości do nowego folderu i uruchom Wallfice.exe.
+Przed aktualizacją zamknij wszystkie okna Wallfice. Zachowaj swoje wcześniejsze pliki i projekty.
+
+Rozpoczęcie pracy
+
+Wybierz Dokument, Arkusz lub Prezentacja. Aby wrócić do pracy, wybierz plik z sekcji Ostatnie. Ctrl+O otwiera plik z dysku.
+W prezentacji możesz od razu pisać. Dwukrotnie kliknij istniejący tekst, aby go zmienić. Kliknij poza tekstem, aby zakończyć. Esc anuluje edycję. Ctrl+M dodaje slajd.
+
+Zapisywanie
+
+Szkice pozostają w bieżącym projekcie na komputerze. Ctrl+S zapisuje plik na dysku. F12 pozwala wybrać inną lokalizację. Zachowaj własną kopię ważnych plików poza profilem aplikacji.
+
+Praca offline
+
+Do pisania i edycji nie potrzebujesz internetu. Przycisk Zrób z AI uruchamia pracę z opisem. Generowanie na dowolny temat wymaga osobnego modelu lokalnego. Przed udostępnieniem sprawdź treść.
+Instrukcję znajdziesz pod przyciskiem Pomoc. Informacje o przechowywaniu danych znajdują się w PRIVACY.md.
+
+Dane na tym komputerze
+
+Ustawienia → Prywatność → Usuń dane. Zachowaj wcześniej ważne pliki poza folderem danych. Przy odinstalowaniu możesz też zachować profil.

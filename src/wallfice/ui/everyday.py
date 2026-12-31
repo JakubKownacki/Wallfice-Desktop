@@ -66,6 +66,17 @@ def read_for(s,paths,done):
 
 def run(s,k,text=''):
     h=s.h;paths=list(s.paths)
+    if k in ('pdf_highlight', 'pdf_note', 'detach_estimate'):
+        from .context_actions import annotate, detach_estimate
+        return detach_estimate(s) if k == 'detach_estimate' else annotate(s, k)
+    if k == 'unzip' and text:
+        from .context_actions import one_file
+        archive = one_file(s, '.zip')
+        if archive:
+            return setfiles(s, [archive], k, text)
+        return
+    if k == 'project_backup' and paths:
+        raise ValueError('Kopia obejmuje projekty. Usuń załączniki, aby kontynuować, lub wybierz „Spakuj pliki do ZIP”.')
     if k=='smart_forms':
         from .smart_forms import open_form
         return open_form(s,paths)
@@ -118,7 +129,10 @@ def run(s,k,text=''):
         raise ValueError('Dodałeś folder. Wybierz „Z folderu do prezentacji” lub usuń folder z listy przed inną czynnością.')
     if k=='memories' and len(paths)==1 and paths[0].is_dir():
         paths=sorted(p for p in paths[0].iterdir() if p.suffix.lower() in q.PHOTOS and not p.is_symlink() and p.is_file())
-    if k in ('actions','all'):return s.pick(actions(paths) if k=='actions' else None)
+    if k=="actions":
+        from .file_choices import choose
+        return choose(s,paths)
+    if k=="all":return s.pick()
     if k=='history':return recent(s)
     if k not in ALL:raise ValueError('Wybierz narzędzie z listy.')
     recent(s,k)
@@ -223,8 +237,14 @@ def run(s,k,text=''):
                     win.apply(data,'')
                     win.info.setText('Wczytano fragmenty źródeł. Sprawdź skróty, dane kontaktowe i nazwę przed eksportem.')
                 read_for(s,paths,use_source)
+            elif paths and all(Path(p).suffix.lower() in ('.jpg','.jpeg','.png','.webp') for p in paths):
+                from ..office import webcraft
+                if len(paths)>12:raise ValueError('Wybierz do 12 zdjęć do projektu.')
+                photos=[webcraft.photo(Path(p),'Zdjęcie '+str(i)) for i,p in enumerate(paths,1)]
+                win.prompt.setText(text or 'Portfolio fotograficzne')
+                win.ai(photos=photos)
             elif paths:win.import_source(paths[0])
-            elif text:win.prompt.setText(text);win.design()
+            elif text:win.prompt.setText(text);win.ai()
         s.assign([]);s.input.clear()
         return win
     if k=='open':
@@ -242,7 +262,7 @@ def run(s,k,text=''):
             if k=='sheet' and paths[0].suffix.lower() in q.PHOTOS|{'.pdf','.txt','.csv'}:return run(s,'picture_table',text)
             if k=='docx' and paths[0].suffix.lower()!='.docx':return setfiles(s,paths,'merge',text)
             return run(s,'open')
-        if k=='slides':
+        if k=='slides' and text.strip().lower() not in ('','prezentacja','nowa prezentacja','utwórz prezentację','zrób prezentację','prezentacje'):
             from .atelier import launch
             return launch(s,False,text)
         return h.new_doc(kind)
@@ -270,10 +290,18 @@ def run(s,k,text=''):
         h.select(3);h.archive_query.setText(intent.terms(text) if 'znajdz' in intent.clean(text) else '')
         return
     if k=='expense':return save(h,'Wydatki','.xlsx',personal.ledger(personal.search(h.db)))
-    if k in ('learn','translate','quiz','gift','text_pdf','meeting'):
+    if k=='quiz':
+        from .edu import open_edu
+        if paths:
+            edu=open_edu(s)
+            edu.import_files(paths,prompt=text)
+            return edu
+        if not text or intent.clean(text) in ("nauka","wallfice edu","quiz"):
+            return open_edu(s)
+        return open_edu(s,h.source.toPlainText().strip(),prompt=text)
+    if k in ('learn','translate','gift','text_pdf','meeting'):
         def receive(t):
-            from .school import study,deck
-            if k=='quiz':return study(s,t)
+            from .school import deck
             if k=='gift':return deck(s,t)
             if k=='text_pdf':
                 from .word_paper import pdf_bytes

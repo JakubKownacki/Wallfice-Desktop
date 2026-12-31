@@ -32,7 +32,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QApplication,
 )
-from wallfice.office import hub, planner, guard, intent, memory
+from wallfice.office import hub, planner, guard, intent, memory, cv_request
 from ..dom_widgets import label, btn, row, guarded, notice
 from ..word_icons import glyph
 from ..tool_catalog import metadata, GROUPS
@@ -74,7 +74,7 @@ SETTINGS = (
 )
 
 
-def frame(name="surface", margin=14):
+def frame(name="surface", margin=12):
     panel = QFrame()
     panel.setObjectName(name)
     v = QVBoxLayout(panel)
@@ -95,16 +95,16 @@ class Tile(motion.HoverButton):
         self.s = s
         self.key = key
         self.setCursor(Qt.PointingHandCursor)
-        self.setAccessibleName("PDF" if key == "blank_pdf" else metadata(key)[0])
+        self.setAccessibleName({"code":"Strona WWW","blank_pdf":"PDF"}.get(key,metadata(key)[0]))
         self.setToolTip(metadata(key)[2])
         self.setObjectName("create_" + key)
         self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Expanding)
         self.setProperty("role", "create")
-        self.clicked.connect(guarded(self, lambda: s.h.new_doc(NEW[key])))
+        self.clicked.connect(guarded(self, lambda: s.run("code") if key=="code" else s.h.new_doc(NEW[key])))
 
     def paintEvent(self, e):
         c = self.s.h.colours
-        kind = NEW[self.key]
+        kind = NEW.get(self.key, "www")
         lift = self.lift() if not self.isDown() else 0
         hot = self.hasFocus() or self.underMouse()
         p = QPainter(self)
@@ -112,24 +112,26 @@ class Tile(motion.HoverButton):
         r = self.rect().adjusted(2, 4 - round(2 * lift), -2, -2 - round(2 * lift))
         p.setPen(QPen(QColor(c.accent if hot else c.line), 2 if hot else 1))
         p.setBrush(QColor(c.rail))
-        p.drawRoundedRect(r, 15, 15)
+        p.drawRoundedRect(r, 9, 9)
         if c != theme.HIGH:
             tint = QColor(icons.TONES[kind][0])
             tint.setAlpha((47 if c == theme.LIGHT else 26) + round(34 * lift))
             p.setBrush(tint)
             p.setPen(Qt.NoPen)
-            p.drawRoundedRect(r, 15, 15)
-        n = max(8, min(106, self.height() - 52, self.width() - 24))
+            p.drawRoundedRect(r, 9, 9)
+        n = max(8, min(72, self.height() - 43, self.width() - 22))
         center = self.height() / 2
         p.save()
-        p.translate(self.width() / 2, center - 14 - lift * 4)
-        p.rotate(-7 * lift)
+        p.translate(self.width() / 2, center - 12 - lift * 2)
+        p.rotate(-4 * lift)
         p.setRenderHint(QPainter.SmoothPixmapTransform)
         icons.paper(kind).paint(p, -n // 2, -n // 2, n, n)
         p.restore()
-        p.setFont(icons.display_font(15 if self.width() > 123 else 13))
+        p.setFont(icons.display_font(14 if self.width() > 107 else (12 if self.width()<88 else 13)))
         p.setPen(QColor(c.ink))
-        p.drawText(0, round(center + n / 2 - 9), self.width(), 28, Qt.AlignCenter, self.accessibleName())
+        caption = "WWW" if kind=="www" and self.width()<90 else self.accessibleName()
+        p.drawText(0, round(center + n / 2 - 10), self.width(), 26, Qt.AlignCenter,
+                   p.fontMetrics().elidedText(caption,Qt.ElideRight,self.width()-6))
         p.end()
 
 
@@ -140,30 +142,38 @@ class Dashboard(QWidget):
         self.h = s.h
         box = QVBoxLayout(self)
         box.setContentsMargins(2, 4, 2, 4)
-        box.setSpacing(14)
+        box.setSpacing(10)
         self.hero = motion.Hero(self.h)
         v = QVBoxLayout(self.hero)
-        v.setContentsMargins(27, 15, 18, 18)
+        v.setContentsMargins(21, 11, 14, 12)
         v.setSpacing(5)
-        heading = label("Twoje biuro")
+        heading = self.heading = label("Twoje biuro")
         heading.setObjectName("headline")
         from ..desk_layout import LayoutDialog, read
-        from ..tour import help_menu
+        from ..offline_help import show as show_help
         self.arrangement=read(s.store)
         self.adjust_desk=btn("Dostosuj pulpit",lambda:LayoutDialog(self).exec())
-        self.guide=btn("Pomoc",lambda:help_menu(self))
-        v.addLayout(row((heading,1),self.guide))
-        sub = label("Wszystko, czego potrzebujesz do pracy")
+        self.guide=btn("Pomoc",lambda:show_help(self))
+        self.edu=btn("Wallfice Edu",self.study_today)
+        self.guide.setToolTip("Otwórz pomoc")
+        self.adjust_desk.setToolTip("Zmień kolejność i rozmiar sekcji pulpitu")
+        for control in (self.guide,self.edu,self.adjust_desk):
+            control.setProperty("deskAction",True)
+        v.addLayout(row((heading,1),self.edu,self.guide))
+        from ..personalize import KEY, PROFILES
+        name = hub.get(s.store, 0, KEY)
+        sub = self.tagline = label(name + "   ·   Twój pulpit" if name in PROFILES else "Otwórz plik, przeciągnij go tutaj lub wpisz polecenie u góry.")
         sub.setObjectName("tagline")
         v.addWidget(sub)
-        v.addSpacing(6)
-        op = btn("  Otwórz plik     ›", self.h.openfile, "FolderOpen", "go")
-        op.setIconSize(QSize(23, 23))
+        v.addSpacing(1)
+        op = btn("Otwórz plik", self.h.openfile, "FolderOpen", "go")
+        op.setIconSize(QSize(20, 20))
         op.setObjectName("openLocal")
+        op.setToolTip("Otwórz dokument, PDF, zdjęcie albo inny plik   ·   Ctrl+O")
         def project():
             from .project import open_project
             open_project(s, self.h.w)
-        self.new_project = btn("  Utwórz projekt", project)
+        self.new_project = btn("Utwórz projekt", project)
         self.new_project.setObjectName("newLocalProject")
         self.new_project.setIcon(glyph("Grid2X2", "#ffffff"))
         self.new_project.setIconSize(QSize(18, 18))
@@ -172,36 +182,44 @@ class Dashboard(QWidget):
         box.addWidget(self.hero)
         grid = self.grid = QGridLayout()
         box.addLayout(grid, 1)
-        grid.setSpacing(14)
+        grid.setSpacing(11)
         new, top = frame()
         top.addWidget(title("Utwórz nowy"))
         create = self.create = QGridLayout()
-        create.setSpacing(8)
+        create.setSpacing(5)
         top.addLayout(create, 1)
-        self.tiles = [Tile(s, k) for k in NEW]
+        self.tiles = [Tile(s, k) for k in (*NEW,"code")]
         day, self.tasks = frame()
-        self.tasks.addWidget(title("Twój dzień"))
+        stamp=self.day_stamp=label("","accent")
+        self.tasks.addLayout(row(title("Twój dzień"),None,stamp))
         files, mid = frame()
         self.header = QHBoxLayout()
         self.header.setSpacing(5)
         self.resume = btn(" Wznów pracę", self.resume_work, "Clock", "link")
         self.all = btn("Zobacz wszystkie  ›", lambda: library(s), role="link")
-        self.headline = title("Ostatnie dokumenty")
+        self.headline = title("Ostatnie pliki i projekty")
         self.headline.setWordWrap(True)
         mid.addLayout(row((self.headline, 1), self.resume, self.all))
         self.recents = Recent(s)
         mid.addWidget(self.recents, 1)
-        self.empty = motion.EmptyPanel(label(
-            "Otwarte pliki i szkice projektu pojawią się tutaj.", "mini", True
-        ), files=True)
+        self.site_row=btn("Wróć do strony WWW",lambda:s.run("code"),"Braces","item")
+        self.site_row.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Fixed)
+        mid.insertWidget(1,self.site_row)
+        from .welcome import starter
+        self.empty=starter(s)
         mid.addWidget(self.empty, 1)
+        # Keep a single unfinished site under the heading even on a tall screen.
+        self.site_space=QWidget()
+        self.site_space.setMinimumHeight(0)
+        mid.addWidget(self.site_space,1)
+        self.site_space.hide()
         quick, q = frame()
         edit = btn("•••", self.customize, role="link")
         edit.setAccessibleName("Dostosuj szybkie działania")
         edit.setToolTip(edit.accessibleName())
         q.addLayout(row((title("Szybkie działania"), 1), edit))
         self.quick = QGridLayout()
-        self.quick.setSpacing(10)
+        self.quick.setSpacing(7)
         q.addLayout(self.quick, 1)
         self.edit_quick=edit
         pins,pl=frame()
@@ -221,11 +239,17 @@ class Dashboard(QWidget):
         self.panels = [new, day, files, quick,pins,fav,back]
         for panel in self.panels:
             panel.setMaximumHeight(430)
-        self.hero.setMaximumHeight(265)
-        box.addStretch(0)
+        self.hero.setMaximumHeight(135)
+        self.project_link=btn("Projekty",self.pick_project,"Files","link")
+        self.project_link.setToolTip("Wybierz inny projekt albo utwórz nowy")
+        box.addLayout(row(self.project_link,None))
         self.mode = None
         self.reflow(1050)
         self.shortcuts()
+
+    def pick_project(self):
+        self.h.w.projects_dialog()
+        self.refresh()
 
     def resume_work(self):
         from .. import resume
@@ -237,17 +261,25 @@ class Dashboard(QWidget):
         elif w.views.count() > 2:
             self.h.change(False, False)
             w.views.setCurrentIndex(w.views.count() - 1)
+        elif not self.site_row.isHidden() and not self.recents.topLevelItemCount():
+            self.s.run("code")
         elif self.recents.topLevelItemCount():
             self.recents.open(self.recents.topLevelItem(0))
         else:
             self.s.run("project_resume")
 
     def reflow(self, width):
-        mode = (width >= 1000, width < 570)
+        mode = (width >= 790, width < 790, width < 590)
         if mode == self.mode:
             return
         self.mode = mode
-        wide, small = mode
+        wide, small, narrow = mode
+        self.heading.setWordWrap(small)
+        self.day_stamp.setVisible(not narrow)
+        self.adjust_desk.setText("Dostosuj" if small else "Dostosuj pulpit")
+        self.new_project.setText("Projekt" if narrow else "Utwórz projekt")
+        self.tagline.setVisible(wide)
+        self.headline.setText(("Ostatnie" if small else "Ostatnie pliki i projekty"))
         self.all.setText("Wszystkie  ›" if small else "Zobacz wszystkie  ›")
         self.resume.setText("Wznów" if small else " Wznów pracę")
         for panel in self.panels:
@@ -263,16 +295,20 @@ class Dashboard(QWidget):
             self.grid.addWidget(panel,r,c,1,2 if wide and (big or alone) else 1)
             if not wide or big or alone or c:r+=1;c=0
             else:c=1
-        self.grid.setColumnStretch(0, 59)
-        self.grid.setColumnStretch(1, 41 if wide else 0)
+        # Keep the original proportions. Reserve a little extra room for files.
+        normal=wide and visible==[(i,False) for i in range(4)]
+        self.grid.setRowStretch(0, 9 if normal else 0)
+        self.grid.setRowStretch(1, 11 if normal else 0)
+        self.grid.setColumnStretch(0, 60)
+        self.grid.setColumnStretch(1, 40 if wide else 0)
         for i, b in enumerate(self.tiles):
             self.create.removeWidget(b)
-            self.create.addWidget(b, i // 2 if small else 0, i % 2 if small else i)
+            self.create.addWidget(b, i//3 if narrow else 0, i%3 if narrow else i)
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
         self.reflow(self.width())
-        self.hero.setMinimumHeight(min(250, self.height() // 5) if self.mode[0] else 0)
+
 
     def shortcuts(self):
         from ..launchpad import ALL
@@ -298,8 +334,8 @@ class Dashboard(QWidget):
             tone = (icons.SEA, icons.CORAL, icons.LILAC, icons.SUN)[i]
             b.setIcon(motion.badge(glyph(art, icons.INK), tone)
                       if self.h.colours != theme.HIGH else glyph(art, theme.HIGH.accent))
-            b.setIconSize(QSize(35, 35))
-            b.setMinimumHeight(65)
+            b.setIconSize(QSize(33, 33))
+            b.setMinimumHeight(53)
             b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Expanding)
             if key not in CAPTIONS:
                 b.setText(b.fontMetrics().elidedText(name, Qt.ElideRight, 114))
@@ -356,7 +392,38 @@ class Dashboard(QWidget):
         d.exec()
         d.deleteLater()
 
+    def study_today(self):
+        uid=getattr(self,'study_uid',None)
+        if uid:
+            from ..edu import open_edu
+            key="edu-"+str(self.h.w.project)
+            return open_edu(self.s,uid=None if key in self.s.windows else uid)
+        return self.s.run("quiz")
+
+    def study_hint(self):
+        import sqlite3
+        self.study_uid=None
+        self.edu.setText("Wallfice Edu")
+        self.edu.setToolTip("Utwórz zestaw lub wróć do nauki")
+        if not self.h.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='edu_sets'").fetchone():return
+        try:
+            from wallfice.office.edu_store import Library
+            lib=Library(self.h.db,self.h.w.project)
+            entries=list(self.h.db.execute("SELECT id, title, draft!='' FROM edu_sets WHERE project=? ORDER BY 3 DESC,touched DESC,id DESC LIMIT 5",(lib.project,)))
+            for uid,title,active in entries:
+                due=len(lib.queue(lib.load(uid),"Na dziś"))
+                if not due and not active:continue
+                self.study_uid=uid
+                self.edu.setText("Wznów naukę" if active else f"Powtórz · {due}")
+                self.edu.setToolTip("Wallfice Edu · "+title)
+                break
+        except (ValueError,KeyError,TypeError,sqlite3.Error):
+            self.edu.setToolTip("Otwórz Wallfice Edu, aby sprawdzić zestawy")
+
     def refresh(self):
+        self.study_hint()
+        from PySide6.QtCore import QLocale
+        self.day_stamp.setText(QLocale(QLocale.Polish).toString(QDate.currentDate(), "dddd, d MMMM"))
         if (
             self.tasks.count() == 2
             and getattr(self, "_empty_tasks", False)
@@ -410,8 +477,8 @@ class Dashboard(QWidget):
         items.extend(dayitem(r) for r in days[1:3])
         self._empty_tasks = not items
         if not items:
-            t = label("Nie masz obecnie spraw wymagających uwagi", "mini", True)
-            self.tasks.addWidget(motion.EmptyPanel(t), 1)
+            from .welcome import free_day
+            self.tasks.addWidget(free_day(self.s),1)
         for i, (name, detail, art, fn) in enumerate(items[:3]):
             b = btn("", fn, role="item")
             b.setMinimumHeight(46)
@@ -447,73 +514,151 @@ class Dashboard(QWidget):
             for k in [x for x in read_list(self.s.store,0,"favorite3") if isinstance(x,str) and x in ALL][:4]:
                 self.favbox.addWidget(btn(ALL[k],lambda key=k:self.s.run(key)))
             self.favbox.addWidget(btn("Wybierz ulubione ★",self.s.show_catalog))
+        name=next((x['name'] for x in self.s.store.projects() if x['id']==self.h.w.project),'')
+        self.project_link.setText("Projekt  ·  "+self.fontMetrics().elidedText(name,Qt.ElideRight,210))
+        website=self.s.store.db.execute("SELECT length(value)>2 FROM hub_setting WHERE project=? AND key='site_scratch'",(self.s.h.w.project,)).fetchone()
+        self.site_row.setVisible(bool(website and website[0]))
+        if website and website[0]:
+            from .thumbnails import site_icon
+            site_icon(self.s.store,self.site_row,self.s.h.w.project)
+            self.site_row.setText("Kontynuuj stronę WWW   ·   "+hub.get(self.s.store,self.s.h.w.project,"site_last_brand","Szkic lokalny")[:42].replace("&","&&"))
+        else:
+            from PySide6.QtGui import QIcon
+            self.site_row.setText('')
+            self.site_row.setIcon(QIcon())
         self.recents.refresh()
-        self.back_btn.setText("Wznów ostatnią pracę" if self.recents.topLevelItemCount() else "Otwórz pierwszy plik")
+        self.back_btn.setText("Wznów ostatnią pracę" if self.recents.topLevelItemCount() or self.h.w.views.count()>2 else ("Wznów stronę WWW" if not self.site_row.isHidden() else "Otwórz pierwszy plik"))
         empty = not self.recents.topLevelItemCount()
         self.recents.setVisible(not empty)
-        self.empty.setVisible(empty)
+        self.empty.setVisible(empty and self.site_row.isHidden())
+        self.headline.setText(('Ostatnie' if self.width()<790 else 'Ostatnie pliki i projekty'))
+        self.site_space.setVisible(empty and not self.site_row.isHidden())
+        if empty and self.site_row.iconSize().width()==62:
+            self.site_row.setIconSize(QSize(135,80))
+        self.resume.setVisible(not empty or not self.site_row.isHidden() or self.h.w.views.count()>2)
+        self.recents.setMinimumHeight(108 if not self.site_row.isHidden() else 138)
 
 
 def settings(s):
-    page, v = frame()
-    s.prefs = page
-    s.preference_targets = {}
-    v.addWidget(title("Ustawienia"))
-    controls = QHBoxLayout()
-    for name, key, default in [
-        ("Krajobraz na pulpicie", "lake3", "0"),
-        ("Animacje", "motion3", "1"),
-    ]:
-        b = QCheckBox(name)
-        b.setChecked(hub.get(s.store, 0, key, default) == "1")
-
-        def change(value, key=key):
-            hub.put(s.store, 0, key, int(value))
-            s.h.refresh_theme()
-
-        b.toggled.connect(change)
-        controls.addWidget(b)
-    v.addLayout(controls)
-    v.addWidget(btn("Profil i szybkie działania pulpitu",lambda:s.dashboard.customize(),"Grid2X2"))
-    v.addWidget(btn("Profile skrótów i polecenia", s.advanced, "Grid2X2"))
-    for name, *keys in SETTINGS:
-        if name == "Informacje o programie":
-            info = label(
-                "Wallfice · wydanie testowe x64   /   GPL-3.0-only", "mini"
-            )
-            s.preference_targets[name] = info
-            v.addWidget(info)
-            continue
-        v.addWidget(label(name, "accent"))
-        if name == "Pliki i dokumenty":
-            from .project import show_changes
-            v.addWidget(btn("Sprawdź zmiany w pakiecie firmowym",lambda:show_changes(s),role="item"))
-        if name == "Prywatność":
-            from .vault import show as vault
-            v.addWidget(btn("Sejf · szyfruj lub otwórz kopię",lambda:vault(s),role="item"))
-        for key in keys:
-            control = btn(
-                metadata(key)[0], lambda k=key: s.run(k), metadata(key)[1], "item"
-            )
-            control.setToolTip(metadata(key)[2])
-            s.preference_targets.setdefault(name, control)
+    from PySide6.QtWidgets import QStackedWidget,QListWidgetItem
+    page,layout=frame()
+    s.prefs=page
+    s.preference_targets={}
+    s.settings_pages=QStackedWidget()
+    s.settings_options=QListWidget()
+    options=s.settings_options
+    options.setObjectName("preferenceIndex")
+    options.setAccessibleName("Kategorie ustawień")
+    options.setMinimumWidth(185)
+    options.setMaximumWidth(255)
+    options.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    options.setVerticalScrollMode(QListWidget.ScrollPerPixel)
+    query=QLineEdit()
+    query.setClearButtonEnabled(True)
+    query.setPlaceholderText("Znajdź ustawienie")
+    query.setAccessibleName(query.placeholderText())
+    s.settings_query=query
+    layout.addLayout(row((title("Ustawienia"),1), (query,1)))
+    rowbox=QHBoxLayout()
+    rowbox.setSpacing(15)
+    rowbox.addWidget(options,1)
+    rowbox.addWidget(s.settings_pages,3)
+    layout.addLayout(rowbox,1)
+    sections=[]
+    for i,(name,*keys) in enumerate(SETTINGS):
+        art=("PanelsTopLeft","Palette","FolderOpen","Eye","MessagesSquare","MailCheck","Calendar","FileStack","RefreshCw","AArrowUp","BookOpen")[i]
+        item=QListWidgetItem(glyph(art,theme.current().accent),name)
+        item.setData(Qt.UserRole,art)
+        item.setToolTip(name)
+        item.setSizeHint(QSize(150,37))
+        options.addItem(item)
+        content=QWidget()
+        content.setObjectName("preferencePage")
+        v=QVBoxLayout(content)
+        v.setContentsMargins(2,5,10,5)
+        v.setSpacing(10)
+        v.addWidget(title(name))
+        terms=[name]
+        def add(text,fn,art,tip=''):
+            control=btn(text,fn,art,"item")
+            control.setToolTip(tip or text)
             v.addWidget(control)
+            terms.append(text+' '+tip)
+            return control
+        if name=="Ogólne":
+            add("Profil i szybkie działania pulpitu",lambda:s.dashboard.customize(),"Grid2X2")
+            add("Profile skrótów i polecenia",s.advanced,"PanelsTopLeft")
+            add("Ułóż sekcje pulpitu",s.dashboard.adjust_desk.click,"Settings2")
+        if name=="Wygląd":
+            for text,key,default in [("Krajobraz na pulpicie","lake3","0"),("Animacje","motion3","1")]:
+                b=QCheckBox(text)
+                b.setChecked(hub.get(s.store,0,key,default)=="1")
+                def update(value,key=key):
+                    hub.put(s.store,0,key,int(value))
+                    s.h.refresh_theme()
+                b.toggled.connect(update)
+                v.addWidget(b)
+                terms.append(text)
+        if name=="Pliki i dokumenty":
+            from .project import show_changes
+            add("Sprawdź zmiany w pakiecie firmowym",lambda:show_changes(s),"ListChecks")
+        if name=="Prywatność":
+            from .vault import show as vault
+            add("Sejf · szyfruj lub otwórz kopię",lambda:vault(s),"Files")
+            from ..profile_reset import request
+            add("Usuń dane",lambda:request(s.h.w),"Trash2",
+                "Wyczyść lokalne projekty, szkice, historię i ustawienia na tym komputerze")
+            v.addWidget(label("Usuwanie wymaga potwierdzenia. Pliki poza folderem danych pozostaną na dysku.", "mini", True))
+        if name=="Informacje o programie":
+            info=label("Wallfice 1.3.1   ·   Windows x64\nLicencja GPL-3.0-only", "mini", True)
+            v.addWidget(info)
+            s.preference_targets[name]=info
+        for key in keys:
+            caption,art,tip=metadata(key)
+            control=add(caption,lambda k=key:s.run(k),art,tip)
+            s.preference_targets.setdefault(name,control)
+            if tip!=caption:v.addWidget(label(tip,"mini",True))
+        v.addStretch()
+        scroll=QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setWidget(content)
+        s.settings_pages.addWidget(scroll)
+        sections.append(intent.clean(" ".join(terms)))
+    none=label("Brak wyników. Spróbuj krótszej nazwy.","mini",True)
+    s.settings_pages.addWidget(none)
+    def filter_rows(text):
+        words=intent.clean(text).split()
+        matching=[]
+        for i,desc in enumerate(sections):
+            show=all(word in desc for word in words)
+            options.item(i).setHidden(not show)
+            if show:matching.append(i)
+        if not matching:
+            options.setCurrentRow(-1)
+            s.settings_pages.setCurrentIndex(len(sections))
+        elif options.currentRow() not in matching:
+            options.setCurrentRow(matching[0])
+    options.currentRowChanged.connect(s.settings_pages.setCurrentIndex)
+    options.setCurrentRow(0)
+    query.textChanged.connect(filter_rows)
     return page
 
 
 def show_settings(s, section=None):
-    s.display(s.prefs, 9)
+    if s.prefs is None:
+        s.pages.addWidget(settings(s))
+    s.display(s.prefs,9)
+    s.settings_query.clear()
     s.h.scroll.verticalScrollBar().setValue(0)
-    target = s.preference_targets.get(section)
+    target=s.preference_targets.get(section)
     if target:
-
+        s.settings_options.setCurrentRow([row[0] for row in SETTINGS].index(section))
         def reveal():
-            if s.pages.currentWidget() == s.prefs:
-                if isinstance(target, QPushButton):
-                    target.setFocus(Qt.ShortcutFocusReason)
-                s.h.scroll.ensureWidgetVisible(target, 0, 68)
-
-        QTimer.singleShot(0, s, reveal)
+            if s.pages.currentWidget() is s.prefs:
+                if isinstance(target,QPushButton):target.setFocus(Qt.ShortcutFocusReason)
+                s.settings_pages.currentWidget().ensureWidgetVisible(target,0,30)
+        QTimer.singleShot(0,s,reveal)
 
 
 def navigation(h, root):
@@ -528,11 +673,13 @@ def navigation(h, root):
     h.rail.setObjectName("railScroll")
     h.rail.setWidgetResizable(True)
     h.rail.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    h.rail.setFrameShape(QFrame.NoFrame)
     rail, v = frame("navigation", 11)
     v.setSpacing(6)
     h.rail.setWidget(rail)
     h.logo = QLabel()
     h.logo.setAccessibleName("Wallfice")
+    h.logo.setToolTip("Wallfice 1.3.1")
     h.logo.setAlignment(Qt.AlignCenter)
     v.addWidget(h.logo)
     v.addSpacing(15)
@@ -550,9 +697,9 @@ def navigation(h, root):
             ("Finanse", "ChartNoAxesColumn", lambda: h.start.show_catalog(6)),
             ("Multimedia", "Image", lambda: h.start.show_catalog(3)),
             (
-                f"Wszystkie narzędzia ({len(ALL)})",
+                "Narzędzia",
                 "Grid2X2",
-                lambda: h.start.show_catalog(),
+                lambda: h.start.show_catalog(h.start.catalog.simple_index if hub.get(h.w.store,0,"ui_complexity","simple")=="simple" else 0),
             ),
             ("Ustawienia", "Settings2", lambda: show_settings(h.start)),
             ("Tryb ciemny", "CircleDot", lambda: h.switch_theme()),
@@ -588,22 +735,26 @@ def navigation(h, root):
                 return super().dropEvent(e)
             paths = [Path(u.toLocalFile()) for u in e.mimeData().urls() if u.isLocalFile()]
             if paths:
-                guarded(self, lambda: h.start.assign(paths))()
-                self.setFocus()
-                if self.text().strip():
-                    suggest(h)
+                def dropped():
+                    h.start.assign(paths)
+                    self.setFocus()
+                    if self.text().strip():
+                        suggest(h)
+                    elif not paths[0].is_dir():
+                        if any(p.suffix.lower()==".pdf" for p in paths) or not any(not b.isHidden() for b in h.choices):h.start.run("actions")
+                guarded(self,dropped)()
                 e.acceptProposedAction()
 
     h.search = CommandField()
     h.search.setAcceptDrops(True)
     h.search.setObjectName("universal")
     h.search.setClearButtonEnabled(True)
-    h.search.setMaximumWidth(740)
+    h.search.setMinimumWidth(130)
     h.search.setMaxLength(2000)
     h.search.setPlaceholderText(
-        "Ctrl+K   ·   AI: stwórz prezentację o kosmosie, 15 slajdów"
+        "Szukaj lub opisz zadanie   ·   Ctrl+K"
     )
-    h.search.setAccessibleName("Szukaj plików, narzędzi i poleceń · Ctrl+K")
+    h.search.setAccessibleName("Szukaj plików, narzędzi i poleceń")
     h.search.addAction(glyph("Search", "#487789"), QLineEdit.LeadingPosition)
     h.connection = btn("Praca lokalna", lambda: h.start.run("project_privacy"))
     h.connection.setObjectName("connection")
@@ -614,9 +765,27 @@ def navigation(h, root):
     h.options.setToolTip("Załączniki, dyktowanie i profile skrótów")
     menu = QMenu(h.options)
     h.options.setMenu(menu)
+    mode=menu.addAction('')
+    def update_mode(toggle=False):
+        simple=hub.get(h.w.store,0,'ui_complexity','simple')=='simple'
+        if toggle:
+            simple=not simple
+            hub.put(h.w.store,0,'ui_complexity','simple' if simple else 'all')
+            if h.start._catalog and h.start.pages.currentWidget()==h.start._catalog:
+                h.start.show_catalog(h.start.catalog.simple_index if simple else 0)
+        mode.setText('Włącz widok zaawansowany' if simple else 'Włącz widok prosty')
+    update_mode()
+    mode.triggered.connect(lambda: update_mode(True))
+    from ..personalize import offer as profile
+    from ..studio_recovery import choose as recover
+    def convert_file():
+        from ..transfer import choose
+        choose(h.start)
     for name, fn in [
-        ("Przykłady poleceń AI", lambda: examples(h)),
-        ("Polecenia wszystkich narzędzi", lambda: catalog(h)),
+        ("Przekształć plik…",convert_file),
+        ("Dane mojej firmy" ,lambda:h.start.run("kit")), 
+        ("Odzyskaj CV lub prezentację", lambda: recover(h.start)),
+        ("Zmień profil pulpitu", lambda: (h.select(6), profile(h.start.dashboard))),
         ("Dodaj pliki", lambda: h.start.attach()),
         ("Wybierz folder", lambda: h.start.attach_folder()),
         ("Wklej", lambda: h.start.paste()),
@@ -625,7 +794,49 @@ def navigation(h, root):
         ("Wróć do kart", lambda: h.change(False, False)),
     ]:
         menu.addAction(name, guarded(h, fn))
-    view.addLayout(row((h.search, 6), None, h.connection, h.options))
+    h.options.setFixedWidth(43)
+    h.connection.setSizePolicy(QSizePolicy.Maximum,QSizePolicy.Fixed)
+    def run_brief():
+        h.debounce.stop()
+        h.matches.hide()
+        query=h.search.text().strip()
+        if not query:
+            h.search.setPlaceholderText("Opisz, co mam zrobić…")
+            return h.search.setFocus()
+        aliases={"excel":"sheet","word":"docx","powerpoint":"slides","studio www":"code","tworzenie witryn":"code"}
+        key=aliases.get(intent.clean(query))
+        if key and not h.start.paths:
+            h.search.clear()
+            return h.start.run(key)
+        h.start.go()
+    h.execute=btn("Zrób z AI",run_brief,"MessagesSquare","go")
+    h.execute.setToolTip("Wpisz, co chcesz zrobić")
+    h.execute.setObjectName("aiGo")
+    plus=btn("",lambda:h.start.attach(),"FilePlus2")
+    plus.setToolTip("Dołącz pliki do polecenia")
+    plus.setAccessibleName(plus.toolTip())
+    from ..workshop import open_studio
+    from ...office.workshop import NAMES
+    h.kit=btn("Dla firmy",lambda:None,"BriefcaseBusiness")
+    from PySide6.QtWidgets import QMenu as StudioMenu
+    studios=StudioMenu(h.kit)
+    studios.addAction("Materiały dla firmy",guarded(h,lambda:h.start.run("kit",h.search.text())))
+    studios.addSeparator()
+    for pos,name in enumerate(NAMES):
+        studios.addAction(name,guarded(h,lambda pos=pos:open_studio(h.start,pos,h.search.text())))
+    h.kit.setMenu(studios)
+    h.kit.setToolTip("Utwórz stronę, ofertę, cennik i grafikę z jednego opisu")
+    view.addLayout(row((h.search,6),plus,h.execute,h.kit,h.connection,h.options))
+    h.attachments,bar=frame("surface",4)
+    h.attached=label("","mini",True)
+    h.choices=[btn('',lambda:None) for i in range(2)]
+    for b in h.choices:b.hide()
+    from ..continue_work import file_menu
+    h.use_file=btn("Użyj dalej",lambda:file_menu(h.use_file,h.start,h.w.project,h.start.paths),role="link")
+    h.use_file.setToolTip("Kontynuuj w innym narzędziu bez ponownego szukania pliku")
+    bar.addLayout(row((h.attached,1),*h.choices,h.use_file,btn("Odłącz pliki" ,lambda:h.start.assign([]),role="link")))
+    view.addWidget(h.attachments)
+    h.attachments.hide()
     h.title = label("", "heading", True)
     view.addWidget(h.title)
     h.due = h.routes[5][0]
@@ -654,11 +865,15 @@ def changed(h, text):
     h.matches.hide()
     h.selection = []
     if text.strip():
-        h.debounce.start(160)
+        # A settings command only needs the local list. Skip the document search.
+        if intent.clean(text.strip()).startswith('ustawienia ') and hasattr(h,'start'):
+            guarded(h,lambda:suggest(h))()
+        else:
+            h.debounce.start(115)
 
 
 def suggest(h):
-    from ..launchpad import ALL, tool_results
+    from ..launchpad import ALL, tool_results, website_request
     from ..simple_home import source_view
 
     s = h.start
@@ -676,6 +891,39 @@ def suggest(h):
         h.matches.addItem(group + "    ·    " + name)
         h.selection.append(fn)
 
+    from ...office.workshop import route as studio_route,NAMES
+    from ..workshop import open_studio
+    action=studio_route(q,s.paths)
+    if action is not None:
+        add("Pracownia",NAMES[action],lambda:open_studio(s,action,q))
+        h.suggested_tools=set();h.matches.setFixedHeight(56);h.matches.setCurrentRow(0);h.matches.show()
+        return
+    from ...office.launch_kit import route as kit_route
+    route=kit_route(q,s.paths)
+    if route:
+        add('Lokalnie','Sprawdź kosztorys i przygotuj ofertę' if route=='estimate' else 'Materiały dla firmy', lambda:s.run('kit',q))
+        h.suggested_tools=set();h.matches.setFixedHeight(56);h.matches.setCurrentRow(0);h.matches.show()
+        return
+    if needle.startswith("ustawienia "):
+        for name,*_ in SETTINGS:
+            if all(word in intent.clean(name) for word in needle.split()[1:]):
+                add("Ustawienia",name,lambda name=name:show_settings(s,name))
+        if h.selection:
+            h.suggested_tools=set()
+            h.matches.setFixedHeight(min(252,14+38*len(h.selection)))
+            h.matches.setCurrentRow(0)
+            h.matches.show()
+            return
+    if s.site_change(q):
+        def apply_change():
+            h.search.setText(q)
+            h.debounce.stop()
+            s.go()
+        add("Studio WWW","Zmień ostatnio tworzoną stronę",apply_change)
+        h.matches.setFixedHeight(52)
+        h.matches.setCurrentRow(0)
+        h.matches.show()
+        return
     if "skupienie".startswith(needle) and w.views.count()>2:
         def focus():
             h.change(False,False)
@@ -751,7 +999,13 @@ def suggest(h):
         target = ("captions" if lingua.intent(q) else
                   route(q) if not s.paths else None)
         from ...office.director import plan
-        if needle.startswith('ai:'):
+        if website_request(q,s.paths):
+            h.matches.insertItem(0,"Studio WWW    ·    Utwórz stronę z opisu")
+            h.selection.insert(0, command)
+        elif cv_request.matches(q,s.paths):
+            h.matches.insertItem(0,"CV   ·   Dobierz szablon i otwórz szkic do edycji")
+            h.selection.insert(0,command)
+        elif needle.startswith('ai:'):
             from ..tool_commands import resolve
             hit=resolve(q,ALL)
             title=ALL[hit[0]] if hit else 'Wykonaj polecenie'
@@ -764,7 +1018,7 @@ def suggest(h):
             title = {"captions":"Napisy i lektor → Sprawdź języki", "docx":"Napisz książkę → Dokument", "pdf":"Napisz książkę → PDF",
                      "xlsx":"Kosztorys → Arkusz", "writer":"Napisz → Pracownia książek",
                      "pack":"Utwórz projekt → Wybierz pliki",
-                     "clarify":"Doprecyzuj polecenie"}[target]
+                     "site":"Studio WWW","clarify":"Doprecyzuj polecenie"}[target]
             h.matches.insertItem(0, title + "    ·    " + q)
             h.selection.insert(0, command)
         else:
@@ -776,18 +1030,12 @@ def suggest(h):
     h.matches.show()
 
 
-def catalog(h):
-    from ..tool_commands import catalog_dialog
-    catalog_dialog(h.start)
-
-def examples(h):
-    from ..director import examples as show
-    show(h.start)
-
 def activate(h):
+    from ..launchpad import website_request
     from ...office.director import plan
     text=h.search.text().strip()
-    if (text.lower().startswith('ai:') or plan(text,h.start.paths)) and (not h.matches.isVisible() or h.matches.currentRow()<=0):
+    from ...office.launch_kit import route as kit_route
+    if (kit_route(text,h.start.paths) or h.start.site_change(text) or website_request(text,h.start.paths) or cv_request.matches(text,h.start.paths) or text.lower().startswith('ai:') or plan(text,h.start.paths)) and (not h.matches.isVisible() or h.matches.currentRow()<=0):
         if h.matches.isVisible() and h.search_project!=h.w.project:
             h.search.clear()
             return

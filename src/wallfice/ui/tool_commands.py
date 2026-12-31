@@ -35,33 +35,42 @@ def resolve(text,catalog):
         m=re.fullmatch(pattern,q.strip(' .!?'))
         if m and key in catalog:return key,label[m.start(1):m.end(1)] if m.groups() else ''
 
-def catalog_dialog(start):
-    from .launchpad import ALL
-    from PySide6.QtWidgets import QDialog,QVBoxLayout,QListWidget,QLineEdit,QDialogButtonBox
-    from .dom_widgets import label
-    dlg=QDialog(start);dlg.setWindowTitle('Polecenia AI');dlg.resize(620,520)
-    lay=QVBoxLayout(dlg)
-    lay.addWidget(label(f'Wybierz narzędzie · {len(ALL)}','heading'))
-    query=QLineEdit();query.setPlaceholderText('Filtruj po nazwie')
-    choices=QListWidget();arg=QLineEdit();arg.setPlaceholderText('Opcjonalnie · temat, tekst lub parametry')
-    for w in (query,choices,arg):lay.addWidget(w)
-    lay.addWidget(label('Wstaw polecenie i naciśnij Enter. Niektóre narzędzia zapytają o brakujące dane lub zgodę.','mini',True))
-    buttons=QDialogButtonBox(QDialogButtonBox.Ok|QDialogButtonBox.Cancel)
-    buttons.button(QDialogButtonBox.Ok).setText('Wstaw polecenie')
-    buttons.button(QDialogButtonBox.Cancel).setText('Anuluj')
-    lay.addWidget(buttons)
-    def refresh(q):
-        choices.clear()
-        choices.addItems(sorted((v for v in ALL.values() if all(t in norm(v) for t in norm(q).split())),key=norm))
-        choices.setCurrentRow(0)
-    query.textChanged.connect(refresh);refresh('')
-    choices.itemActivated.connect(lambda *_:dlg.accept())
-    buttons.accepted.connect(dlg.accept);buttons.rejected.connect(dlg.reject)
-    if dlg.exec() and choices.currentItem():
-        value='AI: '+choices.currentItem().text()+(' | '+arg.text() if arg.text().strip() else '')
-        if len(value)>start.input.maxLength():notice(start,'Skróć polecenie do 2000 znaków.')
-        else:start.input.setText(value);start.input.setFocus()
-    dlg.deleteLater()
+def catalog_dialog(start, key=None):
+    from .easy_start import Guide
+    dlg=Guide(start,key)
+    try:
+        if not dlg.exec() or not dlg.key:return
+        if dlg.flash:
+            from .continue_work import current_text_editor,voice_editor
+            if not dlg.study_paths and not dlg.detail() and not dlg.search.text().partition('|')[2].strip():
+                active=current_text_editor(start)
+                if active is not None:return guarded(start,lambda:voice_editor(start,active,True,dlg.search.text()))()
+            from .edu_quick import run_flashcards
+            return guarded(start,lambda:run_flashcards(start,dlg.search.text(),dlg.study_paths,dlg.detail()))()
+        if dlg.insert:
+            start.input.setText(dlg.command())
+            start.input.setFocus()
+            return
+        if dlg.key=='local_action':
+            from .paper_tools import run as local
+            return guarded(start,lambda:local(start,dlg.local_action,dlg.command()))()
+        if dlg.key=='workshop':
+            from .workshop import open_studio
+            return guarded(start,lambda:open_studio(start,dlg.workshop,dlg.command()))()
+        if dlg.corrected and not confirm(start,'Otworzyć podpowiedziane narzędzie „'+dlg.title.text()+'”?'):
+            return
+        if dlg.action:
+            from ..office.transfer import ACTIONS
+            if dlg.action in ACTIONS:
+                from .transfer import run
+                return guarded(start,lambda:run(start,dlg.action,dlg.command()))()
+            if dlg.action=='code' and dlg.edit_site:
+                start.input.setText(dlg.command())
+                return guarded(start,start.go)()
+            return start.run(dlg.action, dlg.command())
+        return execute(start,dlg.key,dlg.detail())
+    finally:
+        dlg.deleteLater()
 
 def execute(start,key,arg='',suggested=False):
     from .launchpad import ALL
@@ -71,10 +80,15 @@ def execute(start,key,arg='',suggested=False):
     if suggested or key in {'project_restore','project_update','project_automation','project_rules','project_connect_mail',
                             'project_sort','project_question','project_mail','project_folder','record','phone','migrate','mail'}:
         if not confirm(start,'Uruchomić narzędzie „'+ALL[key]+'”?'):return
+    if key in {'letters','versions_doc'} and start.paths:
+        from . import paperwork
+        return (paperwork.mailing if key=='letters' else paperwork.compare)(start,list(start.paths))
     paths=tuple(start.paths)
-    if suggested and paths and key in {'zip','unzip','cut','improve','scan','ocr','merge','text_pdf','learn','quiz','meeting','recover','versions_doc','doc','png','webp','letters'}:
+    if suggested and paths and key in {'zip','unzip','cut','improve','jpg','scan','ocr','merge','text_pdf','learn','quiz','meeting','recover','versions_doc','doc','png','webp','letters'}:
         return copies(start,key,'',paths)
     if not suggested:
+        if key=='code' and arg and not paths:
+            return start.run('code',arg)
         if key in {'slides','gift','docx','code','sheet','cv','project_estimate'} and arg:
             kind={'slides':'PPTX','gift':'PPTX','docx':'DOCX','code':'HTML','sheet':'XLSX','cv':'CV','project_estimate':'kosztorys XLSX'}[key]
             command='AI: '+kind+' '+arg
@@ -90,7 +104,7 @@ def execute(start,key,arg='',suggested=False):
             if core.plan(cmd,paths)=={'photos'}:return director.run(start,cmd,{'photos'})
         if key=='pdf' and paths and not arg and all(p.suffix.lower()=='.pdf' for p in paths):
             return director.run(start,'AI: połącz w PDF',{'merge'})
-        if key in {'zip','unzip','cut','improve','scan','ocr','merge','text_pdf','learn','quiz','meeting','recover','versions_doc','doc','png','webp','letters'}:
+        if key in {'zip','unzip','cut','improve','jpg','scan','ocr','merge','text_pdf','learn','quiz','meeting','recover','versions_doc','doc','png','webp','letters'}:
             if paths or (arg and key in {'text_pdf','learn','quiz','meeting','merge'}):
                 return copies(start,key,arg,paths)
         if key=='project_text_size' and norm(arg) in ('powieksz','pomniejsz'):
@@ -103,23 +117,19 @@ def execute(start,key,arg='',suggested=False):
 def transform(key,arg,paths,cancel,progress):
     from ..office import personal,project_pack,quick,handy,paperwork
     if len(paths)>60:raise ValueError('Jednorazowo wybierz do 60 plików.')
-    if key in {'cut','improve','png','webp'}:
+    if key in {'cut','improve','jpg','png','webp'}:
         files={}
         for i,path in enumerate(paths,1):
             if cancel.is_set():raise InterruptedError()
             progress(f'Obraz {i} z {len(paths)}')
             image=handy.enhance(path) if key=='improve' else quick.pic(path)
-            fmt='webp' if key=='webp' else 'png'
+            fmt=key if key in ('jpg','webp') else 'png'
             files[f'{i:03}.{fmt}']=quick.photo_bytes(image,'cut' if key=='cut' else fmt)
             if sum(map(len,files.values()))>150_000_000:raise ValueError('Podziel serię na mniejsze części.')
         return 'Zdjęcia',files
     if key=='scan':return 'Skan',{'pdf':handy.scan_pdf(paths,cancel.is_set,progress)}
     if key=='versions_doc':
-        if len(paths)!=2 or any(p.suffix.lower()!='.docx' for p in paths):raise ValueError('Dodaj dwa pliki DOCX.')
-        a,b=map(paperwork.paragraphs,paths)
-        if len(a)+len(b)>6000:raise ValueError('Wybierz mniejsze dokumenty.')
-        body='\n'.join(f'# {op} · {i} → {j}\nPrzed zmianą\n{old}\nPo zmianie\n{new}' for op,i,j,old,new in paperwork.changes(a,b))
-        return 'Porównanie',{'docx':personal.document('Porównanie tekstu',body or 'Brak różnic w tekście.')}
+        return 'Porównanie',{'docx':paperwork.report(paths,paperwork.compare_parts(paths))}
     if key=='doc' and all(p.suffix.lower() in quick.PHOTOS|{'.pdf'} for p in paths):
         return 'Strony',{'pdf':quick.pdf_bundle(quick.pages(paths),cancel=cancel.is_set,progress=progress)[0]}
     chunks=[]
@@ -141,37 +151,65 @@ def copies(start,key,arg,paths):
     from . import comparison
     from .dom_widgets import reveal
     from ..office import director,quick,paperwork
+    from .director import snapshot,review
     from PySide6.QtCore import QStandardPaths
     import tempfile
+    if key=='letters':
+        from .paperwork import mailing
+        return mailing(start,list(paths))
     project=start.h.w.project
+    before=snapshot(paths)
+    def validate():
+        if project!=start.h.w.project or paths!=tuple(start.paths) or before!=snapshot(paths):
+            raise ValueError('Projekt lub źródła się zmieniły. Ponów polecenie.')
     def job(c,p):
-        if key not in ('zip','unzip','letters'):return transform(key,arg,paths,c,p)
+        if key not in ('zip','unzip'):return transform(key,arg,paths,c,p)
         if any(not x.is_file() or x.is_symlink() for x in paths):raise ValueError('Wybierz zwykłe pliki.')
         root=QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)
         if not root:raise ValueError('Brak folderu Dokumenty.')
         parent=Path(root)/'Wallfice'
         parent.mkdir(parents=True,exist_ok=True)
-        dst=Path(tempfile.mkdtemp(prefix='Archiwum-',dir=parent))
+        stage=tempfile.TemporaryDirectory(prefix='.wallfice-',dir=parent)
+        dst=Path(stage.name)
         try:
-            if key=='zip':quick.pack(paths,dst/'Pliki.zip',cancel=c.is_set)
-            elif key=='unzip':
-                if len(paths)!=1:raise ValueError('Dodaj jedno archiwum.')
-                quick.unpack(paths[0],dst/'Pliki',False,c.is_set)
+            if key=='zip':
+                import zipfile
+                quick.pack(paths,dst/'Pliki.zip',cancel=c.is_set)
+                with zipfile.ZipFile(dst/'Pliki.zip') as archive:
+                    if archive.testzip() is not None or len(archive.namelist())!=len(paths):
+                        raise ValueError('Niepełny zapis archiwum.')
+                count=len(paths)
             else:
-                pair={x.suffix.lower():x for x in paths}
-                if len(paths)!=2 or set(pair)!={'.docx','.xlsx'}:raise ValueError('Dodaj szablon DOCX i arkusz XLSX.')
-                quick.write_new(dst/'Listy.zip',paperwork.letter_zip(paperwork.letters('\n'.join(paperwork.paragraphs(pair['.docx'])),pair['.xlsx'])))
-            return dst
-        except Exception:
-            dst.rmdir()
+                if len(paths)!=1:raise ValueError('Dodaj jedno archiwum.')
+                count=quick.unpack(paths[0],dst/'Pliki',False,c.is_set)
+            if c.is_set():raise InterruptedError('Anulowano.')
+            return stage,count
+        except BaseException:
+            stage.cleanup()
             raise
     def done(result):
-        if isinstance(result,Path):target=result
+        if key in ('zip','unzip'):
+            stage,count=result
+            with stage as temp:
+                src=Path(temp)/('Pliki.zip' if key=='zip' else 'Pliki')
+                parent=src.parent.parent
+                validate()
+                if not confirm(start,f'Zapisać {src.name} w nowym folderze w {parent}? Liczba plików · {count}'):return
+                validate()
+                target=Path(tempfile.mkdtemp(prefix='Archiwum-',dir=parent))
+                try:src.rename(target/src.name)
+                except BaseException:
+                    target.rmdir()
+                    raise
         else:
-            if project!=start.h.w.project or paths!=tuple(start.paths):raise ValueError('Zmieniono projekt lub pliki. Ponów polecenie.')
+            validate()
             root=QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)
             if not root:raise ValueError('Brak folderu Dokumenty.')
-            parent=Path(root)/'Wallfice';parent.mkdir(parents=True,exist_ok=True)
+            parent=Path(root)/'Wallfice'
+            title,files=result
+            if len(files)>1 and not review(start,parent,title,files,paths):return
+            validate()
+            parent.mkdir(parents=True,exist_ok=True)
             target=director.save(parent,*result)
         start.h.w.notify('Zapisano kopie · '+str(target));reveal(target)
     return comparison.run_job(start.h.w,start.h,'Przygotowuję kopie',job,lambda r:guarded(start,lambda:done(r))())

@@ -1,5 +1,6 @@
 """Vector artwork shared by the Windows icon, chrome and file pickers."""
 from functools import lru_cache
+from hashlib import sha256
 
 from PySide6.QtCore import Qt, QRectF
 from PySide6.QtGui import (
@@ -23,6 +24,7 @@ TONES = {
     "xlsx": (LIME, "#94c441"),
     "pptx": (ORANGE, "#e65a34"),
     "pdf": (CORAL, "#cb4051"),
+    "www": (LILAC, "#9077da"),
 }
 
 
@@ -30,8 +32,19 @@ TONES = {
 def family():
     """Load both weights from the offline package after Qt has started."""
     name = "Segoe UI"
-    for weight in ("400Regular", "700Bold"):
-        index = QFontDatabase.addApplicationFont(str(RESOURCES / f"DMSans_{weight}.ttf"))
+    fonts = {
+        "400Regular": "20ccb90498d8ca511bb0be31a74eccd5f29fbe1161852ef72781b703929e98ec",
+        "700Bold": "3764a2ce62fa95596c3315c1a0ca379e7cf827ed397c97fc036925b9b20b74dc",
+    }
+    for weight, expected in fonts.items():
+        try:
+            with (RESOURCES / f"DMSans_{weight}.ttf").open("rb") as source:
+                data = source.read(2_000_000)
+        except OSError:
+            continue
+        if sha256(data).hexdigest() != expected:
+            continue
+        index = QFontDatabase.addApplicationFontFromData(data)
         if index >= 0:
             names = QFontDatabase.applicationFontFamilies(index)
             if names:
@@ -84,6 +97,11 @@ def paper(kind):
         p.setBrush(ink)
         p.drawPie(27, 38, 42, 42, 90 * 16, 270 * 16)
         p.drawPie(32, 33, 42, 42, 0, 90 * 16)
+    elif kind=="www":
+        p.setPen(QPen(ink, 4, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        p.drawEllipse(27,35,46,46)
+        p.drawEllipse(40,35,20,46)
+        p.drawLine(28,58,72,58)
     else:
         p.setFont(display_font(26))
         p.drawText(QRectF(8, 35, 84, 45), Qt.AlignCenter, "PDF")

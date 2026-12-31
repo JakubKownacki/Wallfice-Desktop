@@ -19,7 +19,8 @@ def review(editor):
 
 def menu(editor,layout):
     editor.recording=None
-    items=[("Sprawdź ceny w źródłach",lambda:review(editor)),("Sortuj rosnąco",lambda:range_action(editor,"asc")),("Sortuj malejąco",lambda:range_action(editor,"desc")),
+    from .transfer import from_editor
+    items=[("Raport wydatków z wykresem",lambda:from_editor(editor,'report')),("Porównaj miesiące",lambda:from_editor(editor,'months')),("Prezentacja z wykresem",lambda:from_editor(editor,'chart_slides')),("Formuła po polsku",lambda:from_editor(editor,'formula')),("Sprawdź ceny w źródłach",lambda:review(editor)),("Sortuj rosnąco",lambda:range_action(editor,"asc")),("Sortuj malejąco",lambda:range_action(editor,"desc")),
            ("Filtruj po wartości",lambda:range_action(editor,"filter")),("Usuń filtr",lambda:range_action(editor,"clear")),
            ("Formatuj jako walutę",lambda:range_action(editor,"currency")),("Formatuj jako datę",lambda:range_action(editor,"date")),
            ("Skala kolorów do XLSX",lambda:range_action(editor,"colorScale")),("Paski danych do XLSX",lambda:range_action(editor,"dataBar")),

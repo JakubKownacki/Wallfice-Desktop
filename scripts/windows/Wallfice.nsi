@@ -4,27 +4,37 @@ RequestExecutionLevel user
 !include "LogicLib.nsh"
 !include "x64.nsh"
 !include "WinVer.nsh"
-!define VERSION "3.0.0"
+; Keep the old upgrade slot for installations using the original profile.
+!define SLOT "3.0.0"
+!define VERSION "1.3.1"
 !define BASE "$LOCALAPPDATA\Programs\Wallfice"
-!define REMOVEKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Wallfice-${VERSION}"
-Name "Wallfice"
+!define REMOVEKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Wallfice-${SLOT}"
+Name "Wallfice 1.3.1"
 OutFile "${OUTPUT}"
-InstallDir "${BASE}\${VERSION}"
+InstallDir "${BASE}\${SLOT}"
 ; Keep files independently decompressible for the 7-Zip verification gate.
 SetCompressor zlib
 ShowInstDetails show
-BrandingText "Wallfice • 3.0.0 RC7"
-VIProductVersion "3.0.0.0"
+!ifdef FINAL_UNINSTALLER
+BrandingText "Wallfice 1.3.1"
+!else
+BrandingText "Wallfice 1.3.1 • bez podpisu cyfrowego"
+!endif
+VIProductVersion "1.3.1.0"
 VIAddVersionKey "ProductName" "Wallfice"
 VIAddVersionKey "ProductVersion" "${VERSION}.0"
-VIAddVersionKey "FileDescription" "Instalator Wallfice dla Windows x64"
+VIAddVersionKey "FileDescription" "Instalator Wallfice 1.3.1 dla Windows x64"
 VIAddVersionKey "FileVersion" "${VERSION}.0"
 VIAddVersionKey "LegalCopyright" "Wallfice contributors"
 !ifndef OFFLINE
+!ifndef BUNDLED
 Var ModelArgs
 Var AIChoice
 !endif
+!endif
+!ifdef OFFLINE
 Var ReuseModels
+!endif
 Var PrivacyButton
 AutoCloseWindow true
 
@@ -107,11 +117,16 @@ Function OptionsPage
     ${EndIf}
     Pop $0
   !else
-    ${NSD_CreateLabel} 0 0 100% 42u "Pobieranie z PyPI, GitHub, Argos i Hugging Face (3,06 GB lub 562 MB bez AI). Dostawcy zobaczą adres IP. Przygotuj 5 GB i zamknij Wallfice."
+    !ifdef BUNDLED
+    ${NSD_CreateLabel} 0 0 100% 52u "Zamknij Wallfice. Do instalacji offline przygotuj 1,5 GB lub 4 GB przy przenoszeniu Qwen. Zestaw zawiera narzędzia biurowe, mowę i tłumaczenia PL i EN. Model Qwen jest opcjonalny i nie jest dołączony."
     Pop $0
-    ${NSD_CreateCheckbox} 0 44u 100% 14u "Pobierz lokalny model AI Qwen3 (2,50 GB)"
+    !else
+    ${NSD_CreateLabel} 0 0 100% 42u "Zamknij Wallfice i przygotuj 5 GB. Pobiorę braki z PyPI, GitHub, Argos i Hugging Face (do 3,07 GB lub 572 MB bez AI). Dostawcy zobaczą adres IP."
+    Pop $0
+    ${NSD_CreateCheckbox} 0 44u 100% 14u "Zachowaj lub pobierz lokalny model AI Qwen3 (do 2,50 GB)"
     Pop $AIChoice
     ${NSD_Check} $AIChoice
+    !endif
   !endif
   ${NSD_CreateCheckbox} 0 62u 100% 14u "Utwórz skrót na pulpicie"
   Pop $DesktopChoice
@@ -121,7 +136,11 @@ Function OptionsPage
   ${NSD_CreateLink} 0 103u 100% 14u "Prywatność i informacje o połączeniach"
   Pop $PrivacyButton
   ${NSD_OnClick} $PrivacyButton Privacy
-  ${NSD_CreateLabel} 0 122u 100% 16u "Wersja testowa. Zachowaj kopię danych."
+!ifdef FINAL_UNINSTALLER
+  ${NSD_CreateLabel} 0 122u 100% 16u "Przed aktualizacją zachowaj kopię danych."
+!else
+  ${NSD_CreateLabel} 0 122u 100% 16u "Przed aktualizacją zrób kopię danych."
+!endif
   Pop $0
   GetDlgItem $0 $HWNDPARENT 1
   SendMessage $0 ${WM_SETTEXT} 0 "STR:Instaluj"
@@ -158,8 +177,13 @@ Section "Wallfice • Centrum pracy" Main
       nsExec::ExecToLog '"$Stage\runtime\python.exe" -I -B -X utf8 -u "$Stage\components.py" "$EXEPATH"'
     ${EndIf}
   !else
-  DetailPrint "Pobieranie i sprawdzanie składników Wallfice. Poczekaj na zakończenie."
-  nsExec::ExecToLog '"$Stage\runtime\python.exe" -I -B -X utf8 -u "$Stage\components.py" $ModelArgs'
+  !ifdef BUNDLED
+  DetailPrint "Sprawdzanie składników lokalnych Wallfice."
+  nsExec::ExecToLog '"$Stage\runtime\python.exe" -I -B -X utf8 -u "$Stage\components.py" --previous "$INSTDIR" --bundled'
+  !else
+  DetailPrint "Sprawdzanie składników i pobieranie brakujących pakietów Wallfice."
+  nsExec::ExecToLog '"$Stage\runtime\python.exe" -I -B -X utf8 -u "$Stage\components.py" --previous "$INSTDIR" $ModelArgs'
+  !endif
   !endif
   Pop $0
   StrCmp $0 "0" components_ok
@@ -249,9 +273,67 @@ Section "Wallfice • Centrum pracy" Main
   done:
 SectionEnd
 
+!macro FileAction Verb Title Flag Ext Mode
+  !define ActionPath "Software\Classes\SystemFileAssociations\${Ext}\shell\Wallfice${Verb}"
+  !if "${Mode}" == "install"
+    WriteRegStr HKCU "${ActionPath}" "" "${Title}"
+    WriteRegStr HKCU "${ActionPath}" "Icon" "$INSTDIR\Wallfice.exe,0"
+    WriteRegStr HKCU "${ActionPath}" "MultiSelectModel" "Single"
+    WriteRegStr HKCU "${ActionPath}\command" "" '"$INSTDIR\Wallfice.exe" --wf-${Flag} "%1"'
+  !else
+    DeleteRegKey HKCU "${ActionPath}"
+  !endif
+  !undef ActionPath
+!macroend
+
+!macro PictureActions Ext Mode
+  !insertmacro FileAction Cutout "Usuń tło zdjęcia" cutout ${Ext} ${Mode}
+  !insertmacro FileAction Pdf "Zamień na PDF" pdf ${Ext} ${Mode}
+  !insertmacro FileAction Combine "Połącz dokumenty…" combine ${Ext} ${Mode}
+!macroend
+
+!macro ExplorerActions Mode
+  !if "${Mode}" == "install"
+    WriteRegStr HKCU "Software\Classes\*\shell\WallficeOpen" "" "Otwórz w Wallfice"
+    WriteRegStr HKCU "Software\Classes\*\shell\WallficeOpen" "Icon" "$INSTDIR\Wallfice.exe,0"
+    WriteRegStr HKCU "Software\Classes\*\shell\WallficeOpen" "MultiSelectModel" "Single"
+    WriteRegStr HKCU "Software\Classes\*\shell\WallficeOpen\command" "" '"$INSTDIR\Wallfice.exe" --wf-open "%1"'
+  !else
+    DeleteRegKey HKCU "Software\Classes\*\shell\WallficeOpen"
+  !endif
+  !insertmacro FileAction Pdf "Zamień na PDF" pdf .docx ${Mode}
+  !insertmacro FileAction Combine "Połącz dokumenty…" combine .docx ${Mode}
+  !insertmacro FileAction Combine "Połącz dokumenty…" combine .pdf ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .pdf ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .docx ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .txt ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .pptx ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .xlsx ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .xlsm ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .csv ${Mode}
+  !insertmacro FileAction Summary "Streść dokument" summary .eml ${Mode}
+  !insertmacro FileAction Captions "Dodaj napisy do filmu" captions .mp4 ${Mode}
+  !insertmacro FileAction Captions "Dodaj napisy do filmu" captions .mkv ${Mode}
+  !insertmacro FileAction Captions "Dodaj napisy do filmu" captions .webm ${Mode}
+  !insertmacro FileAction Captions "Dodaj napisy do filmu" captions .mov ${Mode}
+  !insertmacro FileAction Captions "Dodaj napisy do filmu" captions .avi ${Mode}
+  !insertmacro FileAction Captions "Dodaj napisy do filmu" captions .wmv ${Mode}
+  !insertmacro PictureActions .jpg ${Mode}
+  !insertmacro PictureActions .jpeg ${Mode}
+  !insertmacro PictureActions .png ${Mode}
+  !insertmacro PictureActions .webp ${Mode}
+  !insertmacro PictureActions .bmp ${Mode}
+  !insertmacro PictureActions .tif ${Mode}
+  !insertmacro PictureActions .tiff ${Mode}
+  !insertmacro PictureActions .heic ${Mode}
+  !insertmacro PictureActions .heif ${Mode}
+  !insertmacro PictureActions .avif ${Mode}
+!macroend
+
 Section /o "Eksplorator • menu pliku i Wyślij do" Explorer
   SetShellVarContext current
   SetOutPath "$INSTDIR"
+  !insertmacro ExplorerActions install
   CreateShortCut "$SENDTO\Wallfice - Szybkie pliki.lnk" "$INSTDIR\Wallfice.exe" "--quick" "$INSTDIR\Wallfice.exe" 0
   CreateShortCut "$SENDTO\Wallfice - PDF do 2 MB.lnk" "$INSTDIR\Wallfice.exe" "--pdf2" "$INSTDIR\Wallfice.exe" 0
   CreateShortCut "$SENDTO\Wallfice - JPG do 500 KB.lnk" "$INSTDIR\Wallfice.exe" "--jpg500" "$INSTDIR\Wallfice.exe" 0
@@ -263,10 +345,12 @@ SectionEnd
 
 Function OptionsLeave
   !ifndef OFFLINE
+    !ifndef BUNDLED
     ${NSD_GetState} $AIChoice $0
     ${If} $0 == ${BST_CHECKED}
       StrCpy $ModelArgs "--with-model"
     ${EndIf}
+    !endif
   !endif
   ${NSD_GetState} $DesktopChoice $DesktopChoice
   ${NSD_GetState} $ExplorerChoice $0
@@ -290,6 +374,20 @@ FunctionEnd
 !endif
 !ifndef FINAL_UNINSTALLER
 Section "Uninstall"
+  ; Only interactive removal offers erasure. Updates and silent removal preserve profiles.
+  IfSilent keepData
+  ReadRegStr $1 HKCU "Software\Wallfice" "ActiveDirectory"
+  StrCmp $1 "$INSTDIR" 0 keepData
+  IfFileExists "$LOCALAPPDATA\Wallfice\*.*" 0 keepData
+  IfFileExists "$INSTDIR\runtime\pythonw.exe" 0 keepData
+  IfFileExists "$INSTDIR\start.py" 0 keepData
+  ClearErrors
+  ExecWait '"$INSTDIR\runtime\pythonw.exe" -B "$INSTDIR\start.py" --uninstall-data' $0
+  IfErrors stopRemoval
+  StrCmp $0 0 keepData
+  stopRemoval:
+    Abort "Odinstalowanie przerwane. Zamknij Wallfice i spróbuj ponownie."
+  keepData:
   nsExec::ExecToLog '"$SYSDIR\schtasks.exe" /Delete /TN Wallfice-3.0.0-Calendar /F'
   Pop $0
   SetShellVarContext current
@@ -300,6 +398,7 @@ Section "Uninstall"
   RMDir "$INSTDIR"
   ReadRegStr $1 HKCU "Software\Wallfice" "ActiveDirectory"
   ${If} $1 == $INSTDIR
+    !insertmacro ExplorerActions remove
     Delete "$SENDTO\Wallfice - Szybkie pliki.lnk"
     Delete "$SENDTO\Wallfice - PDF do 2 MB.lnk"
     Delete "$SENDTO\Wallfice - JPG do 500 KB.lnk"

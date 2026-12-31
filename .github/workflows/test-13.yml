@@ -1,0 +1,74 @@
+name: Wallfice 1.3.1 • Windows x64
+on:
+  push:
+    branches: ['qa/wallfice-1.3.1']
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build offline EXE and ZIP from pinned components and verify all files
+        run: |
+          set -eo pipefail
+          source tools/installer-tools.sh
+          python3 -m venv "$RUNNER_TEMP/build"
+          source "$RUNNER_TEMP/build/bin/activate"
+          python -m pip install --only-binary=:all: --require-hashes -r tools/compiler.txt
+          zig="$(python -c 'import ziglang, pathlib; print(pathlib.Path(ziglang.__file__).parent/"zig")')"
+          python scripts/windows/build_launcher.py Wallfice.exe --zig "$zig"
+          curl -fsSL --retry 3 'https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/wallfice-studio-www-404e5b0/Wallfice-Studio-WWW-Windows-x64.zip' -o previous.zip
+          python -m pip download --only-binary=:all: --platform win_amd64 --abi cp313 --python-version 3.13 --no-deps --require-hashes -r scripts/review13/speech.txt
+          python scripts/review13/assemble.py previous.zip Wallfice.exe stage
+          python scripts/windows/inspect_install.py stage stage/components.json
+          python stage/components.py --bundled
+          python scripts/windows/offline_help.py stage
+          mkdir out
+          exe=out/Wallfice-1.3.1-Windows-x64.exe
+          python scripts/review13/source.py stage out/Wallfice-1.3.1-Zrodla.zip
+          python scripts/review13/portable.py stage out/Wallfice-1.3.1-Portable-x64.zip &
+          portable=$!
+          python scripts/windows/build_installer.py stage "$exe" --installed stage
+          "$SEVENZIP" x -y -ocheck "$exe" >/dev/null
+          python scripts/windows/verify_stage.py stage check
+          wait "$portable"
+          cd out
+          sha256sum *.exe *.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          wc -c *
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: wallfice-1.3.1
+          path: out/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+  windows:
+    needs: package
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: wallfice-1.3.1
+          path: check
+      - name: Verify installers, portable application, editing, privacy and updates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Expand-Archive check/Wallfice-1.3.1-Portable-x64.zip portable
+          & ./portable/Wallfice/runtime/python.exe -I -B -X utf8 -u scripts/windows/check_reset.py
+          if ($LASTEXITCODE -ne 0) { throw 'Portable check failed' }
+          & ./portable/Wallfice/runtime/python.exe -I -B -X utf8 -u scripts/windows/check_atelier.py
+          if ($LASTEXITCODE -ne 0) { throw 'Workshop check failed' }
+          & ./portable/Wallfice/runtime/python.exe -I -B -X utf8 -u scripts/windows/check_links.py
+          if ($LASTEXITCODE -ne 0) { throw 'Integration check failed' }
+          ./scripts/review13/test.ps1

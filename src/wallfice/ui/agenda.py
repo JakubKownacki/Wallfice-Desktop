@@ -68,6 +68,9 @@ class Agenda(QWidget):
         self.mode=combo(['Aktywne','Wybrany dzień','Miesiąc','7 dni i zaległe','Załatwione','Dzisiaj','Zaległe']);self.mode.setMinimumWidth(146)
         b.addLayout(row((self.search,1),self.mode));self.list=QListWidget();b.addWidget(self.list,1)
         self.details=QPlainTextEdit();self.details.setReadOnly(True);self.details.setMaximumHeight(120);b.addWidget(self.details)
+        self.edu_open=btn("Otwórz zestaw",self.open_edu)
+        self.edu_open.hide()
+        b.addWidget(self.edu_open)
         self.snooze = btn("Odłóż", lambda: None)
         self.snooze.setAccessibleName("Odłóż przypomnienie")
         menu = QMenu(self.snooze)
@@ -91,7 +94,16 @@ class Agenda(QWidget):
     def selected(self):
         if not self.list.currentItem():raise ValueError('Wybierz termin z listy.')
         return self.list.currentItem().data(Qt.UserRole)
+    def study_link(self):
+        if not self.list.currentItem():return
+        if not self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='edu_links'").fetchone():return
+        link=self.db.execute("SELECT deck FROM edu_links WHERE item=?",(self.selected()["id"],)).fetchone()
+        return link[0] if link else None
+    def open_edu(self):
+        from .edu import open_edu
+        open_edu(self.s,uid=self.study_link())
     def detail(self,*_):
+        self.edu_open.setVisible(bool(self.study_link()))
         self.snooze.setEnabled(bool(self.list.currentItem()) and not self.selected()["done"])
         if not self.list.currentItem():self.details.clear();return
         r=self.selected()
@@ -236,7 +248,7 @@ class Agenda(QWidget):
     def form(self,r=None,seed=None):
         d=QDialog(self);d.setWindowTitle('Sprawdź termin' if seed else 'Termin');d.resize(520,440)
         path,day,kind,quote,at=seed or ('',self.cal.selectedDate().toString('yyyy-MM-dd'),'Termin','','09:00')
-        title=edit('Np. Odnowienie polisy');title.setMaxLength(180)
+        title=edit('Tytuł wydarzenia');title.setMaxLength(180)
         title.setText(r['title'] if r else (Path(path).stem+' · '+kind if path else quote[:95]))
         ks=combo(plan.KINDS);ks.setCurrentText(r['kind'] if r else kind)
         dt=QDateEdit();dt.setCalendarPopup(True);dt.setDisplayFormat('dd.MM.yyyy')
@@ -285,7 +297,7 @@ class Agenda(QWidget):
         tm.timeChanged.connect(check_time)
         ks.currentIndexChanged.connect(check_time)
         check_time()
-        cost=edit('Kwota w zł');extra=edit('Np. 30, 7')
+        cost=edit('Kwota w zł');extra=edit('Liczba dni przed terminem')
         if r:
             cost.setText('%.2f'%(r['cents']/100) if r['cents'] else '')
             extra.setText(r['extra'])

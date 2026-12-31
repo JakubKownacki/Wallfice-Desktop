@@ -150,9 +150,11 @@ td:last-child,th:last-child{text-align:right}thead{color:#526579;font-size:.85em
         f"</h1></div></header><main><div class='grid'>{content}</div>{budget}</main></body></html>").encode()
 
 
-def pdf(title, lines, entries, total):
+def pdf(title, lines, entries, total, logo=None):
     from PySide6.QtCore import QBuffer, QIODevice, QMarginsF
-    from PySide6.QtGui import QPdfWriter, QPageSize, QPageLayout, QTextDocument, QFont
+    from PySide6.QtGui import QPdfWriter, QPageSize, QPageLayout, QTextDocument, QFont, QGuiApplication
+    if not isinstance(QGuiApplication.instance(),QGuiApplication):
+        raise RuntimeError("Uruchom interfejs Wallfice przed przygotowaniem pliku PDF.")
     from pypdf import PdfReader
     buf = QBuffer()
     buf.open(QIODevice.WriteOnly)
@@ -170,6 +172,14 @@ def pdf(title, lines, entries, total):
         rows = "".join(f"<tr><td>{escape(x.name)}</td><td>{escape(x.factors)}</td>"
                        f"<td align='right'>{cash(x.cost)} zł</td></tr>" for x in entries)
         content += f"<h2>Kosztorys</h2><table width='100%' cellspacing='2' bgcolor='#e6f0f5'>{rows}</table><h2>{total}</h2>"
+    if logo:
+        from PySide6.QtGui import QImage
+        from PySide6.QtCore import QUrl
+        img=QImage.fromData(logo)
+        if img.isNull():raise ValueError('Nie można odczytać znaku firmy.')
+        doc.addResource(QTextDocument.ImageResource,QUrl('wallfice-logo.png'),img)
+        scale=min(144/img.width(),88/img.height())
+        content=f'<img width="{max(1,int(img.width()*scale))}" height="{max(1,int(img.height()*scale))}" src="wallfice-logo.png">'+content
     doc.setHtml(content)
     doc.print_(writer)
     del writer

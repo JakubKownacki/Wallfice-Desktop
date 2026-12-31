@@ -20,14 +20,15 @@ def ask_text(parent,title,label,initial=""):
 
 
 class Editor(QDialog):
-    def __init__(self,parent,store,project,kind,data=None,title=None,*,draft=None):
+    def __init__(self,parent,store,project,kind,data=None,title=None,*,draft=None,prepared=None):
         super().__init__(parent)
         self.store,self.project,self.kind=store,project,kind
         self.module=word if kind=="docx" else pdf
         self.title_hint="Dokument" if kind=="docx" else "Dokument PDF"
         last=store.db.execute("SELECT id FROM editor_files WHERE project=? AND kind=? ORDER BY id DESC LIMIT 1",(project,kind)).fetchone()
-        if data is not None:
-            (word.load if kind=="docx" else pdf.reader)(data)
+        self._prepared=prepared
+        if data is not None and prepared is None:
+            self._prepared=(word.load if kind=="docx" else pdf.reader)(data)
         self.draft=draft or (DocumentDraft.open(store,project,kind,last[0]) if last and data is None else
                     DocumentDraft(store,project,kind,title or self.title_hint,data or self.module.blank()))
         self.setWindowFlags(self.windowFlags() | Qt.WindowMaximizeButtonHint)
@@ -54,6 +55,9 @@ class Editor(QDialog):
         self.outer.addWidget(self.status)
         self.current_index=-1
         self.build()
+        if kind=="docx":
+            from .edit_actions import bind
+            bind(self,self.edit_actions,[self.edit])
         self.refresh()
         self.list.currentRowChanged.connect(lambda index:self.safe(lambda:self.navigation_selected(index) if kind=="docx" else self.select(index)))
 
@@ -84,7 +88,7 @@ class Editor(QDialog):
         finally:
             self.list.blockSignals(False)
         self.setWindowTitle(self.draft.title+" · Wallfice "+self.kind.upper())
-        self.status.setText("Kopia projektu · "+self.draft.title)
+        self.status.setText("Szkic w projekcie · "+self.draft.title+"    ·    Ctrl+S zapisuje plik na dysku")
 
     def commit(self):
         pass
@@ -105,6 +109,9 @@ class Editor(QDialog):
 
     def history(self,redo):
         self.commit()
+        if not (self.draft.redo_stack if redo else self.draft.undo_stack):
+            self.status.setText("Brak zmian do ponowienia." if redo else "Brak zmian do cofnięcia.")
+            return
         self.draft.history(redo)
         self.refresh(self.current_index)
 
@@ -114,20 +121,26 @@ class Editor(QDialog):
         choices={f"{r['title']} · #{r['id']}":r["id"] for r in rows}
         val,ok=QInputDialog.getItem(self,"Moje dokumenty","Dokumenty projektu",list(choices),0,False)
         if ok:
+            host=getattr(self,'tabhost',None)
+            if host is not None:return host.w.office.simple.open_saved(self.kind,choices[val])
             self.draft=DocumentDraft.open(self.store,self.project,self.kind,choices[val])
             self.refresh()
 
     def new(self):
         self.commit()
-        name,ok=QInputDialog.getText(self,"Nowy dokument","Nazwa",text=self.title_hint)
-        if ok and name.strip():
-            self.draft=DocumentDraft(self.store,self.project,self.kind,name.strip(),self.module.blank())
-            self.refresh()
+        name="Nowy dokument" if self.kind=="docx" else "Nowy PDF"
+        host=getattr(self,'tabhost',None)
+        if host is not None:
+            return show(host.w.office,self.kind,self.module.blank(),name)
+        self.draft=DocumentDraft(self.store,self.project,self.kind,name,self.module.blank())
+        self.refresh()
 
     def open_file(self):
         self.commit()
-        path,_=QFileDialog.getOpenFileName(self,"Otwórz kopię","","Dokument (*."+self.kind+")")
+        path,_=QFileDialog.getOpenFileName(self,"Otwórz PDF","","Dokument (*."+self.kind+")")
         if path:
+            host=getattr(self,'tabhost',None)
+            if host is not None and getattr(host.w,'dom',None):return host.w.dom.editor(path)
             data=read_file(path)
             (word.load if self.kind=="docx" else pdf.reader)(data)
             self.draft=DocumentDraft(self.store,self.project,self.kind,Path(path).stem,data)
@@ -137,11 +150,11 @@ class Editor(QDialog):
 
     def save_file(self):
         from .word_save import save
-        save(self)
+        return save(self)
 
     def export(self):
         from .word_save import save
-        save(self, choose=True)
+        return save(self, choose=True)
 
     def done(self,result):
         if getattr(self,"tabhost",None):
@@ -244,6 +257,8 @@ class WordEditor(Editor):
         self.commit()
         path,_=QFileDialog.getOpenFileName(self,"Otwórz dokument DOCX","","Dokument DOCX (*.docx)")
         if path:
+            host=getattr(self,'tabhost',None)
+            if host is not None and getattr(host.w,'dom',None):return host.w.dom.editor(path)
             data=read_file(path)
             word.load(data)
             self.draft=DocumentDraft(self.store,self.project,"docx",Path(path).stem,data)
@@ -421,7 +436,8 @@ class WordEditor(Editor):
         self.preview.update_doc(self.doc,(self.draft.id,self.draft.revision))
 
     def populate(self):
-        self.doc=word.load(self.draft.data)
+        self.doc=self._prepared if self._prepared is not None else word.load(self.draft.data)
+        self._prepared=None
         tracking=self.doc.settings.element.find(qn("w:trackRevisions"))
         self.track.setChecked(tracking is not None and tracking.get(qn("w:val")) not in ("0","false","off"))
         self.paras=word.paragraphs(self.doc)
@@ -647,7 +663,8 @@ class PdfEditor(Editor):
         self.panel.addWidget(self.comment_bar)
 
     def populate(self):
-        self.doc=pdf.reader(self.draft.data)
+        self.doc=self._prepared if self._prepared is not None else pdf.reader(self.draft.data)
+        self._prepared=None
         pdf_studio.populate(self)
 
     def display(self,i):
@@ -753,7 +770,7 @@ class PdfEditor(Editor):
         self.apply(pdf.add_ocr(self.draft.data,self.current_index,[(s,bbox) for s,(_,bbox) in zip(values,lines)]))
 
 
-def show(office,kind,data=None,title=None,*,source_path=None):
+def show(office,kind,data=None,title=None,*,source_path=None,pdf_mode=None):
     try:
         cls=WordEditor if kind=="docx" else PdfEditor
         dlg=cls(office.w,office.w.store,office.w.project,kind,data,title)
@@ -764,8 +781,12 @@ def show(office,kind,data=None,title=None,*,source_path=None):
             if kind == "docx":
                 dlg.document_name.setText(path.name+"  ·  Wallfice")
                 dlg.document_name.setToolTip(str(path))
+        if pdf_mode and kind == 'pdf':
+            from .context_actions import set_pdf_mode
+            set_pdf_mode(dlg, pdf_mode)
         from .desktop import present
         present(office,dlg)
+        return True
     except Exception as exc:
         QMessageBox.warning(office.w,"Edytor dokumentów",str(exc))
 

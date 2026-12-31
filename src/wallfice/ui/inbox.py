@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QComboBox,QDialog,QFileDialog,QHBoxLayout,QLineEd
 from wallfice.office import inbox
 from wallfice.editors.files import write_file
 from .results import label,btn
+from .dom_widgets import label as hint,btn as action
 from .workflows import item_in,payload
 
 
@@ -22,13 +23,21 @@ class Inbox(QDialog):
         top=QHBoxLayout()
         outer.addLayout(top)
         top.addWidget(label('Poczta projektu','title'),1)
-        top.addWidget(btn('Wczytaj przykład',lambda:self.safe(self.example)))
         top.addWidget(btn('Importuj EML…',lambda:self.safe(self.import_eml)))
         top.addWidget(btn('Foldery i Gmail',lambda:self.safe(self.connections)))
         top.addWidget(btn('Odśwież',lambda:self.safe(self.reload)))
+        self.first_mail=QWidget()
+        intro=QVBoxLayout(self.first_mail)
+        intro.setContentsMargins(36,12,36,12)
+        intro.addStretch()
+        intro.addWidget(hint('Zacznij od jednej wiadomości','title'))
+        intro.addWidget(action('Otwórz wiadomość z pliku EML',lambda:self.safe(self.import_eml),'FolderOpen'))
+        intro.addWidget(action('Połącz folder lub konto Gmail…',lambda:self.safe(self.connections)))
+        intro.addWidget(hint('Synchronizacja Gmail wymaga internetu i własnej konfiguracji. Przed importem sprawdź nazwę projektu.','mini',True))
+        intro.addStretch();outer.addWidget(self.first_mail,1)
         self.query=QLineEdit()
         self.query.setPlaceholderText('Szukaj po temacie lub nadawcy…')
-        filters=QHBoxLayout()
+        self.filter_panel=QWidget();filters=QHBoxLayout(self.filter_panel);filters.setContentsMargins(0,0,0,0)
         filters.addWidget(self.query,1)
         self.client=QComboBox()
         self.client.setMaximumWidth(320)
@@ -36,12 +45,17 @@ class Inbox(QDialog):
         self.client.currentIndexChanged.connect(lambda _:self.safe(self.reload))
         filters.addWidget(self.client)
         filters.addWidget(btn("Przypomnij o wiadomości…",lambda:self.safe(self.follow_up)))
-        outer.addLayout(filters)
-        split=QSplitter(Qt.Horizontal)
+        outer.addWidget(self.filter_panel)
+        split=self.split=QSplitter(Qt.Horizontal)
+        split.setChildrenCollapsible(False)
         outer.addWidget(split,1)
         left=QWidget()
         stack=QVBoxLayout(left)
         self.list=QListWidget()
+        self.list.setAccessibleName("Wiadomości w projekcie")
+        self.list.setWordWrap(True)
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.list.setTextElideMode(Qt.ElideNone)
         stack.addWidget(self.list)
         self.more=btn('Wczytaj więcej',self.load_more)
         stack.addWidget(self.more)
@@ -50,6 +64,10 @@ class Inbox(QDialog):
         pane=QVBoxLayout(right)
         self.subject=label('','paneTitle')
         self.meta=label('')
+        for caption in (self.subject,self.meta):
+            caption.setWordWrap(True)
+            caption.setTextFormat(Qt.PlainText)
+            caption.setTextInteractionFlags(Qt.TextSelectableByMouse|Qt.TextSelectableByKeyboard)
         pane.addWidget(self.subject)
         pane.addWidget(self.meta)
         self.body=QPlainTextEdit()
@@ -67,8 +85,13 @@ class Inbox(QDialog):
         bar.addWidget(self.reply_btn)
         split.addWidget(right)
         split.setSizes([325,635])
-        self.status=label('')
+        self.status=label('');self.status.setWordWrap(True)
+        tools=QHBoxLayout()
+        tools.addWidget(btn('Asystent poczty',lambda:self.safe(self.assistant)))
+        tools.addStretch()
+        tools.addWidget(btn('Zamknij',self.accept))
         outer.addWidget(self.status)
+        outer.addLayout(tools)
         self.list.currentRowChanged.connect(lambda _:self.safe(self.pick))
         self.attach.currentIndexChanged.connect(lambda _:self.buttons())
         self.filter_timer=QTimer(self)
@@ -77,16 +100,40 @@ class Inbox(QDialog):
         self.query.textChanged.connect(lambda _:self.filter_timer.start(180))
         self.reload(sid)
 
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        if hasattr(self,"split"):
+            self.split.setOrientation(Qt.Vertical if self.width()<860 else Qt.Horizontal)
+            self.list.scheduleDelayedItemsLayout()
+
     def safe(self,fn):
         try:return fn()
         except Exception as exc:self.status.setText(str(exc))
+
+    def assistant(self):
+        from .maildesk import Desk
+        selected=payload(self.list)
+        dialog=Desk(self.office)
+        if selected is not None:
+            rows=dialog.incoming
+            candidates=[idx for idx in range(rows.count())
+                        if (rows.item(idx).data(Qt.UserRole) or {}).get('sid')==selected]
+            if len(candidates)==1:
+                rows.setCurrentRow(candidates[0])
+            else:
+                rows.setCurrentRow(-1)
+                dialog.status.setText("Brak jednoznacznego szkicu dla wybranej wiadomości. Wybierz właściwe konto i wątek.")
+        dialog.exec()
+        dialog.deleteLater()
 
     def connections(self):
         self.office.connections()
         self.reload()
 
     def reload(self,sid=None):
-        if sid is None:sid=payload(self.list)
+        selected=payload(self.list)
+        offset=self.list.verticalScrollBar().value()
+        if sid is None:sid=selected
         current=self.client.currentData()
         if not current:
             senders=inbox.senders(self.store,self.project)
@@ -111,6 +158,9 @@ class Inbox(QDialog):
             item_in(self.list,title+'\n'+sender,key)
             if key==sid:index=j
         self.list.setCurrentRow(index)
+        if selected is not None and payload(self.list)==selected:
+            self.list.verticalScrollBar().setValue(offset)
+            self.list.scrollToItem(self.list.currentItem())
         self.list.blockSignals(False)
         self.safe(self.pick)
 
@@ -133,6 +183,9 @@ class Inbox(QDialog):
         self.body.clear()
         self.buttons()
         sid=payload(self.list)
+        empty=sid is None and self.list.count()==0 and not self.query.text() and not self.client.currentData()
+        self.first_mail.setVisible(empty);self.split.setVisible(not empty)
+        self.filter_panel.setVisible(not empty)
         if sid is None:
             self.status.setText('Brak wiadomości. Wybierz folder, podłącz Gmail lub zaimportuj plik EML.')
             return
@@ -143,7 +196,11 @@ class Inbox(QDialog):
             from datetime import datetime
             try:date=datetime.fromisoformat(date).astimezone().strftime('%d.%m.%Y %H:%M %Z')
             except ValueError:pass
-        self.meta.setText('Od: '+meta.get('from','')+'\nDo: '+meta.get('to','')+'   '+date)
+        from email.utils import parseaddr
+        reply,_,_=inbox.reply_headers(self.store,self.project,sid)
+        sender=meta.get('from','')
+        extra=('\nInny adres odpowiedzi • '+reply) if reply and parseaddr(sender)[1].casefold()!=reply.casefold() else ''
+        self.meta.setText('Od: '+sender+'\nDo: '+meta.get('to','')+'   '+date+extra)
         self.body.setPlainText(body or 'W tej kopii wiadomości dostępne są tylko nagłówki lub pusta treść.')
         for item in self.files:
             self.attach.addItem(f'{item.name}  ·  {len(item.data)/1024:.1f} kB',item.number)
@@ -305,7 +362,7 @@ class Reply(QDialog):
         area.setMaximumHeight(125)
         area.setVisible(bool(self.boxes))
         outer.addWidget(area)
-        self.status=label('')
+        self.status=label('');self.status.setWordWrap(True)
         outer.addWidget(self.status)
         outer.addWidget(btn('Zapisz szkic EML…',self.save))
         self.dirty=False

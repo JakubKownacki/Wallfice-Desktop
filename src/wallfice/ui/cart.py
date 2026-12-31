@@ -120,15 +120,8 @@ def orders(w):
         if table.currentRow()>=0:table.removeRow(table.currentRow())
         result.clear()
         proof()
-    def example():
-        if table.rowCount() and QMessageBox.question(dlg,"Przykład","Zastąpić bieżącą tabelę przykładem?",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)!=QMessageBox.Yes:return
-        table.setRowCount(0)
-        for firm,rate,cost in [("Alfa","45","100"),("Beta","49","0")]:
-            append(dict(zip(KEYS,[firm,"Paleta EUR","paleta","10","1","0",rate,"0","0",cost,"PLN",""])))
-        calculate()
     bar.addWidget(btn("Dodaj pozycję",add))
     bar.addWidget(btn("Usuń wiersz",remove))
-    bar.addWidget(btn("Przykład 10 palet",example))
     actions=QHBoxLayout()
     layout.addLayout(actions)
     actions.addWidget(btn("Porównaj",calculate))
@@ -141,7 +134,7 @@ def orders(w):
     table.itemChanged.connect(lambda *_:result.clear())
     for entry in json.loads(hub.get(store,p,"order_cart_v1","[]")):append(entry)
     if table.rowCount():calculate()
-    else:result.setPlainText("Wybierz pozycję z cennika lub dodaj własną. Możesz też wczytać przykład.")
+    else:result.setPlainText("Wybierz pozycję z cennika lub dodaj własną.")
     dlg.finished.connect(lambda *_:saved())
     dlg.exec()
 

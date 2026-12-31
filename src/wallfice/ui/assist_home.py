@@ -73,12 +73,13 @@ def kit(s):
     from ..ai import engine
     p=comparison.model_path(s.store.home)
     if not p.is_file():return comparison.settings(s.h.w)
-    exe=QFileDialog.getOpenFileName(s,'Wybierz instalator offline Wallfice','','Instalator (Wallfice-Instaluj.exe Wallfice-3.0.0-Offline-x64.exe)')[0]
+    exe=QFileDialog.getOpenFileName(s,'Wybierz instalator offline Wallfice','','Instalator (Wallfice-1.3.1-Windows-x64.exe Wallfice-Instaluj.exe Wallfice-3.0.0-Offline-x64.exe)')[0]
     if not exe:return
     full=Path(exe).name.casefold()=='wallfice-instaluj.exe'
-    if not full and Path(exe).name.casefold()!='wallfice-3.0.0-offline-x64.exe':
+    bundled=Path(exe).name.casefold()=='wallfice-1.3.1-windows-x64.exe'
+    if not full and not bundled and Path(exe).name.casefold()!='wallfice-3.0.0-offline-x64.exe':
         from PySide6.QtWidgets import QMessageBox
-        QMessageBox.warning(s,'Instalator offline','Wybierz Wallfice-Instaluj.exe. Instalator internetowy nie zawiera wszystkich bibliotek.')
+        QMessageBox.warning(s,'Instalator offline','Wybierz instalator Wallfice 1.3.1 do pracy offline.')
         return
     folder=QFileDialog.getExistingDirectory(s,'Gdzie umieścić instalator i model?')
     if not folder:return
@@ -89,6 +90,9 @@ def kit(s):
         try:
             manifest=[]
             sources=[(p,engine.MODEL),(Path(exe),'Wallfice-Instaluj.exe' if full else 'Wallfice-3.0.0-Full-Offline-x64.exe')]
+            if bundled:
+                sources[1]=(Path(exe),'Wallfice-1.3.1-Windows-x64.exe')
+                quick.write_new(dest/'Jak uruchomić.txt',('Zainstaluj Wallfice. W ustawieniach lokalnego AI wybierz plik modelu '+engine.MODEL+' z tego folderu. Przed odłączeniem nośnika skopiuj plik modelu na dysk i wskaż kopię.').encode('utf-8-sig'))
             if full:
                 from ..office import speech,lingua
                 for fname,(_,_,pairs) in lingua.PACKS.items():
@@ -137,7 +141,7 @@ def tomorrow(s):
 
 def visit(s,paths):
     dlg,v=panel(s,'visit','Przygotuj prywatną teczkę dostępną offline. Zapis terminu wymaga potwierdzenia.')
-    place=edit('Miejsce i adres');when=edit('Data i godzina, np. 20.12.2030 16:30')
+    place=edit('Miejsce i adres');when=edit('Data i godzina (DD.MM.RRRR GG:MM)')
     v.addWidget(place);v.addWidget(when);note=QPlainTextEdit();note.setPlaceholderText('O co zapytać? Co zabrać?');v.addWidget(note)
     listing=QListWidget();listing.addItems([p.name for p in paths]);v.addWidget(listing)
     def add():

@@ -4,7 +4,8 @@ from datetime import datetime
 import json
 from pathlib import Path
 from PySide6.QtCore import Qt, QSize, QUrl
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QDesktopServices, QIcon, QPixmap
+from PySide6.QtCore import QThreadPool
 from PySide6.QtWidgets import (
     QTreeWidget,
     QTreeWidgetItem,
@@ -22,6 +23,7 @@ from wallfice.office import hub, guard
 from wallfice.domain.language import fold
 from ..dom_widgets import label, btn, row, guarded, confirm
 from .icons import paper, TONES
+from . import thumbnails as thumbs
 
 
 MISSING = "Brak pliku"
@@ -51,25 +53,27 @@ def stamp(path):
 
 
 def remember(store, project, path):
-    path = Path(path).absolute()
-    if not local(path) or not path.is_file():
-        return
-    paths = [str(path)] + [
-        p for p in read_list(store, project, "files3") if p != str(path)
-    ]
-    hub.put(store, project, "files3", json.dumps(paths[:60]))
-    prev = metadata(store, project)
-    hub.put(
-        store,
-        project,
-        "filemeta3",
-        json.dumps(
-            {
-                p: stamp(Path(p)) if p == str(path) else prev.get(p, [])
-                for p in paths[:60]
-            }
-        ),
-    )
+    remember_many(store,project,[path])
+
+
+def remember_many(store,project,paths):
+    """One transaction per completed task, even for an entire set of graphics."""
+    prev=metadata(store,project)
+    fresh=[]
+    for p in paths:
+        path=Path(p).absolute()
+        if not local(path) or not local(path.resolve()):continue
+        info=stamp(path)
+        if not info:continue
+        prev[str(path)]=info
+        fresh.append(str(path))
+        if len(fresh)>=60:break
+    if not fresh:return
+    ordered=list(dict.fromkeys(fresh+read_list(store,project,'files3')))[:60]
+    values={'files3':ordered,'filemeta3':{p:prev.get(p,[]) for p in ordered}}
+    with store.db:
+        store.db.executemany("INSERT OR REPLACE INTO hub_setting(project,key,value) VALUES(?,?,?)",
+                            [(project,k,json.dumps(v)) for k,v in values.items()])
 
 
 def metadata(store, project):
@@ -192,6 +196,10 @@ def open_entry(s, p, entry):
         if path is None:
             return
         key = str(path)
+    from ...office import project_links
+    if path.suffix.lower() in project_links.ACCEPT-project_links.OFFICE:
+        from ..continue_work import file_menu
+        return file_menu(s,s,p,[path],point=s.mapToGlobal(s.rect().center()))
     if stamp(path) != metadata(w.store, p).get(key) and not confirm(
         s, "Plik zmienił się poza Wallfice. Otworzyć aktualną wersję z dysku?"
     ):
@@ -224,7 +232,11 @@ class Recent(QTreeWidget):
         self.setAccessibleName("Ostatnie dokumenty")
         self.setRootIsDecorated(False)
         self.setAlternatingRowColors(False)
-        self.setIconSize(QSize(30, 30))
+        self.setIconSize(QSize(30,30) if full else QSize(49,31))
+        if not full:
+            self.previews=thumbs.Result(self)
+            self.previews.ready.connect(self.apply_preview,Qt.QueuedConnection)
+            self.revision=0
         self.setMinimumWidth(0)
         self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Expanding)
         self.setHeaderLabels(["Nazwa", "Zmieniono", "Rozmiar", ""])
@@ -245,7 +257,37 @@ class Recent(QTreeWidget):
         self.setColumnHidden(2, self.width() < 495)
         self.setColumnHidden(1, self.width() < 405)
 
+    def apply_preview(self,revision,index,payload):
+        if revision!=self.revision:
+            return
+        it=self.topLevelItem(index)
+        if it is None:
+            return
+        if isinstance(payload,str):
+            if not payload.strip():
+                return
+            pm=thumbs.page(payload,it.data(0,Qt.UserRole)[2])
+        else:
+            pm=QPixmap.fromImage(payload)
+        if not pm.isNull():
+            it.setIcon(0,QIcon(pm))
+
+    def preview(self,key,kind,size,index):
+        if kind not in thumbs.KINDS or not size or size>thumbs.MAX_FILE:
+            return
+        if local(key):
+            source=Path(key)
+        else:
+            if size>thumbs.MAX_PART or kind=='xlsx':return
+            result=self.s.store.db.execute("SELECT data FROM editor_files WHERE project=? AND id=? AND kind=? AND length(data)<=?",
+                (self.project,key.split(':',1)[1],kind,thumbs.MAX_PART)).fetchone()
+            if not result:return
+            source=result[0]
+        QThreadPool.globalInstance().start(thumbs.Read(self.previews,self.revision,index,kind,source),-1)
+
     def refresh(self, query="", mode=0):
+        if not self.full:
+            self.revision+=1
         self.clear()
         w = self.s.h.w
         self.project = w.project
@@ -288,6 +330,8 @@ class Recent(QTreeWidget):
                 paper("xlsx" if kind == "xlsm" else kind if kind in TONES else "docx"),
             )
             self.addTopLevelItem(it)
+            if not self.full and not status:
+                self.preview(key,kind,size,self.topLevelItemCount()-1)
             more = btn("•••", lambda it=it: self.menu(it), role="link")
             more.setAccessibleName("Działania · " + title)
             self.setItemWidget(it, 3, more)
@@ -337,6 +381,17 @@ class Recent(QTreeWidget):
 
         m = QMenu(self)
         m.addAction("Otwórz", guarded(self, lambda: self.open(it)))
+        if local(key) and stamp(Path(key)):
+            from ...office import project_links
+            from ..continue_work import dispatch
+            def use(k):
+                if self.full and self is not self.s.dashboard.pins:self.window().accept()
+                dispatch(self.s,p,Path(key),k)
+            options=project_links.choices(key)
+            if options:
+                more=m.addMenu("Użyj dalej")
+                for k,caption in options.items():
+                    more.addAction(caption,guarded(self,lambda k=k:use(k)))
         m.addAction("Odepnij" if key in pins else "Przypnij", guarded(self, pin))
         if local(key) and Path(key).parent.is_dir():
             m.addAction(

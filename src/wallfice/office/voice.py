@@ -1,4 +1,4 @@
-"""Synchronised local narration. One native engine, never an internet voice."""
+"""Synchronised local narration. Local neural speech or a classic compact voice."""
 import ctypes as ct
 from functools import lru_cache
 import os
@@ -24,9 +24,24 @@ def _load():
         from _ctypes import FreeLibrary
         temp = tempfile.TemporaryDirectory(prefix="wf-")
         base = Path(temp.name)
-        with archive("lektor") as z:
+        import hashlib
+        from zipfile import ZipFile
+        pack=speech.ROOT / 'espeakng_loader-0.2.4-py3-none-win_amd64.whl'
+        if pack.exists():
+            if pack.is_symlink() or pack.stat().st_size!=9437292:
+                raise ValueError('Nieprawidłowy pakiet głosu. Zainstaluj ponownie Wallfice.')
+            with pack.open('rb') as f:raw=f.read(9437293)
+            if hashlib.sha256(raw).hexdigest()!='41f1e08ac9deda2efd1ea9de0b81dab9f5ae3c4b24284f76533d0a7b1dd7abd7':
+                raise ValueError('Uszkodzony pakiet głosu. Zainstaluj ponownie Wallfice.')
+            from io import BytesIO
+            z=ZipFile(BytesIO(raw))
+            prefix="espeakng_loader/"
+        else:
+            z=archive("lektor")
+            prefix="lektor/"
+        with z:
             for name in z.namelist():
-                if not name.startswith("lektor/"):
+                if not name.startswith(prefix) or name.endswith((".py","/")):
                     continue
                 dest = base / name.split("/", 1)[1]
                 if not dest.resolve().is_relative_to(base.resolve()) or ":" in name or "\\" in name:
@@ -49,15 +64,111 @@ def _load():
     return lib, rate
 
 
+def _fit(data, hz, available):
+    """Time-stretch long lines at constant pitch, independently of resampling."""
+    import av
+    import numpy as np
+    from fractions import Fraction
+    if available<=0:
+        raise ValueError("Brak miejsca na wypowiedź.")
+    ratio=len(data)*RATE/(available*hz)
+    if ratio>1.015:
+        graph=av.filter.Graph()
+        source=tail=graph.add("abuffer",f"time_base=1/{hz}:sample_rate={hz}:sample_fmt=s16:channel_layout=mono")
+        while ratio>1:
+            factor=min(2.,ratio)
+            node=graph.add("atempo",f"{factor:.8f}")
+            tail.link_to(node)
+            tail=node
+            ratio/=factor
+        sink=graph.add("abuffersink")
+        tail.link_to(sink)
+        graph.configure()
+        frame=av.AudioFrame.from_ndarray(data.reshape(1,-1),format="s16",layout="mono")
+        frame.sample_rate=hz
+        frame.pts=0
+        frame.time_base=Fraction(1,hz)
+        source.push(frame)
+        source.push(None)
+        parts=[]
+        while True:
+            try:parts.append(sink.pull().to_ndarray().ravel())
+            except av.error.EOFError:break
+        if not parts:
+            raise ValueError("Wydłuż czas na odczytanie tekstu.")
+        data=np.concatenate(parts)
+    n=min(available,max(1,round(len(data)*RATE/hz)))
+    y=np.interp(np.linspace(0,len(data)-1,n),np.arange(len(data)),data)
+    fade=min(n//2,RATE//200)
+    if fade:
+        ramp=np.linspace(0,1,fade)
+        y[:fade]*=ramp
+        y[-fade:]*=ramp[::-1]
+    peak=max(1.,np.max(np.abs(y)))
+    y*=min(1.35,30000/peak)
+    return y
+
+
+def _natural(rows, language, file, seconds, stop, progress, speed, volume, profile):
+    from contextlib import closing
+    from . import natural
+    import numpy as np
+    # Keep text literal, including inputs which look like Piper phoneme overrides.
+    lines = [" ".join(r[language].replace("[", " ").replace("]", " ").split()) for r in rows]
+    if any(not line or len(line) > 350 for line in lines):
+        raise ValueError("Sprawdź tekst lektora. Maksymalnie 350 znaków na wiersz.")
+    total = round(seconds * RATE)
+    spans = [(round(r["a"] * RATE / 1000), round(r["b"] * RATE / 1000)) for r in rows]
+    end = 0
+    for a, b in spans:
+        if not end <= a < b <= total:
+            raise ValueError("Napisy zachodzą na siebie lub wykraczają poza film.")
+        end = b
+
+    with wave.open(file if hasattr(file,"write") else str(file), "wb") as out, closing(natural.render(lines, profile, speed, stop, progress)) as clips:
+        out.setparams((1, 2, RATE, 0, "NONE", ""))
+
+        def silence(until):
+            while out.tell() < until:
+                speech.check(stop)
+                out.writeframesraw(bytes(2 * min(RATE, until - out.tell())))
+
+        for i, ((a, b), clip) in enumerate(zip(spans, clips, strict=True), 1):
+            speech.check(stop)
+            if not len(clip):
+                raise ValueError(f"Wiersz {i} · wpisz tekst do przeczytania.")
+            # Keep pauses and normal diction. Don't turn an overfull subtitle into a speed run.
+            if len(clip) * 2 > (b-a) * 1.22:
+                raise ValueError(f"Wiersz {i} ({language.upper()}) · wydłuż pasek do ok. "
+                                 f"{len(clip)/22050+.1:.1f} s lub skróć tekst lektora.")
+            silence(a)
+            y = _fit(clip, 22050, b-a)
+            # Gentle peak limiting instead of clipping the tops of loud vowels.
+            y *= volume / 100
+            loud = np.abs(y) > 28000
+            y[loud] = np.sign(y[loud]) * (28000 + 4500 * np.tanh((np.abs(y[loud])-28000)/4500))
+            out.writeframesraw(y.astype("<i2").tobytes())
+        silence(total)
+
+
 def narrate(rows, language, file, seconds, stop, progress, speed=160, pitch=48, volume=90, variant=""):
     import numpy as np
-    if language not in VOICES or variant not in ("", "+f3", "+m3"):
+    from . import natural
+    if language not in VOICES or variant not in ("", "+f3", "+m3", "natural", "darkman"):
         raise ValueError("Wybierz jeden z dostępnych głosów.")
     if not (85 <= speed <= 300 and 0 <= pitch <= 99 and 5 <= volume <= 150 and 0 < seconds <= 14400):
         raise ValueError("Sprawdź ustawienia lektora.")
+    if language=="pl":
+        from .atelier_media import pronounce
+        rows=[dict(row,pl=pronounce(row["pl"])) if any(c.isdigit() for c in row["pl"]) or "." in row["pl"] else row for row in rows]
+    if variant in ("natural", "darkman"):
+        profile = natural.profile(language, variant)
+        if profile:
+            return _natural(rows, language, file, seconds, stop, progress, speed, volume, profile)
+        variant = ""
     with _LOCK:
         lib, hz = _load()
-    with _LOCK, wave.open(str(file), "wb") as out:
+    with _LOCK, wave.open(file if hasattr(file,"write") else str(file), "wb") as out:
         out.setparams((1, 2, RATE, 0, "NONE", ""))
         name = (VOICES[language] + variant).encode()
         if lib.espeak_SetVoiceByName(name) != 0:
@@ -88,21 +199,34 @@ def narrate(rows, language, file, seconds, stop, progress, speed=160, pitch=48, 
                 progress(f"Lektor {language.upper()} · nagranie {i} z {len(rows)}")
                 first, last = (round(row[k]*RATE/1000) for k in ("a", "b"))
                 fill(first - out.tell())
-                buffers.clear()
                 src = row[language].replace("[[", " ").replace("]]", " ").encode("utf8")
-                rc = lib.espeak_Synth(src, len(src)+1, 0, 1, 0, 1, None, None)
-                speech.check(stop)
-                data = np.frombuffer(b"".join(buffers), dtype="<i2")
-                voiced = np.flatnonzero(data)
-                if rc or not len(voiced):
-                    raise ValueError(f"Wiersz {i} · lektor nie odczytał tego tekstu.")
-                data = data[:voiced[-1]+1]
-                # Shrink long speech to the available cue. Never drift into the next cue.
-                n = min(last-first, round(len(data)*RATE/hz))
-                if n <= 0:
-                    raise ValueError("Brak miejsca na wypowiedź.")
-                y = np.interp(np.linspace(0, len(data)-1, n), np.arange(len(data)), data)
-                out.writeframesraw(np.clip(y*volume/100, -32768, 32767).astype("<i2").tobytes())
+                pace=speed
+                for attempt in range(2):
+                    buffers.clear()
+                    lib.espeak_SetParameter(1,pace,0)
+                    rc=lib.espeak_Synth(src,len(src)+1,0,1,0,1,None,None)
+                    speech.check(stop)
+                    data=np.frombuffer(b"".join(buffers),dtype="<i2")
+                    voiced=np.flatnonzero(data)
+                    if rc or not len(voiced):
+                        raise ValueError(f"Wiersz {i} · lektor nie odczytał tego tekstu.")
+                    data=data[max(0,voiced[0]-hz//100):voiced[-1]+1]
+                    ratio=len(data)*RATE/(hz*max(1,last-first))
+                    if ratio<1.04 or pace==300 or attempt:break
+                    pace=min(300,round(speed*min(1.28,ratio)))
+                if ratio>2.5:
+                    raise ValueError(f"Wiersz {i} ({language.upper()}) · skróć tekst lub wydłuż czas lektora.")
+                y=_fit(data,hz,last-first)
+                # Fade truncated boundaries and soften loud consonants without
+                # normalising away the differences between phrases.
+                y=y.astype('float32')*(volume/100)
+                n=min(len(y)//2,round(RATE*.004))
+                if n:
+                    ramp=np.linspace(0,1,n,dtype='float32')
+                    y[:n]*=ramp;y[-n:]*=ramp[::-1]
+                loud=np.abs(y)>26000
+                y[loud]=np.sign(y[loud])*(26000+6400*np.tanh((np.abs(y[loud])-26000)/6400))
+                out.writeframesraw(y.astype("<i2").tobytes())
             fill(round(seconds*RATE) - out.tell())
         finally:
             lib.espeak_SetSynthCallback(None)
@@ -113,6 +237,25 @@ def mix(samples, wav, pos, amount):
     wav.setpos(max(0, min(wav.getnframes(), pos)))
     values = np.frombuffer(samples, dtype="<f4")
     words = np.frombuffer(wav.readframes(len(values)), dtype="<i2")
-    audio = values * (amount/100)
+    cues=getattr(wav,"duck_cues",None)
+    if cues and 0<amount<100:
+        from bisect import bisect_left
+        t=np.arange(len(values))+pos
+        envelope=np.zeros(len(values))
+        attack,release=RATE*.12,RATE*.24
+        ends=wav.duck_ends
+        i=bisect_left(ends,pos-release)
+        while i<len(cues) and cues[i][0]<pos+len(t)+attack:
+            a,b=cues[i]
+            envelope=np.maximum(envelope,np.minimum(1+(t-a)/attack,1+(b-t)/release))
+            i+=1
+        audio=values*(1-(1-amount/100)*np.minimum(envelope,1))
+    else:
+        audio=values*(amount/100)
     audio[:len(words)] += words / 32768
     return np.clip(audio, -1, 1).astype("<f4").tobytes()
+
+def sample_rows(rows, start, end):
+    """Convert absolute subtitle times to a short independent preview."""
+    return [dict(row,a=max(0,row['a']-start),b=min(end,row['b'])-start) for row in rows
+            if min(end,row['b'])-max(start,row['a'])>=100]

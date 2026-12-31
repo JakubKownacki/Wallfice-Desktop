@@ -6,7 +6,8 @@ from weakref import WeakKeyDictionary
 
 from PySide6.QtCore import Qt, QObject, QEvent
 from PySide6.QtGui import QFontDatabase
-from PySide6.QtWidgets import QApplication, QDialogButtonBox, QMessageBox, QPushButton, QInputDialog
+from PySide6.QtWidgets import (QApplication, QDialogButtonBox, QMessageBox, QPushButton,
+    QInputDialog, QWidget, QDialog, QFileDialog, QVBoxLayout, QHBoxLayout, QScrollArea, QFrame)
 from wallfice.office import hub
 from . import icons
 
@@ -50,6 +51,45 @@ HIGH = Palette(
 MODES = ("Jasny", "Systemowy", "Nocny", "Wysoki kontrast")
 
 
+def fit_window(win):
+    """Keep local tool windows inside the usable screen, including at high DPI."""
+    if QWidget.isMaximized(win) or QWidget.isFullScreen(win) or QWidget.isMinimized(win):
+        return
+    screen=QWidget.screen(win)
+    if screen is None:
+        return
+    bounds=screen.availableGeometry()
+    width,height=max(360,bounds.width()-24),max(240,bounds.height()-56)
+    if QWidget.width(win)<=width and QWidget.height(win)<=height:
+        return
+    target=QWidget.size(win)
+    layout=QWidget.layout(win)
+    if not isinstance(layout,(QVBoxLayout,QHBoxLayout)):
+        return
+    # Keep controls at their native sizes when even the minimum cannot fit.
+    m=layout.minimumSize().expandedTo(QWidget.minimumSize(win))
+    if (m.width()>width or m.height()>height) and not win.property("wfScrollHost"):
+        win.setProperty("wfScrollHost",True)
+        page=QWidget()
+        page.setObjectName("toolContent")
+        page.setLayout(layout)
+        area=QScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.NoFrame)
+        area.setAccessibleName(QWidget.windowTitle(win) or "Narzędzia")
+        area.setWidget(page)
+        win.setMinimumSize(0,0)
+        frame=QVBoxLayout(win)
+        frame.setContentsMargins(0,0,0,0)
+        frame.addWidget(area)
+        if win.isVisible():
+            area.show()
+    QWidget.resize(win,min(width,target.width()),min(height,target.height()))
+    x=max(bounds.left()+5,min(QWidget.x(win),bounds.right()-QWidget.width(win)-10))
+    y=max(bounds.top()+4,min(QWidget.y(win),bounds.bottom()-QWidget.height(win)-46))
+    QWidget.move(win,x,y)
+
+
 class DialogLanguage(QObject):
     """Qt standard buttons also need Polish labels on a non-Polish system."""
     words={'cancel':'Anuluj','close':'Zamknij','yes':'Tak','no':'Nie','save':'Zapisz',
@@ -72,6 +112,11 @@ class DialogLanguage(QObject):
                 obj.setWindowIcon(QApplication.windowIcon())
             elif isinstance(obj,QMessageBox):
                 obj.setWindowIcon(QApplication.windowIcon())
+            elif (isinstance(obj,QWidget) and obj.isWindow()
+                  and obj.windowType() in (Qt.Window,Qt.Dialog)
+                  and (type(obj).__module__.startswith("wallfice.") or type(obj) is QDialog)
+                  and obj.parentWidget() is not None and not isinstance(obj,QFileDialog)):
+                fit_window(obj)
         return False
 
 
@@ -86,11 +131,11 @@ def current():
     return _current
 
 
-def fit(widget, width, height):
+def fit(widget, width, height, *, min_height=420):
     # Qt reports logical pixels (already adjusted for Windows display scaling).
     screen = widget.screen().availableGeometry()
     widget.resize(min(width, max(600, screen.width()-24)),
-                  min(height, max(420, screen.height()-64)))
+                  min(height, max(min_height, screen.height()-64)))
 
 
 def colors(mode):
@@ -109,6 +154,10 @@ def chrome(c):
     QLabel,QPushButton,QToolButton,QMenu,QTabBar,QCheckBox,QRadioButton,QGroupBox,
     QComboBox,QHeaderView,QTreeWidget,QListWidget,QStatusBar,QToolTip {{
         font-family:"{icons.family()}","Segoe UI","DejaVu Sans"}}
+    QMenu::item:disabled {{color:{c.muted};background:transparent}}
+    QToolTip {{font-size:13px}}
+    QDialogButtonBox QPushButton {{padding:6px 13px}}
+    QTableView {{gridline-color:{c.line}}}
     QGroupBox {{border:1px solid {c.line};border-radius:11px;margin-top:12px;padding-top:9px}}
     QGroupBox::title {{subcontrol-origin:margin;left:9px;padding:0 6px;color:{c.accent}}}
     QProgressBar {{border:1px solid {c.line};border-radius:6px;color:{c.ink};background:{c.rail};text-align:center}}
@@ -128,9 +177,14 @@ def common(c):
     QWidget {{font-family:"{font}","DejaVu Sans"; color:{c.ink}}}
     {chrome(c)}
     QMainWindow,QDialog,QWidget#dom,QWidget#simpleHome {{background:{c.base}}}
+    QWidget#toolContent {{background:{c.base}}}
+    QWidget#kitForm {{background:{c.paper};border-radius:7px}}
+    QWidget#kitForm QLineEdit {{background:{c.rail};border-radius:5px}}
+    QDialog#companyKit QLabel[role="heading"] {{font-size:21px}}
+    QDialog#companyKit QPushButton[role="go"] {{padding:8px 14px}}
     QFrame#brandBar,QFrame#daily,QFrame#card,QFrame#officeCard,QFrame#historyPanel,QFrame#status,
     QFrame#tools,QWidget#morning,QWidget#desk,QWidget#nav,QWidget#proof {{
-        background:{c.paper};border:1px solid {c.line};border-radius:12px}}
+        background:{c.paper};border:1px solid {c.line};border-radius:8px}}
     QLabel,QCheckBox,QRadioButton,QGroupBox {{color:{c.ink};background:transparent}}
     QLabel[role="heading"],QLabel[role="title"],QLabel#title,QLabel#paneTitle {{color:{c.ink};font-weight:650}}
     QLabel[role="accent"],QLabel#kicker {{color:{c.accent}}}
@@ -167,9 +221,9 @@ def common(c):
     QFrame#brandBar QLabel#brandLogo {{background:transparent}}
     QFrame#rail {{background:{icons.INK if c != HIGH else c.base}}}
     QTabBar#workspaceTabs {{background:{c.rail}}}
-    QTabBar#workspaceTabs::tab:selected {{background:{c.active};color:{c.ink};border-bottom-color:transparent}}
+    QTabBar#workspaceTabs::tab:selected {{background:{c.active};color:{c.ink};border-bottom:2px solid {c.accent}}}
     QTabBar#workspaceTabs::tab:hover {{background:{c.hover};color:{c.ink}}}
-    QWidget#simpleHome QPushButton#homeTile[action] {{background:{c.paper};color:{c.ink};border:1px solid {c.line};border-radius:13px}}
+    QWidget#simpleHome QPushButton#homeTile[action] {{background:{c.paper};color:{c.ink};border:1px solid {c.line};border-radius:7px}}
     QWidget#simpleHome QPushButton#homeTile[action]:hover,QWidget#simpleHome QPushButton#homeTile[action]:focus {{background:{c.hover};border-color:{c.accent}}}
     QWidget#simpleHome QPushButton#primary,QFrame#daily QPushButton#dailyAction {{background:{c.button};color:{c.inverse};border:1px solid {c.button};border-radius:9px}}
     QFrame#dropDom,QFrame#resultDom,QPushButton[role="tag"] {{background:{c.rail};border-color:{c.line};color:{c.accent}}}
@@ -180,9 +234,9 @@ def common(c):
     QWidget#dom QCheckBox::indicator {{width:14px;height:14px;border:1px solid {c.muted};border-radius:4px;background:{c.paper}}}
     QWidget#dom QCheckBox::indicator:checked {{background:{c.button};border:2px solid {c.accent};width:12px;height:12px}}
     QWidget#dom QCheckBox:focus {{color:{c.accent};text-decoration:underline}}
-    QWidget#completeCatalog QPushButton[role="catalog"] {{min-height:48px;border-radius:12px;background:{c.paper};border:1px solid {c.line}}}
+    QWidget#completeCatalog QPushButton[role="catalog"] {{min-height:48px;border-radius:8px;background:{c.paper};border:1px solid {c.line}}}
     QWidget#completeCatalog QPushButton[role="catalog"]:hover,QWidget#completeCatalog QPushButton[role="catalog"]:focus {{background:{c.hover};border-color:{c.accent}}}
-    QToolButton#favoriteStar {{font-family:"Segoe UI Symbol","DejaVu Sans";font-size:21px;color:{c.muted};background:transparent;border:none;border-radius:10px;padding:0}}
+    QToolButton#favoriteStar {{font-family:"Segoe UI Symbol","DejaVu Sans";font-size:21px;color:{c.muted};background:transparent;border:none;border-radius:7px;padding:0}}
     QToolButton#favoriteStar:checked {{color:{'#945409' if c==LIGHT else icons.SUN}}}
     QToolButton#favoriteStar:hover {{background:{c.active};color:{c.ink}}}
     QTreeWidget::item:selected,QListWidget::item:selected {{background:{c.active};color:{c.ink}}}
@@ -210,9 +264,9 @@ def common(c):
     QCalendarWidget QAbstractItemView {{background:{c.paper};color:{c.ink};alternate-background-color:{c.rail}}}
     QCalendarWidget QMenu {{background:{c.paper};color:{c.ink}}}
     QFrame#rescueIntro {{background:{c.paper};border:1px solid {c.line};border-radius:18px}}
-    QFrame#rescueStep {{background:{c.rail};border:1px solid {c.line};border-radius:12px}}
+    QFrame#rescueStep {{background:{c.rail};border:1px solid {c.line};border-radius:8px}}
     QLabel#stepNum {{background:transparent;color:{c.ink};border-radius:15px;font-weight:700;font-size:15px}}
-    QListWidget#musicQueue {{background:{c.paper};alternate-background-color:{c.rail};border-radius:12px;padding:3px}}
+    QListWidget#musicQueue {{background:{c.paper};alternate-background-color:{c.rail};border-radius:8px;padding:3px}}
     QListWidget#musicQueue::item {{border:none;padding:6px;border-radius:9px}}
     QListWidget#musicQueue::item:selected {{background:{c.active};color:{c.ink}}}
     """
@@ -222,33 +276,42 @@ def dashboard(c):
     return f"""
     QWidget#dom,QWidget#domPage,QScrollArea#domScroll,QScrollArea#railScroll,QWidget#clearPane,
     QStackedWidget#startPages,QWidget#startPage {{background:transparent;border:0}}
-    QFrame#navigation {{background:{icons.INK if c != HIGH else c.base};border-radius:20px;border:1px solid {c.line if c==HIGH else icons.INK}}}
-    QFrame#surface {{background:{c.paper};border:1px solid {c.line};border-radius:18px}}
-    QFrame#navigation QPushButton {{text-align:left;padding:10px 9px;border-radius:10px;font-size:14px;border:1px solid transparent;background:transparent;color:#f9faf0}}
+    QFrame#navigation {{background:{icons.INK if c != HIGH else c.base};border-radius:11px;border:1px solid {c.line if c==HIGH else icons.INK}}}
+    QFrame#surface {{background:{c.paper};border:1px solid {c.line};border-radius:9px}}
+    QFrame#navigation QPushButton {{text-align:left;padding:9px 10px;border-radius:7px;font-size:15px;border:1px solid transparent;background:transparent;color:#f9faf0}}
     QFrame#navigation QPushButton:hover {{background:{'#204961' if c!=HIGH else c.hover};color:#ffffff}}
     QFrame#navigation QPushButton:checked {{background:{icons.SEA if c!=HIGH else c.active};color:{icons.INK if c!=HIGH else c.ink};font-weight:700}}
     QFrame#navigation QPushButton:focus {{border:1px solid {icons.LIME if c!=HIGH else c.accent}}}
     QPushButton[role="link"]:focus {{border:1px solid {c.accent}}}
-    QPushButton[role="create"] {{min-height:116px;padding:0;border:0}}
+    QPushButton[role="create"] {{min-height:94px;max-height:123px;padding:0;border:0}}
     QPushButton#commandMenu {{border-radius:16px;min-width:20px}}
     QPushButton#commandMenu::menu-indicator {{width:0}}
-    QLineEdit#universal {{padding:7px 13px;border-radius:19px;font-size:15px;background:{c.paper};color:{c.ink};border:1px solid {c.line};min-height:24px}}
+    QLineEdit#universal {{padding:7px 13px;border-radius:7px;font-size:15px;background:{c.paper};color:{c.ink};border:1px solid {c.line};min-height:24px}}
     QLineEdit#universal:focus {{border-color:{c.accent}}}
+    QPushButton#aiGo {{font-size:14px;padding:10px 14px;border-radius:7px}}
+    QPushButton#commandMenu {{max-width:60px}}
+    QFrame#surface QScrollArea {{border:0;background:{c.paper}}}
+    QWidget#dom QPushButton[role="tag"] {{font-size:13px}}
     QLineEdit#universal {{font-family:"{icons.family()}","Segoe UI"}}
     QPushButton#connection {{color:{c.accent};font-weight:600;background:{c.hover};border:1px solid {c.line};border-radius:16px}}
     QPushButton#connection:hover,QPushButton#connection:focus {{border-color:{c.accent}}}
-    QLabel#headline {{font-size:38px;font-weight:700;color:#ffffff}}
-    QLabel#tagline {{font-size:16px;color:{icons.SEA if c!=HIGH else c.ink}}}
-    QPushButton#newLocalProject {{font-size:15px;padding:11px 16px;border-radius:20px;color:#ffffff;background:{'#153950' if c!=HIGH else c.base};border:1px solid #7998a8}}
-    QPushButton#newLocalProject:hover,QPushButton#newLocalProject:focus {{border-color:{icons.SEA if c!=HIGH else c.accent}}}
-    QLabel#section {{font-size:19px;color:{c.ink};font-weight:700}}
-    QPushButton#openLocal {{font-size:16px;padding:9px 18px;border-radius:21px;font-weight:700}}
+    QLabel#headline {{font-family:"{icons.family()}","Segoe UI";font-size:29px;font-weight:700;color:#ffffff}}
+    QLabel#tagline {{font-size:14px;color:{icons.SEA if c!=HIGH else c.ink}}}
+    QPushButton#newLocalProject {{font-size:14px;font-weight:600;padding:8px 14px;border-radius:6px;color:#ffffff;background:#173d53;border:1px solid #6c95a6}}
+    QPushButton#newLocalProject:hover,QPushButton#newLocalProject:focus {{border-color:{icons.SEA};background:#21526a;color:#fff}}
+    QPushButton[deskAction="true"] {{color:#ffffff;background:#173d53;border:1px solid #547485;font-size:13px;border-radius:6px;padding:6px 11px}}
+    QPushButton[deskAction="true"]:hover,QPushButton[deskAction="true"]:focus {{background:#21526a;border-color:{icons.SEA}}}
+    QWidget#preferencePage,QWidget#preferencePage>QWidget {{background:{c.paper}}}
+    QListWidget#preferenceIndex {{padding:2px;background:{c.rail};border-radius:6px;font-size:14px}}
+    QWidget#preferencePage QPushButton[role="item"] {{padding:8px 12px;border-radius:6px}}
+    QLabel#section {{font-size:18px;color:{c.ink};font-weight:700}}
+    QPushButton#openLocal {{font-size:14px;padding:8px 16px;border-radius:6px;font-weight:700}}
     QPushButton[role="link"] {{background:transparent;border:1px solid transparent;padding:4px;color:{c.accent};font-size:13px}}
     QPushButton[role="link"]:hover {{background:{c.hover}}}
-    QPushButton[role="item"] {{text-align:left;padding:8px;border-radius:10px;font-size:14px;background:{c.rail};color:{c.ink}}}
+    QPushButton[role="item"] {{text-align:left;padding:8px;border-radius:7px;font-size:14px;background:{c.rail};color:{c.ink}}}
     QPushButton[shortcutTile="true"] {{min-height:42px;padding:9px 11px;font-weight:600}}
     QPushButton[role="item"]:hover {{background:{c.hover};border-color:{c.accent}}}
-    QTreeWidget#recent {{border:none;background:transparent;font-size:13px}}
+    QTreeWidget#recent {{border:none;background:transparent;font-size:14px}}
     QTreeWidget#recent::item {{border-bottom:1px solid {c.line};padding:5px 2px}}
     QTreeWidget#recent::item:hover {{background:{c.hover}}}
     QFrame#surface QHeaderView::section {{font-size:12px;padding:6px;color:{c.muted}}}
@@ -258,19 +321,19 @@ def dashboard(c):
 def editor(c):
     return f"""
     {chrome(c)}
-    QFrame#studio {{background:{c.paper};border:1px solid {c.line};border-radius:14px}}
+    QFrame#studio {{background:{c.paper};border:1px solid {c.line};border-radius:9px}}
     QDialog#sheetOffice > QPushButton,QDialog#sheetOffice > QToolButton {{color:{c.ink};background:{c.paper};border:1px solid {c.line};padding:5px 10px;border-radius:8px}}
     QDialog#sheetOffice > QPushButton:hover,QDialog#sheetOffice > QPushButton:focus {{background:{c.active};border-color:{c.accent}}}
     QDialog#sheetOffice > QLabel,QDialog#sheetOffice QLabel#sheetStats {{color:{c.muted};background:transparent}}
     QFrame#studio QScrollArea>QWidget,QFrame#studio QScrollArea>QWidget>QWidget,
     QFrame#studio QScrollArea,QWidget#studioInner {{background:{c.paper};border:0}}
     QFrame#studio QPushButton,QDialog#wordWindow QFrame#studio QPushButton,QFrame#editStrip QToolButton {{
-        background:{c.rail};color:{c.ink};border:0;border-radius:9px;padding:7px 12px;font-size:14px}}
+        background:{c.rail};color:{c.ink};border:0;border-radius:5px;padding:5px 9px;font-size:14px}}
     QFrame#studio QPushButton:hover,QDialog#wordWindow QFrame#studio QPushButton:hover,
     QFrame#studio QPushButton:focus,QFrame#editStrip QToolButton:hover {{background:{c.active};color:{c.ink}}}
     QFrame#studio QPushButton#moreTools,QDialog#wordWindow QFrame#studio QPushButton#moreTools {{
         background:{c.button};color:{c.inverse};font-weight:600}}
-    QFrame#editStrip QTabBar::tab {{padding:8px 12px;border:0;border-radius:10px}}
+    QFrame#editStrip QTabBar::tab {{padding:8px 12px;border:0;border-radius:7px}}
     QFrame#editStrip QTabBar::tab:selected {{background:{c.active};color:{c.ink}}}
     QDialog#wordWindow,QWidget#wordStage,QScrollArea#paperScroll {{background:{c.base}}}
     QFrame#wordNav QLabel#navTitle,QTabWidget#wordViews QTabBar::tab,QFrame#wordGroup QCheckBox {{color:{c.ink}}}
@@ -278,7 +341,7 @@ def editor(c):
     QDialog#wordWindow QMenu::item:selected {{background:{c.active};color:{c.ink}}}
     QDialog#wordWindow QPushButton:checked {{background:{c.active};color:{c.ink}}}
     QDialog#wordWindow QComboBox,QDialog#wordWindow QLineEdit {{background:{c.rail};color:{c.ink}}}
-    QFrame#wordTitle,QFrame#sheetTitle,QFrame#editStrip {{background:{c.rail};border:1px solid {c.line};border-radius:10px}}
+    QFrame#wordTitle,QFrame#sheetTitle,QFrame#editStrip {{background:{c.rail};border:1px solid {c.line};border-radius:7px}}
     QFrame#wordTitle QLabel,QFrame#sheetTitle QLabel,QFrame#wordTitle QPushButton,QFrame#sheetTitle QPushButton,
     QFrame#editStrip QLabel,QFrame#editStrip QToolButton {{color:{c.ink}}}
     QFrame#wordTitle QLabel#wordState,QLabel#sheetGroupTitle,QFrame#wordGroup QLabel#groupCaption {{color:{c.muted}}}
@@ -316,7 +379,7 @@ def editor(c):
         background:{c.base};border:0;padding:0;margin:0}}
     QScrollArea#ribbonScroll > QWidget > QWidget {{background:{c.base}}}
     QFrame#wordGroup,QFrame#sheetGroup {{
-        background:{c.paper};border:1px solid {c.line};border-radius:14px}}
+        background:{c.paper};border:1px solid {c.line};border-radius:9px}}
     QFrame#wordGroup QLabel#categoryHeading,QFrame#sheetGroup QLabel#categoryHeading {{
         color:{c.accent};font-size:13px;font-weight:650;padding:1px 3px;background:transparent}}
     QFrame#wordGroup QToolButton,QFrame#wordGroup QPushButton,QFrame#sheetGroup QPushButton,
@@ -346,16 +409,17 @@ def editor(c):
     QScrollArea#ribbonScroll QScrollBar:horizontal {{height:10px;background:{c.base};border:0;margin:0}}
     QScrollArea#ribbonScroll QScrollBar::handle:horizontal {{background:{c.accent};border-radius:4px;min-width:36px}}
     QScrollArea#ribbonScroll QScrollBar::add-line:horizontal,QScrollArea#ribbonScroll QScrollBar::sub-line:horizontal {{width:0}}
-    QFrame#wordTitle QPushButton,QFrame#sheetTitle QPushButton {{background:{c.paper};color:{c.ink};border:0;padding:6px 10px;border-radius:8px}}
+    QFrame#wordTitle QPushButton,QFrame#sheetTitle QPushButton {{background:{c.paper};color:{c.ink};border:0;padding:5px 9px;border-radius:5px}}
     QFrame#sheetTitle QPushButton:hover,QFrame#wordTitle QPushButton:hover {{background:{c.hover}}}
-    QFrame#editStrip {{background:{icons.INK if c!=HIGH else c.base};border:1px solid {c.line};border-radius:12px}}
+    QFrame#editStrip {{background:{icons.INK if c!=HIGH else c.base};border:1px solid {c.line};border-radius:8px}}
     QFrame#editStrip QTabBar::tab {{color:#ffffff;background:transparent}}
     QFrame#editStrip QTabBar::tab:hover {{background:#28516a}}
     QFrame#editStrip QTabBar::tab:selected {{color:{c.inverse};background:{icons.SEA if c!=HIGH else c.button}}}
     QFrame#editStrip QToolButton#saveButton {{background:{c.button};color:{c.inverse}}}
-    QFrame#wordTitle,QFrame#sheetTitle {{background:{icons.INK if c!=HIGH else c.base};border-radius:13px}}
+    QFrame#wordTitle,QFrame#sheetTitle {{background:{icons.INK if c!=HIGH else c.base};border-radius:7px}}
     QFrame#wordTitle QLabel,QFrame#sheetTitle QLabel,QFrame#wordTitle QLabel#wordState {{color:#ffffff;background:transparent}}
     QFrame#wordTitle QPushButton#saveLocal,QFrame#sheetTitle QPushButton#saveLocal {{color:{c.inverse};background:{c.button}}}
+    QFrame#wordTitle QPushButton:focus,QFrame#sheetTitle QPushButton:focus,QFrame#studio QPushButton:focus,QFrame#editStrip QToolButton:focus {{border:1px solid {c.accent};background:{c.active};color:{c.ink}}}
     QFrame#wordTitle QPushButton#saveLocal:hover,QFrame#sheetTitle QPushButton#saveLocal:hover {{background:{icons.SEA if c!=HIGH else c.button}}}
     """
 
@@ -375,6 +439,8 @@ def mark(button, key, sheet=False):
     _marks[button]=(key,sheet)
     primary = button.property("role") == "go" or button.objectName() in ("saveButton", "saveLocal")
     ink = _current.inverse if primary else "#196c4c" if sheet and _current==LIGHT else _current.accent
+    if button.property("role")=="nav":
+        ink=icons.INK if button.isChecked() and _current!=HIGH else "#ffffff"
     button.setIcon(glyph(key,ink))
 
 
@@ -384,7 +450,9 @@ def bind(widget, original, editing=False):
 
 
 def render(widget, original, editing):
-    if editing:
+    if callable(original):
+        widget.setStyleSheet(original(_current))
+    elif editing:
         widget.setStyleSheet(original + editor(_current))
     else:
         widget.setStyleSheet(original + common(_current))

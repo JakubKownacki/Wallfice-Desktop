@@ -23,35 +23,60 @@ def open_workspace(home, *, include_examples=False):
     return store
 
 
+def unexpected_image_math(runtime):
+    """Check installed and portable Windows copies after upgrades, not development venvs."""
+    if not (runtime.parent / "components.json").is_file():
+        return False
+    pil = runtime / "Lib" / "site-packages" / "PIL"
+    return any(path.name.casefold().startswith(("imagemath.", "_imagingmath."))
+               for path in pil.rglob("*") if path.is_file())
+
+
 def main():
     if sys.platform == "win32":
         from ctypes import windll
 
         windll.shell32.SetCurrentProcessExplicitAppUserModelID("Wallfice.Desktop")
+        if unexpected_image_math(Path(sys.executable).parent):
+            windll.user32.MessageBoxW(None,
+                "W folderze programu wykryto pozostałości ImageMath. "
+                "Zainstaluj Wallfice w nowym folderze lub rozpakuj czystą kopię programu. "
+                "Twoje dokumenty pozostają bez zmian.", "Wallfice", 0x10)
+            raise SystemExit(1)
     if sys.argv[1:]==["--rescue"]:
         from .ui import rescue
         return rescue.main()
     flags = sys.argv[1:]
     setup=flags[1] if len(flags)==2 and flags[0]=='--setup-ai' else None
     if setup is not None:flags=[]
-    action=flags[0] if flags and flags[0] in ("--quick","--pdf2","--jpg500","--actions","--read","--code","--write","--fala","--portrait","--ask") else ""
+    from .ui.file_choices import FLAGS
+    action=flags[0] if flags and flags[0] in (*FLAGS,"--quick","--pdf2","--jpg500","--actions","--read","--code","--write","--fala","--portrait","--ask") else ""
     quick=bool(action)
     args = flags[1:] if quick else flags
     paths = [Path(s).absolute() for s in args if s] if quick else [Path(s).absolute() for s in args if Path(s).is_file()]
     app = QApplication([sys.argv[0]])
     app.setStyle("Fusion")
     app.setApplicationName("Wallfice")
+    app.setApplicationVersion("1.3.1")
+    app.setApplicationDisplayName("Wallfice 1.3.1")
     app.setWindowIcon(icon("brand"))
     app.setFont(QFont("Segoe UI", 10))
+    from .ui.design.icons import family
+    family()  # Load bundled fallback fonts on the GUI thread before any export worker.
     try:
         from .ui.guard import startup
         from .ui import dom
         from .office import hub
         root=default_home()
+        from .storage.profile_reset import register
+        if flags == ["--uninstall-data"]:
+            from .ui.profile_reset import uninstall_prompt
+            return uninstall_prompt(root)
         if flags==['--alarm-check']:
             from .ui.alarm_task import check
             return check(app,root)
         if (quick or len(paths)>1) and dom.handoff(root,paths,action):return 0
+        session = register(root)
         new=not (active_home(root)/"workspace.sqlite").exists()
         if not startup(root):return 0
         store = open_workspace(active_home(default_home()))
@@ -69,17 +94,17 @@ def main():
             (r["id"] for r in store.projects() if r["name"] != "Zakupy"), None
         ) or store.new_project("Moje dokumenty")
     w = Window(store, dashboard=True, project=project,tabbed=True)
+    w.profile_session = session
     preferred=hub.get(store,0,"desktop_mode","home" if new else "office")
-    if new:hub.put(store,0,"desktop_mode","home")
+    if new:
+        hub.put(store,0,"desktop_mode","home")
+        hub.put(store,0,"role_pending","1")
     basic=not quick and len(paths)==1 and paths[0].suffix.lower() in dom.quick.DOCUMENTS
     home=dom.install(w, not (basic and not quick and preferred=="office"))
     dom.listen(home,root)
     w.show()
-    if not paths and not quick and not setup:
-        from wallfice.ui.tour import offer
-        offer(home.start.dashboard,new)
     from wallfice.ui.resume import start as start_desk
-    start_desk(w)
+    start_desk(w,restore_previous=not paths)
     from PySide6.QtCore import QTimer
     if paths or action in ("--code","--read","--write","--fala","--portrait","--ask"):
         if basic and not quick and preferred=="office":QTimer.singleShot(100,lambda:w.office.simple.open_path(paths[0]))
@@ -89,6 +114,10 @@ def main():
         QTimer.singleShot(230,dom.guarded(home,lambda:start(w,setup)))
     code = app.exec()
     store.db.close()
+    session.unlock()
+    if getattr(w, "remove_profile", None):
+        from .ui.profile_reset import finish
+        return finish(w.remove_profile)
     return code
 
 

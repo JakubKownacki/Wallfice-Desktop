@@ -3,16 +3,32 @@ import base64,collections,difflib,hashlib,html,io,json,re,zipfile
 from pathlib import Path
 from lxml import html as dom
 from . import sites_local as sites,hub
-def save_project(store,name):
+def schema(db):
+    db.execute('CREATE TABLE IF NOT EXISTS web_versions(id INTEGER PRIMARY KEY,name TEXT,created TEXT,content TEXT,project INTEGER NOT NULL DEFAULT 0)')
+    if 'project' not in {r[1] for r in db.execute('pragma table_info(web_versions)')}:
+        db.execute('ALTER TABLE web_versions ADD COLUMN project INTEGER NOT NULL DEFAULT 0')
+    db.execute('CREATE INDEX IF NOT EXISTS site_project ON web_versions(project,id)')
+
+def versions(store,project):
+    with store.db as db:
+        schema(db)
+        return list(db.execute('SELECT id,name,created FROM web_versions WHERE project=? ORDER BY id DESC',(project,)))
+
+def read_version(store,project,key):
+    row=store.db.execute('SELECT content FROM web_versions WHERE project=? AND id=?',(project,key)).fetchone()
+    if not row:raise ValueError('Nie znaleziono tej wersji w projekcie.')
+    return json.loads(row[0])
+
+def save_project(store,name,project=0):
     name=name.strip()
     if not name or len(name)>90:raise ValueError('Wpisz nazwę do 90 znaków.')
-    db=store.db
-    raw=hub.get(store,0,'site_scratch')
+    raw=hub.get(store,project,'site_scratch')
     if not raw:raise ValueError('Brak szkicu.')
-    with db:
-        db.execute('CREATE TABLE IF NOT EXISTS web_versions(id INTEGER PRIMARY KEY,name TEXT,created TEXT,content TEXT)')
-        db.execute("INSERT INTO web_versions VALUES(NULL,?,datetime('now','localtime'),?)",(name,raw))
-        db.execute('DELETE FROM web_versions WHERE name=? AND id NOT IN (SELECT id FROM web_versions WHERE name=? ORDER BY id DESC LIMIT 10)',(name,name))
+    with store.db as db:
+        schema(db)
+        db.execute("INSERT INTO web_versions(name,created,content,project) VALUES(?,datetime('now','localtime'),?,?)",(name,raw,project))
+        db.execute('DELETE FROM web_versions WHERE project=? AND name=? AND id NOT IN (SELECT id FROM web_versions WHERE project=? AND name=? ORDER BY id DESC LIMIT 10)',(project,name,project,name))
+
 def merge(base,manual,new):
     """Apply non-overlapping line edits only. Caller must resolve any conflict explicitly."""
     result=dict(new);conflicts=[];diff=[]
@@ -36,15 +52,24 @@ def merge(base,manual,new):
     return result,sorted(set(conflicts)),'\n'.join(x[:260] for x in diff[:250])
 def prices(path):
     import openpyxl
+    if Path(path).stat().st_size>8_000_000:
+        raise ValueError('Wybierz cennik do 8 MB.')
+    with zipfile.ZipFile(path) as xlsx:
+        if sum(item.file_size for item in xlsx.infolist())>40_000_000:
+            raise ValueError('Plik jest zbyt duży. Wybierz arkusz z samym cennikiem.')
     book=openpyxl.load_workbook(path,data_only=True,read_only=True,keep_links=False)
     try:
         rows={}
-        for i,(name,price) in enumerate(book.active.iter_rows(min_row=1,max_row=502,max_col=2,values_only=True)):
+        sheet=book.active
+        if not hasattr(sheet,'iter_rows'):raise ValueError('Wybierz aktywny arkusz z danymi.')
+        sheet.reset_dimensions()
+        for i,(name,price) in enumerate(sheet.iter_rows(min_row=1,max_col=2,values_only=True)):
+            if i>=20000:raise ValueError('Usuń puste wiersze lub podziel cennik.')
             if not name and price is None:continue
-            if not i and str(price).strip().lower() in ('cena','cena brutto','kwota','cena zł'):continue
+            if not rows and str(price).strip().lower() in ('cena','cena brutto','kwota','cena zł','cena (zł)','cena (pln)'):continue
             key=str(name or '').strip()
-            if key in rows or not key or price is None or len(rows)>=500:raise ValueError('Sprawdź nazwę i cenę w wierszu '+str(i+1)+'. Limit 500 pozycji, nazwy muszą być unikalne.')
-            rows[key]=('%.2f zł'%price).replace('.',',') if isinstance(price,(int,float)) else str(price)
+            if key in rows or not key or price is None or isinstance(price,bool) or not str(price).strip() or len(rows)>=500:raise ValueError('Sprawdź nazwę i cenę w wierszu '+str(i+1)+'. Limit 500 pozycji, nazwy muszą być unikalne.')
+            rows[key]=('%.2f zł'%price).replace('.',',') if isinstance(price,(int,float)) else str(price).strip()
         if not rows:raise ValueError('Wypełnij kolumnę A nazwami, a B cenami.')
         return rows
     finally:book.close()
@@ -69,19 +94,27 @@ def package(files,multi=True):
     out.update({f:files[f].encode() for f in sites.FILES[1:]})
     if not multi:out['index.html']=full.encode()
     else:
-        htmls={'start':'index.html','offer':'oferta.html','story':'o-nas.html','gallery':'galeria.html','questions':'pytania.html','kontakt':'kontakt.html'}
+        htmls={'start':'index.html','offer':'oferta.html','story':'o-nas.html','gallery':'galeria.html','questions':'pytania.html','kontakt':'kontakt.html','zapytanie':'zapytanie.html'}
         root=dom.fromstring(full)
         if not root.xpath('//main/section[@class="hero"]'):raise ValueError('Wielostronicowy eksport wymaga strony utworzonej w kreatorze.')
         tabs={k:v for k,v in htmls.items() if root.xpath('//*[@id=$id]',id=k)}
         labels={'start':'Start','offer':'Oferta','story':'O nas','gallery':'Galeria','questions':'Pytania','kontakt':'Kontakt'}
+        if not root.xpath('//*[@id="kontakt"]//h2'):tabs.pop('kontakt',None)
+        labels['zapytanie']='Formularz'
+        for node in root.xpath('//nav/a[starts-with(@href,"#")]'):
+            labels[node.get('href')[1:]]=node.text_content()
         for key,file in tabs.items():
             obj=dom.fromstring(full)
             for x in obj.xpath('//main/section'):
                 if (x.get('id') or 'start')!=key:x.drop_tree()
+            if key!='offer':
+                for x in obj.xpath('//*[@id="basket"]|//dialog[@aria-labelledby="cart-title"]'):x.drop_tree()
             if key!='kontakt':
                 for x in obj.xpath('//footer/*[not(@class="fine")]'):x.drop_tree()
             for a in obj.xpath('//a[starts-with(@href,"#")]'):
                 dest=a.get('href')[1:]
+                if dest.startswith('pozycja-') and 'offer' in tabs and key!='offer':
+                    a.set('href',tabs['offer']+'#'+dest)
                 if dest in tabs:
                     a.set('href',tabs[dest])
                     if dest==key:a.set('aria-current','page')

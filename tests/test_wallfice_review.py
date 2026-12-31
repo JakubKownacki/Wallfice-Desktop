@@ -173,7 +173,10 @@ def test_music_queue_and_audio(profile):
     player=Player(profile.h.start)
     player.show()
     QTest.qWait(50)
-    assert player.color.currentIndex()==4 and len(player.visible)==3
+    assert player.color.currentIndex()==4 and not player.visible
+    player.tracks=[{k:v for k,v in track.items() if k!='demo'} for track in fala.demos()]
+    player.draw()
+    assert len(player.visible)==3
     player.query.setText("proba 2")
     assert player.visible==[1]
     player.select(1,False)

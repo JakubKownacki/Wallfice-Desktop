@@ -212,7 +212,7 @@ class HelpDialog(WorkDialog):
         row.setContentsMargins(0, 0, 0, 0)
         self.query = QLineEdit()
         self.query.setAccessibleName("Opisz zadanie")
-        self.query.setPlaceholderText("Np. Jak zrobić kosztorys? Albo: procedura reklamacji")
+        self.query.setPlaceholderText("Co chcesz zrobić?")
         row.addWidget(self.query, 1)
         row.addWidget(btn("Szukaj", self.search))
         self.query.returnPressed.connect(self.search)
@@ -353,7 +353,7 @@ class Home(QScrollArea):
         layout.addLayout(commands)
         self.command = QLineEdit()
         self.command.setAccessibleName("Polecenie dla projektu")
-        self.command.setPlaceholderText("Np. zrób kosztorys 10 palet, napisz raport z wszystkiego…")
+        self.command.setPlaceholderText("Co chcesz zrobić?")
         self.command.setClearButtonEnabled(True)
         self.command.returnPressed.connect(self.submit)
         commands.addWidget(self.command, 1)
@@ -437,7 +437,7 @@ class Home(QScrollArea):
             if task and task.kind=="estimate":
                 return prepare_quote(self.office,command,task)
             else:
-                QMessageBox.information(self,"Oferta","Podaj jednoznaczną ilość i jednostkę, np. „wyceń 10 palet”.")
+                QMessageBox.information(self,"Oferta","Podaj jednoznaczną ilość i jednostkę.")
 
     def ai_settings(self):
         from .comparison import settings
@@ -489,8 +489,11 @@ class Home(QScrollArea):
         from .documents import choose
         choose(self,self.office.w)
 
-    def open_saved(self, kind, ident):
+    def open_saved(self, kind, ident, *, created=False):
         w = self.office.w
+        if getattr(w,'tabbed',False) and getattr(w,'dom',None) and not created and not getattr(w,'resuming',False):
+            from .opening import Opening
+            return Opening(w,kind=kind,ident=ident)
         try:
             if kind=="pptx":
                 from .slides import open_deck
@@ -529,7 +532,11 @@ class Home(QScrollArea):
         if path:
             self.open_path(path)
 
-    def open_path(self,path):
+    def open_path(self,path,*,pdf_mode=None):
+        w=self.office.w
+        if getattr(w,'tabbed',False) and getattr(w,'dom',None):
+            from .opening import Opening
+            return Opening(w,path,pdf_mode)
         kind = Path(path).suffix.lower()[1:]
         if kind in ("xlsx","xlsm"):
             self.office.open_sheet(path=path)
@@ -541,7 +548,7 @@ class Home(QScrollArea):
             from .document_editor import show
             from wallfice.editors.files import read_file
             try:
-                show(self.office, kind, read_file(path), Path(path).stem, source_path=path)
+                return show(self.office, kind, read_file(path), Path(path).stem, source_path=path, pdf_mode=pdf_mode)
             except (OSError, ValueError) as exc:
                 QMessageBox.warning(self, "Otwórz plik", str(exc))
 

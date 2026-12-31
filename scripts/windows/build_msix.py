@@ -13,7 +13,7 @@ from zipfile import ZipFile, ZIP_STORED
 from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[2]
-VERSION="3.0.0.0"
+VERSION="1.3.1.0"
 BASE="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
 UAP="http://schemas.microsoft.com/appx/manifest/uap/windows10"
 UAP10=UAP+"/10"
@@ -38,7 +38,7 @@ def manifest(identity,publisher,publisher_name):
                     ("Description","Dokumenty, poczta i kosztorysy"),("Logo",r"Assets\StoreLogo.png")):
         ET.SubElement(props,tag).text=val
     deps=ET.SubElement(root,"Dependencies")
-    ET.SubElement(deps,"TargetDeviceFamily",Name="Windows.Desktop",MinVersion="10.0.19041.0",MaxVersionTested="10.0.26100.0")
+    ET.SubElement(deps,"TargetDeviceFamily",Name="Windows.Desktop",MinVersion="10.0.19041.1",MaxVersionTested="10.0.26100.0")
     ET.SubElement(ET.SubElement(root,"Resources"),"Resource",Language="pl-PL")
     app=ET.SubElement(ET.SubElement(root,"Applications"),"Application",
                       {"Id":"Wallfice","Executable":r"runtime\pythonw.exe","EntryPoint":"Windows.FullTrustApplication",

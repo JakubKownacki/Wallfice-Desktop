@@ -1,27 +1,27 @@
 # Skład paczki Windows x64
 
-## Wallfice 1.0 · 3.0.0.11
+## Wallfice 1.3.1
 
 Składniki są odtwarzane z przypiętych źródeł i sprawdzane według SHA-256. Wersja Pillow 13.0.0 pozostaje przedmiotem kontroli GHSA-rr9w-vmjp-9cg9. Brak modułów ImageMath i _imagingmath w dystrybucji ogranicza zakres ekspozycji. Kontrola wersji pozostaje otwarta. Brak zatwierdzonego odstępstwa.
 
-W interfejsie aplikacji użyto DM Sans w odmianach Regular i Bold. Pliki i [licencja SIL Open Font License 1.1](../src/wallfice/resources/DMSans-OFL.txt) są w katalogu zasobów. [Lista zmian i kontrola zależności](RELEASE.md) · [Manifest USB](../releases/usb-3.0.0.json).
+W interfejsie aplikacji użyto DM Sans w odmianach Regular i Bold. Pliki i licencja SIL Open Font License 1.1 są w katalogu zasobów. Lista zmian i kontrola zależności · Manifest USB.
 
-W kompilacji 3.0.0.11 zaktualizowano Qt, PySide6 i Shiboken do 6.12.1. Nadal trwa kontrola [CVE-2026-124650](https://www.qt.io/blog/security-advisory-cve-2026-124650-qt). Aplikacja rejestruje tylko dwa własne pliki DM Sans po potwierdzeniu SHA-256. Należy sprawdzić wydanie z poprawką producenta przed zakończeniem przeglądu.
+W Wallfice 1.3.1 zaktualizowano Qt, PySide6 i Shiboken do 6.12.1. Nadal trwa kontrola CVE-2026-124650 (online). Aplikacja rejestruje tylko dwa własne pliki DM Sans po potwierdzeniu SHA-256. Należy sprawdzić wydanie z poprawką producenta przed zakończeniem przeglądu.
 
-## Instalator internetowy Wallfice 1.0
+## Pakiet Windows x64
 
-Instalator Online zawiera kod Wallfice na GPLv3, program startowy, instrukcje, zasoby, licencje oraz oficjalną dystrybucję osadzoną CPython 3.13.17 dla Windows x64. W pakiecie zachowano runtime/LICENSE.txt i warunki dostawców. Zmieniono konfigurację ścieżek Pythona i dodano qt.conf. Instalator powstaje przy użyciu [NSIS](https://nsis.sourceforge.io/License). Kody i skrypty wydania znajdują się w [repozytorium](https://github.com/JakubKownacki/Wallfice-Desktop).
+Instalator zawiera kod Wallfice na GPLv3, program startowy, instrukcje, zasoby, licencje oraz oficjalną dystrybucję osadzoną CPython 3.13.17 dla Windows x64. W pakiecie zachowano runtime/LICENSE.txt i warunki dostawców. Zmieniono konfigurację ścieżek Pythona i dodano qt.conf. Instalator powstaje przy użyciu NSIS (online). Kody i skrypty wydania znajdują się w repozytorium (online).
 
 Oprogramowanie zawiera interpreter objęty licencją Python Software Foundation. Wiążące informacje dostawcy są w runtime/LICENSE.txt. Microsoft Distributable Code podlega osobnym ograniczeniom wskazanym w tym pliku. Nie wolno zmieniać jego oznaczeń prawnych, sugerować poparcia Microsoft, dystrybuować tego kodu do działania poza platformami Microsoft ani używać go w oprogramowaniu złośliwym, wprowadzającym w błąd lub niezgodnym z prawem.
 
 ## Odczyt PDF i obrazów
 
-- [pypdf 7.4.2](https://pypi.org/project/pypdf/7.4.2/) zawiera poprawkę [CVE-2026-150312](https://github.com/py-pdf/pypdf/security/advisories/GHSA-vxwm-8m4v-3m2w).
-- Pillow 13.0.0 pochodzi z oficjalnego pakietu dla Windows x64. Instalatory i ZIP pomijają nieużywany moduł PIL.ImageMath oraz rozszerzenie PIL._imagingmath, którego dotyczy [CVE-2026-137940](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9). Wersja źródłowa instalowana bezpośrednio przez pip może zawierać ten moduł. Ostrzeżenie audytu wersji pozostaje widoczne do aktualizacji Pillow.
+- pypdf 7.4.2 (online) zawiera poprawkę CVE-2026-150312 (online).
+- Pillow 13.0.0 pochodzi z oficjalnego pakietu dla Windows x64. Instalatory i ZIP pomijają nieużywany moduł PIL.ImageMath oraz rozszerzenie PIL._imagingmath, którego dotyczy CVE-2026-137940 (online). Wersja źródłowa instalowana bezpośrednio przez pip może zawierać ten moduł. Ostrzeżenie audytu wersji pozostaje widoczne do aktualizacji Pillow.
 
 ## Składniki instalowane od dostawców
 
-Instalator Online pobiera 28 pakietów z PyPI, silnik llama.cpp oraz trzy pakiety modeli. Składniki są weryfikowane przed rozpakowaniem. Dokładne adresy, sumy SHA-256 i listę pobranych plików zawiera components.json. Qt i PySide6 (LGPLv3), FFmpeg oraz biblioteki x264 i x265 pobierają się podczas instalacji. EXE ich nie zawiera. Program korzysta z osobnych bibliotek, które można wymieniać. W katalogu docs/licencje znajdują się teksty licencji. Szczegóły pozostałych licencji zawierają katalogi dist-info. Wydanie nie wprowadza ograniczeń wykonywania prawa do modyfikacji i debugowania bibliotek na zasadach ich licencji.
+Środowisko, biblioteki i silnik llama.cpp są w pakiecie. Plik components.json zawiera źródła, sumy SHA-256 i listę plików. Biblioteki są wymienne. Teksty licencji znajdziesz w docs/licencje.
 
  Interpreter oraz biblioteki Qt są osobnymi, wymiennymi plikami w folderze runtime. Źródła aplikacji ładowane są z src. Skrypt tools/prepare.py pobiera składniki od dostawców i sprawdza ich sumy SHA-256.
 
@@ -49,14 +49,14 @@ Dołączone informacje o licencjach są w runtime/LICENSE.txt, runtime/Lib/site-
 
 Dołączony **llama.cpp b8075** (commit zaczynający się od cceb1b4e3) pochodzi z wydania CPU dla Windows x64. Folder engine zawiera llama-server.exe, biblioteki GGML, llama, mtmd, OpenMP oraz biblioteki uruchomieniowe Microsoft dostarczone z pierwotnym środowiskiem. Serwer ładuje dostępny wariant CPU i nasłuchuje na 127.0.0.1. Kod i licencja MIT projektu są dostępne w przypiętej wersji. Dołączone informacje o licencjach znajdują się w docs/licencje/llama. Archiwum źródłowe dystrybucji binarnej miało SHA-256 4490222578160a1e52bf0b13f212d7fbe33b14ae9dc58bf387550cf1ae11fa34.
 
-- [Wydanie b8075 i binaria dostawcy](https://github.com/ggml-org/llama.cpp/releases/tag/b8075)
-- [Instrukcja serwera dla b8075](https://github.com/ggml-org/llama.cpp/blob/b8075/tools/server/README.md)
-- [Kod źródłowy silnika](https://github.com/ggml-org/llama.cpp/tree/b8075)
+- Wydanie b8075 i binaria dostawcy (online)
+- Instrukcja serwera dla b8075 (online)
+- Kod źródłowy silnika (online)
 
 Model Qwen3-4B-Instruct-2507 pochodzi z projektu Qwen. Kwantyzację GGUF Q4_K_M udostępnia Unsloth. Wagi są objęte licencją Apache 2.0. Tekst licencji znajduje się w docs/licencje/Qwen-Apache-2.0. Pobierany plik ma 2 497 281 120 bajtów. Rewizja to 1e1094e82febb22ad75c2802fc1cbc94c74f8481, SHA-256 to 3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597.
 
-- [Karta oryginalnego modelu Qwen](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507)
-- [Dokładny plik GGUF](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/blob/1e1094e82febb22ad75c2802fc1cbc94c74f8481/Qwen3-4B-Instruct-2507-Q4_K_M.gguf)
+- Karta oryginalnego modelu Qwen (online)
+- Dokładny plik GGUF (online)
 
 ## Pulpit
 
@@ -79,9 +79,9 @@ Piktogramy wstążki pochodzą z projektu Lucide. Licencje i informacje autorów
 
 ## Nagrania i napisy
 
-Modele są pobierane przez instalator i wykorzystywane lokalnie. Podczas budowania wydania skrypt sprawdza ich sumy SHA-256 z pliku speech/SHA256SUMS.
+Modele do rozpoznawania mowy i tłumaczenia są dołączone i działają lokalnie. Podczas budowania wydania skrypt sprawdza ich sumy SHA-256 z pliku speech/SHA256SUMS.
 
 - Whisper Small, model OpenAI w kwantyzacji q5_1 z repozytorium https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-small-q5_1.bin (plik bez dalszej modyfikacji). Silnik whisper.cpp przez pywhispercpp 1.5.1. Teksty licencji MIT znajdują się w docs/licencje i metadanych pakietu.
 - Tłumaczenia OPUS-MT. Autorzy Jörg Tiedemann i Santhosh Thottingal, „OPUS-MT — Building open translation services for the World”, EAMT 2020. Paczki Argos Translate 1.9 z https://argos-net.com/v1/translate-pl_en-1_9.argosmodel oraz https://argos-net.com/v1/translate-en_pl-1_9.argosmodel. Zachowane wagi, konfiguracja, słownik i informacje autorów. Pominięto katalogi stanza, podział zdań i tokenizację BPE obsługuje aplikacja. Oryginalny model na licencji CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Źródłowe informacje są w każdym folderze translate w speech.
 - CTranslate2 4.9.3 (MIT), SentencePiece 0.2.3 (Apache 2.0), NumPy 2.3.5 i PyYAML 6.0.4. Podczas budowy pakiety Windows x64 dla Pythona 3.13 trafiają do scripts/windows/wheels. Wersje i informacje dostawców znajdują się w plikach dist-info. Plik msvcp140.dll w runtime to kopia biblioteki uruchomieniowej z PySide6.
-- Próbki mowy wygenerowano lokalnie za pomocą eSpeak NG 1.52.0. Wersja programu dla użytkownika nie uruchamia eSpeak NG ani zewnętrznego ffmpeg.
+- Próbki mowy wygenerowano lokalnie za pomocą eSpeak NG 1.52.0. Wbudowany lektor korzysta z eSpeak NG w pakiecie espeakng-loader 0.2.4. Program nie wywołuje zewnętrznego ffmpeg.

@@ -75,8 +75,37 @@ ALIASES={'rescue':'Ratunek usunięte pliki pendrive dysk USB odzyskiwanie kosz u
  'mail':'email e-mail gmail korespondencja skrzynka wiadomości',
  'local_ai':'sztuczna inteligencja offline Qwen model konfiguracja GGUF'}
 ALIASES.update(ocr='skan skanowanie odczytaj tekst rozpoznawanie',scan='skan skanuj',mp4='zmniejsz film kompresuj wideo',project_compare='porównaj ceny porównywanie ofert',project_backup='zapisz kopię kopia zapasowa backup',cleanup='porządkuj pliki',appearance='ustawienia wygląd motyw tryb ciemny')
+ALIASES['quiz']='Wallfice Edu matura ósmoklasista plan nauki fiszki quiz korepetytor powtórki egzamin języki'
+ALIASES.update(
+    code="strony stronę stronka www witryny witryna tworzenie witryn robienie stron sklep internetowy sklepu strona internetowa landing page HTML CSS JavaScript",
+    sheet="Excel XLS XLSX arkusze kalkulacyjne tabela tabele formuły",
+    docx="Word DOCX edytor tekstu dokumenty pisanie",
+    slides="PowerPoint PPTX slajdy prezentacje pokaz slajdów",
+    doc="konwersja do pdf zamiana dokumentów zdjęć plików JPG na PDF",
+    pdf="scal łączenie łącz łączenia PDF pliki połącz pdfy",
+    pages="pdf na jpg png zdjęcia obrazy eksport stron",
+    jpg="kompresja zdjęć zmniejsz obraz zdjęcie rozdzielczość",
+    cv="życiorys curriculum vitae resume",
+    captions="napisy transkrypcja filmu SRT VTT",
+    find="szukaj plików wyszukiwarka dokumentów",
+    zip="pakowanie kompresja archiwum",
+    translate="tłumacz tłumaczenie translator",
+)
+ALIASES["quiz"] += " fiszek fiszkę flashcards słówka słówek CSV TSV XLSX"
 from .design.guides import GUIDES
 _INDEX = {key:intent.clean(' '.join((ALL[key],TOOLS.get(key,PROJECT_TOOLS.get(key,('','','')))[2],ALIASES.get(key,''),GUIDES[key]))) for key in ALL}
+
+def website_request(text, paths=()):
+    if '|' in text or any(Path(p).suffix.lower() not in ('.jpg','.jpeg','.png','.webp') for p in paths):
+        return False
+    q = intent.clean(text)
+    if re.search(r'\b(pdf|docx|xlsx|pptx|prezentacj\w*|arkusz\w*|biznesplan\w*|plik\w*|usun|opublikuj|wyslij|przetlumacz|konwertuj|nie|anuluj|zatrzymaj|porownaj|kosztorys\w*|fiszk\w*|fiszek|ksiazk\w*|slajd\w*|logo|cv|ulotk\w*|baner\w*|reklam\w*|plakat\w*|raport\w*|film\w*|wideo|przytnij|zmniejsz|kopia|kopie|kopiuj)\b', q):
+        return False
+    noun = r'\b(?:strone|stronke|witryne|landing page|strona www|sklep(?:ik)?(?: internetowy| online)?|e-sklep)\b'
+    if not re.search(noun,q):
+        return False
+    return bool(re.search(r'\b(stworz|zrob|utworz|przygotuj|zaprojektuj|wygeneruj|wykonaj|zbuduj|ai)\b',q))
+
 
 def tool_matches(key,query):
     if key not in ALL:return False
@@ -109,12 +138,14 @@ def _one_edit(a, b):
 def tool_results(query, candidates=None):
     """Return matching keys and whether the user should confirm a suggestion."""
     keys = list(ALL if candidates is None else candidates)
-    exact = [k for k in keys if tool_matches(k, query)]
     words = intent.clean(query).split()
+    exact = [k for k in keys if k in _INDEX and all(w in _INDEX[k] for w in words)]
     if exact or len(words) > 4 or not any(5 <= len(w) <= 32 for w in words):
         return exact, False
     near = []
     for key in keys:
+        if key not in _INDEX:
+            continue
         missing = [word for word in words if word not in _INDEX[key]]
         if len(missing) != 1 or not 5 <= len(missing[0]) <= 32:
             continue
@@ -164,13 +195,13 @@ class Start(QWidget):
         super().__init__();self.h=h;self.store=h.w.store;self.paths=[];self.windows={}
         self.setObjectName('startPage')
         from .dom import PageStack
-        from .design.dashboard import Dashboard,settings
+        from .design.dashboard import Dashboard
         self.pages=PageStack();self.pages.setObjectName('startPages')
         stack=QVBoxLayout(self);stack.setContentsMargins(0,0,0,0);stack.addWidget(self.pages)
         self.input=h.search
         self.dashboard=Dashboard(self);self.pages.addWidget(self.dashboard)
-        self.catalog=Catalog(self);self.pages.addWidget(self.catalog)
-        self.pages.addWidget(settings(self))
+        self._catalog=None
+        self.prefs=None
         self.extras=QWidget();self.pages.addWidget(self.extras)
         box=QVBoxLayout(self.extras);box.setSpacing(12)
         area=box
@@ -227,6 +258,16 @@ class Start(QWidget):
 
         main.addStretch();box.addStretch()
         self.profile.setToolTip("Zestaw skrótów dodatkowych")
+    @property
+    def catalog(self):
+        if self._catalog is None:
+            self._catalog=Catalog(self)
+            self.pages.insertWidget(1,self._catalog)
+        return self._catalog
+    def heightForWidth(self,width):
+        if getattr(self,"_catalog",None) and self.pages.currentWidget() is self._catalog:return self._catalog.minimumSizeHint().height()
+        return self.pages.heightForWidth(width)
+
     def display(self,page,active):
         if self.h.w.mode_stack.currentIndex()!=1:self.h.change(True,False)
         if self.h.tabs.currentIndex()!=6:self.h.select(6)
@@ -280,17 +321,26 @@ class Start(QWidget):
         super().resizeEvent(ev);self.reflow()
     def assign(self,paths):
         if len(paths)==1 and paths[0].is_dir():return self.use_folder(paths[0])
-        self.input.setPlaceholderText("Ctrl+K   ·   AI: stwórz prezentację o kosmosie, 15 slajdów")
+        self.input.setPlaceholderText("Co zrobić z dodanymi plikami?" if paths else "Szukaj lub opisz zadanie   ·   Ctrl+K")
         if len(paths)>500:raise ValueError("Dodaj najwyżej 500 plików.")
         if any(not p.is_file() for p in paths):raise ValueError("Do wyszukiwania w folderze wybierz Znajdź plik.")
         self.paths=list(dict.fromkeys(paths))
+        if hasattr(self.h,'choices'):
+            from .drop_choices import refresh
+            refresh(self)
+        if hasattr(self.h,'attachments'):
+            self.h.attachments.setVisible(bool(self.paths))
+            if hasattr(self.h,'use_file'):
+                from ..office.project_links import ACCEPT
+                self.h.use_file.setVisible(any(p.suffix.lower() in ACCEPT for p in self.paths))
+            self.h.attached.setText('Dodano ' + str(len(self.paths)) + '  ·  ' + ', '.join(p.name for p in self.paths[:3])[:92])
         self.h.options.setText("Pliki · "+str(len(paths)) if paths else "•••")
         if self.paths:
             from ..office.fala import AUDIO
             kinds={p.suffix.lower() for p in self.paths}
-            if kinds<=AUDIO|AUDIO_PLAYLISTS:self.input.setPlaceholderText('Np. odtwórz MP3')
-            elif kinds<=DISK_IMAGES:self.input.setPlaceholderText('Np. odzyskaj pliki z obrazu')
-            elif kinds<=quick.MEDIA:self.input.setPlaceholderText("Np. zmontuj film i dodaj napisy PL i EN")
+            if kinds<=AUDIO|AUDIO_PLAYLISTS:self.input.setPlaceholderText('Co chcesz zrobić z plikami?')
+            elif kinds<=DISK_IMAGES:self.input.setPlaceholderText('Co chcesz zrobić z plikami?')
+            elif kinds<=quick.MEDIA:self.input.setPlaceholderText("Co chcesz zrobić z plikami?")
         self.files.setText(f"Dodane pliki · {len(self.paths)}" if self.paths else "Dodaj pliki")
         self.files.setToolTip('\n'.join(p.name for p in self.paths[:24]) or "Wybierz pliki na komputerze")
         self.clear.setVisible(bool(self.paths))
@@ -309,7 +359,7 @@ class Start(QWidget):
             self.assign([]);self.paths=[p]
             if kind is not None:return self.run(('brief','service','licence','law')[kind],text)
             self.files.setText('Folder dodany');self.files.setToolTip(str(p));self.clear.show()
-            self.hint.setText(p.name[:25]);self.input.setFocus();self.input.setPlaceholderText('Np. stwórz prezentację z umów albo znajdź plik')
+            self.hint.setText(p.name[:25]);self.input.setFocus();self.input.setPlaceholderText('Co chcesz zrobić z plikami?')
             return
         from . import everyday
         return everyday.folder(self,p)
@@ -353,22 +403,81 @@ class Start(QWidget):
         refresh();q.setFocus()
         yes=d.exec();item=ls.currentItem();key=item.data(Qt.UserRole) if item else None;d.deleteLater()
         if yes and key:self.run(key)
+    def site_change(self,text):
+        owner=getattr(getattr(self,'h',None),'w',None)
+        if owner is not None and hasattr(owner,'mode_stack') and owner.mode_stack.currentIndex()!=1 and 'code' not in getattr(self,'windows',{}):return False
+        if self.paths or "|" in text:
+            return False
+        from ..office.site_edits import action
+        mode=action(text)
+        if not mode or (mode=="copy" and "code" not in getattr(self,"windows",{})) or (mode in ("undo","redo") and "code" not in getattr(self,"windows",{})):
+            return False
+        if mode=='layout' and re.search(r'prezentacj|dokument|arkusz|film|\bcv\b',intent.clean(text)):return False
+        if mode not in ('remove_photo','layout','second') and re.search(r'\b(prezentacj\w*|dokument\w*|pdf|arkusz\w*|zdjecie|zdjecia|film\w*|cv|mail\w*)\b',intent.clean(text)):
+            return False
+        return bool(self.store.db.execute("SELECT 1 FROM hub_setting WHERE project=? AND key='site_scratch' AND length(value)>2",(self.h.w.project,)).fetchone())
+
     def go(self):
         text=self.input.text().strip()
         text=re.sub(r'(?i)zmiejsz','zmniejsz',text)
         text=re.sub(r'(?i)(\d)\s*kilo\b',r'\1 KB',text)
         q=intent.clean(text)
+        if not self.paths and re.fullmatch(r'(?:(?:zrob|utworz|stworz|przygotuj|otworz)(?: mi)? )?(?:(?:nowa|pusta) )?(?:prezentacja|prezentacje|powerpoint|pptx)[.!]?',q):
+            self.input.clear()
+            return self.h.new_doc('pptx')
         if re.match(r'^(?:nie|anuluj|zatrzymaj)\b',q):
             notice(self,'Nie uruchomiono narzędzia. Wpisz jednoznaczne polecenie lub wybierz funkcję z katalogu.');return
+        # A standalone website brief goes straight to the editor. Keep document
+        # conversion, file actions and multi-output requests on their own routes.
+        from .paper_tools import detect,run as local
+        feature=detect(text)
+        if feature=='film_edit':return self.run('captions',text)
+        if feature:return local(self,feature,text)
+        from ..office.workshop import route as studio_route
+        action=studio_route(text,self.paths)
+        if action is not None:
+            from .workshop import open_studio
+            return open_studio(self,action,text)
+        from ..office.launch_kit import route as kit_route
+        from ..office.lesson_pack import match as study_pack
+        if study_pack(text):
+            from .transfer import run
+            return run(self,'lesson',text)
+        if kit_route(text,self.paths):
+            from .launch_kit import open_kit
+            return open_kit(self,text)
+        if Start.site_change(self,text):
+            self.run('code')
+            studio=self.windows.get('code')
+            if studio and studio.revise(text):self.input.clear()
+            return
+        if website_request(text,self.paths):
+            return self.run('code',re.sub(r'(?i)^ai:\s*','',text))
+        from .edu_quick import flash_request,run_flashcards
+        if flash_request(text):
+            return run_flashcards(self,text)
+        if re.search(r"\b(?:wallfice edu|korepetytor\w*|naucz mnie|przygotuj mnie do|matura probna|probna matura|egzamin osmoklasisty)\b",q):
+            return self.run("quiz",text)
         from ..office.director import plan
+        from ..office import cv_request
+        if cv_request.matches(text,self.paths):
+            from .template_library import from_brief
+            return from_brief(self,text)
         if q in ('ai:', 'ai: pomoc','ai: przyklady'):
-            from .director import examples
-            return examples(self)
+            return self.show_catalog()
         if q.startswith('ai:'):
             from . import tool_commands
-            if q.strip() in ('ai: narzedzia','ai: katalog','ai: 119'):return tool_commands.catalog_dialog(self)
+            if q.strip() in ('ai: narzedzia','ai: katalog','ai: 119'):return self.show_catalog()
             named=tool_commands.resolve(text,ALL)
             if named:return tool_commands.execute(self,*named)
+        from .context_actions import route as context_action
+        command = context_action(text, self.paths)
+        if command:
+            from ..office.transfer import ACTIONS
+            if command in ACTIONS:
+                from .transfer import run
+                return run(self,command,text)
+            return self.run(command, text)
         keys=plan(text,self.paths)
         if keys:
             from .director import run
@@ -456,8 +565,12 @@ class Start(QWidget):
             guarded(self,lambda:execute(self,k,re.sub(r'^ai:\s*','',text,flags=re.I),suggested=True))()
         return dom_tools.ai(self.h,'Dobór narzędzia przez lokalne AI',job,done)
     def run(self,k,text=''):
+        if k=='kit':
+            from .launch_kit import open_kit
+            return open_kit(self,text)
         from . import everyday
-        group={'smart_forms':'blank_pdf','last_document':'open','screen_capture':'record','film_guide':'timeline','shorts':'timeline'}.get(k,k)
+        group={'smart_forms':'blank_pdf','last_document':'open','screen_capture':'record','film_guide':'timeline','shorts':'timeline',
+               'pdf_highlight':'open','pdf_note':'open','detach_estimate':'project_estimate'}.get(k,k)
         if group not in ALL:raise ValueError('Nieznane narzędzie.')
         if group!='history':everyday.recent(self,group)
         try:return everyday.run(self,k,text)
@@ -470,7 +583,7 @@ class Start(QWidget):
             old.showNormal();old.raise_();old.activateWindow();return old
         win=make();self.windows[key]=win
         win.setAttribute(Qt.WA_DeleteOnClose)
-        win.destroyed.connect(lambda *_:self.windows.pop(key,None))
+        win.destroyed.connect(lambda *_:self.windows.pop(key,None) if self.windows.get(key) is win else None)
         win.show();return win
 
 def actions(paths):
@@ -480,8 +593,8 @@ def actions(paths):
     if kinds<=DISK_IMAGES:return ['rescue','check']
     if kinds<=AUDIO:return ['fala','captions','mp3','zip']
     if kinds<=AUDIO|AUDIO_PLAYLISTS:return ['fala','zip']
-    if kinds<=quick.PHOTOS:return ['pdf','portrait','memories','jpg','png','webp','scan','improve','cut','mask','ocr','picture_table','bill','agenda','names','zip']
-    if kinds=={'.pdf'}:return ['open','reader','pdf','compare','law','brief','pages','check','merge','ocr','mask','bill','agenda','zip']
+    if kinds<=quick.PHOTOS:return ['pdf','portrait','memories','jpg','png','webp','scan','improve','cut','mask','ocr','picture_table','bill','agenda','names','zip','quiz']
+    if kinds=={'.pdf'}:return ['open','reader','pdf','compare','law','brief','pages','check','merge','ocr','mask','bill','agenda','zip','quiz']
     if kinds<=quick.MEDIA:return ['timeline','captions','mp4','mp3','video','zip']
     if kinds=={'.epub'}:return ['reader']
     if kinds=={'.zip'}:return ['unzip','check']

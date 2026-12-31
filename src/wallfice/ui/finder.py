@@ -104,7 +104,7 @@ class Finder(QWidget):
         self.deep=QCheckBox('Podfoldery');self.deep.setChecked(True);self.ocr=QCheckBox('OCR skanów i zdjęć')
         box.addLayout(row(self.deep,self.ocr,btn('Pomiń folder',self.exclude),None,btn('Odczytaj folder',self.scan,'Search','go'),btn('Usuń indeks',self.forget,'Trash2')))
         box.addWidget(label("Wyszukiwanie obejmuje tylko wybrany folder. Indeks zapisuje w profilu ścieżki, tekst i skróty zdjęć. Po zmianie plików odczytaj folder ponownie.","mini",True))
-        self.q=QLineEdit();self.q.setPlaceholderText("Co pamiętasz? Na przykład faktura za monitor z czerwca")
+        self.q=QLineEdit();self.q.setPlaceholderText("Szukaj po nazwie lub treści")
         self.mode=QComboBox();self.mode.addItems(['Pasujące pliki','Największe pliki','Podobne zdjęcia'])
         box.addLayout(row((self.q,1),self.mode))
         self.list=QListWidget();self.preview=QPlainTextEdit();self.preview.setReadOnly(True)

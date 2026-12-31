@@ -166,7 +166,7 @@ class Player(QWidget):
         self.setAcceptDrops(True)
         try:data=json.loads(hub.get(start.store,self.project,'fala_11','{}'))
         except ValueError:data={}
-        self.tracks=[t if 'demo' not in t else core.demos()[t['demo']] for t in data.get('list',[]) if t.get('path') and 'length' in t and 'title' in t] or core.demos()
+        self.tracks=[t for t in data.get('list',[]) if 'demo' not in t and t.get('path') and 'length' in t and 'title' in t]
         self.playlists={name:paths for name,paths in data.get('playlists',{}).items() if isinstance(paths,list)}
         self.liked=set(data.get('stars',[]));self.positions=data.get('positions',{})
         self.index=max(0,min(data.get('index',0),len(self.tracks)-1));self.engine.position=self.positions.get(self.key(),0.)
@@ -275,9 +275,12 @@ class Player(QWidget):
     def update_playlists(self,old,new=None):
         for name,items in self.playlists.items():
             self.playlists[name]=list(dict.fromkeys((new if x==old else x) for x in items if x!=old or new))
-    def item(self):return self.tracks[self.index]
+    def item(self):
+        if not self.tracks:return dict(path='',length=0,title='Dodaj nagranie',artist='',album='')
+        return self.tracks[self.index]
     def key(self):return 'demo'+str(self.item()['demo']) if 'demo' in self.item() else self.item()['path']
-    def bookmark(self):self.positions[self.key()]=self.engine.position
+    def bookmark(self):
+        if self.tracks:self.positions[self.key()]=self.engine.position
     def persist(self):
         self.bookmark()
         data=dict(list=self.tracks,playlists=self.playlists,collection=self.collections.currentText(),stars=sorted(self.liked),positions=self.positions,index=self.index,volume=self.engine.volume,speed=self.speed.currentIndex(),eq=self.eq.currentIndex(),color=self.color.currentIndex(),view=self.color.currentIndex())
@@ -312,6 +315,7 @@ class Player(QWidget):
         self.summary.setText(f"Kolejka  ·  {len(self.visible)} z {len(self.tracks)}  ·  {duration}    /    W tym projekcie" if self.visible else "Brak utworów. Zmień filtr lub wyłącz Ulubione.")
 
     def reorder(self,*_):
+        if not self.tracks:return
         if self.collections.currentIndex()>0:
             self.visible=[self.list.item(i).data(Qt.UserRole) for i in range(self.list.count())]
             self.playlists[self.collections.currentText()]=[self.tracks[i]['path'] for i in self.visible]
@@ -334,8 +338,7 @@ class Player(QWidget):
             self.draw();self.persist()
             return
         active=self.item();old=self.tracks.pop(j);self.update_playlists(old['path']);self.liked.discard(old['path']);self.positions.pop(old['path'],None)
-        if not self.tracks:self.tracks=core.demos()
-        if active is old:self.engine.halt();self.engine.position=0;self.index=min(j,len(self.tracks)-1)
+        if active is old:self.engine.halt();self.engine.position=0;self.index=max(0,min(j,len(self.tracks)-1))
         else:self.index=self.tracks.index(active)
         self.draw();self.show_song();self.persist()
     def clear(self):
@@ -344,9 +347,10 @@ class Player(QWidget):
                 self.playlists[self.collections.currentText()]=[]
                 self.draw();self.persist()
             return
-        if confirm(self,'Usunąć kolejkę, playlisty, ulubione i zapisane pozycje w tym projekcie? Pliki pozostaną na dysku. Wrócą trzy nagrania demo.'):
-            self.engine.halt();self.engine.position=0;self.index=0;self.playlists.clear();self.collections.blockSignals(True);self.collections.clear();self.collections.addItem("Cała biblioteka");self.collections.blockSignals(False);self.liked.clear();self.positions.clear();self.tracks=core.demos();self.query.clear();self.stars.setChecked(False);self.draw();self.show_song();self.persist()
+        if confirm(self,'Usunąć kolejkę, playlisty, ulubione i zapisane pozycje w tym projekcie? Pliki pozostaną na dysku.'):
+            self.engine.halt();self.engine.position=0;self.index=0;self.playlists.clear();self.collections.blockSignals(True);self.collections.clear();self.collections.addItem("Cała biblioteka");self.collections.blockSignals(False);self.liked.clear();self.positions.clear();self.tracks=[];self.query.clear();self.stars.setChecked(False);self.draw();self.show_song();self.persist()
     def show_song(self):
+        if not self.tracks:self.status.setText("Dodaj pliki z komputera.")
         t=self.item();self.deck.seek.setRange(0,max(1,round(t['length']*10)));self.deck.seek.setValue(round(self.engine.position*10))
         self.cover=artwork(self.index)
         try:
@@ -365,6 +369,7 @@ class Player(QWidget):
         self.show_song()
         if play:self.start_audio()
     def start_audio(self):
+        if not self.tracks:return
         self.default_device=core.output_id();self.last_device=time.monotonic()
         self.status.setText(self.item()['title'][:65])
         self.engine.start(self.item()['path'],self.engine.position,[.75,1,1.25,1.5,2][self.speed.currentIndex()],core.EQ[self.eq.currentText()])
@@ -374,6 +379,7 @@ class Player(QWidget):
     def seek(self,at):
         self.engine.position=at;self.replay()
     def toggle(self):
+        if not self.tracks:return self.choose()
         if self.engine.running:self.engine.halt();self.bookmark()
         elif self.list.currentItem() and self.selected()!=self.index:self.select(self.selected())
         elif self.index in self.visible:self.start_audio()

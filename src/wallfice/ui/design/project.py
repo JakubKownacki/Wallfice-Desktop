@@ -64,7 +64,7 @@ class ProjectDialog(QDialog):
         self.name = QLineEdit()
         self.name.setAccessibleName("Nazwa projektu")
         self.name.setMaxLength(90)
-        self.name.setPlaceholderText("Nazwa projektu, np. Pracownia nad jeziorem")
+        self.name.setPlaceholderText("Nazwa projektu")
         self.name.setText(sheet.draft.title if sheet else topic(text))
         form.addWidget(label("1   Nazwij projekt i opisz, co chcesz zrobić", "title"))
         self.plan = QPlainTextEdit()

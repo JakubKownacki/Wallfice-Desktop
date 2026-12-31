@@ -48,7 +48,6 @@ class Files(QWidget):
         box.addWidget(label("Zacznij od pustego pliku","title"))
         box.addLayout(row((btn('Dokument',lambda:home.new_doc('docx'),'FileText'),1),(btn('Arkusz',lambda:home.new_doc('xlsx'),'Table2'),1)))
         box.addLayout(row((btn('Prezentacja',lambda:home.new_doc('pptx'),'PanelsTopLeft'),1),(btn('PDF',lambda:home.new_doc('pdf'),'FileOutput'),1)))
-        box.addWidget(btn("Wypróbuj na przykładzie",self.demo,"Eye","tag"))
         l.addWidget(self.startcard)
         l.addStretch()
         l.addWidget(label("Oryginały pozostają bez zmian. Szybkie operacje nie dodają plików do projektu firmy.","mini",True))
@@ -58,7 +57,7 @@ class Files(QWidget):
         r.addWidget(self.prefix)
         self.previous='pdf';self.locked=False
         self.photo,self.pbox=card('parameters',0)
-        self.want=edit("Np. JPG do 500 KB, 1200 x 800")
+        self.want=edit("Format, rozmiar i wymiary")
         self.pbox.addLayout(row((self.want,1),btn("Dopasuj",self.parse)))
         self.limit=num(0,100000,2000,' KB');self.limit.setSpecialValueText('Bez limitu')
         self.pbox.addLayout(row("Limit",(self.limit,1),btn("Bez limitu",lambda:self.limit.setValue(0))))
@@ -93,7 +92,9 @@ class Files(QWidget):
         r.addLayout(row((self.recipes,1),btn("Zapisz skrót",self.recipe)))
         self.result,z=card("resultDom",12);self.message=label('','accent',True);z.addWidget(self.message)
         self.peek=btn("Sprawdź wynik",self.inspect_result,"Eye")
-        z.addWidget(self.peek)
+        from .continue_work import file_menu
+        self.further=btn("Użyj dalej",lambda:file_menu(self.further,self.home.start,self.result_project,self.outputs))
+        z.addLayout(row(self.peek,self.further))
         z.addLayout(row(btn("Folder",lambda:reveal(self.outputs[0]),"FolderOpen"),btn("Kopiuj",lambda:copyfiles(self.outputs),"Copy")))
         r.addWidget(self.result);self.result.hide()
         r.addStretch()
@@ -205,7 +206,7 @@ class Files(QWidget):
         self.note.setText({'pdf':'Obróć lub usuń strony przed zapisem. Konwersja do obrazu wyłącza wyszukiwanie tekstu. Sprawdź czytelność kopii.',
            'doc':'PDF, DOCX i zdjęcia. Układ dokumentu DOCX może się różnić. Wersja końcowa bez skreśleń.',
            'merge':'Nowy DOCX z tekstem kolejnych plików. Bez układu źródłowego.',
-           'rename':'Kopie z kolejnymi numerami w ZIP, np. Zdjęcia_01.jpg. Zawartość bez zmian.',
+           'rename':'Kopie z kolejnymi numerami w ZIP. Zawartość bez zmian.',
            'ocr':'Zdjęcia i dokumenty trafią do zakładki Tekst i nauka. Tam sprawdzisz wynik i zapiszesz DOCX.',
            'cut':'Wynik PNG. Najlepiej działa na jednolitym tle połączonym z krawędzią.',
            'mp4':'MP4 z dźwiękiem, jeżeli jest w źródle. Napisy zostaną wtopione na stałe.',
@@ -239,7 +240,9 @@ class Files(QWidget):
         self.rot.setEnabled(have and self.key in PHOTO|{'pdf'})
         self.go.setEnabled(have)
         total=sum(p.stat().st_size for p in self.paths if p.exists())
-        self.stats.setText(f"{len(self.rows)} poz.   ·   {total/1e6:.2f} MB wejścia" if have else "Lista jest pusta")
+        unit="str." if self.key=="pdf" else "poz."
+        self.stats.setText(f"{len(self.rows)} {unit}   ·   {total/1e6:.2f} MB wejścia" if have else "Lista jest pusta")
+        self.stats.setToolTip("Kolejność od góry do dołu. Po połączeniu rozmiar może się zmienić. Sprawdź gotowy plik przed wysyłką." if self.key=="pdf" else "Łączna wielkość wybranych źródeł.")
         self.destlabel.setText(self.output_folder().name or str(self.output_folder()))
         self.destlabel.setToolTip(str(self.output_folder()))
 
@@ -307,7 +310,7 @@ class Files(QWidget):
         for s, in self.home.db.execute('SELECT name FROM dom_recipes ORDER BY name'):self.recipes.addItem(s)
 
     def recipe(self):
-        name,ok=QInputDialog.getText(self,"Własny skrót","Nazwa ustawień, np. Zdjęcia do ogłoszeń")
+        name,ok=QInputDialog.getText(self,"Własny skrót","Nazwa ustawień")
         if not ok or not name.strip():return
         vals=[self.key,self.limit.value(),self.widthval.value(),self.heightval.value(),self.fit.currentIndex(),self.tol.value(),self.quality.currentIndex(),self.heightbox.currentIndex(),self.sorted.isChecked()]
         with self.home.db:self.home.db.execute('INSERT OR REPLACE INTO dom_recipes VALUES(?,?)',(name.strip(),json.dumps(vals)))
@@ -405,7 +408,14 @@ class Files(QWidget):
             size=max(f.stat().st_size for f in outs)
             intro=outs[0].name if len(outs)==1 else f"Kopii · {len(outs)}   ·   największa"
             return outs,f"{intro}   ·   {size/1000:.1f} KB"+note
+        project=self.home.w.project
         def done(result):
+            from .continue_work import remember
+            from ..office.project_links import ACCEPT
+            if project!=self.home.w.project:return
+            self.result_project=project
+            remember(self.home.start,project,result[0])
+            self.further.setVisible(any(p.suffix.lower() in ACCEPT for p in result[0]))
             self.outputs,msg=result;self.message.setText(msg)
             self.peek.setVisible(self.outputs[0].suffix.lower() in q.PHOTOS|{'.pdf'})
             self.result.show()

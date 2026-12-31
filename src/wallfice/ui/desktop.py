@@ -75,6 +75,8 @@ class TabBar(FilmTabs):
         space=t.space
         space.activate(t)
         m=QMenu(self)
+        from .continue_work import editor_menu
+        if getattr(t.w,'dom',None):editor_menu(m,e,t.w.dom.start)
         beside=m.addMenu("Pokaż obok")
         for label,axis in [('Lewo – prawo',Qt.Horizontal),('Góra – dół',Qt.Vertical)]:
             group=beside.addMenu(label)
@@ -182,7 +184,8 @@ class Tabs(QTabWidget):
 
     def add_editor(self,e):
         if self.space.focused:self.space.restore()
-        e.setParent(self,Qt.Widget)
+        # addTab reparents directly into the internal stack. Avoid styling the entire editor twice.
+        if e.isWindow():e.setWindowFlags(Qt.Widget)
         e.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Ignored)
         e.setMinimumSize(0,0)
         e.tabhost=self
@@ -222,11 +225,20 @@ class Tabs(QTabWidget):
         except Exception as exc:
             QMessageBox.warning(self,"Nie można zamknąć pliku",str(exc))
             return
+        from .word_save import close_note
+        note=close_note(e)
         e.tabhost=None
         self.removeTab(i)
         e.hide()
         e.deleteLater()
         self.space.tidy()
+        if note:self.w.notify(note)
+        if self.w.tabbed and not getattr(self.w,"closing_all",False):
+            from .resume import save
+            try:
+                save(self.w,final=True)
+            except Exception as exc:
+                self.w.notify("Nie zapisano układu kart · "+str(exc))
 
     def finish_all(self):
         try:
@@ -260,7 +272,7 @@ def palette(w):
     from .simple_home import source_view
     p=w.project
     dlg=QDialog(w)
-    dlg.setWindowTitle("Szukaj w projekcie · Ctrl+K")
+    dlg.setWindowTitle("Szukaj w projekcie")
     dlg.resize(835,500)
     area=QVBoxLayout(dlg)
     field=QLineEdit()
@@ -359,7 +371,7 @@ class SidePanel(QFrame):
         box=QVBoxLayout(self)
         top=QHBoxLayout()
         box.addLayout(top)
-        top.addWidget(label("Asystent","paneTitle"),1)
+        top.addWidget(label("Panel projektu","paneTitle"),1)
         top.addWidget(btn("×",self.hide))
         box.addWidget(label("Wybierz treść z aktywnego dokumentu lub wklej własny fragment.","sub"))
         self.origin=None
@@ -448,7 +460,7 @@ def install(w,shell,header):
     line.addWidget(Space(w.views),1)
     w.side=SidePanel(w)
     line.addWidget(w.side)
-    find=btn("Szukaj w projekcie     Ctrl+K",lambda:palette(w))
+    find=btn("Szukaj w projekcie",lambda:palette(w))
     find.setIcon(glyph("FileSearch","#125464"))
     header.insertWidget(1,find)
     def toggle_side():
@@ -469,7 +481,7 @@ def install(w,shell,header):
             a.setEndValue(255)
             a.finished.connect(w.side.hide)
         a.start()
-    header.addWidget(btn("Asystent",toggle_side))
+    header.addWidget(btn("Panel projektu",toggle_side))
     def theme():
         hub.put(w.store,0,"dark",int(hub.get(w.store,0,"dark")!="1"))
         w.scale_text()

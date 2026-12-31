@@ -144,7 +144,13 @@ class RC3(TestCase):
                 if "Oczami" in dialog.windowTitle():
                     self.assertTrue(action("Zapisz komplet ZIP").isEnabled())
                 else:
-                    action("Przykład 10 palet").click()
+                    names=[b.text() for b in dialog.findChildren(QPushButton)]
+                    self.assertFalse(any("Przykład" in name for name in names))
+                    grid=dialog.findChild(QTableWidget)
+                    for i in range(2):
+                        action("Dodaj pozycję").click()
+                        for j,text in [(0,str(i+1)),(1,'Produkt'),(3,'10'),(6,str(100+i))]:
+                            grid.item(i,j).setText(text)
                     self.assertEqual(dialog.findChild(QTableWidget).rowCount(),2)
                     action("Prezentacja kosztów").click()
             except Exception as exc:errors.append(str(exc) or "Brak przycisku")

@@ -55,6 +55,9 @@ def copy_slide(prs,index):
     for child in list(target):target.remove(child)
     for k,v in root.attrib.items():target.set(k,v)
     for el in list(root):target.append(el)
+    # add_slide caches the temporary layout shape tree while copying placeholders.
+    for attr in ('shapes','placeholders','background'):
+        vars(dst).pop(attr,None)
     if source.has_notes_slide:
         orig=source.notes_slide.notes_text_frame
         new=dst.notes_slide.notes_text_frame

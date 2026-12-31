@@ -55,7 +55,21 @@ def render(src,ops):
     im=src.convert('RGBA');im.info.clear();alpha=im.getchannel('A');mask=Image.new('L',im.size,255)
     for op,arg in ops:
         w,h=im.size
-        if op=='turn':
+        if op=='caption':continue
+        if op=='shadow':
+            if not isinstance(arg,bool):raise ValueError('Sprawdź efekt cienia.')
+            continue
+        if op=='mend':im=mend(im,arg)
+        elif op=='restore':im=restore_photo(im)
+        elif op=='tint':
+            palette=[('#112639','#ffeedb','#bd8b71'),('#222638','#faf1de','#789690'),('#302012','#fff3d4','#ae835e')][arg]
+            im=ImageOps.colorize(ImageOps.grayscale(im),*palette).convert('RGBA')
+        elif op=='upscale':
+            if w*h>6400000:raise ValueError('Powiększenie 2× obsługuje oryginał do 6,4 megapiksela.')
+            size=w*2,h*2
+            im=im.resize(size,Image.Resampling.LANCZOS).filter(ImageFilter.UnsharpMask(1.2,66,2))
+            alpha=alpha.resize(size);mask=mask.resize(size)
+        elif op=='turn':
             im=im.transpose(Image.Transpose.ROTATE_270);mask=mask.transpose(Image.Transpose.ROTATE_270);alpha=alpha.transpose(Image.Transpose.ROTATE_270)
         elif op=='flip':
             im=ImageOps.mirror(im);alpha=ImageOps.mirror(alpha);mask=ImageOps.mirror(mask)
@@ -92,7 +106,13 @@ def render(src,ops):
             im=cls(im).enhance(max(0,min(3,arg)))
         else:raise ValueError('Nieobsługiwana operacja projektu.')
     im.putalpha(ImageChops.multiply(alpha,mask))
-    return im
+    if next((v for k,v in reversed(ops) if k=='shadow'),False):
+        radius=max(1,min(46,min(im.size)//55))
+        shade=Image.new('RGBA',im.size,(5,25,40,0))
+        alpha=im.getchannel('A').filter(ImageFilter.GaussianBlur(radius)).point(lambda n:n*0.42)
+        matte=Image.new('L',im.size,0);matte.paste(alpha,(radius,2*radius));shade.putalpha(matte)
+        shade.alpha_composite(im);im=shade
+    return caption(im,last_title(ops))
 
 def backdrop(im,kind):
     if kind=='transparent':return im
@@ -107,7 +127,7 @@ def backdrop(im,kind):
 
 def output(im,kind='PNG',background='transparent',preset=0):
     if preset:
-        bounds=[None,(1600,1600),(1200,1500),(1920,1080),(700,900)][preset]
+        bounds=[None,(1600,1600),(1200,1500),(1920,1080),(700,900),(1080,1920),(1280,720),(1080,1080)][preset]
         box=im.getchannel('A').getbbox()
         if not box:raise ValueError('Obraz jest pusty. Sprawdź maskę.')
         obj=im.crop(box);obj.thumbnail(tuple(round(k*.94) for k in bounds),Image.Resampling.LANCZOS)
@@ -120,6 +140,7 @@ def output(im,kind='PNG',background='transparent',preset=0):
         im=im.copy()
         im.paste((0,0,0,0),mask=im.getchannel('A').point(lambda x:0 if x else 255))
     im.info.clear()
+    if kind=='PDF':return quick.encode(quick.white(im),'PDF',resolution=144,quality=95)
     return quick.encode(im,kind,quality=95)
 def project(path,ops):
     from .rescue import digest
@@ -132,3 +153,120 @@ def load(path,raw):
     if not isinstance(obj['steps'],list) or len(obj['steps'])>1000:raise ValueError('Nieprawidłowa historia zmian.')
     return obj['steps']
 
+
+def last_title(steps):
+    for key,value in reversed(steps):
+        if key=='caption':return value
+    return ''
+
+def title_size(im,text):
+    from PIL import ImageFont
+    from pathlib import Path
+    if not isinstance(text,str) or len(text)>90 or any(ord(x)<32 for x in text):
+        raise ValueError('Wpisz do 90 znaków w jednym wierszu.')
+    fontfile=Path(__file__).parents[1]/'resources'/'DMSans_700Bold.ttf'
+    font=ImageFont.truetype(str(fontfile),100)
+    scale=min(im.height*.10,im.width*.90*100/max(1,font.getlength(text)))
+    if scale<8:raise ValueError('Skróć podpis lub wybierz większy obraz.')
+    return ImageFont.truetype(str(fontfile),int(scale))
+
+def caption(im,text):
+    if not text:return im
+    font=title_size(im,text)
+    w,h=im.size
+    pen=ImageDraw.Draw(im)
+    pen.rectangle((0,int(.80*h),w,h),fill='#102f47')
+    pen.rectangle((0,int(.80*h),w,int(.80*h)+max(1,h//160)),fill='#35debc')
+    pen.text((w*.05,h*.90+max(1,h//330)),text,font=font,fill='#031c2b',anchor='lm')
+    pen.text((w*.05,h*.90),text,font=font,fill='white',anchor='lm')
+    return im
+
+def advertisement(src,steps):
+    """Editable SVG text over stripped raster content. No original metadata, unmasked pixels or scripts."""
+    from html import escape
+    from base64 import b64encode
+    im=render(src,[pair for pair in steps if pair[0]!='caption'])
+    w,h=im.size;label=last_title(steps)
+    encoded=b64encode(output(im)).decode('ascii')
+    overlay=''
+    if label:
+        font=title_size(im,label)
+        overlay=f'<rect y="{h*.8}" width="{w}" height="{h*.2}" fill="#102f47"/><rect y="{h*.8}" width="{w}" height="{max(1,h//160)}" fill="#35debc"/><text x="{w*.05}" y="{h*.90}" dominant-baseline="central" font-family="DM Sans, Arial, sans-serif" font-weight="700" font-size="{font.size}" fill="#fff">{escape(label)}</text>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><image width="{w}" height="{h}" href="data:image/png;base64,{encoded}"/>{overlay}</svg>'.encode()
+
+def portable(path,ops):
+    from io import BytesIO
+    from zipfile import ZipFile,ZIP_DEFLATED
+    from pathlib import Path
+    path=Path(path)
+    if path.stat().st_size>64_000_000:raise ValueError('Dla plików ponad 64 MB skopiuj osobno oryginał i projekt.')
+    with Image.open(path) as src:
+        ext=Image.registered_extensions().get(path.suffix.lower())
+        if not ext or src.format!=ext:raise ValueError('Sprawdź rozszerzenie zdjęcia.')
+        src.verify()
+    raw=path.read_bytes()
+    if not raw or len(raw)>64_000_000:raise ValueError('Otwórz ponownie zdjęcie.')
+    history=project(path,ops)
+    if hashlib.sha256(raw).hexdigest()!=json.loads(history)['sha256']:raise ValueError('Zdjęcie zostało zmienione.')
+    load(path,history)
+    buf=BytesIO()
+    original='Oryginal'+path.suffix.lower()
+    with ZipFile(buf,'w') as z:
+        z.writestr(original,raw)
+        z.writestr('Edycja.wfoto',history,compress_type=ZIP_DEFLATED)
+        z.writestr('Czytaj.txt',('Rozpakuj ZIP. Otwórz w edytorze zdjęć plik '+original+' i wczytaj historię z Edycja.wfoto. Archiwum zawiera oryginał wraz z jego metadanymi.').encode('utf-8-sig'))
+    return buf.getvalue()
+
+def mend(im,arg):
+    """Fill a brush mask from nearby pixels, with a coarse-to-fine harmonic extension."""
+    import numpy as np
+    width,pts=arg
+    if not 0<width<=.4 or not 1<=len(pts)<=100000:raise ValueError('Zaznacz mniejszy obiekt.')
+    w,h=im.size
+    points=[point(p,w,h) for p in pts]
+    diameter=max(3,round(width*min(w,h)))
+    r=diameter//2
+    xs,ys=zip(*points)
+    margin=diameter+32
+    box=max(min(xs)-margin,0),max(min(ys)-margin,0),min(w,max(xs)+margin+1),min(h,max(ys)+margin+1)
+    src=im.crop(box);ink=Image.new('L',src.size)
+    draw=ImageDraw.Draw(ink);path=[(x-box[0],y-box[1]) for x,y in points]
+    draw.line(path,255,width=diameter,joint='curve')
+    for x,y in (path[0],path[-1]):draw.ellipse((x-r,y-r,x+r,y+r),255)
+    if ink.getextrema()[0]:raise ValueError('Zostaw nieco tła wokół zaznaczenia.')
+    region=src.copy();region.thumbnail((900,900))
+    known=np.asarray(ink.resize(region.size,Image.Resampling.BOX))<20
+    if not known.any():raise ValueError('Zmniejsz zaznaczenie.')
+    img=np.asarray(region.convert('RGB'),dtype=np.float32)
+    def diffuse(a,valid):
+        if not valid.any():return np.zeros_like(a)
+        if valid.all():return a
+        if min(a.shape[:2])<=6:
+            result=np.broadcast_to(a[valid].mean(axis=0),a.shape).copy()
+        else:
+            p=np.pad(a*valid[:,:,None],((0,len(a)%2),(0,a.shape[1]%2),(0,0)),mode='edge')
+            v=np.pad(valid,((0,len(a)%2),(0,a.shape[1]%2)),mode='edge')
+            l,k=p.shape[:2]
+            count=v.reshape(l//2,2,k//2,2).sum((1,3))
+            mean=p.reshape(l//2,2,k//2,2,3).sum((1,3))/np.maximum(count[:,:,None],1)
+            coarse=diffuse(mean.astype('f'),count>0)
+            result=np.array(Image.fromarray(coarse.astype('uint8')).resize((a.shape[1],a.shape[0]),Image.Resampling.BILINEAR),dtype='f')
+        result[valid]=a[valid]
+        for j in range(9):
+            b=np.pad(result,((1,1),(1,1),(0,0)),mode='edge')
+            result=(b[:-2,1:-1]+b[2:,1:-1]+b[1:-1,:-2]+b[1:-1,2:])*.25
+            result[valid]=a[valid]
+        return result
+    fixed=Image.fromarray(diffuse(img,known).astype('uint8')).resize(src.size,Image.Resampling.BICUBIC)
+    out=im.copy();out.paste(fixed,box,ink.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.65)))
+    return out
+
+def restore_photo(im):
+    rgb=im.convert('RGB')
+    clean=rgb.filter(ImageFilter.MedianFilter(3))
+    diff=distance(rgb,clean)
+    dust=diff.point(lambda v:min(255,max(0,(v-38)*7)))
+    rgb=Image.composite(clean,rgb,dust)
+    rgb=Image.blend(rgb,clean,.23)
+    rgb=ImageOps.autocontrast(rgb,cutoff=.45,preserve_tone=True)
+    return rgb.filter(ImageFilter.UnsharpMask(radius=1.6,percent=96,threshold=5)).convert('RGBA')

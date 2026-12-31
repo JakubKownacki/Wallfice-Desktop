@@ -9,10 +9,6 @@ import re
 
 from docx import Document
 from docx.shared import Pt
-from openpyxl import Workbook
-from openpyxl.cell import Cell
-from openpyxl.styles import Font, PatternFill
-from openpyxl.utils import get_column_letter
 
 from wallfice.domain.language import fold
 from . import scope
@@ -236,6 +232,8 @@ def estimates(docs, request):
 
 
 def style_table(sheet, widths):
+    from openpyxl.styles import Font, PatternFill
+    from openpyxl.utils import get_column_letter
     sheet.freeze_panes = "B2"
     sheet.auto_filter.ref = sheet.dimensions
     for cell in sheet[1]:
@@ -246,6 +244,7 @@ def style_table(sheet, widths):
 
 
 def append_row(ws, values, *, money_column=None):
+    from openpyxl.cell import Cell
     cells = []
     for col, value in enumerate(values, 1):
         cell = Cell(ws, value=value)
@@ -258,6 +257,7 @@ def append_row(ws, values, *, money_column=None):
 
 
 def comparison_sheet(store, p, docs, request):
+    from openpyxl import Workbook
     book = Workbook()
     prices = book.active
     prices.title = "Porównanie"

@@ -390,7 +390,7 @@ class ResultDialog(QDialog):
         if ok:
             val = val.strip()
             if val and not re.fullmatch(r"(?:19|20)\d\d(?:-(?:0[1-9]|1[0-2]))?", val):
-                QMessageBox.warning(self, "Okres", "Podaj np. 2026-11.")
+                QMessageBox.warning(self, "Okres", "Podaj miesiąc w formacie RRRR-MM.")
                 return
             self.refilter(val, self.result.filters[1])
 

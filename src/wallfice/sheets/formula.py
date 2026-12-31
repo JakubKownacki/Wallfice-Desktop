@@ -7,8 +7,6 @@ import math
 import operator
 import re
 
-from openpyxl.formula.tokenizer import Tokenizer, TokenizerError
-from openpyxl.utils.cell import get_column_letter, range_boundaries
 
 
 class CalcError(ValueError):
@@ -30,6 +28,7 @@ class Parser:
                   "+":3, "-":3, "*":4, "/":4, "^":5}
 
     def __init__(self, formula):
+        from openpyxl.formula.tokenizer import Tokenizer
         if len(formula) > 8192:
             raise CalcError("#VALUE!")
         self.parts = [t for t in Tokenizer(formula).items if t.type not in ('WSPACE', 'WHITE-SPACE')]
@@ -103,6 +102,7 @@ def numeric(value):
 
 
 def cells_for(sheet, ref):
+    from openpyxl.utils.cell import get_column_letter, range_boundaries
     if '!' in ref:
         sheet, ref = ref.rsplit('!', 1)
         if sheet.startswith("'") and sheet.endswith("'"):
@@ -183,6 +183,7 @@ class Calculator:
         self.evaluating = set()
 
     def value(self, sheet, addr):
+        from openpyxl.formula.tokenizer import TokenizerError
         if not self.prepared:
             from .arrays import prepare
             prepare(self)
@@ -226,6 +227,7 @@ class Calculator:
             self.stack.pop();self.variables=previous
 
     def evaluate(self, sheet, node):
+        from openpyxl.utils.cell import range_boundaries
         kind, op, *rest = node
         if kind == 'value':
             v = rest[0]

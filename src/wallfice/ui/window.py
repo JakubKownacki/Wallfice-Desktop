@@ -107,6 +107,8 @@ class Window(QMainWindow):
 
     def __init__(self, store, *, dashboard=False, project=None,tabbed=False):
         super().__init__()
+        from .viewport import install
+        install()
         self.store = store
         self.project = project or store.projects()[0]["id"]
         self.active_source = None
@@ -116,6 +118,8 @@ class Window(QMainWindow):
         self.busy = False
         self.last_note = ""
         self.setWindowTitle("Wallfice · Obszar roboczy")
+        from .offline_help import show as manual
+        QShortcut(QKeySequence("F1"),self,activated=lambda:manual(self))
         self.setWindowIcon(icon("brand"))
         self.tabbed=tabbed
         self.scale_text()
@@ -300,7 +304,7 @@ class Window(QMainWindow):
             ("Ctrl+O", self.office.simple.open_existing if tabbed else self.choose_files),
             ("Ctrl+Shift+S", self.export_dialog),
             ("Ctrl+Z", self.undo),
-            ("Ctrl+K", lambda:self.dom.start.focus_command() if hasattr(self,"dom") else palette(self)),
+            ("Ctrl+K", self.show_guide),
         ]:
             s = QShortcut(QKeySequence(key), self)
             s.activated.connect(fun)
@@ -309,6 +313,15 @@ class Window(QMainWindow):
         self.setAcceptDrops(True)
         self.refresh()
         self.office.schedule(400)
+
+    def show_guide(self):
+        if not hasattr(self, "dom"):
+            from .desktop import palette
+            return palette(self)
+        from .tool_commands import catalog_dialog
+        start = self.dom.start
+        key = next((key for key, button in start.catalog.buttons.items() if button.hasFocus()), None) if getattr(start,"_catalog",None) is not None else None
+        catalog_dialog(start, key)
 
     def home(self):
         self.home_btn.setChecked(True)
@@ -356,6 +369,18 @@ class Window(QMainWindow):
 
     def refresh(self, key=None, col=1):
         previous=getattr(self,"visible_project",self.project)
+        if previous!=self.project and hasattr(self,'dom'):
+            from .text_drafts import flush
+            if not flush(self.dom):
+                self.project=previous
+                return
+        if previous!=self.project and hasattr(self,'dom'):
+            studio=self.dom.start.windows.get('code')
+            if studio and studio.workspace_id!=self.project:
+                if not studio.close():
+                    self.project=previous
+                    return
+                self.dom.start.windows.pop('code',None)
         if previous!=self.project and self.tabbed and hasattr(self,"side"):
             panes=hosts(self)
             if getattr(self,"ai_worker",None) or not all(t.finish_all() for t in panes):
@@ -373,6 +398,9 @@ class Window(QMainWindow):
             self.views.setCurrentIndex(0)
         self.visible_project=self.project
         if previous!=self.project and hasattr(self,'dom'):
+            from .text_drafts import restore
+            self.dom.text_project=self.project
+            for index in self.dom.text_state:restore(self.dom,index)
             self.dom.search.clear();self.dom.start.assign([])
         p = next(x for x in self.store.projects() if x["id"] == self.project)
         self.crumb.setText("Pulpit  /  " + p["name"])
@@ -782,6 +810,13 @@ class Window(QMainWindow):
     def dropEvent(self, e):
         if getattr(self,"dom",None) and self.dom.isVisible():return self.dom.dropEvent(e)
         if not self.busy:
+            if getattr(self,"dom",None) and self.tabbed and self.views.currentIndex()>=self.views.fixed:
+                from .dom_widgets import guarded
+                paths=[Path(u.toLocalFile()) for u in e.mimeData().urls() if u.isLocalFile()]
+                if paths and all(p.is_file() for p in paths):
+                    guarded(self,lambda:self.dom.external(paths,"--actions"))()
+                    e.acceptProposedAction()
+                    return
             self.import_paths(
                 [u.toLocalFile() for u in e.mimeData().urls() if u.isLocalFile()]
             )
@@ -1169,6 +1204,8 @@ class Window(QMainWindow):
         dlg.exec()
 
     def closeEvent(self, event):
+        from .text_drafts import flush
+        if getattr(self,"file_task",None):self.file_task.cancel()
         start=getattr(getattr(self,'dom',None),'start',None)
         if start:
             for win in list(start.windows.values()):
@@ -1187,7 +1224,7 @@ class Window(QMainWindow):
         elif any(t.isRunning() for t in self.jobs):
             self.notify("Poczekaj na zakończenie bieżącej operacji.")
             event.ignore()
-        elif getattr(self,"dom",None) and any(x.document().isModified() for x in (self.dom.form,self.dom.source,self.dom.atext,self.dom.output)) and QMessageBox.question(self,"Dom","Masz niezapisane zmiany w tekstach trybu Dom. Zamknąć bez zapisu?",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)!=QMessageBox.Yes:
+        elif getattr(self,"dom",None) and not flush(self.dom):
             event.ignore()
         elif self.tabbed and not (finish(self.views) and all(finish(win.tabs) for win in self.satellites)):
             event.ignore()

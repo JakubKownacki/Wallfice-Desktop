@@ -173,7 +173,7 @@ class AutomationDialog(QDialog):
 
     def team_tab(self):
         lay = self.page('Zespół i godziny')
-        lay.addWidget(label('Dostępność pracowników · dni od 1 (poniedziałek) do 7 (niedziela), np. 1-5 lub 1,3. Urlop wpisz jako RRRR-MM-DD. Gwiazdka oznacza dowolną rolę.'))
+        lay.addWidget(label('Dostępność pracowników · dni od 1 (poniedziałek) do 7 (niedziela). Urlop wpisz jako RRRR-MM-DD. Gwiazdka oznacza dowolną rolę.'))
         self.staff = grid(['Pracownik', 'Dni', 'Od', 'Do', 'Limit h/tydz.', 'Role', 'Urlop od', 'Urlop do'], True)
         lay.addWidget(self.staff)
         self.line(lay, ('Dodaj osobę', lambda: append(self.staff, roster.EMPLOYEE)), ('Usuń osobę', lambda: self.remove(self.staff)))

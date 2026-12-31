@@ -5,7 +5,7 @@ from PySide6.QtCore import Qt,QTimer,Signal
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QListWidget,QPlainTextEdit,QInputDialog,QCheckBox,QTabWidget,
     QSplitter,QDialog,QFormLayout,QComboBox,QLineEdit,QMenu,QMessageBox)
 from PySide6.QtGui import QKeySequence,QShortcut
-from wallfice.office import books,book_sample,quick,book_tools
+from wallfice.office import books,quick,book_tools
 from .dom_widgets import row,label,btn,edit,card,combo,num,guarded,notice,confirm,save,STYLE
 from . import comparison
 
@@ -26,14 +26,28 @@ class Writer(QWidget):
         """)
         root=QVBoxLayout(self);root.setContentsMargins(17,15,17,14);root.setSpacing(10)
         self.state=label('','accent')
-        root.addLayout(row(label('Pracownia książek','heading'),None,self.state,btn('Moje książki',self.pick,'FolderOpen'),
-            btn('Nowa',self.new_book,'FileText'),btn('Czytaj',self.read,'BookOpen'),btn('Do dokumentu',lambda:self.to_editor('docx'),'FileText'),
-            btn('Do PDF',lambda:self.to_editor('pdf'),'FileOutput'),btn('Eksportuj',self.export,'Save','go')))
+        export=btn('Eksportuj',self.export,'FileOutput','go')
+        from .easy_start import BarTitle
+        from .edit_actions import workspace
+        from PySide6.QtWidgets import QSizePolicy
+        local=btn('Zapisz',self.manual,'Save')
+        save_as=btn('',self.save_copy,'SaveAs')
+        undo=btn('',lambda:self.history(False),'Undo2')
+        redo=btn('',lambda:self.history(True),'Redo2')
+        root.addLayout(row((BarTitle('Pracownia książek'),1),btn('Moje książki',self.pick,'FolderOpen'),
+                           btn('Nowa',self.new_book,'FileText'),local,save_as,undo,redo,export))
+        self.state.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
+        self.focus_btn=btn('Skupienie',self.focus_mode)
+        self.focus_btn.setToolTip('Ukryj lub pokaż panele • F11')
+        root.addLayout(row((self.state,1),self.focus_btn,btn('Czytaj',self.read,'BookOpen'),
+                           btn('Do dokumentu',lambda:self.to_editor('docx'),'FileText'),
+                           btn('Do PDF',lambda:self.to_editor('pdf'),'FileOutput')))
         self.title=edit('Tytuł książki');self.title.setObjectName('book');self.title.setMaxLength(140)
         self.author=edit('Autor lub pseudonim');self.author.setMaxLength(120)
         root.addLayout(row((self.title,2),(self.author,1)))
-        split=QSplitter();root.addWidget(split,1)
-        rail,side=card('card',12);rail.setMinimumWidth(187);rail.setMaximumWidth(310)
+        split=QSplitter()
+        workspace(root,split)
+        rail,side=card('card',12);rail.setMinimumWidth(212);rail.setMaximumWidth(310)
         side.addWidget(label('Rozdziały','title'));self.list=QListWidget();side.addWidget(self.list,1)
         side.addLayout(row(btn('+',self.add),btn('↑',lambda:self.move(-1)),btn('↓',lambda:self.move(1)),btn('Usuń',self.remove)))
         for j,t in enumerate(('Dodaj rozdział','Przesuń wyżej','Przesuń niżej','Usuń rozdział')):
@@ -43,29 +57,24 @@ class Writer(QWidget):
         side.addWidget(btn('Sprawdź książkę',self.check,'ListChecks'))
         from .book_map import browse
         side.addWidget(btn('Mapa i wyszukiwanie',lambda:browse(self),'FileSearch'))
-        self.examples=btn('Książki przykładowe',lambda:None,'BookOpen')
-        menu=QMenu(self.examples);self.examples.setMenu(menu)
-        menu.addAction('Próbny nakład • opowieść o umowie',guarded(self,self.guide))
-        menu.addAction('Cztery minuty ciszy • kryminał',guarded(self,self.demo))
-        side.addWidget(self.examples)
         self.rail=rail
         QShortcut(QKeySequence('Ctrl+F'),self,activated=guarded(self,lambda:browse(self)))
         QShortcut(QKeySequence('F11'),self,activated=guarded(self,self.focus_mode))
         side.addWidget(btn('Usuń rękopis…',self.delete_book))
         split.addWidget(rail)
-        page,paper=card('card',13);split.addWidget(page)
+        page,paper=card('card',13);page.setMinimumWidth(335);split.addWidget(page)
         self.name=edit('Tytuł rozdziału');self.name.setObjectName('chapter');self.name.setMaxLength(160)
         self.lock=QCheckBox('Zablokuj')
-        self.body=area('Pisz tutaj lub uzupełnij pomysł po prawej i wygeneruj plan książki.');self.body.setObjectName('story')
+        self.body=area('Pisz tutaj. Plan książki możesz wygenerować w panelu „Pomysł”.');self.body.setObjectName('story')
         paper.addLayout(row((self.name,1),self.lock));paper.addWidget(self.body,1)
-        self.focus_btn=btn('Skupienie',self.focus_mode);self.focus_btn.setToolTip('Ukryj lub pokaż panele • F11')
-        self.counter=label('','mini');paper.addLayout(row(self.counter,None,self.focus_btn,btn('Wersja',self.versions,'History'),btn('Zapisz',self.manual,'Save')))
+        self.counter=label('','mini',True)
+        paper.addLayout(row((self.counter,1),btn('Wersja',self.versions,'History')))
         self.tabs=QTabWidget();split.addWidget(self.tabs)
         self.tabs.setMinimumWidth(281);self.tabs.setMaximumWidth(390)
         def panel(name):
             w=QWidget();v=QVBoxLayout(w);v.setSpacing(7);v.setContentsMargins(12,13,12,13);self.tabs.addTab(w,name);return v
         v=panel('Pomysł')
-        self.prompt=area('Np. Napisz kryminał o ostatnim seansie w starym kinie. Zakończenie ma zmienić znaczenie pierwszej sceny.')
+        self.prompt=area('Opisz, co chcesz napisać.')
         v.addWidget(label('O czym piszemy?','title'));v.addWidget(self.prompt,1)
         self.genre=combo(list(books.GENRES));self.tone=combo(books.TONES);self.voice=combo(books.VOICES)
         for t,x in [('Gatunek',self.genre),('Styl',self.tone),('Perspektywa',self.voice)]:
@@ -96,10 +105,19 @@ class Writer(QWidget):
             field.textChanged.connect(self.dirty)
         for field in (self.tone,self.genre,self.voice):field.currentTextChanged.connect(self.dirty)
         self.word_goal.valueChanged.connect(self.dirty);self.lock.toggled.connect(self.freeze)
-        QShortcut(QKeySequence('Ctrl+S'),self,activated=guarded(self,self.manual))
-        QShortcut(QKeySequence('Ctrl+Shift+S'),self,activated=guarded(self,self.export))
+        from .edit_actions import bind
+        self.writing_fields=(self.title,self.author,self.prompt,self.bible,self.ending,
+                             self.name,self.body,self.plan,self.memo,self.review)
+        bind(self,dict(save=local,save_as=save_as,undo=undo,redo=redo),self.writing_fields)
         rows=books.listing(self.db)
         self.show_book(books.load(self.db,rows[0][0]) if rows else books.new())
+    def history(self,redo):
+        from PySide6.QtWidgets import QApplication
+        field=QApplication.focusWidget()
+        if field not in self.writing_fields:field=self.body
+        if not field.isReadOnly():
+            if redo:field.redo()
+            else:field.undo()
     def dirty(self,*_):
         if self.block:return
         self.state.setText('Zapisywanie…');self.stats();self.timer.start(550)
@@ -142,6 +160,19 @@ class Writer(QWidget):
         books.save(self.db,b);self.state.setText('Zapisano lokalnie')
     def manual(self):
         self.flush();self.saved_body=self.body.toPlainText()
+    def save_copy(self):
+        if self.busy:raise ValueError("Poczekaj na zakończenie pracy nad książką.")
+        name,ok=QInputDialog.getText(self,"Zapisz jako","Tytuł kopii w Moich książkach",
+                                     text=self.title.text()[:130]+" – kopia")
+        if not ok:return
+        if not name.strip() or len(name)>140:
+            raise ValueError("Wpisz tytuł do 140 znaków.")
+        self.flush()
+        duplicate=copy.deepcopy(self.b)
+        duplicate.update(id=uuid.uuid4().hex,title=name.strip())
+        books.save(self.db,duplicate)
+        self.show_book(duplicate,self.i)
+        self.state.setText("Zapisano kopię w Moich książkach")
     def switch(self,i):
         if self.block or i<0 or i==self.i:return
         try:self.flush()
@@ -185,19 +216,23 @@ class Writer(QWidget):
         draft=books.new(prompt,n=count)
         draft.update(words=goal,destination=target)
         self.show_book(draft);self.flush();self.tabs.setCurrentIndex(0)
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        narrow=self.width()<910
+        if hasattr(self,"tabs") and getattr(self,"narrow",None)!=narrow:
+            self.narrow=narrow
+            if not getattr(self,"custom_panels",False):
+                self.set_panels(narrow)
+
     def focus_mode(self):
         if self.busy:return
-        hide=not self.rail.isHidden()
-        self.rail.setVisible(not hide);self.tabs.setVisible(not hide)
-        self.focus_btn.setText('Pokaż panele' if hide else 'Skupienie')
+        self.custom_panels=True
+        self.set_panels(not self.rail.isHidden())
         self.body.setFocus()
-    def guide(self):
-        from ..office.print_run import sample
-        if self.timer.isActive():self.flush()
-        self.show_book(sample());self.flush();self.tabs.setCurrentIndex(2)
-    def demo(self):
-        if self.timer.isActive():self.flush()
-        self.show_book(book_sample.sample());self.flush();self.tabs.setCurrentIndex(2)
+
+    def set_panels(self,hide):
+        self.rail.setVisible(not hide);self.tabs.setVisible(not hide)
+        self.focus_btn.setText('Rozdziały i AI' if hide else 'Skupienie')
     def check(self):
         from .manuscript import audit
         self.flush();issues=audit(self.b.get('cards',{}))+books.check(self.b)

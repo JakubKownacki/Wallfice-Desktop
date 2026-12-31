@@ -1,21 +1,18 @@
-# Wallfice 1.0 · Pomoc · Windows x64
+# Wallfice 1.3.1 · Pomoc · Windows x64
+
+Instalator nie ma podpisu cyfrowego. Pobieraj go z oficjalnej strony Wallfice i porównaj sumę SHA-256 przed uruchomieniem.
+
+Wybierz rodzaj pliku w sekcji **Utwórz nowy**. Do otwarcia istniejącego pliku użyj **Ctrl+O**. Odczyt można przerwać przyciskiem **Anuluj**.
 
 [Katalog narzędzi](Funkcje.md) · [Praca z plikami](Praca-z-plikami.md) · [Poczta](Poczta.md) · [Instalacja offline](USB.md)
 
 ## Pierwsze kroki
 
-Otwórz dokument przez **Ctrl+O** lub przeciągnij go na pulpit Wallfice. Aby zacząć od wzoru, wybierz **Utwórz nowy → Szablony**. Wyszukaj typ pliku, obejrzyj podgląd i uzupełnij dane. Przed udostępnieniem usuń przykładową treść.
-
-**Instalator nie ma podpisu cyfrowego.** Pozostaw włączoną ochronę systemu. Przed aktualizacją zrób kopię profilu i dokumentów. Nie potwierdzono jeszcze działania na standardowych komputerach z Windows 10 i 11 x64.
+Pliki z komputera otwierają się w projekcie. Wallfice zapisuje lokalny szkic. Wrócisz do niego przez **Ostatnie**. **Ctrl+S** zapisuje plik na dysku, a **F12** pozwala wybrać inne miejsce lub nazwę. Przy zmianie pliku w innym programie sprawdź wersję przed zapisem.
 
 ## Jedno polecenie
 
-Naciśnij **Ctrl+K**, wpisz zadanie i naciśnij **Enter**. Przy poleceniu dotyczącym pliku dołącz materiał. Niektóre narzędzia otworzą edytor, w którym wybierzesz zakres zmian lub miejsce zapisu.
-
-- **Zrób mi 10 fiszek** otwiera naukę z dokumentu lub notatek.
-- **Otwórz kosztorys w nowym oknie** przenosi otwartą kartę do osobnego okna.
-- **Zrób kopię zapasową projektów** pozwala wybrać miejsce zapisu.
-- **AI: narzędzia** pokazuje pełny katalog poleceń.
+Naciśnij **Ctrl+K**, wpisz zadanie i wybierz **Zrób z AI**. Generowanie tekstu na dowolny temat wymaga lokalnego modelu. Pliki, notatki i podstawowa edycja działają bez niego.
 
 ## Fiszki i powtórki
 
@@ -51,15 +48,17 @@ W **Plikach** sprawdź szkice i ostatnie dokumenty. Autozapis szkicu nie zastęp
 
 ### Prezentacja
 
-Podaj temat i odbiorców. Liczba slajdów z AI obejmuje okładkę. Po wybraniu **Zrób z AI** sprawdź fakty i zaznacz pola do wstawienia. Możesz też wkleić tytuł w pierwszym wierszu, poniżej podać po jednej notatce na slajd i wybrać **Ułóż slajdy z notatek**. Ta opcja nie potrzebuje modelu. W zakładce **Slajdy** dodasz i przestawisz slajdy, osobno wpisując nagłówek i treść. Zapisz plik PPTX lub projekt do dalszej pracy.
+Kliknij **Prezentacja** i od razu wpisz tytuł. Dwuklik w tekst przełącza na edycję w slajdzie. Kliknij obok lub naciśnij **Ctrl+Enter**, aby zakończyć. **Esc** anuluje wpis. **Ctrl+M** dodaje slajd, a **F5** uruchamia pokaz.
+
+Wybierz **Zrób z AI**, jeśli chcesz przygotować treść na zadany temat. Możesz też wkleić notatki i wybrać **Ułóż slajdy z notatek**. W pierwszym wierszu umieść tytuł. Każdy kolejny wiersz tworzy slajd.
 
 ### CV
 
-Opisz doświadczenie własnymi słowami lub wybierz wzór. W zakładce **Dane** uzupełnij imię, nazwisko i kontakt. W **Karierze** dodaj stanowiska i szkoły. Sprawdź daty, treść i podgląd każdej strony, a następnie użyj **Zapisz PDF**. Przycisk **Pomysł i AI** pozwala wrócić do opisu z zachowaniem zmian.
+Opisz doświadczenie własnymi słowami. W zakładce **Dane** uzupełnij imię, nazwisko i kontakt. W **Karierze** dodaj stanowiska i szkoły. Sprawdź daty, treść i podgląd każdej strony, a następnie użyj **Zapisz PDF**. Przycisk **Pomysł i AI** pozwala wrócić do opisu z zachowaniem zmian.
 
 ### Studio WWW
 
-Wpisz jedno zdanie, np. „Stwórz stronę sprzedażową pierników w ciasteczkowym stylu”, i wybierz **Zrób z AI**. Możesz też wpisać to polecenie po **Ctrl+K**. Pierwszą wersję zobaczysz od razu. Jeśli masz już lokalny model Qwen, dopracuje projekt w tle. Możesz przerwać jego pracę. Rozpoczęcie edycji chroni Twoje poprawki przed zastąpieniem.
+Wpisz opis strony i wybierz **Zrób z AI**.
 
 Układ, kolory i ilustracje powstają na komputerze. Studio dopasowuje zdjęcia z lokalnego zestawu ilustracji wygenerowanych przez AI. Gdy nie znajdzie pasującego zdjęcia, tworzy grafikę abstrakcyjną. W zakładce **Układ** możesz dodać własne zdjęcia. Przed publikacją zweryfikuj przykładową ofertę, zdjęcia, dane kontaktowe i ceny.
 
@@ -115,8 +114,63 @@ W **Odzyskaj pliki** wybierz problem z otwieraniem dokumentu i **Odbuduj kopię*
 
 ## Instalacja i aktualizacja
 
-Instalator internetowy pobiera składniki. Jeśli chcesz pominąć lokalny model Qwen, odznacz go przed wybraniem **Instaluj**. Wersję przenośną rozpakuj w całości do nowego folderu i uruchom **Wallfice.exe**.
+Instalacja działa bez internetu. Wersję przenośną rozpakuj w całości do nowego folderu i uruchom Wallfice.exe. Opcjonalny model Qwen (2,50 GB) trzeba pobrać oddzielnie albo wskazać jego plik na dysku.
 
 Na komputer bez internetu przenieś [kompletny zestaw USB](USB.md). Przed aktualizacją zamknij wszystkie okna Wallfice. Zachowaj kopię projektów oraz źródłowych dokumentów na innym dysku.
 
 [Składniki i licencje](Zaleznosci.md)
+
+
+
+## Usuwanie danych
+
+Wybierz **Ustawienia → Prywatność → Usuń dane**. Po potwierdzeniu program zamknie się i usunie lokalne projekty, szkice, historię, ustawienia, zapisane dane logowania, kopie wczytanych plików oraz modele pobrane do profilu. Obejmuje to także profile przywrócone z kopii. Operacji nie można cofnąć. Przed potwierdzeniem zapisz ważne pliki poza folderem danych.
+
+Przy zwykłym odinstalowaniu możesz wybrać **Zachowaj dane** lub **Usuń dane**. Aktualizacja i ciche odinstalowanie zachowują profil. Oba warianty programu korzystają z tego samego profilu użytkownika. Jeśli używasz innego folderu przez WALLFICE_HOME, sprawdź jego zawartość samodzielnie. Program nie usuwa automatycznie niestandardowego katalogu.
+
+Dokumenty, archiwa i kopie zapasowe poza folderem danych pozostają na dysku. Usuwanie dotyczy danych aplikacji na tym koncie Windows. Nie jest to bezpieczne nadpisywanie nośnika ani usuwanie danych z usług zewnętrznych.
+
+## Pracownia w Wallfice 1.3.1
+
+Wybierz **Dla firmy** przy pasku poleceń lub naciśnij **Ctrl+K** i wpisz nazwę narzędzia. Dotychczasowy generator znajdziesz pod pozycją **Materiały dla firmy**. Pracownia przechowuje szkice w bieżącym projekcie na komputerze. Skrót **Ctrl+S** zapisuje wynik w nowym folderze. Po zakończeniu wybierz **Otwórz folder**.
+
+- **Studio marki** dobiera kolory i pokazuje 12 wariantów. Kliknij znak i wybierz **Używaj tej marki**. Nowe materiały w projekcie skorzystają z wybranego logo. Przed publikacją zweryfikuj nazwę, znak, treść, ceny i dane firmy.
+- **Studio reklamy** przelicza układ warstw na siedem formatów. Zmiany położenia zdjęcia i tytułu sprawdź w wybranym formacie przed eksportem całej serii.
+- **Kalkulator wyceny** używa cen netto. Do ceny jednostkowej dolicza zaznaczony dodatek, potem osobno opłatę stałą, uwzględnia rabat i VAT. Zweryfikuj wartości. PDF jest zapisem wyceny, a kalkulator HTML pozwala ją przeliczać.
+- **Centrum firmy** przyjmuje wyceny jako oferty lub zlecenia. Wpisz nazwę klienta i zapisz zlecenie. Wpłaty nie obejmują zaliczki wpisanej osobno. Termin wprowadź w formacie RRRR-MM-DD. Pilne zlecenia pojawiają się na początku listy. Zapisany PDF jest podsumowaniem dla klienta. Historia kontaktów, wewnętrzne koszty i wynik pozostają w programie. Załączniki są odnośnikami do plików na dysku.
+- **Aplikacje WWW** tworzą lokalne rejestry dla jednego urządzenia. Nazwy pól można zmienić. Wpisy są przechowywane w pamięci przeglądarki. Regularnie pobieraj kopię JSON. Ścieżka, przeglądarka, konto i adres strony wpływają na dostęp do danych. Instalacja PWA wymaga bezpiecznego hostingu lub localhost. Wydruk i kopie danych zapisuj w prywatnym folderze.
+- **Studio produktu** przetwarza serię zdjęć. Wybierz powierzchnię, umieść logo na własnym zdjęciu i sprawdź dopasowanie. Wycinanie działa najlepiej na prostym tle.
+- **Studio druku** tworzy arkusze A4 w RGB, w tym etykiety, karty i opaski na opakowania. Możesz dołączyć QR i rozdzielać strony trzema myślnikami. Sprawdź wydruk przy skali 100% oraz wymagania drukarni.
+- **Montaż reklamy** łączy zdjęcia i filmy w krótki MP4. Analiza ruchu i jasności pomaga wybrać ujęcia. Wpisz napisy w osobnych wierszach. Przy włączonym lektorze dopasowanie czasu wynika z długości wypowiedzi. Odsłuchaj wynik, szczególnie po skracaniu ciszy.
+- **Lektor polski** zapisuje WAV i SRT. Podaj własną wymowę po znaku równości. Wbudowany głos działa od razu. Po wybraniu głosu Piper kliknij Pobierz głos. Jednorazowe pobranie wymaga połączenia z internetem. Ustawienia głosu i wymowy w Pracowni mają też zastosowanie w montażu reklamy.
+- **Naprawa strony** analizuje statyczne pliki HTML w UTF-8 bez uruchamiania skryptów. Wskaż osobny katalog zawierający tylko gotową witrynę. Zapisz poprawioną kopię poza oryginałem. Sprawdź raport, zasoby i porównaj obie wersje w przeglądarce. Nie otwieraj stron z niezaufanych źródeł. Przed publikacją sprawdź także zawartość folderu.
+
+
+## Użyj dalej
+
+W otwartym dokumencie, prezentacji, arkuszu lub PDF kliknij **Użyj dalej** na pasku karty lub naciśnij **Ctrl+Alt+K**. Dokument możesz przerobić na prezentację, stronę, fiszki albo tekst dla lektora. Jeśli zaznaczysz tekst w dokumencie, Wallfice użyje zaznaczenia. W arkuszu z nagłówkami Kategoria i Kwota możesz przygotować raport lub slajdy z wykresem.
+
+Po zapisaniu wyniku kliknij **Użyj dalej**. Jeśli powstało kilka plików, wybierz **Inny plik z zestawu**. Później te same czynności znajdziesz na pulpicie przy nazwie pliku w menu **•••**. Historia jest osobna w każdym projekcie. Załącznik do e-maila wybierasz samodzielnie. Program tworzy lokalny szkic EML, który możesz otworzyć w programie pocztowym. Niczego nie wysyła.
+
+W Pracowni przejdź ze zdjęcia produktu do reklamy, a z gotowej grafiki do montażu. Tekst i ustawienia wymowy możesz przekazać z lektora do filmu. Aby przyjąć istniejącą ofertę, otwórz zlecenie i wybierz **Wróć do wyceny**, a potem **Przyjmij zlecenie**. Wpłaty pozostaną przypisane do tego samego zlecenia. Do innego klienta użyj przycisku **Nowa wycena**. Żeby przenieść termin do wspólnego kalendarza albo zmienić tam datę, użyj przycisku pod terminem. Wpis zawiera nazwę klienta i zlecenia. Kalendarz jest wspólny dla projektów.
+
+## Film, napisy i lektor
+
+1. Naciśnij **Ctrl+K**, wpisz „dodaj napisy do filmu” i wybierz nagranie. Wybierz **Wygeneruj napisy** lub **Dodaj lektora**. Jeśli masz napisy, ustaw ich język i wybierz **Wczytaj SRT**. Sam obraz zmienisz przez **Grafika i kadr**.
+2. Kliknij wypowiedź na osi czasu. Przesuń cały pasek albo jego krawędź. **Przyciągaj** pomaga dopasować czasy. Przyciski **+** i **−** zmieniają skalę wokół kursora. Możesz podzielić tekst w miejscu odtwarzania lub połączyć go z kolejnym. Na obrazie przeciągnij napis w wybrane miejsce.
+3. W **Styl** wybierz wygląd i zastosuj go do bieżącego napisu lub wszystkich. W **Treść** popraw słowa. **Tekst lektora** pozwala czytać inną treść. Puste pole przywraca tekst napisu. Pasek lektora przesuniesz niezależnie. **Zgraj z napisami** przywraca wspólne czasy.
+4. **Grafiki** dodają zdjęcie, logo lub tekst. Ustaw pozycję, szerokość, krycie i animację. **Popraw zdjęcie lub usuń tło** otwiera edytor. Wybierz **Użyj w filmie**, aby zastosować zmiany.
+5. W **Film** wybierz kadr, jakość, głośność, oczyszczanie oryginału lub dodatkowe nagranie. Odszumianie działa przy zapisie MP4. Przycinanie kadru usuwa fragmenty obrazu po bokach lub u góry i dołu. Montaż klipów pozwala ustawić kolejność, zakresy, łagodne wejścia i wyjścia.
+6. **Zapisz film MP4** tworzy osobny folder. **Opcje eksportu** pozwalają wybrać inne formaty przy pracy z tekstem. Przełączalne napisy MKV zostawiają oryginalny obraz i dźwięk. **Lista napisów** daje dostęp do wyszukiwania, zamiany i przekazania samego SRT do montażu. Aby przenieść całość z efektami, wybierz **Film → Montaż klipów**. Powstanie plik roboczy.
+
+W profilu programu **Wznów pracę** odtwarza szkic po ponownym otwarciu tego samego nagrania. Montaż klipów ma osobny przycisk **Wznów montaż** dla pierwszego pliku. Zachowaj źródła. Dodatkowe audio i pliki pośrednie wymagają tego samego profilu. Przed czyszczeniem danych zapisz gotowy MP4. Własny projekt napisów zapiszesz przez **Ctrl+S** jako JSON do tego nagrania.
+
+Głos klasyczny działa offline. Głosy naturalne są opcjonalne i wymagają osobnego pobrania. Wybierz **Próba 10 s** przed dłuższym eksportem. Jeżeli lektor mówi za szybko, skróć tekst albo wydłuż czas. Sprawdź tłumaczenia, nazwy własne i podział wypowiedzi przed udostępnieniem.
+
+## Dokumenty, wydruk i zdjęcia
+
+- **Ctrl+K → podpisz PDF**. W dokumencie Word ustaw kursor. W PDF zaznacz obszar z Ctrl lub wybierz miejsce z listy. Narysuj znak albo wczytaj ciemny podpis na jasnym tle. Opcjonalnie zapamiętaj go w bieżącym projekcie. To obraz podpisu. Nie jest kwalifikowanym podpisem elektronicznym.
+- **Przetłumacz dokument** zapisuje kopię DOCX, XLSX, PPTX lub tekstowego PDF. Wybierz języki z dostępnych pakietów. Sprawdź układ, szczególnie długie wiersze i tabele. Wynik PDF jest obrazem stron. Skany wymagają wcześniejszego OCR.
+- **Wydrukuj broszurę**. Wybierz PDF lub zdjęcia. Ustaw liczbę obrazów na kartce, plakat albo broszurę. Sprawdź margines, oszczędzanie tuszu i podgląd. Druk dwustronny zależy od urządzenia i sterownika.
+- **Odnów stare zdjęcie** poprawia drobne ubytki, kontrast i ostrość. **Koloryzuj** nadaje barwy według jasności zdjęcia. Nie odtwarza historycznych kolorów. **Powiększ 2×** używa interpolacji i wyostrzania. **Usuń obiekt** wypełnia zamalowany obszar kolorami z sąsiedztwa. Najlepiej działa na niewielkich obiektach i prostym tle.
+- **Wyczyść głos** ogranicza szum i wyrównuje poziom mowy. Zapisuje WAV obok wybranych przez Ciebie plików. Silne zakłócenia mogą pozostać słyszalne.

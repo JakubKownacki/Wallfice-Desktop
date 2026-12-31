@@ -67,8 +67,10 @@ class DocumentTitle(QFrame):
     def resizeEvent(self, event):
         super().resizeEvent(event)
         if hasattr(self, "details"):
-            for widget in self.details:
-                widget.setVisible(self.width() >= 700)
+            state,badge,name=self.details
+            state.setVisible(self.width() >= 955)
+            badge.setVisible(self.width() >= 605)
+            name.setVisible(self.width() >= 775)
             for button, title in self.commands:
                 if not button.icon().isNull():
                     button.setText(title if self.width() >= 520 else "")
@@ -88,21 +90,26 @@ def quickbar(e, bar):
     from .design.studio import badge as set_badge
     set_badge(badge,"docx")
     row.addWidget(badge)
-    for title, action in [("Zapisz", e.save_file), ("Cofnij", lambda:e.history(False)), ("Ponów",lambda:e.history(True))]:
+    from .edit_actions import ACTIONS
+    e.edit_actions={}
+    for key, action in zip(ACTIONS,(e.save_file,e.export,lambda:e.history(False),lambda:e.history(True))):
+        title,icon,_=ACTIONS[key]
         b = e.button(row, title, action)
         b.setAccessibleName(title)
         b.setToolTip(title)
         panel.commands.append((b,title))
         if title=="Zapisz": b.setObjectName("saveLocal")
-        mark(b,LABELS.get((title).rstrip("…")))
+        e.edit_actions[key]=b
+        mark(b,icon)
         b.setIconSize(QSize(16,16))
     from . import file_search
     find=e.button(row,"Szukaj w pliku",lambda:file_search.open_search(e,"docx"))
     file_search.shortcut(e,"docx",find)
-    row.addSpacing(13)
+    row.addSpacing(5)
     e.document_name = QLabel()
     e.document_name.setObjectName("wordName")
-    row.addWidget(e.document_name)
+    e.document_name.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
+    row.addWidget(e.document_name,2)
     row.addStretch()
     e.command_search=QLineEdit()
     e.command_search.setPlaceholderText("Wyszukaj polecenie  (Alt+Q)")
@@ -167,8 +174,10 @@ def build(e):
     file.button("Z szablonu…",lambda:command.template(e))
     file.button("Otwórz…",e.open_file,1)
     file.button("Ostatnie…",e.recent,1)
+    from .transfer import from_editor
+    file.menu("Przekształć",[("Na prezentację",lambda:from_editor(e,'doc_slides')),("Na stronę WWW",lambda:from_editor(e,'doc_site'))],1)
     save = group("Plik","Zapisywanie i drukowanie")
-    save.button("Zapisz jako DOCX…",e.export)
+    save.button("Zapisz jako…",e.export)
     save.button("Eksportuj PDF…",lambda:word_tools.export_pdf(e),1)
     save.button("Drukuj…",lambda:print_doc(e))
     save.button("Podgląd wydruku",lambda:e.views.setCurrentIndex(1),1)
@@ -197,6 +206,8 @@ def build(e):
 
     from .word_ink import draw
     ink=group("Rysowanie","Narzędzia pisma odręcznego")
+    from .paper_tools import sign
+    ink.button("Podpis…",lambda:sign(e))
     ink.button("Pióro…",lambda:draw(e))
     ink.button("Zakreślacz…",lambda:draw(e,True),1)
 
@@ -321,7 +332,7 @@ def build(e):
     completion.activated[str].connect(run_command)
     e.shortcuts=[]
     for key,fn in [("Alt+Q",lambda:e.show_commands()),("Ctrl+B",lambda:e.format_range("bold")),("Ctrl+I",lambda:e.format_range("italic")),
-        ("Ctrl+U",lambda:e.format_range("underline")),("Ctrl+S",e.save_file),("F12",e.export),
+        ("Ctrl+U",lambda:e.format_range("underline")),
         ("Ctrl+O",e.open_file),("Ctrl+N",e.new),("Ctrl+P",lambda:print_doc(e)),("Ctrl+Shift+K",lambda:command.add_link(e)),
         ("Ctrl+F",lambda:word_tools.search(e,False)),("Ctrl+H",lambda:word_tools.search(e,True)),
         ("Ctrl+Return",lambda:command.add_break(e,"page")),("Ctrl+Shift+Return",lambda:command.add_break(e,"column")),

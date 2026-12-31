@@ -102,7 +102,7 @@ def import_chart(e):
     raw=read_file(Path(x));book=Book(raw)
     name,ok=QInputDialog.getItem(e,'Źródło danych','Arkusz',[n for n,s in book.sheets.items() if s.visible],0,False)
     if not ok:return
-    ref,ok=QInputDialog.getText(e,'Dane wykresu','Zakres z nagłówkami i kategoriami, np. A1:C5')
+    ref,ok=QInputDialog.getText(e,'Dane wykresu','Zakres z nagłówkami i kategoriami')
     if ok:chart(e,imported=chart_source(raw,name,ref))
 
 def word_review(e):

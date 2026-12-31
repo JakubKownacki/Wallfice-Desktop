@@ -194,6 +194,16 @@ class Space(QWidget):
         self.swap_btn = button("Zamień strony", self.swap)
         self.axis = button("Obróć podział", self.rotate)
         self.single = button("Jeden widok", self.merge)
+        def follow():
+            from PySide6.QtWidgets import QMenu
+            from .continue_work import editor_menu
+            menu=QMenu(self)
+            editor_menu(menu,self.active.currentWidget(),self.root.w.dom.start,nested=False)
+            if menu.actions():
+                menu.exec(self.follow.mapToGlobal(self.follow.rect().bottomLeft()))
+            menu.deleteLater()
+        self.follow=button("Użyj dalej",follow)
+        self.follow.setToolTip("Użyj bieżącej treści w innym narzędziu · Ctrl+Alt+K")
         self.focus_btn = button("Skupienie", lambda: self.focus_mode(self.active))
         self.focus_btn.setToolTip("Skupienie · Ctrl+Alt+J")
         self.menu_btn = button("Karta ▾", self.menu)
@@ -216,6 +226,7 @@ class Space(QWidget):
         self.other.hide()
         QApplication.instance().focusChanged.connect(self.changed)
         for key, fn in [
+            ("Ctrl+Alt+K",lambda:self.follow.click() if self.follow.isVisible() else None),
             ("Ctrl+Alt+J", lambda: self.focus_mode(self.active)),
             ("Shift+F10", self.menu),
             ("Ctrl+W", lambda: self.active.close_at(self.active.currentIndex())),
@@ -240,7 +251,8 @@ class Space(QWidget):
             if ev.type() == QEvent.KeyPress:
                 from .commands_local import search
 
-                search(self.focus_document)
+                home = getattr(self.root.w,"dom",None)
+                search(self.focus_document, getattr(home,"start",None))
             return True
         if (
             ev.type() == QEvent.KeyPress
@@ -274,6 +286,9 @@ class Space(QWidget):
         ok = t.currentIndex() >= t.fixed
         self.line.setVisible(ok or pair)
         self.menu_btn.setEnabled(ok)
+        e=t.currentWidget()
+        self.follow.setVisible(bool(ok and getattr(self.root.w,'dom',None) and
+                              (hasattr(e,'book') or getattr(e,'kind','') in ('docx','pptx','pdf'))))
         if self.root is self.root.w.views and hasattr(self.root.w, "shell_keys"):
             for hot in self.root.w.shell_keys:
                 hot.setEnabled(

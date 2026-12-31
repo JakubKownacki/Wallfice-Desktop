@@ -1,8 +1,7 @@
 """Page-space hit testing, zoom, search and review tools for the PDF editor."""
 from contextlib import closing
-from io import BytesIO
 from PySide6.QtCore import Qt,QRectF,QPointF
-from PySide6.QtGui import QPixmap,QPainter,QColor,QPen,QPolygonF,QKeySequence,QShortcut
+from PySide6.QtGui import QImage,QPixmap,QPainter,QColor,QPen,QPolygonF,QKeySequence,QShortcut
 from PySide6.QtWidgets import QCheckBox,QLabel,QLineEdit,QComboBox,QHBoxLayout,QFileDialog,QInputDialog
 import pypdfium2 as pdfium
 from wallfice.editors import pdf,pdf_review
@@ -152,6 +151,25 @@ class PageImage(QLabel):
         self.setFixedSize(pix.size())
 
 
+def qt_image(bitmap):
+    """Own the pixels before PDFium releases its backing buffer."""
+    fmt = {
+        "BGR": QImage.Format_BGR888,
+        "RGB": QImage.Format_RGB888,
+        "L": QImage.Format_Grayscale8,
+        "RGBA": QImage.Format_RGBA8888,
+        "RGBX": QImage.Format_RGBX8888,
+    }.get(bitmap.mode)
+    if fmt is not None:
+        pixels = memoryview(bitmap.buffer).cast("B")
+        image = QImage(pixels, bitmap.width, bitmap.height, bitmap.stride, fmt)
+        if not image.isNull():
+            return image.copy()
+    rgba = bitmap.to_pil().convert("RGBA")
+    raw = rgba.tobytes()
+    return QImage(raw, rgba.width, rgba.height, rgba.width*4, QImage.Format_RGBA8888).copy()
+
+
 def render(e,i):
     data=e.draft.data
     e.region=None
@@ -160,11 +178,11 @@ def render(e,i):
         e.search_data=data
     found=e.find_hit if e.find_hit and e.find_hit[0]==i else None
     e.selected_boxes=found[3] if found else []
-    objects=pdf.text_objects(data,i)
     image=e.preview
     with pdfium.PdfDocument(data) as d:
         d.init_forms()
         with closing(d[i]) as page:
+            objects=pdf.page_text_objects(page)
             w,h=page.get_size()
             view=e.scroll.viewport()
             vw,vh=(max(80,view.width()-18),max(80,view.height()-8)) if view.isVisible() else (720,710)
@@ -188,11 +206,7 @@ def render(e,i):
                         image.pins[j]=project(tuple(map(float,a["/Rect"])))
                 image.boxes={idx:project(box) for idx,_,box in objects}
                 image.outline=[project(b) for b in e.selected_boxes]
-                buf=BytesIO()
-                bitmap.to_pil().save(buf,format='PNG')
-            pix=QPixmap()
-            pix.loadFromData(buf.getvalue())
-            image.original=pix
+                image.original=QPixmap.fromImage(qt_image(bitmap))
     e.objects.blockSignals(True)
     e.objects.clear()
     for idx,text,_ in objects:e.objects.addItem(text,idx)
@@ -240,7 +254,7 @@ def mark(e):
 
 
 def extract(e):
-    spec,ok=QInputDialog.getText(e,'Wydziel strony','Numery i zakresy, np. 1, 3-5',text=str(e.current_index+1))
+    spec,ok=QInputDialog.getText(e,'Wydziel strony','Oddziel numery stron przecinkiem, a zakresy zapisz z łącznikiem.',text=str(e.current_index+1))
     if not ok:return
     data=pdf_review.extract(e.draft.data,spec)
     path,_=QFileDialog.getSaveFileName(e,'Zapisz wybrane strony',e.draft.title+' - strony.pdf','PDF (*.pdf)')

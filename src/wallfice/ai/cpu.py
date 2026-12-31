@@ -62,3 +62,28 @@ class Pace:
             minutes = elapsed/60*(self.total-completed)/completed
             msg += ' · pozostało ' + ('poniżej minuty' if minutes<1 else f'ok. {round(minutes)} min')
         return msg
+
+def capacity():
+    """Memory currently available without swapping, or zero when unknown."""
+    try:
+        if os.name=='nt':
+            import ctypes
+            class Status(ctypes.Structure):
+                _fields_=[('size',ctypes.c_uint32),('load',ctypes.c_uint32),
+                          ('total',ctypes.c_uint64),('available',ctypes.c_uint64),
+                          ('rest',ctypes.c_uint64*5)]
+            info=Status()
+            info.size=ctypes.sizeof(info)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(info)):
+                return info.available
+        elif os.path.isfile('/proc/meminfo'):
+            with open('/proc/meminfo',encoding='ascii') as f:
+                for line in f:
+                    if line.startswith('MemAvailable:'):return int(line.split()[1])*1024
+    except (OSError,ValueError,AttributeError):pass
+    return 0
+
+def automatic():
+    cores=getattr(os,'process_cpu_count',os.cpu_count)() or 2
+    if cores<=4 or 0<ram_bytes()<=8*1024**3 or 0<capacity()<4*1024**3:return PROFILES[0]
+    return PROFILES[1]
