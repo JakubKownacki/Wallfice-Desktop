@@ -1,0 +1,15 @@
+1
+00:00:00,050 --> 00:00:02,910
+Wyruszamy przed świtem.
+
+2
+00:00:03,050 --> 00:00:05,910
+Nad jeziorem jest jeszcze cicho.
+
+3
+00:00:06,050 --> 00:00:08,910
+Płyniemy wzdłuż brzegu.
+
+4
+00:00:09,050 --> 00:00:11,910
+Przed nami cały dzień.

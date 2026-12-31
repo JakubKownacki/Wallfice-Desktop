@@ -417,3 +417,31 @@ dialog p { padding: 18px; color: white }
 @media (max-width:900px),(pointer:coarse){#copy-download:not([hidden]){display:inline-block}}
 #usun-dane p+p {margin-top:10px}
 #installer-info a {text-decoration:underline;text-underline-offset:.2em}
+
+/* Wprowadzenie i CTA na wąskich ekranach */
+.hero h1 { font-size:clamp(2.5rem,4.55vw,4.05rem); line-height:1.04; letter-spacing:-.055em; text-wrap:balance }
+.hero h1 em { display:block; font-size:.83em; line-height:1.14; letter-spacing:-.043em }
+#installer-info a { min-height:30px }
+#copy-download { min-height:38px }
+.hero .lead { max-width:27em }
+.hero-layout { padding-block:clamp(38px,4vw,70px) }
+.hero .eyebrow { flex-wrap:wrap; row-gap:6px }
+@media(max-width:800px){
+ .hero h1 { font-size:clamp(2rem,8.75vw,3.8rem) }
+ .hero-layout {padding-block:30px 18px}
+ .hero .eyebrow{justify-content:center; font-size:.87rem; gap:5px 10px}
+ .hero .lead {margin-inline:auto}
+}
+@media(max-width:410px){
+ .hero .eyebrow {font-size:.8rem}
+ .hero .actions {margin-block:20px 11px}
+}
+
+#guide-tip {margin:0 0 16px}
+#guide-tip a {display:inline-flex; padding-block:8px; font-weight:700; color:#005c56}
+@media (max-width:800px) {
+  .starting header:has(nav:not(.ready)) {position:sticky;padding:0}
+  .starting #sections {display:none}
+  .starting #menu[hidden] {display:flex!important;visibility:hidden}
+  .starting #copy-download[hidden] {display:inline-block!important;visibility:hidden}
+}

@@ -48,6 +48,17 @@ function initCatalog() {
     slides: 'prezentacje slajdy powerpoint', captions: 'transkrypcja tłumaczenie napisów'
   };
 
+  // Offer a known workflow even if the user's sentence isn't a catalogue title.
+  const routes = [
+    [/znikn|skasow|zgubil|odzysk|usunalem|przepad|nie moge znalezc/, 'rescue', 'odzyskiwanie-plikow', 'Jak szukać utraconego pliku?'],
+    [/podpis(?!y do)|podpsiz/, '', 'podpis-pdf', 'Jak wstawić podpis graficzny do PDF?'],
+    [/usun.*(?:obiekt|osob|przechod|przedmiot)|retusz|zdjec.*wyblak|stare zdjec|popraw.*zdjec/, 'retouch', 'poprawa-zdjec', 'Jak poprawić zdjęcie i zachować oryginał?'],
+    [/napisy|napisow|lektor|transkry|podpisy do filmu/, 'captions', 'napisy-do-filmu', 'Jak dodać napisy i głos lektora?'],
+    [/(?:polacz|scal|zlacz).*pdf|pdf.*(?:polacz|scal)/, 'pdf', 'laczenie-pdf', 'Jak połączyć kilka plików PDF?'],
+    [/(?:tlumacz|otworzyc).*(?:dokument|word|docx|xlsx|pptx|excel)/, '', 'otwieranie-docx-xlsx-pptx', 'Jak otworzyć i sprawdzić dokument?']
+  ];
+  const tip = document.querySelector('#guide-tip');
+  const help = tip.querySelector('a');
   function updateExpand() {
     const visible = groups.filter(group => !group.section.hidden);
     expand.hidden = !visible.length;
@@ -87,6 +98,12 @@ function initCatalog() {
   const entriesTotal = groups.reduce((sum, group) => sum + group.entries.length, 0);
   function filter() {
     const query = fold(search.value.trim());
+    const route = !category.value && !/kwalifik|certyfikat|elektroniczn/.test(query) && routes.find(([pattern]) => pattern.test(query));
+    tip.hidden = !route;
+    if (route) {
+      help.href = 'poradniki/' + route[2] + '/';
+      help.textContent = route[3];
+    }
     const words = query.split(/\s+/);
     const keywords = words.filter(word => !['zrob', 'mi', 'chce', 'jak', 'do', 'w', 'na', 'z'].includes(word));
     const terms = keywords.length ? keywords : words;
@@ -95,7 +112,7 @@ function initCatalog() {
       let visible = 0;
       const selected = !category.value || category.value === group.name;
       for (const { item, text } of group.entries) {
-        item.hidden = !selected || !terms.every(term => text.includes(term));
+        item.hidden = !selected || (!(route && route[1] === item.dataset.key) && !terms.every(term => text.includes(term)));
         if (!item.hidden) visible++;
       }
       group.section.hidden = !visible;
@@ -103,7 +120,7 @@ function initCatalog() {
       group.show(Boolean(query || category.value));
       total += visible;
     }
-    count.textContent = total ? total + ' z ' + entriesTotal + ' narzędzi' : 'Brak wyników. Zmień filtr lub kategorię.';
+    count.textContent = total ? total + ' z ' + entriesTotal + ' narzędzi' : route ? 'Zobacz poradnik poniżej.' : 'Brak wyników. Zmień filtr lub kategorię.';
     updateExpand();
   }
 
@@ -221,6 +238,7 @@ function initMovie() {
   link.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (!video.poster) video.poster = video.dataset.poster;
     dialog.showModal();
     video.play().catch(error => {
       if (error.name === 'NotSupportedError') showFile();
@@ -300,7 +318,7 @@ function initDownloads() {
     const size = Number(exe ? picker.dataset.exeSize : src ? picker.dataset.srcSize : picker.dataset.size);
     const expected = exe ? picker.dataset.exeSha : src ? picker.dataset.srcSha : picker.dataset.sha;
     if (file.size !== size || (!exe && !file.name.toLowerCase().endsWith('.zip'))) {
-      status.textContent = 'Plik nie pasuje do wydania Wallfice 1.3.1. Sprawdź, czy wybrano właściwy ZIP lub EXE.';
+      status.textContent = 'Plik nie pasuje do wydania Wallfice 1.3.2. Sprawdź, czy wybrano właściwy ZIP lub EXE.';
       return;
     }
     status.textContent = 'Sprawdzam plik…';
@@ -309,7 +327,7 @@ function initDownloads() {
       const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
       const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
       status.textContent = hex === expected
-        ? 'Plik jest zgodny z wydaniem Wallfice 1.3.1. Instalator nie ma podpisu wydawcy.'
+        ? 'Plik jest zgodny z wydaniem Wallfice 1.3.2. Instalator nie ma podpisu wydawcy.'
         : 'Suma SHA-256 jest inna. Nie uruchamiaj tego pliku.';
     } catch {
       status.textContent = 'Nie udało się odczytać pliku. Sprawdź sumę SHA-256 ręcznie.';

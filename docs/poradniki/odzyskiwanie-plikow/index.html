@@ -13,8 +13,8 @@
 <meta property="og:title" content="Jak odzyskać usunięty plik lub niezapisany dokument? | Wallfice">
 <meta property="og:description" content="Sprawdź szkice Wallfice, wcześniejsze wersje, Kosz i kopie zapasowe. Zobacz, co zrobić po awarii edytora lub przeniesieniu dokumentu w Windows.">
 <meta property="og:url" content="https://jakubkownacki.github.io/Wallfice-Desktop/poradniki/odzyskiwanie-plikow/">
-<meta property="og:image" content="https://jakubkownacki.github.io/Wallfice-Desktop/site/rescue.webp">
-<meta property="og:image:alt" content="Lista plików z Kosza, ich wcześniejszych folderów i dat usunięcia">
+<meta property="og:image" content="https://jakubkownacki.github.io/Wallfice-Desktop/site/preview/wf132-odzyskaj.webp">
+<meta property="og:image:alt" content="Wybór miejsca, rodzaju pliku i części nazwy w oknie odzyskiwania Wallfice">
 <link rel="icon" href="../../site/wallfice.png">
 <link rel="stylesheet" href="../../site/wallfice.css?v=1.0">
 <link rel="stylesheet" href="../../site/type.css?v=1">
@@ -28,7 +28,7 @@
   "description": "Sprawdź szkice Wallfice, wcześniejsze wersje, Kosz i kopie zapasowe. Zobacz, co zrobić po awarii edytora lub przeniesieniu dokumentu w Windows.",
   "inLanguage": "pl-PL",
   "url": "https://jakubkownacki.github.io/Wallfice-Desktop/poradniki/odzyskiwanie-plikow/",
-  "image": "https://jakubkownacki.github.io/Wallfice-Desktop/site/rescue.webp",
+  "image": "https://jakubkownacki.github.io/Wallfice-Desktop/site/preview/wf132-odzyskaj.webp",
   "isPartOf": {
     "@type": "WebSite",
     "name": "Wallfice",
@@ -60,7 +60,7 @@
       <a class="g-textlink" href="#awaria">Wybierz swoją sytuację <span aria-hidden="true">↓</span></a>
     </div>
     <figure class="g-figure">
-      <a href="../../site/rescue.webp"><img width="776" height="575" src="../../site/rescue.webp" alt="Lista plików z Kosza, ich wcześniejszych folderów i dat usunięcia">
+      <a href="../../site/preview/wf132-odzyskaj.webp"><img width="776" height="575" src="../../site/preview/wf132-odzyskaj.webp" alt="Wybór miejsca, rodzaju pliku i części nazwy w oknie odzyskiwania Wallfice">
       <span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M4 14v6h6M4 20l7-7"/></svg> Otwórz pełny zrzut</span></a>
     </figure>
   </div>
@@ -70,6 +70,7 @@
       <span class="tag">W tym poradniku</span>
       <a href="#awaria">Awaria edytora</a>
       <a href="#lokalizacja">Zmieniona lokalizacja</a>
+      <a href="#folder">Szukanie w folderze</a>
       <a href="#kosz">Usunięty plik</a>
       <a href="#blad">Uszkodzony dokument</a>
       <a href="#pobieranie">Pobierz Wallfice</a>
@@ -85,9 +86,10 @@
 <section id="lokalizacja"><h2>Plik jest na liście ostatnich, ale się nie otwiera</h2><p>Gdy zmienisz nazwę folderu, skrót w programie może nadal wskazywać dawną ścieżkę. Otwórz <strong>Pliki</strong>, wybierz filtr <strong>Brakujące pliki</strong> i kliknij <strong>Odśwież</strong>. Sprawdź, czy podłączony jest dysk, na którym był dokument.</p>
 <p>Jeśli znajdziesz dokument pod nowym adresem, otwórz menu <strong>•••</strong> przy starym wpisie i wybierz <strong>Wskaż nowe położenie…</strong>. Wskaż plik z takim samym rozszerzeniem. Porównaj obie ścieżki, zanim potwierdzisz zmianę.</p>
 </section>
+<section id="folder"><h2>Pamiętam tylko folder i część nazwy</h2><p>Wciśnij <strong>Ctrl+K</strong>, wpisz „Zniknęły mi zdjęcia” i wybierz odzyskiwanie. Wskaż folder na tym komputerze. Ustaw rodzaj pliku i wpisz fragment nazwy bez rozszerzenia. Jeśli folder również zniknął, wybierz ten o poziom wyżej.</p><p>To wyszukiwanie obejmuje dostępne wpisy Kosza i kopie awaryjne. Jeśli zniknęły dane z karty lub pendrive’a, przestań z nich korzystać. Wybierz w programie odpowiedni nośnik i przygotuj drugi fizyczny dysk na zapis. Gdy dysk stuka lub się rozłącza, przerwij próbę.</p></section>
 <section id="kosz"><h2>Dokument trafił do Kosza</h2><p>Najpierw sprawdź Kosz w Windows. Zwróć uwagę na pierwotną lokalizację i datę usunięcia. Przy dwóch plikach o nazwie „Oferta.docx” to często najszybszy sposób na wybranie właściwego.</p>
-<p>Jeśli masz już Wallfice na innym nośniku i chcesz zapisać osobną kopię, wybierz <strong>Odzyskaj pliki → Sprawdź Kosz</strong>. Wskaż odpowiedni dysk, odszukaj wpis według dawnego folderu i wybierz inny dysk fizyczny na wynik. Raport może zawierać prywatne ścieżki.</p>
-<p class="g-note"><strong>Kosz jest pusty?</strong> Sprawdź kopię zapasową. Jeśli masz obraz nośnika, możesz użyć opcji <strong>Wybierz obraz</strong>. Nadpisanych lub niepełnych danych nie zawsze uda się odzyskać. Przed dalszymi próbami przeczytaj <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.3.1/docs/Instrukcja.md#kiedy-plik-zniknął">instrukcję pracy z obrazem nośnika</a>.</p>
+<p>Jeśli masz już Wallfice na innym nośniku i chcesz zapisać osobną kopię, wybierz <strong>Odzyskaj pliki → W Koszu Windows → Sprawdź Kosz</strong>. Wskaż odpowiedni dysk, odszukaj wpis według dawnego folderu i wybierz inny dysk fizyczny na wynik. Raport może zawierać prywatne ścieżki.</p>
+<p class="g-note"><strong>Kosz jest pusty?</strong> Sprawdź kopię zapasową. Jeśli masz obraz nośnika, możesz użyć opcji <strong>Więcej opcji → Otwórz obraz dysku</strong>. Nadpisanych lub niepełnych danych nie zawsze uda się odzyskać. Przed dalszymi próbami przeczytaj <a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.3.2/docs/Instrukcja.md#kiedy-plik-zniknął">instrukcję pracy z obrazem nośnika</a>.</p>
 </section>
 <section id="blad"><h2>Plik istnieje, ale jest uszkodzony</h2><p>Zachowaj oryginał. Na kopii własnego pliku DOCX, XLSX lub PPTX spróbuj opcji <strong>Odbuduj kopię</strong> w narzędziu odzyskiwania. Pomaga przy niektórych uszkodzeniach struktury archiwum. Jeśli liczy się przede wszystkim treść, wypróbuj <strong>Odzyskaj tekst z dokumentu</strong>. Po odzyskaniu sprawdź początek, koniec i załączone obrazy.</p>
 </section>
@@ -120,6 +122,6 @@
   </div>
 </section>
 </main>
-<footer><div class="wrap"><b>Wallfice</b><a href="../../">Strona główna</a><a href="../../#poradniki">Wszystkie poradniki</a><a href="../../#katalog">Katalog narzędzi</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.3.1/docs/Instrukcja.md">Instrukcja</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.3.1/PRIVACY.md">Prywatność</a></div></footer>
+<footer><div class="wrap"><b>Wallfice</b><a href="../../">Strona główna</a><a href="../../#poradniki">Wszystkie poradniki</a><a href="../../#katalog">Katalog narzędzi</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.3.2/docs/Instrukcja.md">Instrukcja</a><a href="https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.3.2/PRIVACY.md">Prywatność</a></div></footer>
 </body>
 </html>
