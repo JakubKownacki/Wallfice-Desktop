@@ -40,6 +40,7 @@ function initCatalog() {
   const fold = value => value.toLocaleLowerCase('pl').normalize('NFD')
     .replace(/\p{M}/gu, '').replaceAll('ł', 'l');
   const aliases = {
+    cut: 'usuń wytnij tło przezroczyste png włosy usuwanie tła', retouch: 'raw nef cr2 raf wywołanie odszumianie odszum negatyw panorama panoramę cienie światła',
     code: 'strony www tworzenie witryn witryny kreator sklep internetowy zrób z ai html',
     rescue: 'odzyskiwanie plików usunięte pliki ratunek dysk pendrive FAT naprawa',
     docx: 'edytor tekstu dokumenty word', sheet: 'arkusze kalkulacyjne excel',
@@ -50,10 +51,12 @@ function initCatalog() {
 
   // Offer a known workflow even if the user's sentence isn't a catalogue title.
   const routes = [
+    [/(?:usun|wytnij|usunac|bez).*tl[oa]|przezroczyst/, 'cut', 'poprawa-zdjec', 'Jak usunąć tło i zapisać PNG?'],
+    [/\b(?:raw|nef|cr2|raf)\b|panoram|negatyw|odszum.*zdjec/, 'retouch', 'poprawa-zdjec', 'Jak wywołać RAW lub połączyć panoramę?'],
     [/znikn|skasow|zgubil|odzysk|usunalem|przepad|nie moge znalezc/, 'rescue', 'odzyskiwanie-plikow', 'Jak szukać utraconego pliku?'],
     [/podpis(?!y do)|podpsiz/, '', 'podpis-pdf', 'Jak wstawić podpis graficzny do PDF?'],
     [/usun.*(?:obiekt|osob|przechod|przedmiot)|retusz|zdjec.*wyblak|stare zdjec|popraw.*zdjec/, 'retouch', 'poprawa-zdjec', 'Jak poprawić zdjęcie i zachować oryginał?'],
-    [/napisy|napisow|lektor|transkry|podpisy do filmu/, 'captions', 'napisy-do-filmu', 'Jak dodać napisy i głos lektora?'],
+    [/gosia|napisy|napisow|lektor|transkry|podpisy do filmu/, 'captions', 'napisy-do-filmu', 'Jak dodać napisy i głos lektora?'],
     [/(?:polacz|scal|zlacz).*pdf|pdf.*(?:polacz|scal)/, 'pdf', 'laczenie-pdf', 'Jak połączyć kilka plików PDF?'],
     [/(?:tlumacz|otworzyc).*(?:dokument|word|docx|xlsx|pptx|excel)/, '', 'otwieranie-docx-xlsx-pptx', 'Jak otworzyć i sprawdzić dokument?']
   ];
@@ -318,7 +321,7 @@ function initDownloads() {
     const size = Number(exe ? picker.dataset.exeSize : src ? picker.dataset.srcSize : picker.dataset.size);
     const expected = exe ? picker.dataset.exeSha : src ? picker.dataset.srcSha : picker.dataset.sha;
     if (file.size !== size || (!exe && !file.name.toLowerCase().endsWith('.zip'))) {
-      status.textContent = 'Plik nie pasuje do wydania Wallfice 1.3.2. Sprawdź, czy wybrano właściwy ZIP lub EXE.';
+      status.textContent = 'Plik nie pasuje do wydania Wallfice 1.3.3. Sprawdź, czy wybrano właściwy ZIP lub EXE.';
       return;
     }
     status.textContent = 'Sprawdzam plik…';
@@ -327,7 +330,7 @@ function initDownloads() {
       const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
       const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
       status.textContent = hex === expected
-        ? 'Plik jest zgodny z wydaniem Wallfice 1.3.2. Instalator nie ma podpisu wydawcy.'
+        ? 'Plik jest zgodny z wydaniem Wallfice 1.3.3. Instalator nie ma podpisu wydawcy.'
         : 'Suma SHA-256 jest inna. Nie uruchamiaj tego pliku.';
     } catch {
       status.textContent = 'Nie udało się odczytać pliku. Sprawdź sumę SHA-256 ręcznie.';

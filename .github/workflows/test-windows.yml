@@ -21,7 +21,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $version = '1.3.2'
+          $version = '1.3.3'
           $prefix = "Wallfice-$version"
           $files = @("$prefix-Windows-x64.exe","$prefix-Portable-x64.zip","$prefix-Zrodla.zip")
           $url = "https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v$version"
@@ -42,8 +42,8 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive check/Wallfice-1.3.2-Portable-x64.zip portable
-          foreach ($file in @('check_reset.py','check_atelier.py','check_links.py')) {
+          Expand-Archive check/Wallfice-1.3.3-Portable-x64.zip portable
+          foreach ($file in @('check_reset.py','check_atelier.py','check_links.py','check_photo.py','check_gosia.py')) {
             & ./portable/Wallfice/runtime/python.exe -I -B -X utf8 -u "scripts/windows/$file"
             if ($LASTEXITCODE -ne 0) { throw "Portable failed at $file" }
           }
