@@ -2,8 +2,8 @@ from pathlib import Path
 from copy import deepcopy
 from .design.theme import bind as bind_theme, fit
 from PySide6.QtWidgets import (QWidget,QScrollArea,QListWidget,QFileDialog,QLabel,QHBoxLayout,QVBoxLayout,
-    QSlider,QComboBox,QSpinBox,QFormLayout,QFrame,QProgressDialog,QApplication,QPushButton,QMessageBox)
-from PySide6.QtCore import Qt,QTimer,QPoint
+    QProgressBar,QSlider,QComboBox,QSpinBox,QFormLayout,QFrame,QProgressDialog,QApplication,QPushButton,QMessageBox)
+from PySide6.QtCore import Qt,QTimer,QPoint,Signal
 from PySide6.QtGui import QPainter,QColor,QPen,QPixmap,QShortcut,QKeySequence
 from .dom_widgets import row,label,btn,edit,combo,num,guarded,notice,confirm,save,card,STYLE,pixmap
 from .rescue import Task
@@ -53,6 +53,7 @@ class Surface(QLabel):
         self.update()
 
 class Retouch(QWidget):
+    exported=Signal(int)
     def __init__(self,parent,task='',command=''):
         self.task=task
         self.initial,self.format_hint=photo_plan.plan(task,command) if task else ([], 'PNG')
@@ -76,7 +77,7 @@ class Retouch(QWidget):
         self.load_project=btn('Wczytaj projekt',self.load)
         self.load_project.setVisible(not task)
         body.addLayout(row((BarTitle(name),1),btn('Dodaj…',self.choose,'FolderOpen'),
-                           *buttons[2:],self.primary))
+                           *(buttons[2:] if task else (*buttons,self.load_project)),self.primary))
         main=QHBoxLayout();body.addLayout(main,1)
         self.files=QListWidget();self.files.setMinimumWidth(84);self.files.setMaximumWidth(151);self.files.setAccessibleName('Zdjęcia i stan eksportu');main.addWidget(self.files)
         self.files.hide()
@@ -128,10 +129,14 @@ class Retouch(QWidget):
         self.more.toggled.connect(lambda on:self.more.setText('Mniej opcji' if on else 'Więcej opcji'))
         self.advanced.hide()
         v=QVBoxLayout(self.advanced);v.setContentsMargins(0,2,0,0)
-        buttons[0].setText('Zapisz projekt')
-        self.load_project.show()
-        v.addLayout(row(*buttons[:2]))
-        v.addWidget(self.load_project)
+        if task:
+            buttons[0].setText('Zapisz projekt')
+            v.addLayout(row(*buttons[:2]))
+            v.addWidget(self.load_project)
+            self.load_project.setVisible(True)
+        else:
+            buttons[0].setText('Projekt')
+            buttons[0].setToolTip('Zapisz projekt do dalszej pracy  ·  Ctrl+S')
         v.addWidget(label('Napraw zdjęcie','title'))
         v.addWidget(btn('Usuń obiekt pędzlem',lambda:self.tool.setCurrentIndex(6)))
         if task:v.addWidget(self.simple_auto)
@@ -182,7 +187,12 @@ class Retouch(QWidget):
         v.addStretch()
         self.note=label('Bez wysyłania zdjęć  ·  oryginał pozostaje bez zmian','mini',True)
         self.stop=btn('Zatrzymaj',lambda:self.job.stop.set());self.stop.hide()
-        body.addLayout(row((self.note,1),self.stop))
+        self.progress=QProgressBar()
+        self.progress.setMaximumWidth(110)
+        self.exported.connect(self.progress.setValue)
+        self.progress.setAccessibleName('Postęp zapisu zdjęć')
+        self.progress.hide()
+        body.addLayout(row((self.note,1),self.progress,self.stop))
         QShortcut(QKeySequence('Ctrl+O'),self,activated=guarded(self,self.choose))
         self.throttle=QTimer(self);self.throttle.setSingleShot(True);self.throttle.timeout.connect(self.draw)
     def guide(self,i):
@@ -422,6 +432,7 @@ class Retouch(QWidget):
             results=[]
             for number,(p,dst,ops,stamp) in enumerate(work,1):
                 if stop():break
+                self.exported.emit(number-1)
                 msg(f'Zapisuję {number} z {len(work)}  ·  {p.name}')
                 try:
                     if fingerprint(p)!=stamp:raise ValueError('Oryginał zmienił się.')
@@ -458,8 +469,13 @@ class Retouch(QWidget):
         from .continue_work import source
         start=source(self)
         pid=start.h.w.project if start else None
+        self.progress.setRange(0,len(work))
+        self.progress.setValue(0)
+        self.progress.setFormat('%v / %m')
+        self.progress.setVisible(len(work)>1)
         worker=self.job=Task(self,job);self.stop.show();worker.message.connect(self.note.setText)
         def done():
+            self.progress.hide()
             self.job=None;self.stop.hide();ok=0;bad=[]
             for p,dst,error in getattr(worker,'result',[]):
                 item=self.files.item(list(self.states).index(p));item.setToolTip(error or str(dst))
