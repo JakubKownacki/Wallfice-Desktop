@@ -1,109 +1,50 @@
-name: Test Wallfice na Windows x64
+name: Wallfice • publiczne pliki na Windows x64
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'release/final-candidate', 'work/wallfice-3-review']
+    branches: [main]
     paths:
       - '.github/workflows/test-windows.yml'
-      - 'src/**'
-      - 'scripts/windows/**'
-      - 'scripts/review/**'
-      - 'NOTICE'
-      - 'THIRD-PARTY-NOTICES.md'
-      - 'tools/**'
-      - 'tests/**'
-      - 'scripts/qa12/native.py'
-      - 'start.py'
-      - 'pyproject.toml'
-      - 'Start-tutaj-3.0.txt'
-      - 'Sprawdz-Wallfice.cmd'
-      - 'rozszerzenie-gmail/**'
-      - 'examples/Napisy/**'
-      - 'speech/**'
-      - 'docs/licencje/**'
-      - 'docs/Zaleznosci.md'
-      - 'PRIVACY.md'
-      - 'LICENSE'
+      - 'releases/v*.sha256'
 permissions:
   contents: read
 jobs:
-  package:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Zbuduj instalator, sprawdź źródła i porównaj wszystkie pliki
-        run: |
-          set -eu
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends binutils python3-venv
-          source tools/installer-tools.sh
-          python3 -m venv "$RUNNER_TEMP/build"
-          source "$RUNNER_TEMP/build/bin/activate"
-          python -m pip install --only-binary=:all: --require-hashes -r tools/compiler.txt
-          export ZIG="$(python -c 'import ziglang, pathlib; print(pathlib.Path(ziglang.__file__).parent/"zig")')"
-          python tools/prepare.py
-          python tools/build.py
-          python scripts/windows/test_components.py
-          python tools/offline.py
-          mkdir -p "$RUNNER_TEMP/candidate-review"
-          python scripts/review/candidate_inventory.py out/files "$RUNNER_TEMP/candidate-review"
-          cd out/files
-          sha256sum --check SHA256SUMS.txt
-          cat SHA256SUMS.txt
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: Wallfice-3.0.0-test-unsigned
-          path: out/files/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 30
-  windows:
-    needs: package
-    strategy:
-      fail-fast: false
-      matrix:
-        setup: [Windows, Offline, Full-Offline]
+  public:
+    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner && github.ref == 'refs/heads/main'
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 22
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: Wallfice-3.0.0-test-unsigned
-          path: candidate
-      - name: Instalacja, testy, start EXE, zamknięcie i deinstalacja
+      - name: Pobierz publiczne wydanie bez logowania i sprawdź każdy plik przed uruchomieniem
         shell: pwsh
-        env:
-          RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $file = 'candidate/Wallfice-3.0.0-${{ matrix.setup }}-x64.exe'
-          foreach ($line in Get-Content candidate/SHA256SUMS.txt) {
-            if ($line -notmatch '^([0-9a-f]{64})  ([a-z0-9.-]+)$') { throw 'Malformed checksum entry' }
-            $name = $Matches[2]
-            if ((Get-FileHash -LiteralPath "candidate/$name" -Algorithm SHA256).Hash -ne $Matches[1]) { throw "Checksum mismatch $name" }
+          $version = '1.3.2'
+          $prefix = "Wallfice-$version"
+          $files = @("$prefix-Windows-x64.exe","$prefix-Portable-x64.zip","$prefix-Zrodla.zip")
+          $url = "https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v$version"
+          $manifest = @(Get-Content -LiteralPath "releases/v$version.sha256")
+          if ($manifest.Count -ne $files.Count) { throw 'Incorrect release inventory' }
+          New-Item -ItemType Directory -Path check -ErrorAction Stop | Out-Null
+          foreach ($item in ($files + 'SHA256SUMS.txt')) {
+            curl.exe -fsSL --retry 4 --max-time 240 "$url/$item" -o "check/$item"
+            if ($LASTEXITCODE) { throw "Download failed for $item" }
           }
-          if ('${{ matrix.setup }}' -eq 'Full-Offline') {
-            # Prepare an isolated USB folder before launching NSIS. No model in git or CI artifacts.
-            Copy-Item -LiteralPath 'candidate/Wallfice-3.0.0-Offline-x64.exe' -Destination $file
-            $model = 'candidate/Qwen3-4B-Instruct-2507-Q4_K_M.gguf'
-            $url = 'https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/1e1094e82febb22ad75c2802fc1cbc94c74f8481/Qwen3-4B-Instruct-2507-Q4_K_M.gguf?download=true'
-            curl.exe --retry 2 --max-time 540 --fail --location --silent --show-error --output $model $url
-            if ($LASTEXITCODE -ne 0) { throw 'Unable to prepare full local input' }
-            if ((Get-FileHash $model -Algorithm SHA256).Hash -ne '3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597') { throw 'Model digest mismatch' }
-            ./scripts/review/check-usb.ps1 -Model $model
+          if (Compare-Object $manifest @(Get-Content check/SHA256SUMS.txt)) { throw 'Published manifest mismatch' }
+          foreach ($item in $files) {
+            $sum = (Get-FileHash -LiteralPath "check/$item" -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($manifest -cnotcontains "$sum  $item") { throw "Digest mismatch for $item" }
+            Write-Host "SHA-256 OK $item"
           }
-          ./scripts/windows/test_setup.ps1 -Installer $file -Manifest candidate/components.json -PreviewFolder "$env:RUNNER_TEMP/preview"
-      - name: Save examples from the isolated demo profile
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: Wallfice-UI-${{ matrix.setup }}
-          path: ${{ runner.temp }}/preview/*.png
-          retention-days: 30
-          if-no-files-found: error
+      - name: Uruchom pobraną wersję portable, instalator i testy w dołączonym środowisku
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Expand-Archive check/Wallfice-1.3.2-Portable-x64.zip portable
+          foreach ($file in @('check_reset.py','check_atelier.py','check_links.py')) {
+            & ./portable/Wallfice/runtime/python.exe -I -B -X utf8 -u "scripts/windows/$file"
+            if ($LASTEXITCODE -ne 0) { throw "Portable failed at $file" }
+          }
+          ./scripts/review13/test.ps1

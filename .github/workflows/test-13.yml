@@ -1,7 +1,25 @@
 name: Wallfice 1.3.2 • Windows x64
 on:
+  workflow_dispatch:
   push:
-    branches: ['qa/wallfice-1.3.2']
+    branches: [main, 'release/final-candidate', 'qa/wallfice-1.3.2']
+    paths:
+      - 'src/**'
+      - 'scripts/windows/**'
+      - 'scripts/review13/**'
+      - 'scripts/review/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'speech/**'
+      - 'start.py'
+      - 'pyproject.toml'
+      - 'NOTICE'
+      - 'LICENSE'
+      - 'Pierwsze-kroki.txt'
+      - 'PRIVACY.md'
+      - 'THIRD-PARTY-NOTICES.md'
+      - 'docs/*.md'
+      - 'docs/licencje/**'
 permissions:
   contents: read
 jobs:
