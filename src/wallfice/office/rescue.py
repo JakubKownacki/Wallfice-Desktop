@@ -362,7 +362,10 @@ def drives(path):
 @contextmanager
 def device(name,mode):
     k=ctypes.WinDLL('kernel32',use_last_error=True)
-    k.CreateFileW.restype=ctypes.c_void_p
+    from ctypes import wintypes as w
+    k.CreateFileW.argtypes=[w.LPCWSTR,w.DWORD,w.DWORD,ctypes.c_void_p,w.DWORD,w.DWORD,w.HANDLE]
+    k.CreateFileW.restype=w.HANDLE
+    k.CloseHandle.argtypes=[w.HANDLE]
     h=ctypes.c_void_p(k.CreateFileW(name,mode,3,None,3,0,None))
     if h.value in (None,ctypes.c_void_p(-1).value):raise ctypes.WinError(ctypes.get_last_error())
     try:yield h

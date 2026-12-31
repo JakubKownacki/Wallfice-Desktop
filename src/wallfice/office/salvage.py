@@ -30,7 +30,25 @@ def local_bins():
     from ctypes import wintypes as w
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     adv = ctypes.WinDLL("advapi32", use_last_error=True)
+    # A HANDLE is pointer-sized. On Win64 the current-process pseudo handle
+    # will overflow ctypes' default signed 32-bit argument conversion.
+    kernel.GetCurrentProcess.argtypes = []
     kernel.GetCurrentProcess.restype = w.HANDLE
+    adv.OpenProcessToken.argtypes = [w.HANDLE, w.DWORD, ctypes.POINTER(w.HANDLE)]
+    adv.OpenProcessToken.restype = w.BOOL
+    adv.GetTokenInformation.argtypes = [w.HANDLE, ctypes.c_int, ctypes.c_void_p,
+                                        w.DWORD, ctypes.POINTER(w.DWORD)]
+    adv.GetTokenInformation.restype = w.BOOL
+    adv.ConvertSidToStringSidW.argtypes = [ctypes.c_void_p, ctypes.POINTER(w.LPWSTR)]
+    adv.ConvertSidToStringSidW.restype = w.BOOL
+    kernel.LocalFree.argtypes = [ctypes.c_void_p]
+    kernel.LocalFree.restype = ctypes.c_void_p
+    kernel.CloseHandle.argtypes = [w.HANDLE]
+    kernel.CloseHandle.restype = w.BOOL
+    kernel.GetLogicalDrives.argtypes = []
+    kernel.GetLogicalDrives.restype = w.DWORD
+    kernel.GetDriveTypeW.argtypes = [w.LPCWSTR]
+    kernel.GetDriveTypeW.restype = w.UINT
     token = w.HANDLE()
     if not adv.OpenProcessToken(kernel.GetCurrentProcess(), 8, ctypes.byref(token)):
         raise OSError("Nie udało się rozpoznać użytkownika.")
@@ -38,6 +56,8 @@ def local_bins():
     try:
         size = w.DWORD()
         adv.GetTokenInformation(token, 1, None, 0, ctypes.byref(size))
+        if size.value < ctypes.sizeof(ctypes.c_void_p):
+            raise OSError("Nie udało się odczytać danych użytkownika Windows.")
         buf = ctypes.create_string_buffer(size.value)
         if not adv.GetTokenInformation(token, 1, buf, size, ctypes.byref(size)):
             raise OSError("Nie udało się sprawdzić tożsamości użytkownika.")

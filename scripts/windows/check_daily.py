@@ -5,18 +5,27 @@ from unittest.mock import patch
 
 def run(root):
     os.environ.update(WALLFICE_HOME=str(root/'profile'),QT_QPA_PLATFORM='offscreen')
-    from PySide6.QtWidgets import QApplication,QFileDialog,QInputDialog,QMessageBox
+    from PySide6.QtWidgets import QApplication
+    from wallfice.__main__ import open_workspace
+    app=QApplication.instance() or QApplication([])
+    app.setQuitOnLastWindowClosed(False)
+    store=open_workspace(root/'data')
+    try:
+        exercise(app,store,root)
+    finally:
+        store.db.close()
+
+def exercise(app,store,root):
+    from PySide6.QtWidgets import QFileDialog,QInputDialog,QMessageBox
     from PySide6.QtTest import QTest
     from PySide6.QtCore import QTimer
-    from wallfice.__main__ import open_workspace,Window
-    from wallfice.office import guard,project_links,voice,retouch
+    from wallfice.__main__ import Window
+    from wallfice.office import guard,voice
     from wallfice.ui import rescue,dom,continue_work,workshop
     from wallfice.ui.easy_start import Guide
     from wallfice.ui.retouch import Retouch
     from PIL import Image,ImageDraw
-    app=QApplication.instance() or QApplication([])
-    app.setQuitOnLastWindowClosed(False)
-    store=open_workspace(root/'data');guard.network(store.home,True)
+    guard.network(store.home,True)
     p=store.new_project('Pracownia')
     w=Window(store,dashboard=True,tabbed=True,project=p)
     w.office.timer.stop();s=dom.install(w,True).start
@@ -53,6 +62,11 @@ def run(root):
     print("commands",failures,flush=True)
     guide.hide()
     assert voice.spoken_text('PDF za 22 zł','pl')=='pe de ef za dwadzieścia dwa złote'
+    if os.name=='nt':
+        # No access to files in the real Recycle Bin. Validate the enumeration only.
+        volumes=rescue.salvage.local_bins()
+        assert volumes and all(v.parent.name=='$Recycle.Bin' for _,v in volumes)
+        print('OK Windows x64 local volume enumeration',flush=True)
     bin=root/'Kosz';bin.mkdir()
     data={}
     for i,name in enumerate(('Zdjęcie.png','Oferta.docx','Inny.docx')):
@@ -79,7 +93,7 @@ def run(root):
     assert [h.title() for h in r.selected()]==['Oferta.docx']
     snap(r,'results')
     try:rescue.salvage.restore_bin(r.selected(),root)
-    except ValueError:pass
+    except ValueError as exc:assert "inny dysk fizyczny" in str(exc),exc
     else:raise AssertionError('Same drive accepted')
     assert all((bin/n).is_file() for n in os.listdir(bin)) and len(list(bin.iterdir()))==6
     r.hide();print('OK recycle filter and blocked same disk',flush=True)
@@ -123,7 +137,7 @@ def run(root):
     audio,cues=ad.narration(args,lambda:False,lambda t:None)
     assert len(audio)>44100 and max(audio)>0 and cues[-1][1]==len(audio)
     print('OK subtitles ->',len(edu.deck.cards),'cards -> narration script',flush=True)
-    edu.hide();w.hide();store.db.close()
+    edu.hide();w.hide()
     assert not failures,failures
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as d:run(Path(d))
