@@ -1,4 +1,4 @@
-name: Wallfice 1.3.3 • publish verified Windows release
+name: Wallfice 1.3.3 • verify anonymous downloads
 on:
   push:
     branches: ['publish/windows-v1.3.3']
@@ -35,28 +35,21 @@ jobs:
           assert a['digest']=='sha256:c6df69c6178f0fa419e1caa1426aee0414a3dee3634dcea52a2643a10c9fcc2d' and a['name']=='wallfice-1.3.3' and not a['expired']
           assert a['workflow_run']['id']==run['id'] and a['workflow_run']['head_sha']==run['head_sha']
           PY
-  release:
+  public-downloads:
     needs: verify
-    if: github.repository == 'JakubKownacki/Wallfice-Desktop' && github.actor == github.repository_owner && github.ref == 'refs/heads/publish/windows-v1.3.3'
     runs-on: ubuntu-24.04
     permissions:
-      contents: write
-      actions: read
-    timeout-minutes: 18
+      contents: read
+    timeout-minutes: 14
     steps:
-      - name: Publish the verified installer, portable, complete sources and checksums, then verify anonymous downloads
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: JakubKownacki/Wallfice-Desktop
+      - name: Check release, file sizes and SHA-256 without a GitHub login
         run: |
           set -euo pipefail
-          tag=v1.3.3
-          exe=Wallfice-1.3.3-Windows-x64.exe
-          portable=Wallfice-1.3.3-Portable-x64.zip
-          source=Wallfice-1.3.3-Zrodla.zip
-          gh api "repos/$GH_REPO/actions/artifacts/18330222774/zip" > downloads.zip
-          echo "c6df69c6178f0fa419e1caa1426aee0414a3dee3634dcea52a2643a10c9fcc2d  downloads.zip" | sha256sum --strict -c -
-          unzip -q downloads.zip "$exe" "$portable" "$source" SHA256SUMS.txt
+          base=https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.3.3
+          for name in Wallfice-1.3.3-Windows-x64.exe Wallfice-1.3.3-Portable-x64.zip Wallfice-1.3.3-Zrodla.zip SHA256SUMS.txt; do
+            curl -fsSL --retry 6 --retry-all-errors --max-time 240 "$base/$name" -o "$name"
+          done
+          wc -c Wallfice-*
           cat > expected <<'SUMS'
           7cdd2b16b86624ee5cf53e590418157d0047ce99151ff58fda58c87ac0aacddb  Wallfice-1.3.3-Windows-x64.exe
           9cfd703948e4078271f27026cce7ccc1ef881627085bc1152cbbf19c8772ef81  Wallfice-1.3.3-Portable-x64.zip
@@ -64,32 +57,3 @@ jobs:
           SUMS
           cmp expected SHA256SUMS.txt
           sha256sum --strict -c expected
-          cat > notes.md <<'NOTES'
-          **[Pobierz instalator na Windows x64 · 651,9 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.3.3/Wallfice-1.3.3-Windows-x64.exe)**  
-          [Wersja przenośna ZIP · 653,3 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.3.3/Wallfice-1.3.3-Portable-x64.zip) · [Kompletny kod z zasobami · 38,0 MB](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.3.3/Wallfice-1.3.3-Zrodla.zip) · [Sumy SHA-256](https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.3.3/SHA256SUMS.txt)
-          
-          Wallfice to bezpłatny program do dokumentów, filmów, zdjęć i nauki na Windows 10 i 11 x64. Po pobraniu instalator działa offline. Wersję przenośną rozpakuj do nowego folderu i otwórz **Wallfice.exe**. Obie wersje korzystają z tego samego profilu. Model Qwen do generowania tekstu można pobrać osobno.
-          
-          ### Co zmieniło się w 1.3.3
-
-          - **Usuń tło**. Wybierz zdjęcie. Na jednolitym tle program sprawdzi kolory przy brzegach, a przy trudniejszym użyje lokalnego modelu. Porównaj efekt z oryginałem, popraw drobne szczegóły pędzlem i zapisz PNG.
-          - **Studio Foto**. Wywołaj pliki NEF, CR2 i RAF ze zgodnych aparatów. Popraw jasność, przywróć szczegóły w cieniach, ogranicz szum lub zamień negatyw w pozytyw. Z nakładających się ujęć możesz złożyć panoramę.
-          - **Ctrl+K**. Wpisz „odszum zdjęcia, popraw i usuń tło”. Sprawdź podgląd i zapisz kopie bez nadpisywania oryginałów.
-          - **Gosia**. Polski głos jest w zestawie i działa bez internetu. Nowy profil wybiera go domyślnie. Jeśli masz zapisany inny głos, wybierz Gosię w ustawieniach lektora. [Posłuchaj przykładu](https://jakubkownacki.github.io/Wallfice-Desktop/film/#nad-jeziorem).
-          - **Kosztorys**. Podczas wpisywania ilości nadal widzisz resztę tabeli. Po zatwierdzeniu komórki kwoty przeliczają się bez klikania paska narzędzi.
-
-          ### Przed instalacją
-          
-          Zamknij program i zachowaj kopię ważnych plików. Przygotuj 2 GB miejsca lub 4 GB przy przenoszeniu modelu Qwen. Instalator nie ma podpisu cyfrowego. Pozostaw ochronę Windows włączoną i sprawdź sumę pobranego pliku.
-          
-          [Sprawdź pobrany plik](https://jakubkownacki.github.io/Wallfice-Desktop/#zip-check) · [Pomoc](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.3.3/docs/Instrukcja.md) · [Prywatność](https://github.com/JakubKownacki/Wallfice-Desktop/blob/v1.3.3/PRIVACY.md)
-          
-          Instalację, uruchomienie, aktualizację, odinstalowanie i czyszczenie profilu sprawdzono na [Windows Server 2022 x64](https://github.com/JakubKownacki/Wallfice-Desktop/actions/runs/52967192294). Nie przeprowadzono osobnych prób na Windows 10 ani 11.
-          NOTES
-          gh release create "$tag" --target 9ef723c75df166667c933e66e6dcb6fdc6af8cf4 --title "Wallfice 1.3.3" --latest --notes-file notes.md "$exe" "$portable" "$source" SHA256SUMS.txt
-          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = "$tag"
-          for name in "$exe" "$portable" "$source" SHA256SUMS.txt; do
-            curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GH_REPO/releases/download/$tag/$name" -o public.bin
-            cmp "$name" public.bin
-            echo "Public file verified: $name"
-          done
