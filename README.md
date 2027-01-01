@@ -21,7 +21,7 @@
   <a href="https://github.com/JakubKownacki/Wallfice-Desktop/releases/download/v1.3.4/SHA256SUMS.txt">SHA-256</a>
 </p>
 
-[![Przykład montażu filmu w Wallfice](docs/site/preview/wf133-studio.webp)](https://jakubkownacki.github.io/Wallfice-Desktop/film/#nad-jeziorem)
+[![Edytor napisów i lektora w Wallfice 1.3.4](docs/site/preview/wf134-napisy.webp)](https://jakubkownacki.github.io/Wallfice-Desktop/film/#nad-jeziorem)
 
 ## Co zmieniło się w 1.3.4
 
@@ -31,7 +31,7 @@
 - **Studio WWW**. Opisz, dla kogo tworzysz stronę. Możesz określić godziny otwarcia lub poprosić o stronę bez formularza.
 - **Usuwanie danych**. Potwierdzenie odinstalowania usuwa domyślny profil Wallfice z bieżącego konta Windows. Jeśli chcesz zaktualizować program, uruchom nowy instalator bez odinstalowywania poprzedniej wersji.
 
-[Zakres prób dla 119 narzędzi](releases/zakres-v1.3.4.csv) · [Testy wydania](https://github.com/JakubKownacki/Wallfice-Desktop/actions/workflows/test-13.yml)
+[Zakres prób dla 119 narzędzi](releases/zakres-v1.3.4.csv) · [Testy wydania](releases/testy-v1.3.4.md)
 
 ## Pracownia dla firm
 

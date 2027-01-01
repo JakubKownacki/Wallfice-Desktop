@@ -445,3 +445,30 @@ dialog p { padding: 18px; color: white }
   .starting #menu[hidden] {display:flex!important;visibility:hidden}
   .starting #copy-download[hidden] {display:inline-block!important;visibility:hidden}
 }
+
+/* Aktualizacja i zrzuty z bieżącego wydania */
+a.release { text-decoration: none }
+a.release:hover { text-decoration: underline }
+.upgrade-note { max-width: 35em; margin-top: 10px; color: var(--sub); font-size: .87rem; line-height: 1.5 }
+.upgrade-note strong { color: var(--ink) }
+#nowosci { background: var(--mist); border-top: 1px solid var(--line) }
+#nowosci .area { padding-block: clamp(42px,5vw,72px) }
+.highlights { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(18px,2.4vw,36px); margin-block: 34px 30px }
+.highlights a { display: flex; flex-direction: column; color: var(--ink); text-decoration: none; line-height: 1.48 }
+.highlights img {
+  width: 100%; height: auto; aspect-ratio: 1.60; object-fit: contain; background: #fff; border: 1px solid #102c4321;
+  border-radius: 12px; box-shadow: 0 7px 22px #0f435512; margin-bottom: 20px;
+}
+.highlights strong { font-size: clamp(1.14rem,1.58vw,1.4rem); line-height: 1.2; letter-spacing: -.025em }
+.highlights a > span { margin-block: 9px 13px; color: var(--sub) }
+.highlights b { color: var(--sea); margin-top: auto; font-size: .96rem }
+.highlights a:hover b, .highlights a:focus-visible b { text-decoration: underline; text-underline-offset: .2em }
+.highlights a:is(:hover,:focus-visible) img { border-color: var(--teal) }
+.changes-more,.changes-upgrade { font-size: .98rem; line-height: 1.65 }
+.changes-upgrade { margin-top: 18px; padding: 14px 20px; background: white; border-inline-start: 4px solid var(--teal); border-radius: 0 10px 10px 0 }
+#pracownia-ai img { max-width: 565px }
+@media (max-width: 800px) {
+  .upgrade-note { margin-inline: auto; font-size: .83rem }
+  .highlights { grid-template-columns: 1fr; gap: 30px; margin-block: 24px }
+  .highlights img { margin-bottom: 15px }
+}
