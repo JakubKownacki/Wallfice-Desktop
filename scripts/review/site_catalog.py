@@ -55,7 +55,7 @@ def markup():
 
 
 def github_list():
-    lines = [f"# Wallfice 1.3.3 · {len(ALL)} narzędzi i {len(WORKSHOP)} nowości w Pracowni", "",
+    lines = [f"# Wallfice 1.3.4 · {len(ALL)} narzędzi i {len(WORKSHOP)} nowości w Pracowni", "",
              "[Wyszukaj narzędzie](https://jakubkownacki.github.io/Wallfice-Desktop/#katalog) · [Pobierz program](../README.md) · [Instrukcja](Instrukcja.md)", "",
              "Wciśnij **Ctrl+K** i wpisz polecenie z ostatniej kolumny albo **AI: narzędzia**. [Przykłady z argumentami](Instrukcja.md#jedno-polecenie). Niektóre operacje wymagają plików lub potwierdzenia. Kliknij gwiazdkę, aby dodać ulubione. Prawy przycisk przypisuje skrót na pulpicie. [Skróty](Instrukcja.md#skróty-pliki-i-terminy)"]
     lines += ["", "## Pracownia · Dla firmy", "",

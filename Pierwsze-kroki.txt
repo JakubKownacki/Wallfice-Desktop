@@ -1,7 +1,7 @@
-Wallfice 1.3.3 • Windows 10 i 11 x64 • wydanie bez podpisu cyfrowego
+Wallfice 1.3.4 • Windows x64 • wydanie bez podpisu cyfrowego
 
 Wersję przenośną rozpakuj w całości do nowego folderu i uruchom Wallfice.exe.
-Przed aktualizacją zamknij wszystkie okna Wallfice. Zachowaj swoje wcześniejsze pliki i projekty.
+Zamknij program przed aktualizacją. Instalacja na poprzedniej wersji zachowuje projekty. Nie odinstalowuj starej wersji przed aktualizacją.
 
 Rozpoczęcie pracy
 
@@ -19,4 +19,4 @@ Instrukcję znajdziesz pod przyciskiem Pomoc. Informacje o przechowywaniu danych
 
 Dane na tym komputerze
 
-Ustawienia → Prywatność → Usuń dane. Zachowaj wcześniej ważne pliki poza folderem danych. Przy odinstalowaniu możesz też zachować profil.
+Ustawienia → Prywatność → Usuń dane. Po potwierdzeniu odinstalowania Wallfice usuwa lokalne dane z domyślnego profilu na bieżącym koncie Windows, także przywrócone projekty, kopie poczty, projekty filmowe, modele i pliki robocze. Aktualizacja zachowuje profil. EXE i ZIP używają tego samego profilu. Przed usunięciem zapisz potrzebne pliki poza nim. Odinstalowanie w trybie cichym również usuwa dane. Aktywna sesja lub blokada hasłem zatrzyma ciche odinstalowanie. W takim przypadku zamknij program i użyj zwykłego deinstalatora. Program nie usuwa dokumentów i kopii zapasowych poza profilem, folderów wskazanych przez WALLFICE_HOME ani danych innych kont.

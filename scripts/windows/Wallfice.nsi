@@ -4,26 +4,27 @@ RequestExecutionLevel user
 !include "LogicLib.nsh"
 !include "x64.nsh"
 !include "WinVer.nsh"
-; Keep the old upgrade slot for installations using the original profile.
+; Keep the original stable slot so updates preserve the existing profile.
 !define SLOT "3.0.0"
-!define VERSION "1.3.3"
+!define PROFILE "Wallfice"
+!define VERSION "1.3.4"
 !define BASE "$LOCALAPPDATA\Programs\Wallfice"
 !define REMOVEKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Wallfice-${SLOT}"
-Name "Wallfice 1.3.3"
+Name "Wallfice 1.3.4"
 OutFile "${OUTPUT}"
 InstallDir "${BASE}\${SLOT}"
 ; Keep files independently decompressible for the 7-Zip verification gate.
 SetCompressor zlib
 ShowInstDetails show
 !ifdef FINAL_UNINSTALLER
-BrandingText "Wallfice 1.3.3"
+BrandingText "Wallfice 1.3.4"
 !else
-BrandingText "Wallfice 1.3.3 • bez podpisu cyfrowego"
+BrandingText "Wallfice 1.3.4 • bez podpisu cyfrowego"
 !endif
-VIProductVersion "1.3.3.0"
+VIProductVersion "1.3.4.0"
 VIAddVersionKey "ProductName" "Wallfice"
 VIAddVersionKey "ProductVersion" "${VERSION}.0"
-VIAddVersionKey "FileDescription" "Instalator Wallfice 1.3.3 dla Windows x64"
+VIAddVersionKey "FileDescription" "Instalator Wallfice 1.3.4 dla Windows x64"
 VIAddVersionKey "FileVersion" "${VERSION}.0"
 VIAddVersionKey "LegalCopyright" "Wallfice contributors"
 !ifndef OFFLINE
@@ -47,6 +48,7 @@ Var ExplorerChoice
 Page custom OptionsPage OptionsLeave
 !insertmacro MUI_PAGE_INSTFILES
 !ifndef FINAL_UNINSTALLER
+!define MUI_UNCONFIRMPAGE_TEXT_TOP "Odinstalowanie usunie Wallfice oraz lokalne dane aplikacji z tego konta Windows, także projekty, pocztę i modele. Przed kontynuowaniem wykonaj kopię ważnych danych. Eksporty i kopie zapisane poza profilem pozostaną na dysku."
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !endif
@@ -64,6 +66,14 @@ Var ActivateRetries
 !endif
 
 Function .onInit
+  !ifdef SPLIT_SPEECH
+    !define VOLUME "Wallfice-1.3.4-Test-Mowa.zip"
+    IfFileExists "$EXEDIR\${VOLUME}" volume_present 0
+    MessageBox MB_OK "Umieść plik ${VOLUME} obok instalatora. Zostaw go w formacie ZIP i uruchom instalator ponownie." /SD IDOK
+    SetErrorLevel 1
+    Abort
+    volume_present:
+  !endif
   ${IfNot} ${RunningX64}
     MessageBox MB_OK "Wallfice wymaga systemu Windows x64."
     Abort
@@ -101,7 +111,7 @@ Function .onInit
 FunctionEnd
 
 Function OptionsPage
-  !insertmacro MUI_HEADER_TEXT "Zainstaluj Wallfice" "Po instalacji program otworzy się automatycznie."
+  !insertmacro MUI_HEADER_TEXT "Zainstaluj Wallfice 1.3.4" "Po instalacji program otworzy się automatycznie."
   InitPluginsDir
   File /oname=$PLUGINSDIR\Prywatnosc.txt "${PAYLOAD}/PRIVACY.md"
   nsDialogs::Create 1018
@@ -118,7 +128,7 @@ Function OptionsPage
     Pop $0
   !else
     !ifdef BUNDLED
-    ${NSD_CreateLabel} 0 0 100% 52u "Zamknij Wallfice. Do instalacji offline przygotuj 1,5 GB lub 4 GB przy przenoszeniu Qwen. Zestaw zawiera narzędzia biurowe, mowę i tłumaczenia PL i EN. Model Qwen jest opcjonalny i nie jest dołączony."
+    ${NSD_CreateLabel} 0 0 100% 52u "Zamknij program. Aktualizacja zachowa Twój profil. Przygotuj 2 GB wolnego miejsca. Polski lektor i tłumaczenia PL i EN działają offline. Model Qwen jest opcjonalny."
     Pop $0
     !else
     ${NSD_CreateLabel} 0 0 100% 42u "Zamknij Wallfice i przygotuj 5 GB. Pobiorę braki z PyPI, GitHub, Argos i Hugging Face (do 3,07 GB lub 572 MB bez AI). Dostawcy zobaczą adres IP."
@@ -166,8 +176,20 @@ Section "Wallfice • Centrum pracy" Main
   SetOutPath "$Stage"
   IfErrors failed
   ClearErrors
-  File /r "${PAYLOAD}/*"
-  IfErrors failed
+  !ifdef SPLIT_SPEECH
+    File /r /x "ggml-small-q5_1.bin" "${PAYLOAD}/*"
+    IfErrors failed
+    DetailPrint "Sprawdzam paczkę rozpoznawania mowy."
+    nsExec::ExecToLog '"$Stage\runtime\python.exe" -I -B -X utf8 -u "$Stage\src\wallfice\speech_part.py" "$EXEDIR\${VOLUME}"'
+    Pop $0
+    StrCmp $0 "0" volume_ok
+    MessageBox MB_OK "Nie można wczytać paczki ${VOLUME}. Pobierz ją ponownie i sprawdź wolne miejsce. Poprzednia instalacja pozostaje bez zmian." /SD IDOK
+    Goto cleanup
+    volume_ok:
+  !else
+    File /r "${PAYLOAD}/*"
+    IfErrors failed
+  !endif
   !ifdef OFFLINE
     DetailPrint "Sprawdzanie sum SHA-256 lokalnych składników."
     ${If} $ReuseModels == "1"
@@ -237,7 +259,7 @@ Section "Wallfice • Centrum pracy" Main
     RMDir "$0"
   ${EndIf}
   SetOutPath "$INSTDIR"
-  WriteRegStr HKCU "Software\Wallfice" "ActiveDirectory" "$INSTDIR"
+  WriteRegStr HKCU "Software\${PROFILE}" "ActiveDirectory" "$INSTDIR"
   CreateDirectory "$SMPROGRAMS\Wallfice"
   CreateShortCut "$SMPROGRAMS\Wallfice\Wallfice - Ratunek.lnk" "$INSTDIR\Wallfice.exe" "--rescue" "$INSTDIR\Wallfice.exe" 0
   CreateShortCut "$SMPROGRAMS\Wallfice\Wallfice.lnk" "$INSTDIR\Wallfice.exe"
@@ -248,7 +270,7 @@ Section "Wallfice • Centrum pracy" Main
   CreateShortCut "$SMPROGRAMS\Wallfice\Wallfice - Zdjęcie do dokumentu.lnk" "$INSTDIR\Wallfice.exe" "--portrait" "$INSTDIR\Wallfice.exe" 0
   CreateShortCut "$SMPROGRAMS\Wallfice\Wallfice - Pracownia książek.lnk" "$INSTDIR\Wallfice.exe" "--write" "$INSTDIR\Wallfice.exe" 0
   CreateShortCut "$SMPROGRAMS\Wallfice\Instrukcja.lnk" "$INSTDIR\Pierwsze-kroki.txt"
-  WriteRegStr HKCU "${REMOVEKEY}" "DisplayName" "Wallfice"
+  WriteRegStr HKCU "${REMOVEKEY}" "DisplayName" "Wallfice 1.3.4"
   WriteRegStr HKCU "${REMOVEKEY}" "Publisher" "Wallfice"
   WriteRegStr HKCU "${REMOVEKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${REMOVEKEY}" "InstallLocation" "$INSTDIR"
@@ -374,20 +396,25 @@ FunctionEnd
 !endif
 !ifndef FINAL_UNINSTALLER
 Section "Uninstall"
-  ; Only interactive removal offers erasure. Updates and silent removal preserve profiles.
-  IfSilent keepData
-  ReadRegStr $1 HKCU "Software\Wallfice" "ActiveDirectory"
-  StrCmp $1 "$INSTDIR" 0 keepData
-  IfFileExists "$LOCALAPPDATA\Wallfice\*.*" 0 keepData
-  IfFileExists "$INSTDIR\runtime\pythonw.exe" 0 keepData
-  IfFileExists "$INSTDIR\start.py" 0 keepData
+  SetShellVarContext current
+  ReadRegStr $1 HKCU "Software\${PROFILE}" "ActiveDirectory"
+  StrCmp $1 "$INSTDIR" 0 stopRemoval
+  StrCmp $1 "${BASE}\${SLOT}" 0 stopRemoval
+  IfFileExists "$INSTDIR\runtime\pythonw.exe" 0 stopRemoval
+  IfFileExists "$INSTDIR\start.py" 0 stopRemoval
   ClearErrors
-  ExecWait '"$INSTDIR\runtime\pythonw.exe" -B "$INSTDIR\start.py" --uninstall-data' $0
+  IfSilent quietRemove
+    ExecWait '"$INSTDIR\runtime\pythonw.exe" -I -B "$INSTDIR\start.py" --uninstall-data' $0
+    Goto checkRemoval
+  quietRemove:
+    ExecWait '"$INSTDIR\runtime\pythonw.exe" -I -B -m wallfice.ui.profile_reset --silent-uninstall' $0
+  checkRemoval:
   IfErrors stopRemoval
-  StrCmp $0 0 keepData
+  StrCmp $0 0 profileDone
   stopRemoval:
-    Abort "Odinstalowanie przerwane. Zamknij Wallfice i spróbuj ponownie."
-  keepData:
+    SetErrorLevel 1
+    Abort "Odinstalowanie przerwane. Zamknij Wallfice i sprawdź profil."
+  profileDone:
   nsExec::ExecToLog '"$SYSDIR\schtasks.exe" /Delete /TN Wallfice-3.0.0-Calendar /F'
   Pop $0
   SetShellVarContext current
@@ -396,7 +423,7 @@ Section "Uninstall"
   Delete "$INSTDIR\offline-sha256.json"
   Delete "$INSTDIR\Odinstaluj.exe"
   RMDir "$INSTDIR"
-  ReadRegStr $1 HKCU "Software\Wallfice" "ActiveDirectory"
+  ReadRegStr $1 HKCU "Software\${PROFILE}" "ActiveDirectory"
   ${If} $1 == $INSTDIR
     !insertmacro ExplorerActions remove
     Delete "$SENDTO\Wallfice - Szybkie pliki.lnk"
@@ -415,9 +442,11 @@ Section "Uninstall"
     Delete "$SMPROGRAMS\Wallfice\Próbny nakład.lnk"
     RMDir "$SMPROGRAMS\Wallfice"
     Delete "$DESKTOP\Wallfice.lnk"
-    DeleteRegValue HKCU "Software\Wallfice" "ActiveDirectory"
+    DeleteRegValue HKCU "Software\${PROFILE}" "ActiveDirectory"
+    DeleteRegKey /ifempty HKCU "Software\${PROFILE}"
   ${EndIf}
   DeleteRegKey HKCU "${REMOVEKEY}"
+  RMDir "${BASE}"
 SectionEnd
 
 !endif

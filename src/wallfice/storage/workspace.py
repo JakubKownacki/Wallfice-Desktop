@@ -6,6 +6,7 @@ import sqlite3
 import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
+from wallfice import PROFILE_FOLDER
 
 from wallfice.domain.licences import LEGACY_KINDS, project_dates
 from wallfice.domain.offers import amount, recognize
@@ -25,7 +26,7 @@ def default_home():
         os.environ.get("WALLFICE_HOME")
         or (
             Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local/share")
-            / "Wallfice"
+            / PROFILE_FOLDER
         )
     )
 

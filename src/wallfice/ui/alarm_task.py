@@ -4,7 +4,7 @@ import os,sys,subprocess,sqlite3
 from PySide6.QtWidgets import QSystemTrayIcon
 from PySide6.QtCore import QTimer
 from .dom_widgets import confirm,notice
-from wallfice.office import planner
+from wallfice.office import planner,guard
 TASK='Wallfice-3.0.0-Calendar'
 def scheduled(args):
     tool=Path(os.environ['SystemRoot'])/'System32'/'schtasks.exe'
@@ -15,7 +15,7 @@ def settings(w):
     exe=Path(sys.executable).parent.parent/'Wallfice.exe'
     if not exe.is_file():raise ValueError('Uruchom program z zainstalowanego wydania.')
     enabled=scheduled(['/Query']).returncode==0
-    if not enabled and (default_home()/'start.lock').exists():raise ValueError('Po założeniu blokady startu przypomnienia działają tylko w otwartym Wallfice.')
+    if not enabled and guard.has_lock(default_home()):raise ValueError('Po założeniu blokady startu przypomnienia działają tylko w otwartym Wallfice.')
     text='Zadanie jest zarejestrowane. Usunąć je z Harmonogramu Windows?' if enabled else 'Dodać do Harmonogramu Windows sprawdzanie terminów co 5 minut po zalogowaniu? Działa również po zamknięciu programu. Powiadomienie pokazuje tylko liczbę spraw. Blokada startu i wyłączenie powiadomień w Wallfice zatrzymają odczyt.'
     if not confirm(w,text):return
     cmd=['/Delete','/F'] if enabled else ['/Create','/SC','MINUTE','/MO','5','/TR','"'+str(exe)+'" --alarm-check','/IT','/RL','LIMITED']
@@ -23,7 +23,7 @@ def settings(w):
     notice(w,'Usunięto harmonogram.' if enabled else 'Potwierdzono rejestrację zadania. Włącz też powiadomienia w kalendarzu i ustawieniach Windows.')
 def check(app,root):
     from wallfice.office.backup import active_home
-    if (root/'start.lock').exists() or not QSystemTrayIcon.isSystemTrayAvailable() or not QSystemTrayIcon.supportsMessages():return 0
+    if guard.has_lock(root) or not QSystemTrayIcon.isSystemTrayAvailable() or not QSystemTrayIcon.supportsMessages():return 0
     p=active_home(root)/'workspace.sqlite'
     if not p.is_file():return 0
     try:

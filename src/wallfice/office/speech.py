@@ -307,24 +307,31 @@ def bilingual(path, start, end, language, stop, progress):
     translations = translate([r[lang] for r in rows], lang, stop, progress)
     for row,text in zip(rows, translations, strict=True):
         row[target] = text
-    return lang, short_cues(rows)
+    return lang, short_cues(rows,(lang,target))
 
 
 def sentences(rows, lang):
     """Repair cuts mid-sentence before translating. Keep time anchors at pauses."""
     result = []
+    from .phrasing import sentences as split
     for row in rows:
-        text = row[lang]
-        parts = re.split(r"(?<=[.!?…])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])", text)
+        text = row[lang].strip()
+        if not text:
+            continue
+        parts = list(split(text))
         if row["b"]-row["a"] < 300*len(parts):
             parts = [text]
         start = row["a"]
         consumed = 0
         for i,part in enumerate(parts):
             consumed += len(part)
-            end = row["b"] if i+1 == len(parts) else row["a"]+round((row["b"]-row["a"])*consumed/len(text))
+            # A short last word after a long sentence still needs time on screen.
+            end = row["b"] if i+1 == len(parts) else max(start+300, min(
+                row["b"]-300*(len(parts)-i-1),
+                row["a"]+round((row["b"]-row["a"])*consumed/len(text))))
             if (result and 0 <= start-result[-1]["b"] < 450
                     and result[-1][lang][-1] not in ".!?…"
+                    and end-result[-1]["a"]<=6500
                     and len(result[-1][lang])+len(part)<220):
                 result[-1][lang] += " "+part
                 result[-1]["b"] = end
@@ -335,19 +342,58 @@ def sentences(rows, lang):
     return result
 
 
+def _caption_parts(words, count):
+    """Prefer a clause break close to the ideal character count."""
+    parts=[]
+    index=0
+    remaining=sum(map(len,words))+len(words)-1
+    for chunks in range(count,1,-1):
+        target=remaining/chunks
+        size=-1
+        best=float("inf")
+        for pos in range(index,len(words)-chunks+1):
+            word=words[pos]
+            size+=len(word)+1
+            penalty=abs(size-target)
+            if word.endswith((".", "!", "?", "…")):
+                penalty-=10
+            elif word.endswith((",", ":", ";")):
+                penalty-=6
+            elif word.casefold() in {"w","z","i","a","o","na","do","the","of","in","zu","de","la"}:
+                penalty+=8
+            if penalty<best:
+                best,end=penalty,pos+1
+            if size>target+15:
+                break
+        chunk=" ".join(words[index:end])
+        parts.append(chunk)
+        remaining-=len(chunk)+1
+        index=end
+    return parts+[" ".join(words[index:])]
+
+
 def short_cues(rows, languages=("pl", "en")):
-    """Balance long translated sentences across common, non-overlapping intervals."""
+    """Keep translated lines together; distribute time by source text length."""
     import math
-    result = []
+    result=[]
     for row in rows:
-        words = {lang:row[lang].split() for lang in languages}
-        count = min(max(math.ceil(max(len(row[k]) for k in words)/76),1),
-                    max(1,(row["b"]-row["a"])//500), *(len(v) for v in words.values()))
-        def at(i):
-            return row["a"]+round(i*(row["b"]-row["a"])/count)
-        for i in range(count):
-            cue = {"a":at(i), "b":at(i+1)}
-            for lang,v in words.items():
-                cue[lang] = " ".join(v[round(i*len(v)/count):round((i+1)*len(v)/count)])
-            result.append(cue)
+        words={lang:row[lang].split() for lang in languages}
+        duration=row["b"]-row["a"]
+        if duration<=0:
+            raise ValueError("Koniec napisu musi wypadać po jego początku.")
+        wanted=max(math.ceil(max(len(row[k]) for k in words)/72),math.ceil(duration/6200),1)
+        count=min(wanted,max(1,duration//560),*(len(v) for v in words.values()))
+        if not count:
+            raise ValueError("Brakuje tekstu jednego z języków napisów.")
+        parts={key:_caption_parts(v,count) for key,v in words.items()}
+        weights=[len(text) for text in next(iter(parts.values()))]
+        start=row["a"]
+        total=sum(weights)
+        consumed=0
+        for i,weight in enumerate(weights):
+            consumed+=weight
+            end=row["b"] if i+1==count else max(start+500,min(
+                row["b"]-500*(count-i-1),row["a"]+round(duration*consumed/total)))
+            result.append(dict(a=start,b=end,**{lang:v[i] for lang,v in parts.items()}))
+            start=end
     return result

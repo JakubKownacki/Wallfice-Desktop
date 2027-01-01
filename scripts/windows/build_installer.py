@@ -33,7 +33,7 @@ def validate_launcher(file):
     raise ValueError("Wallfice.exe musi być programem okienkowym dla Windows x64.")
 
 
-def build(payload, output, export_uninstaller=None, final_uninstaller=None, installed=None, offline=False):
+def build(payload, output, export_uninstaller=None, final_uninstaller=None, installed=None, offline=False, split_speech=False):
     for name in ("Wallfice.exe", "start.py", "runtime/pythonw.exe", "runtime/LICENSE.txt", "components.json", "components.py", "LICENSE", "PRIVACY.md"):
         if not (payload/name).is_file():
             raise ValueError(f"Brak pliku w wydaniu: {name}")
@@ -44,6 +44,10 @@ def build(payload, output, export_uninstaller=None, final_uninstaller=None, inst
         options = []
         if not offline and (payload/"runtime/Lib/site-packages/PySide6/Qt6Core.dll").is_file():
             options.append("-DBUNDLED")
+        if split_speech:
+            if "-DBUNDLED" not in options or not (payload/"src/wallfice/speech_part.py").is_file():
+                raise ValueError("The speech volume requires a complete bundled installer")
+            options.append("-DSPLIT_SPEECH")
         if offline:
             if not (payload/"offline-sha256.json").is_file():
                 raise ValueError("Brak manifestu wersji offline")
@@ -65,8 +69,9 @@ if __name__ == "__main__":
     cli.add_argument("output",type=Path)
     cli.add_argument("--installed",type=Path,required=True)
     cli.add_argument("--offline",action="store_true")
+    cli.add_argument("--split-speech",action="store_true")
     group = cli.add_mutually_exclusive_group()
     group.add_argument("--export-uninstaller", type=Path)
     group.add_argument("--final-uninstaller", type=Path)
     args = cli.parse_args()
-    build(args.payload.resolve(),args.output.resolve(), args.export_uninstaller, args.final_uninstaller, args.installed.resolve(),args.offline)
+    build(args.payload.resolve(),args.output.resolve(), args.export_uninstaller, args.final_uninstaller, args.installed.resolve(),args.offline,args.split_speech)

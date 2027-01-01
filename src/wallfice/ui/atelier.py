@@ -258,7 +258,7 @@ class Studio(QWidget):
         if file:
             im=quick.pic(file)
             im.thumbnail((1200,1200))
-            self.set_photo(quick.encode(quick.white(im),'JPEG',quality=94))
+            self.set_photo(quick.encode(im,'PNG') if im.mode=='RGBA' and im.getchannel('A').getextrema()[0]<255 else quick.encode(quick.white(im),'JPEG',quality=94))
 
     def fill(self,values):
         if self.timeline.entries and self.timer.isActive():self.remember_state()
@@ -461,10 +461,13 @@ class Studio(QWidget):
         photo=base64.b64decode(doc['photo'],validate=True)
         if photo:
             from PIL import Image
-            with Image.open(BytesIO(photo),formats=['JPEG']) as im:
+            with Image.open(BytesIO(photo),formats=['JPEG','PNG']) as im:
                 if max(im.size)>1200:raise ValueError('Zdjęcie jest za duże.')
                 im.load()
-                photo=quick.encode(im.convert('RGB'),'JPEG',quality=94)
+                if im.format=='PNG':
+                    photo=quick.encode(im.convert('RGBA'),'PNG')
+                else:
+                    photo=quick.encode(im.convert('RGB'),'JPEG',quality=94)
         self.project_link=None
         self.timeline.clear()
         self.work.setCurrentIndex(1)

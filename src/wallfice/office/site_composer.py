@@ -78,7 +78,7 @@ def compose_html(data, palette, email):
         contacts.append(f'<a href="tel:{e(data["phone"].replace(" ",""))}">{e(data["phone"])}</a>')
     contacts.extend(e(data[k]) for k in ('location','hours') if data[k])
     from . import site_tasks
-    if data.get('_request'):
+    if data.get('_request') and not data.get('_noform'):
         blocks['zapytanie']=('Formularz',site_tasks.request_block(data,email))
         order.append('zapytanie')
     moved='_contact_at' in data and bool(contacts)
@@ -109,7 +109,7 @@ def compose_html(data, palette, email):
 <p id="status" role="status">To lista zakupów. Strona nie przyjmuje płatności ani nie wysyła zamówień.</p></div></dialog>"""
         script = CART
     if 'gallery' in sections:script+=site_intent.GALLERY
-    if data.get('_request'):
+    if data.get('_request') and not data.get('_noform'):
         script+='\n'+site_tasks.JS
         if not (data['_request']=='Wiadomość' and target and target!='zapytanie'):
             call='<a class="cta" href="#zapytanie">'+e(data['_request'])+'</a>'

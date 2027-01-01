@@ -1,7 +1,7 @@
 """One bilingual cue sheet shared by the timeline and independent audio files."""
 from pathlib import Path
 from .design.theme import bind as bind_theme
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, QSignalBlocker
 from PySide6.QtWidgets import (QAbstractItemView, QDialog, QFileDialog, QVBoxLayout, QHeaderView,
     QTableWidget, QTableWidgetItem, QProgressDialog, QPushButton, QMenu)
 from PySide6.QtGui import QColor
@@ -38,6 +38,17 @@ def work(parent,title,job):
     accepted = dialog.exec()
     if not accepted:
         runner.cancel.set()
+    # A native inference call can take a while to yield after cancellation.
+    # Keep an event loop running and prevent a second job from using its data.
+    if runner.isRunning():
+        waiting = QProgressDialog("Kończę bieżący etap…", "", 0, 0, parent)
+        waiting.setCancelButton(None)
+        waiting.setWindowTitle(title)
+        waiting.setWindowFlag(Qt.WindowCloseButtonHint, False)
+        runner.finished.connect(waiting.accept)
+        if runner.isRunning():
+            waiting.exec()
+        waiting.deleteLater()
     runner.wait()
     dialog.deleteLater()
     if not accepted or runner.cancel.is_set():
@@ -132,11 +143,48 @@ class CaptionStudio(QDialog):
         self.dirty = False
         self.fill(item.get("cues",[]))
         self.table.itemChanged.connect(self.changed)
+        self.table.currentCellChanged.connect(self.preview_timing)
+        self.output.currentIndexChanged.connect(self.preview_timing)
+        self.preview_timing()
         for button in self.findChildren(QPushButton):
             button.setAutoDefault(False)
 
-    def changed(self,*_):
+    def changed(self,cell):
         self.dirty = True
+        with QSignalBlocker(self.table):
+            cell.setToolTip(cell.text())
+        self.preview_timing()
+
+    def preview_timing(self,*_):
+        i=self.table.currentRow()
+        if i<0:
+            self.hint.setText("Kliknij „Rozpoznaj i przetłumacz” lub dodaj własny wiersz.")
+            return
+        cells=[self.table.item(i,k) for k in range(4)]
+        if any(cell is None for cell in cells):
+            return
+        try:
+            a,b=(sub.millis(cell.text()) for cell in cells[:2])
+            if not 0<=a<b<=round(self.item["length"]*1000):
+                raise ValueError
+            if i and a<sub.millis(self.table.item(i-1,1).text()):
+                self.hint.setText("Ten napis zaczyna się przed końcem poprzedniego. Popraw czas w kolumnie „Od”.")
+                return
+        except (ValueError,OverflowError):
+            self.hint.setText("Sprawdź czas początku i końca. Możesz wpisać sekundy, np. 3,5.")
+            return
+        pl,en=(cell.text().strip() for cell in cells[2:])
+        mode=sub.LANGS[self.output.currentIndex()]
+        size=len(pl) if mode=='pl' else len(en) if mode=='en' else max(len(pl),len(en))
+        duration=(b-a)/1000
+        advice=("Skróć tekst albo wydłuż czas wyświetlania." if size>20*duration
+                else "Dwuklik edytuje czas lub tekst. Strzałki PL / EN tłumaczą wybrany wiersz.")
+        self.hint.setText(f"Wiersz {i+1}   ·   {duration:.2f} s   ·   {advice}".replace(".",",",1))
+
+    def status(self):
+        language = {"auto":"Język automatyczny","en":"Mowa angielska","pl":"Mowa polska"}[self.detected]
+        self.info.setText(f"{Path(self.item['path']).name[:65]}    /    {language}    /    Liczba napisów {self.table.rowCount()}    /    Czasy w pliku źródłowym")
+        self.preview_timing()
 
     def reject(self):
         if self.dirty and not confirm(self,"Zamknąć edycję? Niezastosowane poprawki pozostaną tylko w zapisanych plikach."):
@@ -145,14 +193,14 @@ class CaptionStudio(QDialog):
 
     def fill(self,rows):
         self.search.clear()
-        self.table.setRowCount(0)
-        self.table.setRowCount(len(rows))
-        for i,r in enumerate(rows):
-            self.put(i,r)
-        if rows:
-            self.table.setCurrentCell(0,2)
-        language = {"auto":"Język automatyczny","en":"Mowa angielska","pl":"Mowa polska"}[self.detected]
-        self.info.setText(f"{Path(self.item['path']).name[:65]}    /    {language}    /    {len(rows)} napisów    /    Czasy w pliku źródłowym")
+        with QSignalBlocker(self.table):
+            self.table.setRowCount(0)
+            self.table.setRowCount(len(rows))
+            for i,r in enumerate(rows):
+                self.put(i,r)
+            if rows:
+                self.table.setCurrentCell(0,2)
+        self.status()
 
     def put(self,i,r):
         for j,value in enumerate((sub.clock(r["a"]),sub.clock(r["b"]),r["pl"],r["en"])):
@@ -214,9 +262,11 @@ class CaptionStudio(QDialog):
         self.table.insertRow(i)
         self.put(i,dict(a=a,b=min(a+2000,end),pl="",en=""))
         self.table.setCurrentCell(i,2)
+        self.status()
 
     def remove(self):
         self.table.removeRow(self.selected())
+        self.status()
         self.dirty = True
 
     def filter(self,text):

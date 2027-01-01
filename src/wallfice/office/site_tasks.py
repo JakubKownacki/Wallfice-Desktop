@@ -68,12 +68,14 @@ def request_block(d,mail):
     if not heading:return ''
     date='<label>Proponowana data<input name="Data" type="date" required></label>' if heading=='Termin wizyty' else ''
     options=''.join('<option>'+escape(n)+'</option>' for n,t,p in entries(d))
-    service='<label>Usługa<select name="Usługa">'+options+'</select></label>' if options else ''
+    label='Temat' if heading=='Zapytaj o kurs' else 'Usługa'
+    service=f'<label>{label}<select name="{label}">{options}</select></label>' if options else ''
+    note='Termin wymaga potwierdzenia.' if date else 'Możesz go skopiować.'
     link='<a id="letter">Otwórz w poczcie</a>' if mail else ''
     return f'''<h2>{escape(heading)}</h2><form id="request" data-mail="{escape(mail)}">
 {service}{date}<label>Jak się z Tobą skontaktować?<input required maxlength="120" name="Kontakt"></label>
 <label>Wiadomość<textarea name="Treść" rows="3" maxlength="700" required></textarea></label>
-<p>Formularz tworzy szkic do samodzielnego wysłania. Termin wymaga potwierdzenia.</p>
+<p>Formularz tworzy szkic do samodzielnego wysłania. {note}</p>
 <button type="submit" class="cta" disabled>Przygotuj wiadomość</button>
 <div hidden id="response"><label>Gotowa wiadomość<textarea readonly name="Szkic" rows="5"></textarea></label>
 <button class="cta" type="button" id="clip">Kopiuj</button> {link}<p role="status"></p></div></form>'''

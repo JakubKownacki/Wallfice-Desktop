@@ -2,6 +2,7 @@
 from datetime import datetime
 import json,re,threading,os
 from pathlib import Path
+from wallfice import DISPLAY_NAME
 from PySide6.QtWidgets import (QDialog,QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,QFormLayout,
     QLineEdit,QPlainTextEdit,QComboBox,QSpinBox,QListWidget,QLabel,QScrollArea,QStackedWidget,
     QCheckBox,QFileDialog,QColorDialog,QSizePolicy,QAbstractItemView,QApplication,QPushButton,QFrame)
@@ -62,7 +63,7 @@ class Studio(QDialog):
         self.state=json.loads(hub.get(start.store,self.pid,'atelier13','{}'))
         self.state.setdefault('orders',[]);self.i=-1;self.inputs={};self.jobs=set();self.rev=0
         self.pending=None;self.outputs=[];self.busy=None;self.last=None;self.loading=False;self.setAcceptDrops(True)
-        self.setWindowTitle('Wallfice 1.3.3   /   Pracownia')
+        self.setWindowTitle(DISPLAY_NAME + '   /   Pracownia')
         self.setObjectName('dom')
         self.setStyleSheet(STYLE+'''QLabel[role="heading"]{font-size:20px}QScrollArea{border:0;background:white}
         QWidget#form{background:white}QListWidget#studioNav{background:#122d43;color:#ecf4fa;border:0;border-radius:6px;padding:5px}

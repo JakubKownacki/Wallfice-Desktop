@@ -3,6 +3,7 @@
 from datetime import date, timedelta
 import json
 from pathlib import Path
+from wallfice import DISPLAY_NAME
 from PySide6.QtCore import Qt, QSize, QTimer, QEvent, QDate
 from PySide6.QtGui import (
     QPainter,
@@ -610,7 +611,7 @@ def settings(s):
                 "Wyczyść lokalne projekty, szkice, historię i ustawienia na tym komputerze")
             v.addWidget(label("Usuwanie wymaga potwierdzenia. Pliki poza folderem danych pozostaną na dysku.", "mini", True))
         if name=="Informacje o programie":
-            info=label("Wallfice 1.3.3   ·   Windows x64\nLicencja GPL-3.0-only", "mini", True)
+            info=label(DISPLAY_NAME + "   ·   Windows x64\nLicencja GPL-3.0-only", "mini", True)
             v.addWidget(info)
             s.preference_targets[name]=info
         for key in keys:
@@ -679,7 +680,7 @@ def navigation(h, root):
     h.rail.setWidget(rail)
     h.logo = QLabel()
     h.logo.setAccessibleName("Wallfice")
-    h.logo.setToolTip("Wallfice 1.3.3")
+    h.logo.setToolTip(DISPLAY_NAME)
     h.logo.setAlignment(Qt.AlignCenter)
     v.addWidget(h.logo)
     v.addSpacing(15)

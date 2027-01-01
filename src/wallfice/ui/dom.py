@@ -1,6 +1,7 @@
 """The home desktop is a sibling of the existing workspace, never an import target."""
 from pathlib import Path
 import tempfile,datetime,hashlib,json
+from wallfice import DISPLAY_NAME
 from PySide6.QtCore import QTimer,Qt,QBuffer,QIODevice,QEvent
 from PySide6.QtWidgets import (QStackedWidget,QVBoxLayout,QHBoxLayout,QApplication,QLineEdit,QPlainTextEdit,
     QScrollArea,QWidget,QLabel,QFrame,QFileDialog,QAbstractSpinBox,QTextEdit)
@@ -218,7 +219,7 @@ class Home(QWidget):
         self.w.mode_stack.setCurrentIndex(1 if home else 0)
         for shortcut in self.w.shell_keys:shortcut.setEnabled(not home and self.w.views.currentIndex()<2)
         self.open_shortcut.setEnabled(home)
-        self.w.setWindowTitle("Wallfice 1.3.3")
+        self.w.setWindowTitle(DISPLAY_NAME)
         self.resize_rail()
         if home:
             self.deadlines()

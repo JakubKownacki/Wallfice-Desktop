@@ -34,12 +34,11 @@ from PySide6.QtCore import Qt,QTimer
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QDialog,QVBoxLayout,QHBoxLayout,QTabWidget,QListWidget,QLineEdit,
     QPlainTextEdit,QLabel,QFileDialog,QInputDialog,QWidget,QTreeWidget,QTreeWidgetItem)
-from wallfice.office import hub,studio,delivery_mobile,delivery_voice,automation
+from wallfice.office import hub,studio,delivery_mobile,delivery_voice
 from wallfice.editors.files import read_file,write_file
 from .results import label,btn
 
 def tools(office):
-    from .operator import planner
     w=office.w
     store,p=w.store,w.project
     dlg=QDialog(w)
@@ -59,17 +58,38 @@ def tools(office):
         row=QHBoxLayout()
         layout.addLayout(row)
         for text,fn in items:row.addWidget(btn(text,lambda fn=fn:guarded(fn)))
+    notes=tab("Notatki i spotkania")
+    scan=tab("Skaner PDF")
+    trends=tab("Finanse miesięczne")
+    opened,discard,recording=_notes(notes,office,dlg,bar,guarded,lambda:images.count())
+    images,stop=_scanner(scan,dlg,store,p,bar,opened)
+    totals=_finances(trends,store,p)
+    tabs.currentChanged.connect(lambda i:guarded(totals) if i==2 else None)
+    def close_check():
+        if (recording() or images.count()) and QMessageBox.question(dlg,"Studio","Zakończyć bez zapisu skanu lub nagrania?",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)!=QMessageBox.Yes:return
+        if discard():dlg.done(0)
+    dlg.reject=close_check
+    try:dlg.exec()
+    finally:
+        stop()
+        if recording():recording().close()
+        dlg.deleteLater()
+
+
+def _notes(page,office,dlg,bar,guarded,has_scan):
+    from .operator import planner
+    w=office.w
+    store,p=w.store,w.project
     def opened(kind,ident):
         if mic:
             raise ValueError("Dokument zapisano w Moich plikach. Zatrzymaj nagrywanie przed przejściem do edytora.")
         if body.toPlainText().strip() and (body.document().isModified() or name.isModified()):save()
         if result.toPlainText().strip():hub.note(store,p,title()+" · szkic AI",result.toPlainText(),kind="studio")
-        if kind!="pdf" and images.count():
+        if kind!="pdf" and has_scan():
             status.setText("Dokument zapisano w Moich plikach. Skan czeka na zapis.")
             return
         dlg.accept()
         QTimer.singleShot(0,lambda:office.simple.open_saved(kind,ident))
-    page=tab("Notatki i spotkania")
     main=QHBoxLayout()
     page.addLayout(main)
     left,right=QVBoxLayout(),QVBoxLayout()
@@ -218,7 +238,10 @@ def tools(office):
     bar(right,("Ułóż scenariusz",scenario),("Slajdy ze szkicu",lambda:make_slides(True)),("Prezentacja zespołu",briefing))
     bar(right,("Dodaj szkic do notatki",lambda:(body.appendPlainText(result.toPlainText()),result.clear())),
         ("Protokół DOCX",lambda:opened("docx",studio.minutes(store,p,title(),content()))),("Edytuj slajdy",make_slides),("PPTX",export))
-    scan=tab("Skaner PDF")
+    return opened,discard,lambda:mic
+
+
+def _scanner(scan,dlg,store,p,bar,opened):
     scan.addWidget(label("Wybierz zdjęcia lub prześlij je z telefonu. Każde zdjęcie to strona. OCR jest w narzędziach otwartego PDF."))
     row=QHBoxLayout()
     scan.addLayout(row,1)
@@ -261,6 +284,7 @@ def tools(office):
     server=None
     def stop():
         nonlocal server
+        timer.stop()
         if server:server.close()
         server=None
         qr.clear()
@@ -285,6 +309,7 @@ def tools(office):
             mark=server.server.fingerprint
             fingerprint.setText("HTTPS · Porównaj odcisk SHA-256 na telefonie. Jeśli nie możesz go potwierdzić, przerwij.\n"+mark[:48]+"\n"+mark[48:])
             fingerprint.show()
+            timer.start(400)
         except Exception:
             stop()
             raise
@@ -300,10 +325,12 @@ def tools(office):
         else:add(data,"Telefon · "+str(images.count()+1))
     timer=QTimer(dlg)
     timer.timeout.connect(tick)
-    timer.start(400)
     bar(scan,("Zdjęcia…",browse),("Telefon · QR",phone),("Wyłącz odbiór",stop),("Obróć",turn),("Wyżej",lambda:move(-1)),("Niżej",lambda:move(1)),("Usuń",lambda:images.takeItem(images.currentRow())))
     bar(scan,("Utwórz i otwórz PDF",lambda:opened("pdf",studio.scanned(store,p,"Skan",[images.item(i).data(Qt.UserRole) for i in range(images.count())]))))
-    trends=tab("Finanse miesięczne")
+    return images,stop
+
+
+def _finances(trends,store,p):
     trends.addWidget(label("Sprzedaż i faktury według miesiąca, waluty i podstawy kwoty. Zmiana dotyczy poprzedniego miesiąca."))
     table=QTreeWidget()
     table.setHeaderLabels(["Zestawienie","Okres","Waluta","Podstawa","Razem","Zmiana","Pozycje"])
@@ -311,37 +338,12 @@ def tools(office):
     info=label("")
     trends.addWidget(info)
     def totals():
-        from collections import defaultdict
-        from decimal import Decimal
-        from datetime import date,timedelta
+        groups,errors=studio.monthly_summary(store,p)
         table.clear()
-        errors=0
-        for group,fetch in (("Sprzedaż",automation.sales_data),("Faktury",automation.costs)):
-            rows,issues=fetch(store,p)
-            errors+=len(issues)
-            buckets=defaultdict(list)
-            for x in rows:
-                if not x["period"]:
-                    errors+=1
-                    continue
-                buckets[x["period"],x["unit"],x["basis"]].append(x)
-            def amount(items):return sum(Decimal(i["amount"]) for i in items)
-            for (period,unit,basis),items in sorted(buckets.items(),reverse=True):
-                prev=(date.fromisoformat(period+"-01")-timedelta(days=1)).strftime("%Y-%m")
-                prior=buckets.get((prev,unit,basis))
-                diff=f"{amount(items)-amount(prior):+.2f}" if prior else "—"
-                parent=QTreeWidgetItem(table,[group,period,unit,basis,f"{amount(items):.2f}",diff,str(len(items))])
-                for i in items:QTreeWidgetItem(parent,[i["file"],i["day"],unit,i["label"],i["amount"]])
+        for header,items in groups:
+            parent=QTreeWidgetItem(table,header)
+            for i in items:
+                QTreeWidgetItem(parent,[i["file"],i["day"],header[2],i["label"],i["amount"]])
         info.setText(f"Pozycje do sprawdzenia lub bez miesiąca · {errors}. Rozwiń wiersz, by zobaczyć źródła.")
         for n in range(7):table.resizeColumnToContents(n)
-    tabs.currentChanged.connect(lambda i:guarded(totals) if i==2 else None)
-    def close_check():
-        if (mic or images.count()) and QMessageBox.question(dlg,"Studio","Zakończyć bez zapisu skanu lub nagrania?",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)!=QMessageBox.Yes:return
-        if discard():dlg.done(0)
-    dlg.reject=close_check
-    try:dlg.exec()
-    finally:
-        timer.stop()
-        stop()
-        if mic:mic.close()
-        dlg.deleteLater()
+    return totals

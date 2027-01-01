@@ -56,6 +56,7 @@ class Retouch(QWidget):
     exported=Signal(int)
     def __init__(self,parent,task='',command=''):
         self.task=task
+        self.send_to_cv=photo_plan.to_cv(command)
         self.initial,self.format_hint=photo_plan.plan(task,command) if task else ([], 'PNG')
         self.ready_paths=set()
         self.preview_cache={}
@@ -151,6 +152,7 @@ class Retouch(QWidget):
         v.addLayout(row(btn('Koloryzuj',lambda:self.apply(('tint',self.tint.currentIndex()))),btn('Powiększ 2×',lambda:self.apply(('upscale',None)))))
         v.addWidget(btn('Galeria i komiksy',self.gallery,'Image'))
         v.addWidget(btn('Do dokumentu',self.portrait,'FileText'))
+        v.addWidget(btn('Wstaw do CV',self.cv,'ContactRound'))
         v.addWidget(label('Tło i krawędzie','title'));v.addWidget(btn('Wytnij tło lokalnie',lambda:self.apply(('cut',['auto',self.tolerance.value(),None])),'Scissors','go'))
         self.tolerance=num(3,150,30);v.addLayout(row('Tolerancja',None,self.tolerance))
         v.addWidget(btn('Usuń tło od brzegu',lambda:self.apply(('cut',['edge',self.tolerance.value(),None]))))
@@ -206,6 +208,22 @@ class Retouch(QWidget):
     def dropEvent(self,e):
         paths=[u.toLocalFile() for u in e.mimeData().urls() if u.isLocalFile()]
         guarded(self,lambda:self.stitch(paths) if self.task=='photo_pan' else self.add(paths))()
+    def cv(self):
+        if not self.path or self.display is None:
+            raise ValueError('Najpierw wybierz zdjęcie.')
+        from .atelier import launch
+        start=self.parentWidget().dom.start
+        image=rt.backdrop(self.display,self.settings()[1]).copy()
+        image.thumbnail((1200,1200))
+        data=quick.encode(image,'PNG')
+        win=launch(start,True)
+        if win.photo and not confirm(win,'Zastąpić poprzednie zdjęcie w otwartym CV?'):
+            return
+        win.begin(False)
+        win.render()
+        win.set_photo(data)
+        win.render()
+        return win
     def portrait(self):
         if not self.path:raise ValueError('Wybierz zdjęcie.')
         win=self.parentWidget().dom.start.run('portrait')
@@ -255,11 +273,14 @@ class Retouch(QWidget):
             self.tool.setCurrentIndex(2)
             self.help.setText('Siatka oznacza przezroczystość. Przywróć lub wymaż fragment pędzlem.')
         self.note.setText('Sprawdź podgląd i zapisz kopię. Oryginał pozostanie bez zmian.')
+        if self.send_to_cv and len(self.states)==1:
+            self.send_to_cv=False
+            self.cv()
     def change(self,ops):
         if not self.path:raise ValueError('Najpierw wybierz zdjęcie.')
         def render(cancel,progress):
             progress('Przygotowuję podgląd…')
-            return rt.render(self.source,ops,self.preview_cache)
+            return rt.render(self.source,ops,self.preview_cache,cancel=cancel.is_set if cancel else None)
         slow=any(k in ('cut','auto_photo','restore','upscale','denoise') for k,_ in ops)
         if slow and (not ops or ops[-1][0]!='stroke' or not self.preview_cache):
             from .caption_studio import work
@@ -443,7 +464,8 @@ class Retouch(QWidget):
                         if dst.is_dir():dst=quick.free_path(dst,p.stem+'-kopia','.svg')
                         quick.write_new(dst,data);results.append((p,dst,''))
                         continue
-                    im=rt.render(src,ops)
+                    im=rt.render(src,ops,cancel=stop)
+                    if stop():break
                     if len(settings)==4:
                         from .gallery import copies
                         ext={'JPEG':'.jpg','PNG':'.png','WEBP':'.webp','SVG':'.svg','PDF':'.pdf'}[settings[0]]
@@ -464,6 +486,9 @@ class Retouch(QWidget):
                     ext={'JPEG':'.jpg','PNG':'.png','WEBP':'.webp','SVG':'.svg','PDF':'.pdf'}[settings[0]]
                     if dst.is_dir():dst=quick.free_path(dst,p.stem+'-kopia',ext)
                     quick.write_new(dst,data);results.append((p,dst,''))
+                except InterruptedError:
+                    if stop():break
+                    raise
                 except Exception as exc:results.append((p,None,str(exc) or 'Brak pamięci'))
             return results
         from .continue_work import source

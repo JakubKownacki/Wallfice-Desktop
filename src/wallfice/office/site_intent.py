@@ -44,7 +44,34 @@ def develop(d,s,named,offered):
         d.setdefault('_request','Zapytaj o dostępność')
     if 'menu' in s and re.search('kawiarn|restaurac',s) and not offered:
         d.update(heading='Menu',nav_offer='Menu',_suggested=True)
+    if d.get('_noform') or re.search(r'\b(?:bez|nie (?:dodawaj|chce|pokazuj)) (?:zadnego )?formularz',s):
+        d.pop('_request',None)
+        d['_noform']=True
+    if re.search(r'szkol\w* jezyk|kurs\w* jezyk',s):
+        if (d.get('_suggested') and not offered and re.search(r'dla (?:osob )?doroslych',s)
+                and not re.search('dzieci|mlodzie|nastolat',s)):
+            d=set_rows(d,[('W pracy','Przećwicz rozmowę z klientem i spotkanie z zespołem.',''),
+                          ('W podróży','Zapytaj o drogę, zarezerwuj nocleg i zamów posiłek.',''),
+                          ('Na co dzień','Opowiedz o sobie i swobodniej prowadź rozmowę.','')])
+            d.update(heading='Język dla dorosłych',intro='Gdzie najczęściej brakuje Ci słów? Wybierz sytuację, którą chcesz przećwiczyć.')
+        if d.get('_request') and re.search(r'zapis\w* na kurs|formularz\w* zapis',s):
+            d['_request']='Zapytaj o kurs'
     order=d['_order']
+    if (re.search(r'\bfaq\b|pytan',s) and not re.search(r'bez (?:faq|pytan)|nie dodawaj (?:faq|pytan)',s)
+            and 'questions' not in order):
+        # Answers describe existing content and the actual offline form.
+        if d.get('hours'):
+            d.update(faq1='Kiedy jest otwarte?',answer1=d['hours'])
+        elif d.get('_request'):
+            d.update(faq1='Jak wysłać zapytanie?',answer1='Wypełnij formularz poniżej. Skopiuj przygotowaną wiadomość i wyślij ją samodzielnie.')
+        elif entries(d) and 'offer' in order:
+            d.update(faq1='Co znajdę w ofercie?',answer1=', '.join(row[0] for row in entries(d)[:3])+'.')
+        if d.get('faq1'):
+            order.append('questions')
+    if re.search(r'bez (?:zdjec|fotografii|ilustracji|grafik)|tylko tekst',s):
+        a['media']=[]
+        if 'gallery' in order and not d.get('_photos'):
+            order.remove('gallery')
     if re.search('portfolio|zdjec|fotograf',s) and 'gallery' in order and not a['shop']:
         order.remove('gallery');order.insert(0,'gallery')
     if not any(k in s for k in HUES):

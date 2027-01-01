@@ -1,6 +1,6 @@
-# Wallfice 1.3.3 · Pomoc · Windows x64
+# Wallfice 1.3.4 · Pomoc · Windows x64
 
-Instalator nie ma podpisu cyfrowego. Pobieraj go z oficjalnej strony Wallfice i porównaj sumę SHA-256 przed uruchomieniem.
+Instalator nie ma podpisu cyfrowego. Przed uruchomieniem porównaj sumę SHA-256 z wartością podaną na stronie wydania.
 
 Wybierz rodzaj pliku w sekcji **Utwórz nowy**. Do otwarcia istniejącego pliku użyj **Ctrl+O**. Odczyt można przerwać przyciskiem **Anuluj**.
 
@@ -126,11 +126,11 @@ Na komputer bez internetu przenieś [kompletny zestaw USB](USB.md). Przed aktual
 
 Wybierz **Ustawienia → Prywatność → Usuń dane**. Po potwierdzeniu program zamknie się i usunie lokalne projekty, szkice, historię, ustawienia, zapisane dane logowania, kopie wczytanych plików oraz modele pobrane do profilu. Obejmuje to także profile przywrócone z kopii. Operacji nie można cofnąć. Przed potwierdzeniem zapisz ważne pliki poza folderem danych.
 
-Przy zwykłym odinstalowaniu możesz wybrać **Zachowaj dane** lub **Usuń dane**. Aktualizacja i ciche odinstalowanie zachowują profil. Oba warianty programu korzystają z tego samego profilu użytkownika. Jeśli używasz innego folderu przez WALLFICE_HOME, sprawdź jego zawartość samodzielnie. Program nie usuwa automatycznie niestandardowego katalogu.
+Po potwierdzeniu odinstalowania Wallfice usuwa lokalne dane z domyślnego profilu na bieżącym koncie Windows, także przywrócone projekty, kopie poczty, projekty filmowe, modele i pliki robocze. Aktualizacja zachowuje profil. EXE i ZIP używają tego samego profilu. Przed usunięciem zapisz potrzebne pliki poza nim. Odinstalowanie w trybie cichym również usuwa dane. Aktywna sesja lub blokada hasłem zatrzyma ciche odinstalowanie. W takim przypadku zamknij program i użyj zwykłego deinstalatora. Program nie usuwa dokumentów i kopii zapasowych poza profilem, folderów wskazanych przez WALLFICE_HOME ani danych innych kont.
 
 Dokumenty, archiwa i kopie zapasowe poza folderem danych pozostają na dysku. Usuwanie dotyczy danych aplikacji na tym koncie Windows. Nie jest to bezpieczne nadpisywanie nośnika ani usuwanie danych z usług zewnętrznych.
 
-## Pracownia w Wallfice 1.3.3
+## Pracownia w Wallfice 1.3.4
 
 Wybierz **Dla firmy** przy pasku poleceń lub naciśnij **Ctrl+K** i wpisz nazwę narzędzia. Dotychczasowy generator znajdziesz pod pozycją **Materiały dla firmy**. Pracownia przechowuje szkice w bieżącym projekcie na komputerze. Skrót **Ctrl+S** zapisuje wynik w nowym folderze. Po zakończeniu wybierz **Otwórz folder**.
 

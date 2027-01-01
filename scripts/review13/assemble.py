@@ -6,7 +6,8 @@ import sys
 import zipfile
 
 ARCHIVE = '404e5b0eaef60b7de4b5900346a7f1f6c4b8919cd8268ca71532696c931af015'
-EXPECTED = 'a99d5b587f2495908ada4b64dff5a7858125872d76699989736756186b9929fa'
+PORTABLE_133 = '9cfd703948e4078271f27026cce7ccc1ef881627085bc1152cbbf19c8772ef81'
+EXPECTED = 'ee80834db1081bbe757b6ca8c313d1758b70a2383e35f30d78c1a57b988a2fc6'
 
 
 def digest(path):
@@ -106,7 +107,8 @@ def bundle_photo(target, cache=None):
 
 def main():
     archive, launcher, target = map(Path, sys.argv[1:])
-    if digest(archive) != ARCHIVE or target.exists():
+    origin = digest(archive)
+    if origin not in (ARCHIVE, PORTABLE_133) or target.exists():
         raise ValueError('Incorrect archive or non-empty destination')
     target.mkdir()
     with zipfile.ZipFile(archive) as z:
@@ -120,7 +122,15 @@ def main():
             to.parent.mkdir(exist_ok=True,parents=True)
             with to.open('xb') as f,z.open(m) as b:
                 shutil.copyfileobj(b,f)
-    for f in Path("src").rglob("*"):
+    # Keep verified baseline resources. Never pack transient Python files,
+    # user projects, test logs or untracked data from a developer's profile.
+    import subprocess
+    if (Path(".git")).exists():
+        tracked = subprocess.check_output(["git","ls-files","-z","src"]).decode().strip("\0")
+        sources = map(Path,tracked.split("\0"))
+    else:
+        sources = Path("src").rglob("*")
+    for f in sources:
         if f.is_file() and '__pycache__' not in f.parts and f.suffix != '.pyc' and '/resources/fala/' not in f.as_posix():
             (target/f).parent.mkdir(exist_ok=True, parents=True)
             shutil.copyfile(f,target/f)
@@ -133,12 +143,13 @@ def main():
     install(target)
     shutil.copyfile('scripts/windows/components.py',target/'components.py')
     shutil.copyfile(launcher,target/'Wallfice.exe')
-    voice=Path('espeakng_loader-0.2.4-py3-none-win_amd64.whl')
-    if digest(voice)!='41f1e08ac9deda2efd1ea9de0b81dab9f5ae3c4b24284f76533d0a7b1dd7abd7':
-        raise ValueError('Incorrect speech runtime')
-    shutil.copyfile(voice,target/'speech'/voice.name)
-    bundle_voice(target)
-    bundle_photo(target)
+    if origin == ARCHIVE:
+        voice=Path('espeakng_loader-0.2.4-py3-none-win_amd64.whl')
+        if digest(voice)!='41f1e08ac9deda2efd1ea9de0b81dab9f5ae3c4b24284f76533d0a7b1dd7abd7':
+            raise ValueError('Incorrect speech runtime')
+        shutil.copyfile(voice,target/'speech'/voice.name)
+        bundle_voice(target)
+        bundle_photo(target)
     result=check(target)
     print('Payload without separately compiled launcher',result,flush=True)
     if result!=EXPECTED:

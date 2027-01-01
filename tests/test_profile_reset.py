@@ -95,10 +95,10 @@ class Reset(unittest.TestCase):
         self.assertTrue((link / "raport.docx").exists())
         link.unlink()
 
-    def test_uninstaller_keep(self):
+    def test_uninstaller_cancel_aborts_program_removal(self):
         from wallfice.ui import profile_reset as ui
         with patch.object(ui, "confirm", return_value=False):
-            self.assertEqual(ui.uninstall_prompt(self.root), 0)
+            self.assertNotEqual(ui.uninstall_prompt(self.root), 0)
         self.assertTrue(self.db.exists())
 
     def test_uninstaller_password_and_remove(self):
@@ -123,3 +123,55 @@ class Reset(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_production_uninstaller_cannot_delete_private_test_profile(tmp_path,monkeypatch):
+    from wallfice.ui.profile_reset import uninstall_prompt
+    from wallfice.storage.workspace import default_home
+    monkeypatch.setenv('LOCALAPPDATA', str(tmp_path))
+    monkeypatch.delenv('WALLFICE_HOME', raising=False)
+    stable = default_home()
+    assert stable == tmp_path/'Wallfice'
+    private = tmp_path/'Wallfice-Test-134'
+    private.mkdir()
+    target = private/'workspace.sqlite'
+    target.write_bytes(b'other profile')
+    assert uninstall_prompt(stable,silent=True) == 0
+    stable.mkdir()
+    (stable/'start-error.txt').write_text('startup failed')
+    assert uninstall_prompt(stable,silent=True) == 0
+    assert not stable.exists() and target.read_bytes() == b'other profile'
+
+
+def test_uninstall_without_database_and_all_nested_projects(tmp_path, monkeypatch):
+    from wallfice.ui.profile_reset import uninstall_prompt
+    monkeypatch.setenv('LOCALAPPDATA', str(tmp_path))
+    monkeypatch.delenv('WALLFICE_HOME', raising=False)
+    root = tmp_path/'Wallfice'
+    for folder in (root,root/'profiles'/('c'*32)):
+        for name in reset.FOLDERS:
+            sub=folder/name/'projekt ą'
+            sub.mkdir(parents=True)
+            (sub/'próba.bin').write_bytes(b'local')
+        (folder/'workspace.sqlite-wal').write_bytes(b'log')
+    sibling=tmp_path/'moje CV.pdf'
+    sibling.write_bytes(b'keep')
+    assert uninstall_prompt(root,silent=True)==0
+    assert not root.exists() and sibling.read_bytes()==b'keep'
+
+
+def test_uninstall_rejects_protected_or_busy_profile(tmp_path, monkeypatch):
+    from wallfice.ui.profile_reset import uninstall_prompt
+    monkeypatch.setenv('LOCALAPPDATA', str(tmp_path))
+    monkeypatch.delenv('WALLFICE_HOME', raising=False)
+    root=tmp_path/'Wallfice'
+    session=reset.register(root)
+    db=root/'workspace.sqlite'
+    db.write_bytes(b'keep')
+    try:
+        assert uninstall_prompt(root,silent=True)!=0
+    finally:
+        session.unlock()
+    (root/'start.required').touch()
+    assert uninstall_prompt(root,silent=True)!=0
+    assert db.read_bytes()==b'keep'

@@ -3,6 +3,7 @@
 import sys
 from pathlib import Path
 
+from wallfice import DISPLAY_NAME, __version__
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication, QMessageBox
 
@@ -57,8 +58,8 @@ def main():
     app = QApplication([sys.argv[0]])
     app.setStyle("Fusion")
     app.setApplicationName("Wallfice")
-    app.setApplicationVersion("1.3.3")
-    app.setApplicationDisplayName("Wallfice 1.3.3")
+    app.setApplicationVersion(__version__)
+    app.setApplicationDisplayName(DISPLAY_NAME)
     app.setWindowIcon(icon("brand"))
     app.setFont(QFont("Segoe UI", 10))
     from .ui.design.icons import family
@@ -67,11 +68,15 @@ def main():
         from .ui.guard import startup
         from .ui import dom
         from .office import hub
-        root=default_home()
-        from .storage.profile_reset import register
+        from .storage.profile_reset import register, configure_temporary_files
         if flags == ["--uninstall-data"]:
+            # Neither the environment of the invoking shell nor project data
+            # may redirect the installed uninstaller to an arbitrary folder.
+            import os
+            os.environ.pop("WALLFICE_HOME", None)
             from .ui.profile_reset import uninstall_prompt
-            return uninstall_prompt(root)
+            return uninstall_prompt(default_home())
+        root=default_home()
         if flags==['--alarm-check']:
             from .ui.alarm_task import check
             return check(app,root)
@@ -79,6 +84,7 @@ def main():
         session = register(root)
         new=not (active_home(root)/"workspace.sqlite").exists()
         if not startup(root):return 0
+        configure_temporary_files(root)
         store = open_workspace(active_home(default_home()))
     except Exception as e:
         QMessageBox.critical(None, "Wallfice · uruchomienie", str(e))

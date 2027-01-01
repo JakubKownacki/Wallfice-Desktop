@@ -65,18 +65,68 @@ def derive(password,salt):
     from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
     return Scrypt(salt=salt,length=32,n=2**16,r=8,p=1).derive(password.encode("utf-8"))
 
+LOCK_REQUIRED = "start.required"
+
+
+def remember_lock(root):
+    """Keep policy separate from the verifier. Neither file encrypts the profile."""
+    flag = Path(root) / LOCK_REQUIRED
+    if not flag.is_file():
+        backup.atomic_text(flag, "1")
+
+
 def set_password(root,password):
     path=Path(root)/"start.lock"
-    if not password:return path.unlink(missing_ok=True)
+    if not password:
+        # Keep the working verifier if removing the policy fails.
+        (Path(root)/LOCK_REQUIRED).unlink(missing_ok=True)
+        return path.unlink(missing_ok=True)
     if len(password)<10:raise ValueError("Użyj minimum 10 znaków.")
     salt=secrets.token_bytes(16)
     backup.atomic_text(path,(salt+derive(password,salt)).hex())
+    remember_lock(root)
+
+
+def startup_record(root):
+    """Reject missing or corrupt verifiers when a startup lock was configured."""
+    import stat
+    path = Path(root) / "start.lock"
+    try:
+        try:
+            entry = path.lstat()
+        except FileNotFoundError:
+            try:
+                (Path(root)/LOCK_REQUIRED).lstat()
+            except FileNotFoundError:
+                return None
+            raise ValueError
+        if not stat.S_ISREG(entry.st_mode) or entry.st_size != 96:
+            raise ValueError
+        with path.open('rb') as stream:
+            record = bytes.fromhex(stream.read(97).decode("ascii"))
+        if len(record) != 48:
+            raise ValueError
+        return record
+    except (ValueError, OSError) as exc:
+        raise ValueError("Nie można odczytać blokady startu. Sprawdź uprawnienia do profilu "
+                         "lub przywróć plik start.lock z własnej kopii. Dane pozostają na dysku.") from exc
+
+
+def has_lock(root):
+    try:
+        return startup_record(root) is not None
+    except ValueError:
+        return True
+
+
+def matches(record, password):
+    return hmac.compare_digest(record[16:], derive(password, record[:16]))
+
 
 def check(root,password):
-    path=Path(root)/"start.lock"
-    if not path.exists():return True
-    buf=bytes.fromhex(path.read_text("utf-8"))
-    return len(buf)==48 and hmac.compare_digest(buf[16:],derive(password,buf[:16]))
+    record = startup_record(root)
+    return record is None or matches(record, password)
+
 
 def _copy(src,dst,crypt,size):
     while size:

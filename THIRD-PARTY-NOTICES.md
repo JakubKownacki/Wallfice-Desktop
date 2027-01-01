@@ -1,4 +1,4 @@
-# Wallfice 1.3.3 · materiały i komponenty zewnętrzne
+# Wallfice 1.3.4 · materiały i komponenty zewnętrzne
 
 Szczegóły wersji, autorów i źródeł zawierają [wykaz zależności](docs/Zaleznosci.md), katalog docs/licencje, runtime/LICENSE.txt i metadane dist-info po instalacji. Plik components.json zawiera adresy i sumy pobieranych komponentów. Zachowaj te informacje z aplikacją.
 
@@ -28,7 +28,7 @@ Czcionki interfejsu DM Sans Regular i Bold są rozpowszechniane na licencji SIL 
 
 ## Głosy do pracy offline
 
-W wydaniu 1.3.3 dla Windows polski głos Gosia, silnik Piper i jego zależności są dołączone w speech/piper. Pliki licencji są w oryginalnych archiwach .whl, a karta modelu i opis repozytorium (MIT) w speech/piper/legal. Dodatkowe głosy są pobierane za zgodą użytkownika do models/piper. Wersje i SHA-256 określa src/wallfice/office/voice_assets.py.
+W wydaniu 1.3.4 dla Windows polski głos Gosia, silnik Piper i jego zależności są dołączone w speech/piper. Pliki licencji są w oryginalnych archiwach .whl, a karta modelu i opis repozytorium (MIT) w speech/piper/legal. Dodatkowe głosy są pobierane za zgodą użytkownika do models/piper. Wersje i SHA-256 określa src/wallfice/office/voice_assets.py.
 
 * [Piper TTS 1.9.2](https://pypi.org/project/piper-tts/1.9.2/) od OHF-Voice, GPL-3.0, wraz z komponentami i danymi wymowy wskazanymi w archiwum. [Źródła](https://github.com/OHF-Voice/piper1-gpl) · [Archiwum źródłowe 1.9.2](https://files.pythonhosted.org/packages/00/f2/633a801ee423c0d8c37f7e18ef9499c1b4fd86bd17e67bcfd4c4801a69e4/piper_tts-1.9.2.tar.gz).
 * [ONNX Runtime 1.32.0](https://pypi.org/project/onnxruntime/1.32.0/) od Microsoft, MIT, wraz z powiadomieniami o zależnościach. Zależności z PyPI obejmują flatbuffers 26.12.11, packaging 26.4, pathvalidate 3.3.1 i protobuf 7.37.1.

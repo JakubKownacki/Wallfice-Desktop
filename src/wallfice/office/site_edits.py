@@ -4,6 +4,7 @@ from .intent import clean
 from .site_art import HUES
 
 CITIES = {
+    'lublincu':'Lubliniec','boronowie':'Boronów','chorzowie':'Chorzów','kaletach':'Kalety',
     'krakowie':'Kraków','warszawie':'Warszawa','poznaniu':'Poznań','wroclawiu':'Wrocław',
     'gdansku':'Gdańsk','gdyni':'Gdynia','lodzi':'Łódź','sopocie':'Sopot','toruniu':'Toruń',
     'lublinie':'Lublin','rzeszowie':'Rzeszów','katowicach':'Katowice','olsztynie':'Olsztyn',

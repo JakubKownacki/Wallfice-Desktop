@@ -3,6 +3,7 @@ import re,html,json
 from pathlib import Path
 from lxml import html as lhtml
 from .design.theme import bind as bind_theme, fit
+from wallfice import DISPLAY_NAME
 from PySide6.QtCore import Qt,QTimer,QUrl,QSignalBlocker
 from .edit_actions import Timeline,project_buttons
 from PySide6.QtGui import QSyntaxHighlighter,QColor,QFont,QShortcut,QKeySequence,QTextCursor,QDesktopServices
@@ -46,7 +47,7 @@ class LocalView(QTextBrowser):
 
 class Studio(QWidget):
     def __init__(self,start):
-        super().__init__(start.h.w,Qt.Window);self.setWindowTitle("Wallfice 1.3.3   /   Studio WWW");fit(self,1270,810,min_height=275)
+        super().__init__(start.h.w,Qt.Window);self.setWindowTitle(DISPLAY_NAME + "   /   Studio WWW");fit(self,1270,810,min_height=275)
         self.s=start;self.workspace_id=int(getattr(start.h.w,'project',0) or 0);self.setObjectName("dom");bind_theme(self,STYLE+"""
             QTabBar::tab{padding:10px 16px;background:#dfe9f0;color:#31506a}
             QTabBar::tab:selected{background:#122335;color:white} QTabWidget::pane{border:none}

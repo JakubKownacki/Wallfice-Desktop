@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 import os
 from pathlib import Path
+from wallfice import PROFILE_FOLDER
 import re
 import stat
 from uuid import uuid4
@@ -16,7 +17,7 @@ FILES = (
     "sort-files.lock", "quick-queue.lock", "workspace.sqlite-shm",
     "workspace.sqlite-wal", "workspace.sqlite-journal", "workspace.sqlite",
 )
-FOLDERS = ("sources", "excel", "word", "wyniki", "models", "Przykłady")
+FOLDERS = ("sources", "excel", "word", "wyniki", "models", "Przykłady", "film-projects", "wallfice-cache")
 BUSY = "Zamknij pozostałe okna Wallfice i spróbuj ponownie."
 
 
@@ -32,7 +33,7 @@ def _private_path(path):
 
 def validated_root(root):
     root = Path(root).absolute()
-    standard = Path(os.environ.get("LOCALAPPDATA") or Path.home()/".local/share") / "Wallfice"
+    standard = Path(os.environ.get("LOCALAPPDATA") or Path.home()/".local/share") / PROFILE_FOLDER
     if (not standard.is_absolute() or root != standard or root != default_home().absolute()
             or root == Path.home() or root.parent == Path(root.anchor)):
         raise ValueError("Dane są w niestandardowym folderze. Dla ochrony innych plików "
@@ -40,6 +41,21 @@ def validated_root(root):
     if not _private_path(root):
         raise ValueError("Brak folderu Wallfice.")
     return root
+
+
+def configure_temporary_files(root):
+    """Keep transient OCR, media and document files inside the managed profile."""
+    import tempfile
+    if os.name != "nt" or os.environ.get("WALLFICE_HOME"):
+        return
+    folder = validated_root(root) / "wallfice-cache"
+    folder.mkdir(exist_ok=True)
+    if not _private_path(folder):
+        raise ValueError("Nie można przygotować folderu plików roboczych.")
+    tempfile.tempdir = str(folder)
+    # Qt, temporary helper processes and Python now share a disposable location.
+    for name in ("TMP", "TEMP", "TMPDIR"):
+        os.environ[name] = str(folder)
 
 
 def _lock(path):
@@ -114,7 +130,7 @@ def _plan(root):
                 yield home, None
         yield profiles, None
     yield from _contents(root)
-    for name in ("active-profile.txt", "start.lock"):
+    for name in ("active-profile.txt", "start.required", "start.lock"):
         path = root / name
         if os.path.lexists(path):
             if _private_path(path):
@@ -127,6 +143,13 @@ def remove_data(root):
     with exclusive(root):
         plan = list(_plan(root))  # Validate the whole tree before the first unlink.
         for path, folder in plan:
+            # Do not let a reparse point substituted after the preflight
+            # redirect traversal outside the profile.
+            for parent in path.parents:
+                _private_path(parent)
+                if parent == root:
+                    break
+            _private_path(path)
             if folder is None:
                 if not any(path.iterdir()):
                     path.rmdir()

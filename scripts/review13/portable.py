@@ -6,6 +6,9 @@ def sha(f):
 inst=Path(sys.argv[1]).resolve()
 def items(p):return sorted(k.relative_to(p) for k in p.rglob('*') if k.is_file())
 paths=items(inst)
+if sys.argv[3:]:
+ if sys.argv[3:]!=['--split-speech']:raise ValueError("Unknown arguments")
+ paths.remove(Path('speech/ggml-small-q5_1.bin'))
 for path in ['Wallfice.exe','runtime/pythonw.exe','runtime/python313.dll','runtime/Lib/site-packages/PySide6/Qt6Core.dll']:
  raw=(inst/path).read_bytes()[:4096]
  assert raw[:2]==b'MZ' and raw[struct.unpack_from('<I',raw,60)[0]:][:6]==b'PE\x00\x00\x64\x86'

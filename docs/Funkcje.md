@@ -1,4 +1,4 @@
-# Wallfice 1.3.3 · 119 narzędzi i 10 nowości w Pracowni
+# Wallfice 1.3.4 · 119 narzędzi i 10 nowości w Pracowni
 
 [Wyszukaj narzędzie](https://jakubkownacki.github.io/Wallfice-Desktop/#katalog) · [Pobierz program](../README.md) · [Instrukcja](Instrukcja.md)
 

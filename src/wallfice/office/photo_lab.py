@@ -20,21 +20,66 @@ def develop(path):
         raise ValueError('Nie można odczytać RAW. Sprawdź plik i model aparatu.') from exc
 
 
-def reduce_grain(rgb, amount):
+def grain_sigma(rgb):
+    """Estimate noise in native-scale tiles. Resizing first hides fine grain."""
+    import numpy as np
+    w, h = rgb.size
+    if min(w,h)<4:
+        return 0.
+    estimates = []
+    for fx,fy in ((.15,.2),(.85,.2),(.5,.5),(.15,.8),(.85,.8)):
+        x, y = round(max(0,w-112)*fx), round(max(0,h-112)*fy)
+        tile = np.asarray(rgb.crop((x,y,min(w,x+112),min(h,y+112))))
+        height,width = (v//2*2 for v in tile.shape[:2])
+        pixels = tile[:height,:width].astype('f')
+        # Diagonal Haar detail cancels constant gradients. Median resists edges.
+        d = pixels[::2] - pixels[1::2]
+        detail = np.abs(d[:,::2]-d[:,1::2])
+        estimates.append(float(np.median(detail))/1.349)
+        if w<=112 and h<=112:
+            break
+    return float(np.percentile(estimates,40))
+
+
+def reduce_grain(rgb, amount, sigma=None, *, cancel=None):
+    """Local variance filtering with a bounded working set and overlapping tiles."""
     from .cutout import cv
     import numpy as np
-    # Keep memory bounded. Overlap tiles to avoid seams at the median kernel.
+    c = cv()
+    if sigma is None:
+        sigma = grain_sigma(rgb)
     result = rgb.copy()
-    for y in range(0, rgb.height, 256):
-        a,b = max(0,y-1), min(rgb.height,y+257)
+    strength = float(np.clip(amount/.55,0,1))
+    for y in range(0,rgb.height,192):
+        if cancel and cancel():
+            raise InterruptedError("Anulowano odszumianie.")
+        a,b = max(0,y-4), min(rgb.height,y+196)
         tile = np.asarray(rgb.crop((0,a,rgb.width,b)))
-        filtered = cv().medianBlur(tile,3)
-        mixed = cv().addWeighted(tile,1-amount,filtered,amount,0)
-        result.paste(Image.fromarray(mixed[y-a:y-a+256]),(0,y))
+        if sigma<3:
+            # Remove isolated impulses only. Protect legible edges of clean images.
+            median = c.medianBlur(tile,3)
+            gray = c.cvtColor(tile,c.COLOR_RGB2GRAY)
+            neighbors = (np.ones((3,3),np.uint8))
+            neighbors[1,1] = 0
+            extreme = (c.subtract(gray,c.dilate(gray,neighbors))>42)|(c.subtract(c.erode(gray,neighbors),gray)>42)
+            mixed = tile.copy()
+            mixed[extreme] = c.addWeighted(tile,1-strength,median,strength,0)[extreme]
+        else:
+            src = tile.astype('f')
+            mean = c.blur(src,(5,5))
+            variance = np.maximum(1,c.blur(src*src,(5,5))-mean*mean)
+            weight = np.minimum(1,1.08*min(sigma,55)**2 / variance)
+            filtered = src + (mean-src)*weight
+            # At edges average only pixels close in colour.
+            edge = c.bilateralFilter(tile,5,3.8*sigma,1.6)
+            mix = (.24+.6*(1-weight))
+            filtered += mix*(edge-filtered)
+            mixed = np.clip(src + strength*(filtered-src)+.5,0,255).astype('uint8')
+        result.paste(Image.fromarray(mixed[y-a:y-a+192]),(0,y))
     return result
 
 
-def auto_photo(rgb):
+def auto_photo(rgb, *, cancel=None):
     from .cutout import cv
     import numpy as np
     c = cv()
@@ -44,12 +89,10 @@ def auto_photo(rgb):
     lo, mid, hi = np.percentile(y, [1,50,99])
     if hi-lo < 9:
         return rgb
-    # Estimate noise on relatively smooth patches, away from clipped light.
-    flat = (c.morphologyEx(y,c.MORPH_GRADIENT,np.ones((3,3),np.uint8))<36)&(y>8)&(y<247)
+    grain = grain_sigma(rgb)
     lap = np.abs(c.Laplacian(y,c.CV_32F))
-    grain = float(np.median(lap[flat])) if flat.sum()>100 else 0
-    if grain > 8:
-        rgb = reduce_grain(rgb, min(.68, (grain-5)/25))
+    if grain > 4:
+        rgb = reduce_grain(rgb, min(.55, (grain+1)/26),grain,cancel=cancel)
     # Restrict white balance to near-neutral midtones, retain deliberate casts.
     neutral = (np.ptp(sample,axis=2)<19)&(y>65)&(y<215)
     gains = np.ones(3)
@@ -64,20 +107,20 @@ def auto_photo(rgb):
     rgb = rgb.point(np.clip((gains[:,None]*curve)*255+.5,0,255).astype('uint8').ravel().tolist())
     if np.ptp(sample,axis=2).mean() < 60:
         rgb = ImageEnhance.Color(rgb).enhance(1.05)
-    if grain < 13:
+    if grain < 6:
         rgb = rgb.filter(ImageFilter.UnsharpMask(1, 45 if lap.mean()<20 else 22, 6))
     return rgb
 
 
-def adjust(image, op, amount):
+def adjust(image, op, amount, *, cancel=None):
     rgb = image.convert('RGB')
     if op == 'auto_photo':
-        rgb = auto_photo(rgb)
+        rgb = auto_photo(rgb,cancel=cancel)
     elif op == 'negative':
         # Independent channel endpoints compensate for the film base tint.
         rgb = ImageOps.autocontrast(ImageOps.invert(rgb), cutoff=.5)
     elif op == 'denoise':
-        rgb = reduce_grain(rgb,.55)
+        rgb = reduce_grain(rgb,.55,cancel=cancel)
     else:
         strength = max(-100, min(100, amount)) / 100
         def curve(x):

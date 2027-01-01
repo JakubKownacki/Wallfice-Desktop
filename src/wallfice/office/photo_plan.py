@@ -28,3 +28,10 @@ def plan(key,text):
     if 'png' in q:fmt='PNG'
     if 'webp' in q:fmt='WEBP'
     return ops,fmt
+
+
+def to_cv(text):
+    q=clean(text)
+    if re.search(r'\b(?:nie|bez cv|anuluj|zamiast|pomin|wyslij|opublikuj)\b',q):
+        return False
+    return bool(re.search(r'\b(?:do|w)\s+(?:(?:mojego|moim|nowego|nowym)\s+)?(?:cv|zyciorys\w*)\b',q))

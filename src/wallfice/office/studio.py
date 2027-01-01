@@ -5,7 +5,6 @@ import ipaddress, secrets, threading, time, queue
 from .local_https import MobileHandler, MobileServer
 from PIL import Image,ImageOps
 from wallfice.editors.files import DocumentDraft, LIMIT
-from wallfice.editors.word import saved
 from . import hub
 
 def notes(store,p,term=""):
@@ -13,6 +12,7 @@ def notes(store,p,term=""):
                  ORDER BY id DESC""",(p,)) if term.casefold() in (x["title"]+"\n"+x["body"]).casefold()]
 
 def minutes(store,p,title,body):
+    from wallfice.editors.word import saved
     from docx import Document
     doc=Document()
     doc.add_heading(title,0)
@@ -108,3 +108,28 @@ class Scanner:
         self.until=0
         self.server.shutdown()
         self.server.server_close()
+
+
+def monthly_summary(store,p):
+    from collections import defaultdict
+    from . import automation
+    from decimal import Decimal
+    from datetime import date,timedelta
+    groups=[]
+    errors=0
+    for group,fetch in (("Sprzedaż",automation.sales_data),("Faktury",automation.costs)):
+        rows,issues=fetch(store,p)
+        errors+=len(issues)
+        buckets=defaultdict(list)
+        for x in rows:
+            if not x["period"]:
+                errors+=1
+                continue
+            buckets[x["period"],x["unit"],x["basis"]].append(x)
+        def amount(items):return sum(Decimal(i["amount"]) for i in items)
+        for (period,unit,basis),items in sorted(buckets.items(),reverse=True):
+            prev=(date.fromisoformat(period+"-01")-timedelta(days=1)).strftime("%Y-%m")
+            prior=buckets.get((prev,unit,basis))
+            diff=f"{amount(items)-amount(prior):+.2f}" if prior else "—"
+            groups.append(([group,period,unit,basis,f"{amount(items):.2f}",diff,str(len(items))],items))
+    return groups, errors

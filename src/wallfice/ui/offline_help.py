@@ -1,5 +1,6 @@
 """Read the packaged manual without browser, account or network."""
 from pathlib import Path
+from wallfice import DISPLAY_NAME
 from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import QDialog,QTextBrowser,QPushButton,QVBoxLayout,QHBoxLayout,QMessageBox
 
@@ -10,7 +11,7 @@ def show(parent):
         QMessageBox.warning(parent,'Pomoc','Nie znaleziono instrukcji w folderze docs.')
         return
     window=QDialog(parent)
-    window.setWindowTitle('Wallfice 1.3.3 · Pomoc lokalna')
+    window.setWindowTitle(DISPLAY_NAME + ' · Pomoc lokalna')
     window.resize(890,675)
     box=QVBoxLayout(window)
     view=QTextBrowser()

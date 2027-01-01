@@ -107,7 +107,9 @@ def trim(im, tolerance, mode, seed, fallback):
         alpha=neural(rgb)
         if alpha is not None and .005 < (alpha>.5).mean() < .975:
             improved=refine(rgb,alpha,max(2,min(10,min(h,w)//115)))
-            result=Image.fromarray(np.uint8(np.clip((improved-.018)*264,0,255)))
+            # Suppress the low-confidence haze without thresholding hair.
+            improved=refine(rgb,improved,max(2,min(6,min(h,w)//145)))
+            result=Image.fromarray(np.uint8(np.clip((improved-.044)*281,0,255)))
             return result.resize(im.size,Image.Resampling.LANCZOS),None
         if mode=='detail':
             raise ValueError('Nie rozpoznano obiektu. Wybierz pędzel lub wskaż kolor tła.')
@@ -139,11 +141,33 @@ def trim(im, tolerance, mode, seed, fallback):
     kernel=np.ones((3,3),np.uint8)
     ring=(c.dilate(eligible.astype('uint8'),kernel,iterations=2)>0)&~eligible
     if ring.any():
-        local=c.dilate(dist,kernel,iterations=3)
-        f=np.maximum(0,(dist-cutoff*.45)/np.maximum(2,local-cutoff*.45))
-        f=np.clip(f,0,1)
-        alpha[ring]=np.where(f[ring]>.95,1,f[ring])
-        alpha[ring & (local<cutoff*1.6)]=0
+        # Lab is useful for grouping colours, but it is nonlinear in opacity.
+        # Estimate coverage in the same colour space used for compositing.
+        delta_rgb=c.absdiff(rgb,tuple(map(int,base)))
+        signal=c.max(c.max(delta_rgb[:,:,0],delta_rgb[:,:,1]),delta_rgb[:,:,2])
+        local=c.dilate(signal,kernel,iterations=3)
+        # For a single ink colour, use the same foreground reference for
+        # fine lettering and the body of the logo. A local maximum alone
+        # makes one-pixel strokes opaque. Reject mixed palettes and photos.
+        if floor<2 and mode=='auto':
+            stride=max(1,int((h*w/50000)**.5))
+            sample=rgb[::stride,::stride].astype('f')-base
+            level=signal[::stride,::stride]
+            top=float(level.max())
+            if top>18:
+                ink=sample[level>=top-1]
+                points=sample[level>4]
+                if len(ink)>max(12,.15*len(points)):
+                    vector=np.median(ink,axis=0)
+                    coef=np.sum(points*vector,axis=1)/max(1,float(vector@vector))
+                    error=np.abs(points-coef[:,None]*vector)
+                    if np.percentile(error,99.5)<2 and np.min(coef)>=0:
+                        local.fill(round(top))
+        offset=max(0.,floor-1.4)*.5
+        observed=signal[ring].astype('f')
+        peak=local[ring].astype('f')
+        f=np.clip((observed-offset)/np.maximum(1,peak-offset),0,1)
+        alpha[ring]=np.where(peak<floor*1.4,0,f)
     if floor>4:
         alpha=refine(rgb,alpha,2)
         alpha[eligible & (dist<cutoff*.7)]=0

@@ -49,10 +49,12 @@ def main():
         print("OK  Rozpoznawanie nagrania i tłumaczenia PL / EN")
         app=QApplication([])
         app.setStyle("Fusion")
-        from wallfice.office import law_pl,briefs,books,print_run
+        from wallfice.office import law_pl,briefs,books
         test=briefs.parse("Kara umowna za brak zapłaty.","Próba")
         assert any(f.code=="penalty" for f in law_pl.scan([test]))
-        trial=print_run.sample()
+        import runpy
+        fixture = Path(__file__).resolve().parents[1] / "qa11" / "print_run.py"
+        trial=runpy.run_path(str(fixture))["sample"]()
         assert trial.get("cover") and len(trial["chapters"])==13
         assert books.export(trial,"PDF").startswith(b"%PDF")
         print("OK  Kontrola umów i książka w PDF")

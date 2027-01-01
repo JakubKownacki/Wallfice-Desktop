@@ -6,16 +6,17 @@ from PIL import Image,ImageFont,ImageDraw
 
 def captions(text):
     rows=[]
+    from .subtitles import millis
     def seconds(v):
-        parts=v.replace(',','.').split(':')
-        return sum(float(x)*60**i for i,x in enumerate(reversed(parts)))
+        return millis(v)/1000
+    text=text.lstrip('\ufeff').replace('\r\n','\n').replace('\r','\n')
     for part in re.split(r'\n\s*\n',text.strip()):
         lines=part.strip().splitlines()
         if not lines:continue
         if lines[0].isdigit():lines.pop(0)
         if not lines or '-->' not in lines[0]:raise ValueError("Użyj formatu SRT lub zapisu 1 --> 4 i tekstu w kolejnym wierszu.")
         t0,t1=map(seconds,lines[0].split('-->'))
-        if not 0<=t0<t1 or len(lines)<2:raise ValueError("Sprawdź zakres i treść napisów.")
+        if not 0<=t0<t1 or len(lines)<2 or (rows and t0<rows[-1][1]):raise ValueError("Sprawdź zakres i treść napisów.")
         rows.append((t0,t1,'\n'.join(lines[1:])))
     return rows
 
@@ -159,7 +160,7 @@ def convert(path,out,kind,start=0,end=0,height=720,quality=24,sub='',cancel=lamb
                 cleaner=av.filter.Graph()
                 source=cleaner.add_abuffer(sample_rate=44100,format='fltp',layout='stereo',time_base=Fraction(1,44100))
                 sink=cleaner.add('abuffersink')
-                cleaner.link_nodes(source,*voice_filters(cleaner),cleaner.add('aformat','sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo'),sink)
+                cleaner.link_nodes(source,*voice_filters(cleaner,background_level(path,start,end,cancel)),cleaner.add('aformat','sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo'),sink)
                 cleaner.configure()
             def filtered(piece):
                 if cleaner is None:
@@ -365,11 +366,36 @@ def join(sources,out,cancel,progress,dimensions=(1280,720),lengths=None):
         for stream in (video,audio):
             for packet in stream.encode():dst.mux(packet)
 
-def voice_filters(graph):
-    # Keep a fixed noise floor. Tracking it through the leveler previously
-    # raised background hiss in pauses. A soft gate preserves quiet endings.
+def background_level(path,start,end,cancel):
+    """Estimate broadband hiss on quiet frames. Never learn sustained speech."""
+    import numpy as np
+    from .speech import audio_blocks
+    limit=min(start+6,end)
+    if limit<=start:return -38
+    samples=audio_blocks(path,start,limit,cancel,seconds=6)
+    try:
+        _,data=next(samples)
+    except InterruptedError:
+        raise
+    except (StopIteration,ValueError,OSError):
+        return -38
+    finally:
+        samples.close()
+    if len(data)<8000:return -38
+    frames=data[:len(data)//640*640].reshape((-1,640))
+    rms=np.mean(frames**2,axis=1)
+    quiet=frames[rms<=np.percentile(rms,20)]
+    power=np.abs(np.fft.rfft(quiet*np.hanning(640)))[:,4:]**2+1e-14
+    flatness=np.exp(np.mean(np.log(power),axis=1))/np.mean(power,axis=1)
+    if not np.isfinite(rms).all() or np.median(flatness)<.20:return -38
+    level=10*np.log10(1e-10+float(np.percentile(rms,12)))
+    return int(np.clip(round(level+1),-38,-25))
+
+
+def voice_filters(graph,noise=-38):
+    # Estimate once, before levelling, to avoid raising hiss in pauses.
     return [graph.add('highpass','f=85'),graph.add('highpass','f=85'),
-            graph.add('afftdn','nr=17:nf=-38:tn=0'),
+            graph.add('afftdn',f'nr=17:nf={noise}:tn=0'),
             graph.add('agate','threshold=0.009:ratio=1.7:range=0.13:attack=4:release=190'),
             graph.add('acompressor','threshold=0.1:ratio=3:attack=10:release=180:makeup=1.45'),
             graph.add('dynaudnorm','f=180:g=7:p=0.86:m=6:r=0.15:b=1:t=0.003')]
@@ -384,7 +410,7 @@ def clean_audio(source,out,mode,cancel,progress):
         src=graph.add_abuffer(sample_rate=16000,format='s16',layout='mono',time_base=Fraction(1,16000))
         if mode=='silence':
             fx=graph.add('silenceremove','start_periods=1:start_duration=0.08:start_threshold=-44dB:stop_periods=-1:stop_duration=0.7:stop_threshold=-44dB:stop_silence=0.18')
-        effects=[fx] if mode=='silence' else voice_filters(graph)
+        effects=[fx] if mode=='silence' else voice_filters(graph,background_level(source,0,6,cancel))
         sink=graph.add('abuffersink')
         graph.link_nodes(src,*effects,graph.add('aformat','sample_fmts=s16:sample_rates=16000:channel_layouts=mono'),sink)
         graph.configure()

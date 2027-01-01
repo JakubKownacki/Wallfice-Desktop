@@ -124,8 +124,8 @@ def fragments(text):
             if result or not header(line.split("\t")):
                 result.append(line.strip())
             continue
-        result.extend(s.strip(" \t•–") for s in re.split(r"(?<=[.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ0-9])", line)
-                      if s.strip(" \t•–"))
+        from .phrasing import sentences
+        result.extend(s.strip(" \t•–") for s in sentences(line) if s.strip(" \t•–"))
     return result
 
 
@@ -216,10 +216,15 @@ def make_cards(text):
     cards, seen = [], set()
     for i, line in enumerate(fragments(text), 1):
         card = _extract(line, i)
-        if card and card.key not in seen:
+        if not card:
+            continue
+        # Preserve Polish diacritics, units, signs and variants of the answer.
+        # Do not change the stored ID, which also keys the review history.
+        key=tuple(" ".join(part.split()).rstrip(".?!") for part in (card.q,card.a))
+        if key not in seen:
             if len(cards) >= MAX_CARDS:
                 raise ValueError(f"Ponad {MAX_CARDS} pytań. Podziel materiał na kilka zestawów.")
-            seen.add(card.key)
+            seen.add(key)
             cards.append(card)
     return cards
 

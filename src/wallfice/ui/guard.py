@@ -8,11 +8,23 @@ from .comparison import run_job
 from pathlib import Path
 
 def unlock(root,parent=None):
-    if not (root/"start.lock").exists():return True
+    try:
+        record = guard.startup_record(root)
+    except ValueError as exc:
+        QMessageBox.warning(parent, "Blokada startu", str(exc))
+        return False
+    if record is None:return True
     for _ in range(3):
-        value,ok=QInputDialog.getText(parent,"Wallfice · dostęp","Hasło uruchomienia",QLineEdit.Password)
+        value,ok=QInputDialog.getText(parent,"Wallfice · blokada okna","Hasło do otwarcia programu. Blokada nie szyfruje plików.",QLineEdit.Password)
         if not ok:return False
-        if guard.check(root,value):return True
+        if guard.matches(record,value):
+            # Upgrade a legacy profile only after a successful unlock.
+            try:
+                guard.remember_lock(root)
+            except OSError:
+                QMessageBox.warning(parent,"Blokada okna","Nie udało się zapisać ustawienia blokady. Sprawdź uprawnienia do profilu.")
+                return False
+            return True
         QMessageBox.warning(parent,"Dostęp","Nieprawidłowe hasło.")
     return False
 
@@ -92,19 +104,19 @@ def settings(parent,office):
             hub.log(store.db,p,"Ochrona","Zmieniono zakres analizy. Tryb offline "+("włączony" if guard.offline else "wyłączony"))
         info("Zapisano ustawienia. Po wyłączeniu trybu offline rozszerzenie poczty wróci po restarcie.")
     row(("Zastosuj ustawienia sieci i źródeł",apply))
-    box.addWidget(label("Dostęp do aplikacji","paneTitle"))
-    box.addWidget(label("Hasło uruchomienia blokuje interfejs. Pliki na dysku można osobno zaszyfrować przez Windows EFS."))
+    box.addWidget(label("Blokada okna programu","paneTitle"))
+    box.addWidget(label("Hasło zatrzymuje otwieranie okna. Nie szyfruje plików ani poczty na dysku. Osoba z dostępem do folderu profilu może zmienić blokadę. Do ochrony danych służą osobne szyfrowane kopie lub Windows EFS."))
     def password(remove=False):
         if not unlock(root,dlg):return
         value="" if remove else ask()
         if value is not None:
             guard.set_password(root,value)
-            info("Usunięto hasło." if remove else "Ustawiono hasło.")
+            info("Usunięto hasło." if remove else "Ustawiono blokadę okna. Pliki na dysku nie zostały zaszyfrowane.")
     def efs():
         if QMessageBox.question(dlg,"Windows EFS","Zaszyfrować cały lokalny katalog Wallfice przy następnym starcie? Wymagany NTFS i obsługa EFS. Utrata klucza Windows może pozbawić Cię dostępu do danych. Najpierw wykonaj kopię poza profilem i zachowaj certyfikat EFS.",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)==QMessageBox.Yes:
             (root/"efs.pending").touch()
             info("Zlecono szyfrowanie. Sprawdź komunikat przy ponownym uruchomieniu.")
-    row(("Ustaw lub zmień hasło",password),("Usuń hasło",lambda:password(True)),("Szyfrowanie EFS…",efs))
+    row(("Ustaw lub zmień blokadę okna",password),("Usuń blokadę",lambda:password(True)),("Szyfrowanie EFS…",efs))
     box.addWidget(label("Szyfrowane kopie projektów · AES-256-GCM","paneTitle"))
     status=label("")
     box.addWidget(status)

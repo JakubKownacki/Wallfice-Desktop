@@ -49,6 +49,15 @@ def render(doc, number):
         page.close()
 
 
+def for_recognition(im):
+    """Enlarge small text crops, preserving the original relative coordinates."""
+    if max(im.size)<=1100 and min(im.size)<260:
+        scale = min(2.5, 2200 / max(im.size), math.sqrt(PIXELS / (im.width * im.height)))
+        dims=tuple(round(n*scale) for n in im.size)
+        return im.resize(dims, Image.Resampling.LANCZOS)
+    return im
+
+
 def run(root):
     job = json.loads((root / "job.json").read_text())
     path = root / job["input"]
@@ -65,9 +74,17 @@ def run(root):
         for number in job["pages"]:
             try:
                 with render(doc, number) if doc is not None else image_page(path) as im:
+                    im = for_recognition(im)
+                    api.SetPageSegMode(PSM.SINGLE_LINE if im.width>6*im.height and im.height<160 else PSM.AUTO)
                     api.SetImage(im)
                     api.SetSourceResolution(300)
                     text = api.GetUTF8Text().strip()
+                    if not text and min(im.size)>=20:
+                        # Sparse pages with large blank areas can fool auto layout.
+                        api.SetPageSegMode(PSM.SPARSE_TEXT)
+                        api.SetImage(im)
+                        api.SetSourceResolution(300)
+                        text = api.GetUTF8Text().strip()
                     result = dict(
                         text=text,
                         ocr="ok" if text else "empty",
@@ -90,7 +107,7 @@ def run(root):
                             w,h = max(v[3] for v in words_in_line)-x, max(v[4] for v in words_in_line)-y
                             lines.append([" ".join(v[0] for v in words_in_line),[x/im.width,y/im.height,w/im.width,h/im.height]])
                         result["lines"] = lines
-                    words=api.GetUTF8Text().split()
+                    words=text.split()
                     confidences=api.AllWordConfidences()
                     if len(words)==len(confidences):
                         result["uncertain_numbers"]=[word for word,score in zip(words,confidences) if score<70 and re.search(r"\d",word)][:80]

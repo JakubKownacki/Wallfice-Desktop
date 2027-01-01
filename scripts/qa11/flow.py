@@ -2,7 +2,8 @@ import sys
 sys.setswitchinterval(.00025)
 from gui_setup import *
 from wallfice.ui import law_review,briefs,dom_widgets
-from wallfice.office import law_pl as pl,books,print_run
+from wallfice.office import law_pl as pl,books
+import print_run
 from PySide6.QtWidgets import QDialog,QMessageBox,QFileDialog,QListWidget,QLineEdit
 from PySide6.QtCore import QTimer
 from unittest.mock import patch

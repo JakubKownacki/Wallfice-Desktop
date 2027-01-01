@@ -105,7 +105,11 @@ def facts(prompt,data):
     title=find(r'[„"«](.{2,65}?)[”"»]')
     if title:out['brand']=title[1]
     addr=find(r'\b(?:adres[:\s]+|ul\.\s*|ulica\s+)([\w -]{2,52}?\s+\d{1,5}[a-z]?(?:/\d+)?)\b')
-    hours=find(r'\b(?:otwart\w*|godziny(?: otwarcia)?|czynne|czynny|czynna)\s*:?\s*(\d{1,2}(?::\d\d)?\s*[–—-]\s*\d{1,2}(?::\d\d)?)')
+    # Keep weekday ranges with the time they qualify. Do not invent opening times.
+    days=r'(?:pon|pn|wt|śr|czw|cz|pt|sob|sb|ndz|nd)\.?'
+    clock=r'(?:[01]?\d|2[0-3])(?::[0-5]\d)?'
+    hours=find(r'\b(?:otwart\w*|godziny(?: otwarcia)?|czynne|czynny|czynna)\s*:?\s*'
+               rf'((?:{days}(?:\s*[–—-]\s*{days})?\s*:?\s+)?{clock}\s*[–—-]\s*{clock})(?![\d:])')
     date=find(r'\b(\d{1,2}\s+(?:stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia)\s+20\d\d|\d\d\.\d\d\.20\d\d)\b')
     phone=find(r'(?<!\d)((?:\+48[ -]?)?\d{3}[ -]?\d{3}[ -]?\d{3})(?!\d)')
     if phone:out['phone']=phone[1]

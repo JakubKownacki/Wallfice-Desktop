@@ -31,11 +31,30 @@ def pronounce(text,custom=''):
     for k,v in [('PDF','pe de ef'),('WWW','wu wu wu'),('USB','u es be'),('AI','ej aj')]:
         text=re.sub(r'(?<!\w)'+k+r'(?!\w)',v,text)
     text=re.sub(r'(?<!\w)wallfice(?!\w)','łol fis',text,flags=re.I)
+    def contact(m):
+        label = "telefon" if m[1].lower().startswith("tel") else m[1]
+        digits = " ".join(number(int(n)) for n in m[3] if n.isdigit())
+        return label + (" plus czterdzieści osiem " if m[2] else " ") + digits
+    text=re.sub(r'(?i)\b(tel\.|telefon:?|zadzwoń pod numer)\s*(\+48[ -]?)?((?:\d[ -]?){8}\d)(?![ -]?\d)',contact,text)
+    def units(m):
+        n=int(m[1])
+        forms={"kg":("kilogram","kilogramy","kilogramów"),"km":("kilometr","kilometry","kilometrów"),
+               "cm":("centymetr","centymetry","centymetrów"),"mm":("milimetr","milimetry","milimetrów")}
+        return number(n)+' '+form(n,forms[m[2]])
+    text=re.sub(r'(?<![\w.,])(\d{1,6})\s*(km|kg|cm|mm)(?![\w/²³])',units,text)
     def clock(m):
         before=(m[1] or '').lower()
         when=before.startswith('o') and len(before)>1
         hour=int(m[2]); minute=int(m[3])
-        if not hour:return m[0]
+        if not hour:
+            if not minute:
+                return 'o północy' if when else 'północ'
+            minutes = 'minutę' if minute==1 else number(minute)
+            if minute!=1:
+                if minute%10==2 and minute!=12:
+                    minutes=minutes.removesuffix('dwa')+'dwie'
+                minutes+=' '+form(minute,['minuta','minuty','minut'])
+            return minutes+' po północy'
         words='- pierwsza druga trzecia czwarta piąta szósta siódma ósma dziewiąta dziesiąta jedenasta dwunasta trzynasta czternasta piętnasta szesnasta siedemnasta osiemnasta dziewiętnasta dwudziesta'.split()
         parts=[hour] if hour<=20 else [20,hour-20]
         phrase=' '.join(('drugiej' if n==2 else words[n][:-1]+'ej') if when else words[n] for n in parts)
@@ -53,15 +72,10 @@ def pronounce(text,custom=''):
         text=re.sub(r'(?<!\w)'+re.escape(k)+r'(?!\w)',v,text,flags=re.I)
     return ' '.join(text.replace('[',' ').replace(']',' ').split())
 def phrases(text):
-    """Keep written captions and spoken text separate. Do not pause after e.g. 'np.'."""
-    start=0
-    for hit in re.finditer(r'(?<=[.!?…])[^\S\n]+|\n+',text):
-        line=text[start:hit.start()].strip()
-        if '\n' not in hit[0] and re.search(r'(?<!\w)(?:np|m\.in|ok|godz|tel|ul|nr|mgr|dr|prof|inż|im|al|św|tj|tzn|itp|[A-ZĄĘŁŃÓĆŹŻŚ])\.$',line):
-            continue
-        if line:yield line
-        start=hit.end()
-    if text[start:].strip():yield text[start:].strip()
+    from .phrasing import sentences
+    yield from sentences(text, narration=True)
+
+
 
 
 _cache=OrderedDict();_lock=RLock()

@@ -59,23 +59,25 @@ def _fallback(im,tolerance=36,mode='auto',seed=None):
 def point(pair,w,h):
     return tuple(round(max(0,min(1,float(t)))*(size-1)) for t,size in zip(pair,(w,h)))
 
-def render(src,ops,cache=None):
+def render(src,ops,cache=None,*,cancel=None):
     im=src.convert('RGBA');im.info.clear();alpha=im.getchannel('A');mask=Image.new('L',im.size,255)
     for step,(op,arg) in enumerate(ops):
+        if cancel and cancel():
+            raise InterruptedError("Anulowano obróbkę zdjęcia.")
         w,h=im.size
         if op=='caption':continue
         if op=='shadow':
             if not isinstance(arg,bool):raise ValueError('Sprawdź efekt cienia.')
             continue
         if op=='mend':im=mend(im,arg)
-        elif op=='restore':im=restore_photo(im)
+        elif op=='restore':im=restore_photo(im,cancel=cancel)
         elif op=='tint':
             palette=[('#112639','#ffeedb','#bd8b71'),('#222638','#faf1de','#789690'),('#302012','#fff3d4','#ae835e')][arg]
             im=ImageOps.colorize(ImageOps.grayscale(im),*palette).convert('RGBA')
         elif op=='upscale':
             if w*h>6400000:raise ValueError('Powiększenie 2× obsługuje oryginał do 6,4 megapiksela.')
             size=w*2,h*2
-            im=im.resize(size,Image.Resampling.LANCZOS).filter(ImageFilter.UnsharpMask(1.2,66,2))
+            im=im.resize(size,Image.Resampling.LANCZOS).filter(ImageFilter.UnsharpMask(.9,24,4))
             alpha=alpha.resize(size);mask=mask.resize(size)
         elif op=='turn':
             im=im.transpose(Image.Transpose.ROTATE_270);mask=mask.transpose(Image.Transpose.ROTATE_270);alpha=alpha.transpose(Image.Transpose.ROTATE_270)
@@ -116,7 +118,7 @@ def render(src,ops,cache=None):
             im=fix(im);alpha=fix(alpha);mask=fix(mask)
         elif op in ('auto_photo','negative','denoise','shadows','lights'):
             from .photo_lab import adjust
-            im=adjust(im,op,arg)
+            im=adjust(im,op,arg,cancel=cancel)
         elif op=='balance':
             v=max(-70,min(70,arg))
             red,g,blue,_=im.split()
@@ -295,6 +297,32 @@ def mend(im,arg):
     draw.line(path,255,width=diameter,joint='curve')
     for x,y in (path[0],path[-1]):draw.ellipse((x-r,y-r,x+r,y+r),255)
     if ink.getextrema()[0]:raise ValueError('Zostaw nieco tła wokół zaznaczenia.')
+    # A thin scratch needs local continuation of gradients at full resolution.
+    # Retain exemplar search for wide masks and repeated patterns.
+    if diameter <= 12 and src.width*src.height <= 3_000_000:
+        from .cutout import cv
+        c=cv()
+        rgb=np.asarray(src.convert("RGB"))
+        # Rasterise slanted strokes with round joins, as in the preview.
+        # Integer diagonal widths can otherwise leave a one-pixel seam.
+        if any(x!=u and y!=v for (x,y),(u,v) in zip(path,path[1:])):
+            coverage=np.zeros((src.height,src.width),dtype=np.uint8)
+            c.polylines(coverage,[np.int32(path)],False,255,diameter-1,c.LINE_AA)
+            ink=Image.fromarray(np.uint8(coverage>=128)*255)
+            if ink.getextrema()[0]:raise ValueError('Zostaw nieco tła wokół zaznaczenia.')
+        mask=np.asarray(ink)
+        filled=c.inpaint(rgb,mask,3,c.INPAINT_NS)
+        # Relax the fill against undamaged boundary pixels only.
+        active=mask>0
+        kernel=np.array([[0,.25,0],[.25,0,.25],[0,.25,0]],dtype='f')
+        filled=filled.astype('f')
+        for _ in range(16):
+            filled[active]=c.filter2D(filled,-1,kernel)[active]
+        filled=np.uint8(filled+.5)
+        out=im.copy()
+        out.paste(Image.fromarray(filled),box,ink)
+        if im.mode=="RGBA":out.putalpha(im.getchannel("A"))
+        return out
     region=src.copy();region.thumbnail((900,900))
     known=np.asarray(ink.resize(region.size,Image.Resampling.BOX))<20
     if not known.any():raise ValueError('Zmniejsz zaznaczenie.')
@@ -325,7 +353,7 @@ def mend(im,arg):
     if im.mode=='RGBA':out.putalpha(im.getchannel('A'))
     return out
 
-def restore_photo(im):
+def restore_photo(im,*,cancel=None):
     rgb=im.convert('RGB')
     clean=rgb.filter(ImageFilter.MedianFilter(3))
     diff=distance(rgb,clean)
@@ -334,8 +362,19 @@ def restore_photo(im):
     cluster=contrast.filter(ImageFilter.BoxBlur(1))
     dust=ImageChops.multiply(contrast,cluster.point(lambda n:max(48,255-max(0,n-32)*3)))
     rgb=Image.composite(clean,rgb,dust)
-    rgb=Image.blend(rgb,clean,.23)
-    rgb=ImageOps.autocontrast(rgb,cutoff=.45,preserve_tone=True)
-    result=rgb.filter(ImageFilter.UnsharpMask(radius=1.6,percent=96,threshold=5)).convert('RGBA')
+    from .photo_lab import grain_sigma,reduce_grain
+    grain=grain_sigma(rgb)
+    if grain>4:
+        rgb=reduce_grain(rgb,min(.55,grain/25),grain,cancel=cancel)
+    sample=rgb.copy()
+    sample.thumbnail((400,400))
+    histogram=ImageOps.grayscale(sample).histogram()
+    import numpy as np
+    counts=np.cumsum(histogram)
+    low,high=np.searchsorted(counts,counts[-1]*np.array([.01,.99]))
+    if 12 < high-low < 204:
+        stretch=ImageOps.autocontrast(rgb,cutoff=.25,preserve_tone=True)
+        rgb=Image.blend(rgb,stretch,min(.85,(214-int(high-low))/120))
+    result=rgb.filter(ImageFilter.UnsharpMask(radius=1.1,percent=24,threshold=8)).convert('RGBA')
     if im.mode=='RGBA':result.putalpha(im.getchannel('A'))
     return result

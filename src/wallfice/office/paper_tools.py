@@ -24,18 +24,36 @@ def chunks(line):
         line=line[n+1:]
     if line:yield line
 
+# Tokenising addresses into words changes their meaning. Keep them out of the
+# model entirely, including when a link crosses several formatted Word runs.
+_LITERAL = re.compile(
+    r"(?i)(\r?\n|(?:https?://|www\.)[^\s<>\"«»]+|"
+    r"(?<![\w.+%-])[\w.+%-]+@[\w.-]+\.[a-z]{2,63}\b|\{\{[^{}\n]{1,120}\}\})"
+)
+
+
+def _translation_parts(value):
+    for i,part in enumerate(_LITERAL.split(value)):
+        if i%2 or not text_ok(part):
+            yield part,False
+        else:
+            for fragment in chunks(part):
+                yield fragment,text_ok(fragment)
+
+
 def translate_strings(strings,src,dst,stop,progress):
     from .lingua import multi
     if src==dst:raise ValueError('Wybierz inny język tłumaczenia.')
-    groups=[[x for line in re.split(r'(\n)',v) for x in chunks(line)] for v in strings]
-    keys=list(dict.fromkeys(x.strip() for group in groups for x in group if text_ok(x)))
+    groups=[list(_translation_parts(v)) for v in strings]
+    keys=list(dict.fromkeys(x.strip() for group in groups for x,translate in group if translate))
     if not keys:raise ValueError('Brak tekstu do tłumaczenia. Dla skanu użyj najpierw OCR.')
     if sum(map(len,keys))>1500000:raise ValueError('Podziel materiał na mniejsze części.')
     values=multi(keys,src,[dst],stop,progress)[dst]
     if len(keys)!=len(values) or any(not v.strip() for v in values):raise ValueError('Niepełny wynik tłumaczenia.')
     lookup=dict(zip(keys,values))
-    def part(x):
-        if x.strip() not in lookup:return x
+    def part(piece):
+        x,translate=piece
+        if not translate:return x
         return x[:len(x)-len(x.lstrip())]+lookup[x.strip()].strip()+x[len(x.rstrip()):]
     return [''.join(map(part,g)) for g in groups]
 
@@ -43,9 +61,12 @@ def replace_runs(nodes,translated):
     old=[n.text or '' for n in nodes];size=sum(map(len,old))
     boundaries=[0]+[m.end() for m in re.finditer(r'\s+',translated)]+[len(translated)]
     n=at=0
+    from bisect import bisect_left
     for i,node in enumerate(nodes):
         n+=len(old[i])
-        b=min(boundaries,key=lambda j:abs(j-len(translated)*n/size)) if i<len(nodes)-1 else len(translated)
+        target=len(translated)*n/size
+        pos=bisect_left(boundaries,target)
+        b=min(boundaries[max(0,pos-1):pos+1],key=lambda j:abs(j-target)) if i<len(nodes)-1 else len(translated)
         node.text=translated[at:b]
         if node.text.strip()!=node.text:node.set('{http://www.w3.org/XML/1998/namespace}space','preserve')
         at=b
@@ -82,6 +103,7 @@ def translate(raw,suffix,src,dst,stop=lambda:False,progress=lambda t:None):
                     if text_ok(line):
                         texts.append(line);groups.append(list(nodes));parts[name]=tree
                     nodes.clear()
+                link = None
                 for n in group.iter():
                     if not isinstance(n.tag,str):continue
                     local=xml.QName(n).localname
@@ -89,9 +111,20 @@ def translate(raw,suffix,src,dst,stop=lambda:False,progress=lambda t:None):
                     if local=='t' and n.text and n not in seen:
                         if next((a for a in n.iterancestors() if isinstance(a.tag,str) and xml.QName(a).localname in ('p','si','is')),None) is not group:continue
                         if any(xml.QName(a).localname in ('rPh','del','fld') for a in n.iterancestors()):continue
+                        # Never move a word into or out of a clickable run when the
+                        # translated sentence changes length. Keep one link intact
+                        # even if Word split it into several runs for formatting.
+                        parent_link=next((a for a in n.iterancestors() if
+                            xml.QName(a).localname=='hyperlink'),None)
+                        if parent_link is not link:
+                            emit()
+                            link=parent_link
                         nodes.append(n);seen.add(n)
                 emit()
-        for nodes,value in zip(groups,translate_strings(texts,src,dst,stop,progress)):replace_runs(nodes,value)
+        translated=translate_strings(texts,src,dst,stop,progress)
+        for nodes,value in zip(groups,translated,strict=True):
+            speech.check(stop)
+            replace_runs(nodes,value)
         progress('Zachowuję układ, tabele, ilustracje i formuły')
         with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as out:
             for info in z.infolist():

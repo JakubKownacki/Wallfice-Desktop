@@ -351,14 +351,16 @@ def menu_actions(w):
     from .cart import orders
     from .daily import yearly,library,privacy
     home=w.office.simple
-    from .studio import tools
+    def show_studio():
+        from .studio import tools
+        tools(w.office)
     from .operator import planner,rules
     return [("Pulpit","PanelsTopLeft",lambda:(w.views.setCurrentIndex(0),w.office.pages.setCurrentIndex(0))),
         ("Wznów","Repeat2",lambda:desk_history(w)),("Moje pliki","Files",lambda:library(home)),("Otwórz","FolderOpen",home.open_existing),
         ("Poczta","MailCheck",w.office.open_inbox),("Kalendarz","Calendar",w.calendar_dialog),
         ("Klienci","ContactRound",lambda:clients(w.office)),("Finanse","ChartNoAxesColumn",lambda:yearly(w.office)),
         ("Oferty","BriefcaseBusiness",lambda:reprice(w.office)),("Zakupy","ChartNoAxesColumn",lambda:orders(w)),("Reguły","Repeat2",lambda:rules(w.office)),("Plan AI","ListChecks",lambda:planner(w.office)),
-        ("Studio","FilePenLine",lambda:tools(w.office)),("Prywatność","Settings2",lambda:privacy(w.office))]
+        ("Studio","FilePenLine",show_studio),("Prywatność","Settings2",lambda:privacy(w.office))]
 
 
 class SidePanel(QFrame):

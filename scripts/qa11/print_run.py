@@ -1,6 +1,6 @@
 """An original short story and contract workbook. No model or internet required."""
-from . import books
-from .law_pl import ACTS
+from wallfice.office import books
+from wallfice.office.law_pl import ACTS
 from pathlib import Path
 import base64
 
@@ -251,6 +251,6 @@ def sample():
         c.update(name=name,body=body,plan='Praktyczny dodatek.',memo=name)
     b['cards']={'Tropy':[['Szósty palec','1','8','Wada negatywu','Za szybą pracuje Łucja.'],['Pasek papieru','7','8','Próba liter','Prośba o podpis.']],
                 'Wiedza':[['Nina','Łucja malowała szyld','8','10','Bo zrobiłam szyld.','podpis na szybie']]}
-    path=Path(__file__).parents[1]/'resources'/'probny-naklad.jpg'
+    path=Path(books.__file__).parents[1]/'resources'/'probny-naklad.jpg'
     if path.exists():b['cover']=base64.b64encode(path.read_bytes()).decode('ascii')
     return b

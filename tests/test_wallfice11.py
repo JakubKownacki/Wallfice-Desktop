@@ -147,7 +147,7 @@ class Publication(unittest.TestCase):
     def setUpClass(cls):
         cls.app=QApplication.instance() or QApplication([])
     def setUp(self):
-        from wallfice.office.print_run import sample
+        from scripts.qa11.print_run import sample
         from wallfice.office import book_tools
         self.novel=sample();self.tools=book_tools
     def test_pdf(self):

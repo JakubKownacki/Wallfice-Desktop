@@ -219,6 +219,15 @@ def settings(w):
     row = QHBoxLayout()
     local=btn("Wybierz GGUF…",choose);row.addWidget(local)
     detail=QLabel(f'Qwen3-4B-Instruct-2507 · Q4_K_M · llama.cpp {BUILD}')
+    from ..ai.cpu import capacity, ram_bytes
+    total,free=ram_bytes(),capacity()
+    if free and total:
+        summary=f'Pamięć RAM do dyspozycji teraz {free/2**30:.1f} z {total/2**30:.1f} GiB.'.replace('.',',',2)
+        if free<4*2**30:
+            summary+=' Przed uruchomieniem Qwen zamknij zbędne programy. Edytory działają bez tego modelu.'
+        memory=QLabel(summary)
+        memory.setWordWrap(True)
+        lay.addWidget(memory)
     lay.addWidget(detail)
     for advanced in (detail,path,cpu_title,profiles,local):
         advanced.hide();technical.toggled.connect(advanced.setVisible)

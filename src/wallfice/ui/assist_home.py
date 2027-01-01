@@ -71,39 +71,52 @@ def run(s,k,text):
 
 def kit(s):
     from ..ai import engine
+    from .. import speech_part
     p=comparison.model_path(s.store.home)
     if not p.is_file():return comparison.settings(s.h.w)
-    exe=QFileDialog.getOpenFileName(s,'Wybierz instalator offline Wallfice','','Instalator (Wallfice-1.3.3-Windows-x64.exe Wallfice-Instaluj.exe Wallfice-3.0.0-Offline-x64.exe)')[0]
+    exe=QFileDialog.getOpenFileName(s,'Wybierz instalator offline Wallfice','','Instalator (Wallfice-1.3.4-Test-Instaluj.exe Wallfice-1.3.4-Windows-x64.exe Wallfice-1.3.3-Windows-x64.exe Wallfice-Instaluj.exe Wallfice-3.0.0-Offline-x64.exe)')[0]
     if not exe:return
     full=Path(exe).name.casefold()=='wallfice-instaluj.exe'
-    bundled=Path(exe).name.casefold()=='wallfice-1.3.3-windows-x64.exe'
+    split=Path(exe).name.casefold()==speech_part.SETUP.casefold()
+    bundled=split or Path(exe).name.casefold() in ('wallfice-1.3.3-windows-x64.exe','wallfice-1.3.4-windows-x64.exe')
     if not full and not bundled and Path(exe).name.casefold()!='wallfice-3.0.0-offline-x64.exe':
         from PySide6.QtWidgets import QMessageBox
-        QMessageBox.warning(s,'Instalator offline','Wybierz instalator Wallfice 1.3.3 do pracy offline.')
+        QMessageBox.warning(s,'Instalator offline','Wybierz obsługiwany instalator Wallfice do pracy offline.')
         return
     folder=QFileDialog.getExistingDirectory(s,'Gdzie umieścić instalator i model?')
     if not folder:return
     def job(c,msg):
         from ..office.rescue import digest,check
+        if split:
+            volume=Path(exe).with_name(speech_part.VOLUME)
+            if not volume.is_file():
+                raise ValueError('Umieść '+speech_part.VOLUME+' obok instalatora i spróbuj ponownie.')
+            msg('Sprawdzam paczkę mowy')
+            with volume.open('rb') as file:
+                speech_part.validate(file,c.is_set)
         engine.verify(p,c,msg)
         dest=Path(tempfile.mkdtemp(prefix='Wallfice-model-',dir=folder))
         try:
             manifest=[]
             sources=[(p,engine.MODEL),(Path(exe),'Wallfice-Instaluj.exe' if full else 'Wallfice-3.0.0-Full-Offline-x64.exe')]
             if bundled:
-                sources[1]=(Path(exe),'Wallfice-1.3.3-Windows-x64.exe')
-                quick.write_new(dest/'Jak uruchomić.txt',('Zainstaluj Wallfice. W ustawieniach lokalnego AI wybierz plik modelu '+engine.MODEL+' z tego folderu. Przed odłączeniem nośnika skopiuj plik modelu na dysk i wskaż kopię.').encode('utf-8-sig'))
+                sources[1]=(Path(exe),Path(exe).name)
+                if split:
+                    sources.append((volume,speech_part.VOLUME))
+                prefix=('Zostaw paczkę '+speech_part.VOLUME+' obok instalatora bez rozpakowywania. ') if split else ''
+                quick.write_new(dest/'Jak uruchomić.txt',(prefix+'Zainstaluj Wallfice. W ustawieniach lokalnego AI wybierz plik modelu '+engine.MODEL+' z tego folderu. Przed odłączeniem nośnika skopiuj plik modelu na dysk i wskaż kopię.').encode('utf-8-sig'))
             if full:
                 from ..office import speech,lingua
                 for fname,(_,_,pairs) in lingua.PACKS.items():
                     with lingua.archive(pairs.split()[0]):
                         sources.append((speech.ROOT/fname,fname))
             for src,name in sources:
-                check(c);msg('Kopiuję '+name)
+                check(c.is_set);msg('Kopiuję '+name)
                 with src.open('rb') as f,(dest/(name+'.part')).open('xb') as out:
-                    while data:=f.read(4<<20):check(c);out.write(data)
+                    while data:=f.read(4<<20):check(c.is_set);out.write(data)
                 here=dest/(name+'.part');h=digest(here,c.is_set)
-                if h!=(engine.SHA if src==p else digest(src,c.is_set)):raise ValueError('Nie potwierdzono poprawności kopii.')
+                expected=engine.SHA if src==p else (speech_part.SHA256 if split and src==volume else digest(src,c.is_set))
+                if h!=expected:raise ValueError('Nie potwierdzono poprawności kopii.')
                 here.rename(dest/name);manifest.append(h+'  '+name)
             quick.write_new(dest/'SHA256.txt',('\n'.join(manifest)+'\n').encode())
             return dest

@@ -11,7 +11,7 @@ from reportlab.platypus import Paragraph
 from reportlab.lib.styles import ParagraphStyle
 from html import escape
 import fitz
-from wallfice.office.print_run import CHAPTERS,BACK,TITLE,SUB,sample
+from print_run import CHAPTERS,BACK,TITLE,SUB,sample
 from wallfice.office import books
 from wallfice.office.law_pl import ACTS
 FONTS=Path(os.environ.get("WALLFICE_FONTS","/usr/share/fonts/truetype/artifacts"))

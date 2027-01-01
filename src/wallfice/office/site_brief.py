@@ -134,7 +134,10 @@ def compose(prompt, engine=None, *, photos=(), answer=None):
         raise ValueError('Opisz stronę w 1–1400 znakach.')
     text = clean(prompt)
     topic = topic_of(prompt)
-    matched = art.match(QUOTED.sub('',topic))
+    # Layout instructions about pictures are not a photography business.
+    subject_text = re.sub(r'\b(?:bez|z|dodaj)\s+(?:galeri\w*\s+)?(?:zdję\w*|fotografi\w*|ilustracj\w*)\b',
+                          '',QUOTED.sub('',topic),flags=re.I)
+    matched = art.match(subject_text)
     concept = CONCEPTS.get(matched)
     subject = concept[1] if concept else short(re.split(r'[,.;\n]',topic)[0],53)
     if not concept:
